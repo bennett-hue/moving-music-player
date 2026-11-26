@@ -212,6 +212,14 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
 @media (min-width: 980px) {
   .tv { grid-template-rows: auto 1fr; grid-template-columns: 360px minmax(0, 1fr); }
   .top { grid-column: 1; grid-row: 1; padding-top: calc(10px + var(--site-h, 0px)); }
+  /* The header is the top of the left column, and the map sits right under it.
+     So the Browse panel opens in line and moves the map down; laid over, as on
+     narrower windows, it would cover the map. Every channel shows at once. The
+     channel name has no room beside the title, so the entry under the map
+     carries it, and the label here stays for screen readers only. */
+  .browse { position: static; grid-area: browse; padding: 10px 0 0; border-bottom: 0; box-shadow: none; }
+  .chan { flex-wrap: wrap; overflow: visible; mask-image: none; }
+  .cur { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
   .main { display: contents; }
   .side { grid-column: 1; grid-row: 2; min-height: 0; border-left: 0; }
   .mapwrap { flex: 0 0 auto; }
@@ -481,19 +489,26 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   }
 
   // ---------- channels ----------
+  function channelName(ch) {
+    if (ch === 'all') return 'All';
+    if (ch === 'finds') return "Bennett's picks";
+    var use = TV.uses.filter(function (u) { return u[0] === ch; })[0];
+    return use ? use[1] : '';
+  }
   function renderChannels() {
     var cnt = function (id) { return ORDER.journey.filter(function (i) { return passes(ITEMS[i], id); }).length; };
-    var chans = [['all', 'All', '', cnt('all')]].concat([['finds', "Bennett's picks", '', cnt('finds')]]);
+    // Each channel: id, name, number key, and the fuller name shown on hover.
+    var chans = [['all', channelName('all'), '', ''], ['finds', channelName('finds'), '', '']];
     TV.uses.forEach(function (u, n) { chans.push([u[0], u[1], String(n + 1), u[2]]); });
     var html = chans.map(function (c) {
-      var count = c[3] != null ? c[3] : cnt(c[0]);
+      var count = cnt(c[0]);
       return '<button class="pill" data-ch="' + c[0] + '" aria-pressed="' + (state.channel === c[0]) + '"' +
         (count ? '' : ' disabled') + (c[3] ? ' title="' + esc(c[3]) + '"' : '') + '>' +
         (c[2] ? '<span class="num">' + c[2] + '</span>' : '') + esc(c[1]) + '<span class="cnt">' + count + '</span></button>';
     }).join('');
     $('chan').innerHTML = html;
     var cur = chans.filter(function (c) { return state.channel === c[0]; })[0];
-    $('cur').innerHTML = cur ? esc(cur[1]) + '<span class="cnt">' + cur[3] + '</span>' : '';
+    $('cur').innerHTML = cur ? esc(cur[1]) + '<span class="cnt">' + cnt(cur[0]) + '</span>' : '';
   }
   $('chan').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-ch]');
@@ -1006,7 +1021,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     if (state.cur < 0) { now.innerHTML = ''; next.innerHTML = ''; drawPanel(); drawStrip(); return; }
     var it = ITEMS[state.list[state.cur]], st = STOPS[it.s];
     var title = st.atlas ? st.n : (placeOf(it) || it.t);
-    now.innerHTML = '<div class="pos">' + (state.cur + 1) + ' of ' + state.list.length + '</div>' +
+    now.innerHTML = '<div class="pos">' + esc(channelName(state.channel)) + ' &middot; ' + (state.cur + 1) + ' of ' + state.list.length + '</div>' +
       '<h3>' + esc(title) + '</h3>' + (placeOf(it) && st.atlas ? '<div class="np">' + esc(placeOf(it)) + '</div>' : '') +
       (st.s ? '<p>' + esc(st.s) + '</p>' : '') +
       (st.atlas ? '<a class="act" id="nowmap" target="_top" href="' + esc(atlasUrl(st)) + '">Open on the map</a>' : '');
