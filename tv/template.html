@@ -213,6 +213,14 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
 @media (min-width: 980px) {
   .tv { grid-template-rows: auto 1fr; grid-template-columns: 360px minmax(0, 1fr); }
   .top { grid-column: 1; grid-row: 1; padding-top: calc(10px + var(--site-h, 0px)); }
+  /* The header is the top of the left column, and the map sits right under it.
+     So the Browse panel opens in line and moves the map down; laid over, as on
+     narrower windows, it would cover the map. Every channel shows at once. The
+     channel name has no room beside the title, so the entry under the map
+     carries it, and the label here stays for screen readers only. */
+  .browse { position: static; grid-area: browse; padding: 10px 0 0; border-bottom: 0; box-shadow: none; }
+  .chan { flex-wrap: wrap; overflow: visible; mask-image: none; }
+  .cur { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
   .main { display: contents; }
   .side { grid-column: 1; grid-row: 2; min-height: 0; border-left: 0; }
   .mapwrap { flex: 0 0 auto; }
@@ -350,13 +358,25 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   var PLAT = { yt: 'YouTube', ig: 'Instagram', fb: 'Facebook', tt: 'TikTok', file: 'Video' };
   var $ = function (id) { return document.getElementById(id); };
 
-  // ---------- land dots ----------
-  var LAND = (function () {
-    var raw = atob(TV.land.bits), out = [];
-    for (var k = 0; k < TV.land.cols * TV.land.rows; k++) {
-      if (raw.charCodeAt(k >> 3) & (1 << (k & 7))) out.push(k);
-    }
-    return out;
+  // ---------- land ----------
+  // TV.land is a picture of the land, cut from the Atlas base map by scripts/build_basemap.py:
+  // black where there is land, clear where there is sea. The maps tint it. Halved copies,
+  // largest first, keep the coast smooth when a map draws the land small.
+  var LAND = [];
+  (function () {
+    var img = new Image();
+    img.onload = function () {
+      LAND = [img];
+      for (var w = img.naturalWidth, h = img.naturalHeight, last = img; w > 480;) {
+        w = Math.round(w / 2); h = Math.round(h / 2);
+        var half = document.createElement('canvas');
+        half.width = w; half.height = h;
+        half.getContext('2d').drawImage(last, 0, 0, w, h);
+        LAND.push(last = half);
+      }
+      redrawMaps();
+    };
+    img.src = TV.land;
   })();
 
   // ---------- data: Atlas videos plus Bennett's finds ----------
@@ -482,19 +502,26 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   }
 
   // ---------- channels ----------
+  function channelName(ch) {
+    if (ch === 'all') return 'All';
+    if (ch === 'finds') return "Bennett's picks";
+    var use = TV.uses.filter(function (u) { return u[0] === ch; })[0];
+    return use ? use[1] : '';
+  }
   function renderChannels() {
     var cnt = function (id) { return ORDER.journey.filter(function (i) { return passes(ITEMS[i], id); }).length; };
-    var chans = [['all', 'All', '', cnt('all')]].concat([['finds', "Bennett's picks", '', cnt('finds')]]);
+    // Each channel: id, name, number key, and the fuller name shown on hover.
+    var chans = [['all', channelName('all'), '', ''], ['finds', channelName('finds'), '', '']];
     TV.uses.forEach(function (u, n) { chans.push([u[0], u[1], String(n + 1), u[2]]); });
     var html = chans.map(function (c) {
-      var count = c[3] != null ? c[3] : cnt(c[0]);
+      var count = cnt(c[0]);
       return '<button class="pill" data-ch="' + c[0] + '" aria-pressed="' + (state.channel === c[0]) + '"' +
         (count ? '' : ' disabled') + (c[3] ? ' title="' + esc(c[3]) + '"' : '') + '>' +
         (c[2] ? '<span class="num">' + c[2] + '</span>' : '') + esc(c[1]) + '<span class="cnt">' + count + '</span></button>';
     }).join('');
     $('chan').innerHTML = html;
     var cur = chans.filter(function (c) { return state.channel === c[0]; })[0];
-    $('cur').innerHTML = cur ? esc(cur[1]) + '<span class="cnt">' + cur[3] + '</span>' : '';
+    $('cur').innerHTML = cur ? esc(cur[1]) + '<span class="cnt">' + cnt(cur[0]) + '</span>' : '';
   }
   $('chan').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-ch]');
@@ -598,10 +625,17 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   function onNear(entries) {
     entries.forEach(function (en) {
       if (!en.isIntersecting) return;
-      var cv = en.target.querySelector('.postmap');
-      if (cv && !cv.dataset.drawn) { drawPostcard(cv, ITEMS[state.list[+en.target.getAttribute('data-n')]]); cv.dataset.drawn = '1'; }
+      drawPoster(en.target);
       posterIO.unobserve(en.target);
     });
+  }
+  // A poster map is drawn once, when its card comes near. A playing video hides it,
+  // and a hidden map has no size to draw at, so unmount() draws it when the video goes.
+  function drawPoster(card) {
+    var cv = card.querySelector('.postmap');
+    if (!cv || cv.dataset.drawn || !cv.clientWidth) return;
+    drawPostcard(cv, ITEMS[state.list[+card.getAttribute('data-n')]]);
+    cv.dataset.drawn = '1';
   }
 
   function setCur(n) {
@@ -738,6 +772,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     if (live.el && live.el.tagName === 'VIDEO') { try { live.el.pause(); } catch (e) {} }
     live.host.remove();
     live.card.classList.remove('live');
+    drawPoster(live.card);
     live = null;
   }
   function ended(host) {
@@ -823,25 +858,38 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     var c = sizeCanvas(cv);
     if (!c) return null;
     var g = c.g, s = view.scale, ox = c.w / 2 - view.cx * s, oy = c.h / 2 - view.cy * s;
-    if (look.bg) { g.fillStyle = look.bg; g.fillRect(0, 0, c.w, c.h); }
+    // The land goes down first and takes its color. The sea and the background then go in behind it.
+    var need = IMGW * s * cv.width / c.w, land = LAND[0];
+    for (var j = 1; j < LAND.length && LAND[j].width >= need; j++) land = LAND[j];
+    if (land) {
+      g.drawImage(land, ox, oy, IMGW * s, IMGH * s);
+      g.globalCompositeOperation = 'source-in';
+      g.fillStyle = look.land; g.fillRect(0, 0, c.w, c.h);
+    }
+    g.globalCompositeOperation = 'destination-over';
     g.beginPath();
     TV.outline.forEach(function (p, i) { var x = ox + p[0] * s, y = oy + p[1] * s; if (i) g.lineTo(x, y); else g.moveTo(x, y); });
     g.closePath();
     g.fillStyle = look.sea; g.fill();
-    var cols = TV.land.cols, cw = IMGW / cols, rh = IMGH / TV.land.rows;
-    var r = Math.max(0.55, cw * s * look.dot);
-    g.fillStyle = look.land;
-    g.beginPath();
-    for (var j = 0; j < LAND.length; j++) {
-      var k = LAND[j], x = ox + ((k % cols) + 0.5) * cw * s, y = oy + (((k / cols) | 0) + 0.5) * rh * s;
-      if (x < -r || y < -r || x > c.w + r || y > c.h + r) continue;
-      g.moveTo(x + r, y); g.arc(x, y, r, 0, 6.2832);
-    }
-    g.fill();
+    if (look.bg) { g.fillStyle = look.bg; g.fillRect(0, 0, c.w, c.h); }
+    g.globalCompositeOperation = 'source-over';
     return { g: g, w: c.w, h: c.h, ox: ox, oy: oy, s: s };
   }
-  var LOOK_PANEL = { sea: '#e4d9c4', land: 'rgba(35,31,27,.42)', dot: 0.34 };
-  var LOOK_POST = { bg: '#1b1814', sea: '#1b1814', land: 'rgba(243,237,225,.30)', dot: 0.33 };
+  // The tan colors match PAPER, SEA, and LAND in scripts/build_basemap.py, which colors the full map.
+  var LOOK_PANEL = { sea: '#e4d9c4', land: '#c2b59c' };
+  var LOOK_POST = { bg: '#1b1814', sea: '#1b1814', land: 'rgba(243,237,225,.14)' };
+  // The land picture loads a moment after the page starts. Draw every map again when it arrives.
+  // A poster drawn without it goes back to the watcher, which draws it when it is near and in view.
+  function redrawMaps() {
+    drawPanel();
+    drawStrip();
+    Array.prototype.forEach.call($('feed').children, function (c) {
+      var cv = c.querySelector('.postmap');
+      if (!cv || !cv.dataset.drawn || !posterIO) return;
+      delete cv.dataset.drawn;
+      posterIO.observe(c);
+    });
+  }
 
   function stopsInList() {
     var seen = {}, out = [];
@@ -1027,7 +1075,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     if (state.cur < 0) { now.innerHTML = ''; next.innerHTML = ''; drawPanel(); drawStrip(); return; }
     var it = ITEMS[state.list[state.cur]], st = STOPS[it.s];
     var title = st.atlas ? st.n : (placeOf(it) || it.t);
-    now.innerHTML = '<div class="pos">' + (state.cur + 1) + ' of ' + state.list.length + '</div>' +
+    now.innerHTML = '<div class="pos">' + esc(channelName(state.channel)) + ' &middot; ' + (state.cur + 1) + ' of ' + state.list.length + '</div>' +
       '<h3>' + esc(title) + '</h3>' + (placeOf(it) && st.atlas ? '<div class="np">' + esc(placeOf(it)) + '</div>' : '') +
       (st.s ? '<p>' + esc(st.s) + '</p>' : '') +
       (st.atlas ? '<a class="act" id="nowmap" target="_top" href="' + esc(atlasUrl(st)) + '">Open on the map</a>' : '');

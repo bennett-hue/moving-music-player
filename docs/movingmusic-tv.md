@@ -11,7 +11,7 @@ At launch it holds 220 videos from 114 places: 210 YouTube, 8 Instagram, 1 Faceb
 
 - Channels are the Atlas uses, numbered 1 to 10: hauling, rowing, pounding, carrying, walking, solo pacing, signaling, animal calls, work parties, devotional. Two more channels sit in front: All, and Bennett's picks.
 - Newest order, the default, puts the latest finds first and then follows the journey. Journey order starts in Belfast, Maine and goes to the nearest place each time.
-- The map follows along. It is drawn from the Atlas base map in the same projection, so a dot on the TV sits where the pin sits on the Atlas.
+- The map follows along. It is drawn from the Atlas base map in the same projection, so a dot on the TV sits where the pin sits on the Atlas. It has the same coastline and the same tan colors as the full map.
 - Every card from an Atlas tradition links to its pin: `/atlas/#tradition=slug`.
 - Every Atlas popup with a playable video links back: "Watch on movingmusicTV" opens `/tv/#tradition=slug`.
 - Finds reach the Atlas too, live. A find filed under a tradition is listed in that tradition's popup under "Bennett's picks". A find with a place but no tradition gets its own dot with a brick ring. A find with no place yet shows on the TV only.
@@ -29,9 +29,11 @@ At launch it holds 220 videos from 114 places: 210 YouTube, 8 Instagram, 1 Faceb
 - `atlas-map.html`: the Atlas data, still the source of truth for traditions. It also fetches the live finds.
 - `tv/finds.json`: filed finds, the hide list, and saved posts that were skipped, with the reason. The live feed reads this file from `main`.
 - `tv/youtube-meta.json`: YouTube channel names and frame shapes, for credit lines.
+- `tv/land.png`: the land shape for the small maps. `scripts/build_basemap.py` writes it from `basemap/world.gif`, along with the picture in the full map. See "The map picture" in `README.md`.
 - `tv/template.html`: the TV page: markup, style, and script.
 - `scripts/build_tv.py`: builds `tv.html` and `ghost/tv.card.html`.
 - `scripts/tv_intake.py`: lists inbox videos and files them into `tv/finds.json`.
+- `scripts/check_atlas_page.py`: opens the built page in headless Chrome at desktop, mid-width, and phone sizes, opens the Browse panel, and checks the layout. Run it after a change to `tv/template.html` or the map picture, before the pin. `--shots DIR` saves screenshots to look at.
 - `worker/tv.js`: the worker routes `/tv-finds.json` (live finds) and `/tv-inbox` (the Send button).
 - `worker/suggest.js`: viewer suggestions from the Atlas, and Bennett's review page.
 - `tv.html`: the built page. Do not edit it by hand.
@@ -69,6 +71,19 @@ The key lives in the shortcut and in the worker secret `TV_INBOX_KEY`, never in 
 7. It runs `python3 scripts/build_tv.py --check`, commits `tv/finds.json` to `main`, and pushes. Within about five minutes the filed copy replaces the inbox copy on the TV, and the Atlas picks it up.
 
 Instagram and Facebook block captions from servers, so Claude files those from your line, or from the post itself when your Mac is on with the Claude app open.
+
+### Labels
+
+Bennett set this rule on Nov 26, 2026. It replaces the earlier rule of keeping the post's own title.
+
+- A label is a simple description of who is doing what, and where: "A singing jogging club in Mwanza, Tanzania". Write it in plain English, in the -ing form, with the place last. A local name for the tradition can follow in parentheses: "(mchakamchaka)".
+- Do not use the post's caption as the label. Captions sell, joke, or greet. The label says what the video shows.
+- When the post or the account names the singer, person, or group shown, add it at the end: "A farmer reaping grain with a sickle in Ethiopia, featuring NAME".
+- A name counts when the caption states it, when the post tags the person as the one singing or leading, or when the account plainly belongs to the people shown, such as a club, a band, a crew, or a singer posting their own song. Use an @handle when the post gives no other name.
+- The account that posted a video is often not the singer. Pages repost, and many people film others. With no evidence, add no name. Never guess one.
+- List `label` in `--check` when you write it.
+
+To read a caption without playing the video, fetch the post's public page from a browser tab on the same site and read its `og:description` (Facebook) or its `/embed/captioned/` page (Instagram).
 
 ## The @work_songs backlog
 

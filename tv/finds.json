@@ -1,5 +1,5 @@
 {
-  "_about": "Bennett's finds for movingmusicTV: videos from Instagram, Facebook, TikTok, and YouTube that are not on the Atlas yet. One object per video. Fields: id (unique, platform prefix), platform (instagram, facebook, tiktok, youtube), url (the original post), by (account that posted it), label (one line, what the video shows), place, la/lo (null when the place is unknown), tradition (an Atlas slug, or empty when the Atlas has no pin for it), uses (Atlas use slugs), shows (at-work, shared, concert, or empty), orient (v for vertical, h for horizontal), added (date saved), from (where Bennett saved it), note (Bennett's own line, shown on the card), check (fields Claude guessed from the caption; Bennett confirms, then clears the list). The hide list takes any video off the TV, Atlas videos included: use it for takedown requests and for videos whose owners block embedding.",
+  "_about": "Bennett's finds for movingmusicTV: videos from Instagram, Facebook, TikTok, and YouTube that are not on the Atlas yet. One object per video. Fields: id (unique, platform prefix), platform (instagram, facebook, tiktok, youtube), url (the original post), by (account that posted it), label (one line: a simple description of who is doing what, and where, such as \"A singing jogging club in Mwanza, Tanzania\"; then \", featuring NAME\" when the post or the account names the singer, person, or group shown; never a guessed name, and not the post's own caption), place, la/lo (null when the place is unknown), tradition (an Atlas slug, or empty when the Atlas has no pin for it), uses (Atlas use slugs), shows (at-work, shared, concert, or empty), orient (v for vertical, h for horizontal), added (date saved), from (where Bennett saved it), note (Bennett's own line, shown on the card), check (fields Claude guessed from the caption; Bennett confirms, then clears the list). The hide list takes any video off the TV, Atlas videos included: use it for takedown requests and for videos whose owners block embedding.",
   "finds": [
     {
       "id": "ig-CDoWRO9nFdw",
@@ -34,7 +34,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/reel/Be3DJsPnGib/",
       "by": "j.opoku_ofei",
-      "label": "Fishermen drawing in their catch at Cape Coast",
+      "label": "Fishermen drawing in their catch at Cape Coast, Ghana",
       "place": "Cape Coast, Ghana",
       "la": 5.11,
       "lo": -1.25,
@@ -48,7 +48,8 @@
       "from": "Instagram saved: Worksongs",
       "note": "",
       "check": [
-        "tradition"
+        "tradition",
+        "label"
       ],
       "wh": [
         500,
@@ -60,7 +61,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/reel/Cbcc0huADn8/",
       "by": "fosenfolkehogskole",
-      "label": "Launching the fembøring for the season",
+      "label": "A folk high school launching its fembøring, a traditional boat, for the season in Fosen, Trøndelag, Norway, featuring Fosen Folkehøgskole",
       "place": "Fosen, Trøndelag, Norway",
       "la": 63.58,
       "lo": 9.97,
@@ -77,7 +78,8 @@
         "la",
         "lo",
         "uses",
-        "shows"
+        "shows",
+        "label"
       ],
       "wh": [
         500,
@@ -89,7 +91,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/reel/B84Z5yNJb9N/",
       "by": "spelmannsarven",
-      "label": "Mattias and Roald in the smithy at Rørosmartnan",
+      "label": "A smithy concert at Rørosmartnan in Røros, Norway, featuring Mattias and Roald",
       "place": "Røros, Norway",
       "la": 62.57,
       "lo": 11.38,
@@ -104,7 +106,8 @@
       "note": "",
       "check": [
         "uses",
-        "shows"
+        "shows",
+        "label"
       ],
       "wh": [
         500,
@@ -116,7 +119,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/reel/BqD6s9qH9ay/",
       "by": "corallinawanders",
-      "label": "Friends sing, sling wood, and bring in next winter's firewood",
+      "label": "Friends singing as they sling wood and bring in next winter's firewood",
       "place": "",
       "la": null,
       "lo": null,
@@ -132,7 +135,8 @@
       "note": "",
       "check": [
         "place",
-        "uses"
+        "uses",
+        "label"
       ],
       "wh": [
         500,
@@ -144,7 +148,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/reel/BhBpIBenS3a/",
       "by": "darthiafarm",
-      "label": "We All Need a Fruit, a farm work song by Steve of Fruition Seeds",
+      "label": "A farm crew singing We All Need a Fruit, a work song from Sylvester Manor, in Naples, New York, featuring the Fruition Seeds crew",
       "place": "Naples, New York",
       "la": 42.62,
       "lo": -77.4,
@@ -162,7 +166,8 @@
         "la",
         "lo",
         "uses",
-        "shows"
+        "shows",
+        "label"
       ],
       "wh": [
         500,
@@ -174,7 +179,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/reel/Byh-l2Ogl8Q/",
       "by": "thevillagecanoe",
-      "label": "Community Worksongs Chorus sings a sea shanty at Tinder Hearth",
+      "label": "A community chorus singing a sea shanty at Tinder Hearth in Brooksville, Maine, featuring Bennett Konesni and the Community Worksongs Chorus",
       "place": "Brooksville, Maine",
       "la": 44.35,
       "lo": -68.74,
@@ -190,7 +195,8 @@
       "check": [
         "uses",
         "shows",
-        "tradition"
+        "tradition",
+        "label"
       ],
       "wh": [
         500,
@@ -202,7 +208,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/reel/vt02EjR8KS/",
       "by": "veggiesforall",
-      "label": "Edith & Bennett lead the crowd at Squash Hunger",
+      "label": "A crowd singing along at Squash Hunger in Unity, Maine, featuring Edith & Bennett",
       "place": "Unity, Maine",
       "la": 44.61,
       "lo": -69.33,
@@ -215,7 +221,8 @@
       "note": "",
       "check": [
         "uses",
-        "shows"
+        "shows",
+        "label"
       ],
       "wh": [
         500,
@@ -227,7 +234,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/reel/DeuY5fLM7VB/",
       "by": "isamilo_joggingclub",
-      "label": "Come see this game @mcmagoma_shereheni enjoying the vibe of @isamilo_joggingclub",
+      "label": "A singing jogging club in Mwanza, Tanzania (mchakamchaka), featuring MC @mcmagoma_shereheni and Isamilo Jogging Club",
       "place": "Mwanza, Tanzania",
       "la": -2.51,
       "lo": 32.9,
@@ -244,7 +251,8 @@
         "place",
         "la",
         "lo",
-        "tradition"
+        "tradition",
+        "label"
       ],
       "noted": "2026-11-13T11:59:26Z",
       "wh": [
@@ -257,7 +265,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/reel/DcvInkZNxg0/",
       "by": "Mwandiga Jogging Club",
-      "label": "Mwandiga Jogging Club walks 3 km with Saddam Salaya, who is walking from South Africa to Russia",
+      "label": "A jogging club walking 3 km with a man who is walking from South Africa to Russia, in Kazuramimba, Kigoma, Tanzania (mchakamchaka), featuring Mwandiga Jogging Club and Saddam Salaya",
       "place": "Kazuramimba, Kigoma, Tanzania",
       "la": -5.01,
       "lo": 30.03,
@@ -287,7 +295,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/reel/De9YxP_OlTD/",
       "by": "arumerupolisijamii_joggingclub",
-      "label": "Arumeru community police jogging club on the road behind a red flag",
+      "label": "A community police jogging club jogging behind a red flag in Arumeru, Arusha, Tanzania (mchakamchaka), featuring Arumeru Polisi Jamii Jogging Club",
       "place": "Arumeru, Arusha, Tanzania",
       "la": -3.37,
       "lo": 36.85,
@@ -317,7 +325,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/reel/DfEfZk7R9oW/",
       "by": "iamcassie_gh",
-      "label": "This is what life by the coast in Ghana looks and sounds like",
+      "label": "Fishermen singing as they pull in their nets on the coast of Ghana",
       "place": "Ghana",
       "la": null,
       "lo": null,
@@ -331,7 +339,8 @@
       "from": "Send button",
       "note": "",
       "check": [
-        "tradition"
+        "tradition",
+        "label"
       ],
       "wh": [
         500,
@@ -343,7 +352,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/reel/DfSIKLxynJ7/",
       "by": "panya_phon2021",
-      "label": "A crew drives a foundation pile by hand in Thailand",
+      "label": "A crew driving a foundation pile by hand in Thailand",
       "place": "Thailand",
       "la": null,
       "lo": null,
@@ -371,7 +380,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/reel/DffImTYN5pt/",
       "by": "ezerose_construction",
-      "label": "The Eze Ros crew shovels concrete up a building, level by level",
+      "label": "A construction crew shoveling concrete up a building, level by level, in Cameroon, featuring the Eze Ros crew",
       "place": "Cameroon",
       "la": null,
       "lo": null,
@@ -399,7 +408,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/reel/Dfl2C4JNIPm/",
       "by": "ezerose_construction",
-      "label": "The Eze Ros crew mixes concrete with shovels",
+      "label": "A construction crew mixing concrete with shovels in Cameroon, featuring the Eze Ros crew",
       "place": "Cameroon",
       "la": null,
       "lo": null,
@@ -428,7 +437,7 @@
       "platform": "facebook",
       "url": "https://www.facebook.com/reel/1377475762106363/",
       "by": "Emmanuel Tetteh Ashiangmor",
-      "label": "A fishing crew lines the rail and hauls the net in together",
+      "label": "A fishing crew lining the rail and hauling the net in together",
       "place": "Ghana",
       "la": null,
       "lo": null,
@@ -453,7 +462,7 @@
       "platform": "facebook",
       "url": "https://www.facebook.com/reel/1607936451133575/",
       "by": "Emmanuel Tetteh Ashiangmor",
-      "label": "Canoe fishermen haul a net hand over hand",
+      "label": "Canoe fishermen hauling a net hand over hand",
       "place": "Ghana",
       "la": null,
       "lo": null,
@@ -477,7 +486,7 @@
       "platform": "facebook",
       "url": "https://www.facebook.com/reel/1590779692690562/",
       "by": "Araf Ch",
-      "label": "A crowd hauls a squared timber down a road with ropes",
+      "label": "A crowd hauling a squared timber down a road with ropes",
       "place": "",
       "la": null,
       "lo": null,
@@ -499,7 +508,7 @@
       "platform": "facebook",
       "url": "https://www.facebook.com/reel/1652453166421626/",
       "by": "Omar El-ayyachy",
-      "label": "Threshing corn in the Boussader area, near Khenifra",
+      "label": "Threshing maize in the Boussader area, near Khenifra, Morocco",
       "place": "Boussader, near Khenifra, Morocco",
       "la": 32.94,
       "lo": -5.67,
@@ -549,7 +558,7 @@
       "platform": "facebook",
       "url": "https://www.facebook.com/reel/29768857336049817/",
       "by": "El Castillo filmaciones",
-      "label": "Only country people know what a venteada means: winnowing the wheat",
+      "label": "Country people winnowing wheat, a venteada",
       "place": "",
       "la": null,
       "lo": null,
@@ -561,6 +570,6601 @@
       "orient": "v",
       "added": "2026-11-13",
       "from": "Send button",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "ig-CiP2NHIL9qU",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/CiP2NHIL9qU/",
+      "by": "seascapebelfast",
+      "label": "A gig crew rowing across the harbor in Belfast, Maine",
+      "place": "Belfast, Maine",
+      "la": 44.43,
+      "lo": -69.01,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2022-10-03",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-Cj0bstoun-N",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/p/Cj0bstoun-N/",
+      "by": "dusttodigital",
+      "label": "A market worker in Turkey opening a container of cheese",
+      "place": "Turkey",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2022-10-18",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses"
+      ],
+      "wh": [
+        500,
+        625
+      ]
+    },
+    {
+      "id": "ig-CiivxRJuhVP",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/CiivxRJuhVP/",
+      "by": "fleur__elise",
+      "label": "A man singing a song of celebration to Pacific Crest Trail hikers at Hart's Pass, Washington, featuring Pa'at",
+      "place": "Hart's Pass, Washington",
+      "la": 48.72,
+      "lo": -120.67,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2022-10-28",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-CtHGxAcJZJR",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/CtHGxAcJZJR/",
+      "by": "dylaniwakuni",
+      "label": "A crew pounding the ground for a stone foundation in Japan, in time to a yoitomake song",
+      "place": "Japan",
+      "la": null,
+      "lo": null,
+      "tradition": "kiyari-and-jizuki-uta",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2023-06-05",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-CyE8exerY_E",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/CyE8exerY_E/",
+      "by": "angasurunning",
+      "label": "Runners doing warm-up drills together on a road in Ethiopia",
+      "place": "Ethiopia",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2023-10-15",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-C7C02kCPshk",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/C7C02kCPshk/",
+      "by": "michaeldbrandt",
+      "label": "A run club on a high-energy group shakeout run",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2024-05-23",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-C8oOQw5NZo0",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/C8oOQw5NZo0/",
+      "by": "kasi_hustlers_sa",
+      "label": "Railway workers singing as they lay concrete sleepers in South Africa",
+      "place": "South Africa",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2024-07-14",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-C-VW2uNMBT1",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/C-VW2uNMBT1/",
+      "by": "schoonerriggin",
+      "label": "Cranking up the anchor to a sea shanty aboard the schooner J. & E. Riggin on Penobscot Bay, Maine, featuring Bennett Konesni",
+      "place": "Penobscot Bay, Maine",
+      "la": 44.2,
+      "lo": -68.9,
+      "tradition": "maine-coasting-schooner-shanties",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2024-08-07",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-C9h014yMsXj",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/C9h014yMsXj/",
+      "by": "greta.0v",
+      "label": "A grandmother singing as she turns a wooden wheel by hand, featuring Grandma Gyozal",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2024-08-24",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-C_ehPpAiPfN",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/C_ehPpAiPfN/",
+      "by": "wecrochetofficial",
+      "label": "Women waulking wool at a table in Scotland, singing Gaelic waulking songs",
+      "place": "Scotland",
+      "la": null,
+      "lo": null,
+      "tradition": "waulking-songs-rain-luaidh",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2024-09-11",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DGdv8USuhag",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DGdv8USuhag/",
+      "by": "lancasterfarming",
+      "label": "Bakers twisting pretzels by hand at Martin's Pretzels in Akron, Pennsylvania",
+      "place": "Akron, Pennsylvania",
+      "la": 40.16,
+      "lo": -76.2,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-02-26",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "uses"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DHkmBfqRlYQ",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DHkmBfqRlYQ/",
+      "by": "maoriworldwide",
+      "label": "Waka crews paddling at the Tūrangawaewae Regatta in Ngāruawāhia, Aotearoa New Zealand",
+      "place": "Ngāruawāhia, Aotearoa New Zealand",
+      "la": -37.67,
+      "lo": 175.15,
+      "tradition": "haut-paddling-chants",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-04-13",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        889
+      ]
+    },
+    {
+      "id": "ig-DIRJEqoumu5",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DIRJEqoumu5/",
+      "by": "take_a_listen_",
+      "label": "A singer slicing a watermelon while she sings Stand by Me, featuring @officialeternityy",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-07-19",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DNR-SdMuYD1",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DNR-SdMuYD1/",
+      "by": "danymorales776",
+      "label": "A roofer nailing down shingles, seen from his own point of view",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-08-30",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DIIbG7-obxR",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DIIbG7-obxR/",
+      "by": "chidiyaa_crafts",
+      "label": "A 96-year-old weaver in India working the rhythm of his handloom, featuring Ayya",
+      "place": "India",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-09-10",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ],
+      "wh": [
+        500,
+        889
+      ]
+    },
+    {
+      "id": "ig-DN_n1thEcR2",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DN_n1thEcR2/",
+      "by": "caitygyorgy",
+      "label": "A jazz singer scatting while her brother, an electrician, works behind her, featuring Caity Gyorgy",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2025-09-11",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DKmq7LrRBui",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DKmq7LrRBui/",
+      "by": "quartetodaarriacao",
+      "label": "Builders in hard hats dancing together on a building site, featuring Quarteto da Arriação",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2025-09-26",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DNEXj8LS4b-",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DNEXj8LS4b-/",
+      "by": "igotastoreinmytrunk",
+      "label": "A trunk-store vendor and his customers singing together in a parking lot",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2025-09-26",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DN4Wg5UjO4Q",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DN4Wg5UjO4Q/",
+      "by": "xoxo_krissy29",
+      "label": "A teacher leading her class in a morning chant",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-09-26",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        889
+      ]
+    },
+    {
+      "id": "ig-DK1_qeCIEpV",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DK1_qeCIEpV/",
+      "by": "joshschippers",
+      "label": "Runners singing like a choir, 34 km into the Comrades Marathon in KwaZulu-Natal, South Africa, featuring Waterfall City AC",
+      "place": "KwaZulu-Natal, South Africa",
+      "la": -29.75,
+      "lo": 30.65,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-09-27",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DPbt4UsCfpM",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DPbt4UsCfpM/",
+      "by": "auralarchipelago",
+      "label": "A hornman playing kalason, the musical bus horns of West Sumatra, Indonesia, featuring Pak Budahar",
+      "place": "West Sumatra, Indonesia",
+      "la": -0.74,
+      "lo": 100.8,
+      "tradition": "",
+      "uses": [
+        "signaling"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2025-10-06",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        281
+      ]
+    },
+    {
+      "id": "ig-DLp-XaXt955",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DLp-XaXt955/",
+      "by": "sahelsounds",
+      "label": "Workers in Mali rhythmically ironing a textile",
+      "place": "Mali",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-10-21",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DQRTV_pid49",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DQRTV_pid49/",
+      "by": "swissinfo.ch_en",
+      "label": "A PostBus driver singing to his passengers in the Bernese Oberland, Switzerland, featuring Sämi Kretz",
+      "place": "Bernese Oberland, Switzerland",
+      "la": 46.6,
+      "lo": 7.9,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-10-29",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-C87pkolKGDw",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/C87pkolKGDw/",
+      "by": "culture_diola",
+      "label": "A Diola farmer turning the soil into ridges in Casamance, Senegal",
+      "place": "Casamance, Senegal",
+      "la": 12.57,
+      "lo": -16.27,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-11-04",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DQRuh3jiKzG",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DQRuh3jiKzG/",
+      "by": "culture_diola",
+      "label": "Villagers hauling a new dugout pirogue out of the forest at Mlomp, Casamance, Senegal",
+      "place": "Mlomp, Casamance, Senegal",
+      "la": 12.8,
+      "lo": -16.52,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-11-04",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DLCoCcft3Ap",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DLCoCcft3Ap/",
+      "by": "culture_diola",
+      "label": "A line of Diola men turning a field together in Casamance, Senegal",
+      "place": "Casamance, Senegal",
+      "la": 12.57,
+      "lo": -16.27,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-11-04",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo"
+      ],
+      "wh": [
+        500,
+        282
+      ]
+    },
+    {
+      "id": "ig-DMxyjsGNHlR",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DMxyjsGNHlR/",
+      "by": "oberbaierischerkalender",
+      "label": "Men in lederhosen performing with a log at the Garmisch festival week in Garmisch-Partenkirchen, Germany",
+      "place": "Garmisch-Partenkirchen, Germany",
+      "la": 47.49,
+      "lo": 11.1,
+      "tradition": "",
+      "uses": [],
+      "shows": "concert",
+      "orient": "v",
+      "added": "2025-11-21",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        889
+      ]
+    },
+    {
+      "id": "ig-DRYMqnvDc7d",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DRYMqnvDc7d/",
+      "by": "curiousrock27",
+      "label": "A long line of men digging a trench in perfect sync",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-11-24",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DSVz6rjiEV4",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DSVz6rjiEV4/",
+      "by": "culture_diola",
+      "label": "Diola villagers singing and drumming at the rice harvest in Casamance, Senegal",
+      "place": "Casamance, Senegal",
+      "la": 12.57,
+      "lo": -16.27,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-12-16",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "shows"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DS4o-ocgEvp",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DS4o-ocgEvp/",
+      "by": "stillplaying.music",
+      "label": "A craftsman fluffing cotton with a cotton bow",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-01-03",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DTLBX4UjOm9",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DTLBX4UjOm9/",
+      "by": "powermont.se",
+      "label": "A line crew felling trees along power lines in Sweden",
+      "place": "Sweden",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-01-16",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ],
+      "wh": [
+        500,
+        889
+      ]
+    },
+    {
+      "id": "ig-DUgC5CdDQ1U",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DUgC5CdDQ1U/",
+      "by": "soundhunterrr",
+      "label": "A talk about work songs, with a field recording by Michel Giacometti from rural Portugal",
+      "place": "Portugal",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "",
+      "orient": "v",
+      "added": "2026-02-08",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "shows"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DVbBEUhDZ8g",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DVbBEUhDZ8g/",
+      "by": "soundhunterrr",
+      "label": "A talk about why people sing at work, built on a 1980 work song recording from Accra, Ghana",
+      "place": "Accra, Ghana",
+      "la": 5.56,
+      "lo": -0.2,
+      "tradition": "",
+      "uses": [],
+      "shows": "",
+      "orient": "v",
+      "added": "2026-03-14",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DXHm4PXDZz6",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DXHm4PXDZz6/",
+      "by": "bonniemedicine",
+      "label": "Women singing together at a wilderness gathering in Scotland",
+      "place": "Scotland",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-04-16",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DXin-E8Dhbc",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DXin-E8Dhbc/",
+      "by": "nikkibooluvsu",
+      "label": "Fourth graders circling in step as they dip candles",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-04-28",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DR96NM9jBMX",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DR96NM9jBMX/",
+      "by": "reteti",
+      "label": "Women singing a blessing in Namunyak, Samburu County, Kenya, featuring the Milk Mamas of Reteti",
+      "place": "Namunyak, Samburu County, Kenya",
+      "la": 1.11,
+      "lo": 37.45,
+      "tradition": "",
+      "uses": [
+        "devotional"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-05-09",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-Dap3kXiM1Gg",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/Dap3kXiM1Gg/",
+      "by": "mhmetozcn",
+      "label": "Mowers scything a meadow in a staggered line at Sinek Yaylası, Iğdır, Turkey",
+      "place": "Sinek Yaylası, Iğdır, Turkey",
+      "la": 39.92,
+      "lo": 44.04,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-07-13",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DaGnxDIj8XB",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DaGnxDIj8XB/",
+      "by": "theborderlinesnews",
+      "label": "Farmers hoeing a field together in a line in South Sudan",
+      "place": "South Sudan",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-08-09",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ],
+      "wh": [
+        500,
+        640
+      ]
+    },
+    {
+      "id": "ig-DacZsbLtT8X",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DacZsbLtT8X/",
+      "by": "1bigmarathon",
+      "label": "A building crew shoveling concrete up a building, level to level",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-08-26",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ],
+      "wh": [
+        500,
+        889
+      ]
+    },
+    {
+      "id": "ig-DcT-b81DSWN",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DcT-b81DSWN/",
+      "by": "jpcraftandconstruction",
+      "label": "Builders working a gravel pile on a construction site",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-08-26",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DcWRhyZvN19",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DcWRhyZvN19/",
+      "by": "sewer_singer",
+      "label": "A plant worker in a hard hat singing The Idiot, by Stan Rogers, on the job",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-08-28",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DdHNSZJxu_s",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DdHNSZJxu_s/",
+      "by": "brdfoss",
+      "label": "Rowing and singing sea shanties aboard the gig Humanité off Belfast, Maine",
+      "place": "Belfast, Maine",
+      "la": 44.43,
+      "lo": -69.01,
+      "tradition": "sea-shanties",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-11",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "tradition",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DeRRl0oR63U",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DeRRl0oR63U/",
+      "by": "johadele",
+      "label": "A farm crew working a field beside a tractor and trailer",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-09",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DeSFhbsxA5E",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DeSFhbsxA5E/",
+      "by": "emmabug_",
+      "label": "Women singing together while they learn to spin wool at the Conscious Growth Convergence, featuring song catcher @astridjorgy",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DayNZ9vNI0x",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DayNZ9vNI0x/",
+      "by": "mwandiga_jogging_club",
+      "label": "A jogging club jogging and singing on Chimpanzee Day in Kigoma, Tanzania (mchakamchaka), featuring Mwandiga Jogging Club",
+      "place": "Kigoma, Tanzania",
+      "la": -4.88,
+      "lo": 29.63,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        281
+      ]
+    },
+    {
+      "id": "ig-DevgiLJMDYr",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DevgiLJMDYr/",
+      "by": "isamilo_joggingclub",
+      "label": "A jogging club in full voice on a jog through Mwanza, Tanzania (mchakamchaka), featuring Isamilo Jogging Club",
+      "place": "Mwanza, Tanzania",
+      "la": -2.51,
+      "lo": 32.9,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-21",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-Deqv_cWsMxI",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/Deqv_cWsMxI/",
+      "by": "isamilo_joggingclub",
+      "label": "A jogging club jogging in rows down a street in Mwanza, Tanzania (mchakamchaka), featuring Isamilo Jogging Club",
+      "place": "Mwanza, Tanzania",
+      "la": -2.51,
+      "lo": 32.9,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-21",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-Des4GStMLJO",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/Des4GStMLJO/",
+      "by": "isamilo_joggingclub",
+      "label": "A jogging club's MC leading the song on a jog in Mwanza, Tanzania (mchakamchaka), featuring MC @official_want_ and Isamilo Jogging Club",
+      "place": "Mwanza, Tanzania",
+      "la": -2.51,
+      "lo": 32.9,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-21",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DeMlzfXsbhg",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DeMlzfXsbhg/",
+      "by": "isamilo_joggingclub",
+      "label": "A jogging club jogging and singing past the shops in Mwanza, Tanzania (mchakamchaka), featuring Isamilo Jogging Club",
+      "place": "Mwanza, Tanzania",
+      "la": -2.51,
+      "lo": 32.9,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-21",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DehcngCM0KV",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DehcngCM0KV/",
+      "by": "isamilo_joggingclub",
+      "label": "A jogging club jogging and singing along a palm-lined road in Mwanza, Tanzania (mchakamchaka), featuring Isamilo Jogging Club",
+      "place": "Mwanza, Tanzania",
+      "la": -2.51,
+      "lo": 32.9,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-22",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DeyYV2Bs-DG",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DeyYV2Bs-DG/",
+      "by": "isamilo_joggingclub",
+      "label": "A jogging club jogging to the chant How old are you? in Mwanza, Tanzania (mchakamchaka), featuring Isamilo Jogging Club",
+      "place": "Mwanza, Tanzania",
+      "la": -2.51,
+      "lo": 32.9,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-22",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DexBhyWxFSe",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DexBhyWxFSe/",
+      "by": "arusharunclub",
+      "label": "A run club jogging in formation on a Saturday morning in Arusha, Tanzania (mchakamchaka), featuring Arusha Run Club",
+      "place": "Arusha, Tanzania",
+      "la": -3.37,
+      "lo": 36.68,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-22",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-De3e3u-urwh",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/De3e3u-urwh/",
+      "by": "arumerupolisijamii_joggingclub",
+      "label": "A community police jogging club on a morning jog in Arumeru, Arusha, Tanzania (mchakamchaka), featuring Arumeru Polisi Jamii Jogging Club",
+      "place": "Arumeru, Arusha, Tanzania",
+      "la": -3.37,
+      "lo": 36.85,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-De325Sts9VR",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/De325Sts9VR/",
+      "by": "isamilo_joggingclub",
+      "label": "Jogging clubs gathering for a club's first anniversary in Bukoba, Tanzania (mchakamchaka), featuring One Way Jogging Club",
+      "place": "Bukoba, Kagera, Tanzania",
+      "la": -1.33,
+      "lo": 31.81,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-De3Rbt4sIBZ",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/De3Rbt4sIBZ/",
+      "by": "isamilo_joggingclub",
+      "label": "A jogging club setting out on a jog in Bukoba, Tanzania, at One Way Jogging Club's first anniversary (mchakamchaka), featuring Isamilo Jogging Club",
+      "place": "Bukoba, Kagera, Tanzania",
+      "la": -1.33,
+      "lo": 31.81,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-De3cqz0MYGR",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/De3cqz0MYGR/",
+      "by": "isamilo_joggingclub",
+      "label": "A jogging club jogging and singing through Bukoba, Tanzania (mchakamchaka), featuring Isamilo Jogging Club",
+      "place": "Bukoba, Kagera, Tanzania",
+      "la": -1.33,
+      "lo": 31.81,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-De3TLgEsbQM",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/De3TLgEsbQM/",
+      "by": "isamilo_joggingclub",
+      "label": "An MC leading the jogging crowd in Bukoba, Tanzania (mchakamchaka), featuring MC Rastah",
+      "place": "Bukoba, Kagera, Tanzania",
+      "la": -1.33,
+      "lo": 31.81,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DfhZgBIupIA",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DfhZgBIupIA/",
+      "by": "arumerupolisijamii_joggingclub",
+      "label": "A community police jogging club jogging through town in Arumeru, Arusha, Tanzania (mchakamchaka), featuring Arumeru Polisi Jamii Jogging Club",
+      "place": "Arumeru, Arusha, Tanzania",
+      "la": -3.37,
+      "lo": 36.85,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-09",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DfdVGl4tLUY",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DfdVGl4tLUY/",
+      "by": "ezerose_construction",
+      "label": "A crew shoveling gravel together on a building site in Cameroon, featuring the Bandola boys of Eze Ros construction",
+      "place": "Cameroon",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-09",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ],
+      "wh": [
+        500,
+        889
+      ]
+    },
+    {
+      "id": "ig-DfjURJQt5Ji",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DfjURJQt5Ji/",
+      "by": "ezerose_construction",
+      "label": "A construction crew, with the CEO himself, shoveling concrete up a building in Cameroon, featuring the Eze Ros crew",
+      "place": "Cameroon",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-15",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ],
+      "wh": [
+        500,
+        889
+      ]
+    },
+    {
+      "id": "ig-Df0dd5rJO1y",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/Df0dd5rJO1y/",
+      "by": "angus.media",
+      "label": "Angus breeders demonstrating their cattle calls",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "animal-directed"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-11-17",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-Df80FGjN1S6",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/Df80FGjN1S6/",
+      "by": "ezerose_construction",
+      "label": "A construction crew shoveling concrete up a building in Cameroon, one of them dancing, featuring the Eze Ros crew",
+      "place": "Cameroon",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-20",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DgHdkHwsE5A",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DgHdkHwsE5A/",
+      "by": "isamilo_joggingclub",
+      "label": "A jogging club's chairman leading the chant on a jog in Mwanza, Tanzania (mchakamchaka), featuring chairman @abdulrazack_01 and Isamilo Jogging Club",
+      "place": "Mwanza, Tanzania",
+      "la": -2.51,
+      "lo": 32.9,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-24",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DgH47MyN7Im",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DgH47MyN7Im/",
+      "by": "mwandiga_jogging_club",
+      "label": "A jogging club jogging and singing in Kigoma, Tanzania (mchakamchaka), featuring Mwandiga Jogging Club",
+      "place": "Kigoma, Tanzania",
+      "la": -4.88,
+      "lo": 29.63,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-24",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DgHlX1bNNjc",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DgHlX1bNNjc/",
+      "by": "mwandiga_jogging_club",
+      "label": "A song leader on the mic with a jogging club in Kigoma, Tanzania (mchakamchaka), featuring @kanijoidrissa and Mwandiga Jogging Club",
+      "place": "Kigoma, Tanzania",
+      "la": -4.88,
+      "lo": 29.63,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-24",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DgJnXl9IIz6",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DgJnXl9IIz6/",
+      "by": "ezerose_construction",
+      "label": "A construction crew passing concrete up a building, shovel to shovel, in Cameroon, featuring the Eze Ros crew",
+      "place": "Cameroon",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-25",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ],
+      "wh": [
+        500,
+        889
+      ]
+    },
+    {
+      "id": "fb-2059034041678258",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2059034041678258/",
+      "by": "Abraham El Charrito",
+      "label": "A boy in Tabasco, Mexico, singing a ranchera while his hands keep working, featuring Abraham El Charrito",
+      "place": "Tabasco, Mexico",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-08-23",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1016123041241993",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1016123041241993/",
+      "by": "อัมพร น้อยบุญมา",
+      "label": "A running club running in step at night at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-07",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1064950796260434",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1064950796260434/",
+      "by": "Skonaren Ingo",
+      "label": "Working the deck bilge pumps to a harmonica aboard the schooner Ingo in Gothenburg, Sweden",
+      "place": "Gothenburg, Sweden",
+      "la": 57.7,
+      "lo": 11.95,
+      "tradition": "sj-mansvisor-and-nordic-shanties",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-07",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1319855500258746",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1319855500258746/",
+      "by": "Akec Mel",
+      "label": "A line of men hoeing a field together at cultivation time",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1386995750028670",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1386995750028670/",
+      "by": "costumbres perú profundo",
+      "label": "Villagers harvesting wheat together by ayni in Peru",
+      "place": "Peru",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1779389226585141",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1779389226585141/",
+      "by": "Sagir Producers",
+      "label": "Villagers at aikin gayya, communal farm work, in northern Nigeria",
+      "place": "Northern Nigeria",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-4301111990150538",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4301111990150538/",
+      "by": "El Agricultor",
+      "label": "Harvesters cutting wheat with sickles in Cajamarca, Peru",
+      "place": "Cajamarca, Peru",
+      "la": -7.16,
+      "lo": -78.5,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1409159451090919",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1409159451090919/",
+      "by": "José Cunha Costa Costa",
+      "label": "Threshing rye in Padornelo, Paredes de Coura, Portugal",
+      "place": "Padornelo, Paredes de Coura, Portugal",
+      "la": 41.92,
+      "lo": -8.55,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-2366949817445912",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2366949817445912/",
+      "by": "Gbagyi Dance vibes",
+      "label": "Gbagyi men racing each other with hoes down the ridges of a field in Nigeria",
+      "place": "Nigeria",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1874481710624678",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1874481710624678/",
+      "by": "El Agricultor",
+      "label": "A minga cutting wheat in Cajamarca, Peru",
+      "place": "Cajamarca, Peru",
+      "la": -7.16,
+      "lo": -78.5,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1723423018546625",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1723423018546625/",
+      "by": "Rancho Típico Das Lavradeiras De Aboim Da Nóbrega",
+      "label": "A folk group sowing flax the old way in Aboim da Nóbrega, Vila Verde, Portugal, featuring the Rancho Típico das Lavradeiras de Aboim da Nóbrega",
+      "place": "Aboim da Nóbrega, Vila Verde, Portugal",
+      "la": 41.72,
+      "lo": -8.37,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1096135972858370",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1096135972858370/",
+      "by": "Bínû Xeťtri",
+      "label": "Stacking maize cobs on a tall drying pole",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1591101542417669",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1591101542417669/",
+      "by": "الجزيرة - السودان",
+      "label": "Villagers threshing millet to harvest chants in Kordofan, Sudan (daqq al-aish)",
+      "place": "Kordofan, Sudan",
+      "la": 13.2,
+      "lo": 30.2,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-2243580083130952",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2243580083130952/",
+      "by": "Gbagyi Dance vibes",
+      "label": "Gbagyi men hoeing, women planting behind them, and drummers driving the work in Nigeria (fa'papa)",
+      "place": "Nigeria",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-2166603450587114",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2166603450587114/",
+      "by": "Gbagyi Dance vibes",
+      "label": "Gbagyi farmers hoeing ridges together in Nigeria",
+      "place": "Nigeria",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1570888258121159",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1570888258121159/",
+      "by": "Gbagyi Dance vibes",
+      "label": "Drummers playing for Gbagyi farmers as they hoe a field in Nigeria",
+      "place": "Nigeria",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1306136658027799",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1306136658027799/",
+      "by": "MèMòréĆ",
+      "label": "Harvesters cutting wheat by hand on a mountain slope",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-4657707274461135",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4657707274461135/",
+      "by": "El Agricultor",
+      "label": "Reaping wheat by hand, an ancestral custom, in Cajamarca, Peru",
+      "place": "Cajamarca, Peru",
+      "la": -7.16,
+      "lo": -78.5,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1606914834204066",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1606914834204066/",
+      "by": "Stephen Dan Ashiyi",
+      "label": "A farm work party in a ridged field in Nigeria",
+      "place": "Nigeria",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-28344590028540182",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/28344590028540182/",
+      "by": "Antonio Faria de Castro",
+      "label": "Treading grapes arm in arm at Quinta da Pacheca, Lamego, Portugal",
+      "place": "Quinta da Pacheca, Lamego, Portugal",
+      "la": 41.15,
+      "lo": -7.79,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-28302736756050573",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/28302736756050573/",
+      "by": "Quim Fàbregas - Fotografía y Viajes.",
+      "label": "Mumuila women grinding ochre on stone in southern Angola",
+      "place": "Southern Angola",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1419852310229647",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1419852310229647/",
+      "by": "Quim Fàbregas - Fotografía y Viajes.",
+      "label": "Women of the Mutua community grinding ochre on stone in Angola",
+      "place": "Angola",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1820896452608991",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1820896452608991/",
+      "by": "椰子要干饭了",
+      "label": "A craftsman fluffing cotton with a cotton bow in China",
+      "place": "China",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1114890047559227",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1114890047559227/",
+      "by": "Quim Fàbregas - Fotografía y Viajes.",
+      "label": "Mountain Mumuila women grinding ochre for their hairstyles in Angola",
+      "place": "Angola",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1372298437950505",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1372298437950505/",
+      "by": "Akkal Bist",
+      "label": "Stacking maize cobs on a drying rack on the day of Teej in Nepal",
+      "place": "Nepal",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-2162134458033092",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2162134458033092/",
+      "by": "Jeanette Cruz",
+      "label": "Muila women grinding the ochre for their traditional hairstyles in Angola",
+      "place": "Angola",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-20",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-986519804439196",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/986519804439196/",
+      "by": "The Baba Tree Basket Company",
+      "label": "Basket weavers singing as they weave under the trees in Bolgatanga, Ghana, featuring the weavers of The Baba Tree Basket Company",
+      "place": "Bolgatanga, Ghana",
+      "la": 10.79,
+      "lo": -0.85,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-21",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1596760728831430",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1596760728831430/",
+      "by": "Abraham El Charrito",
+      "label": "A boy singing while he knots a fishing net in Tabasco, Mexico, featuring Abraham El Charrito",
+      "place": "Tabasco, Mexico",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-21",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1436165448448475",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1436165448448475/",
+      "by": "Quim Fàbregas - Fotografía y Viajes.",
+      "label": "Mountain Mumuila women grinding ochre on stone, joking as they work, in Angola",
+      "place": "Angola",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-21",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-4621759294817803",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4621759294817803/",
+      "by": "Sahassavat Nakok",
+      "label": "Oarsmen rowing the royal barge Suphannahong past the Temple of the Emerald Buddha in Bangkok, Thailand, featuring the Royal Thai Navy",
+      "place": "Bangkok, Thailand",
+      "la": 13.75,
+      "lo": 100.49,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1080468711590325",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1080468711590325/",
+      "by": "Sahassavat Nakok",
+      "label": "Oarsmen rehearsing aboard the royal barge Anantanakkharat in Bangkok, Thailand, featuring the Royal Thai Navy",
+      "place": "Bangkok, Thailand",
+      "la": 13.75,
+      "lo": 100.49,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1664669931906511",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1664669931906511/",
+      "by": "กล ฅนโคราช",
+      "label": "Royal barge oarsmen training in the dock in Bangkok, Thailand, featuring the Royal Thai Navy",
+      "place": "Bangkok, Thailand",
+      "la": 13.75,
+      "lo": 100.49,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1073369348584921",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1073369348584921/",
+      "by": "Nandu Suresh",
+      "label": "A snake boat crew at the Aranmula Vallasadya in Aranmula, Kerala, India (vanchipattu)",
+      "place": "Aranmula, Kerala, India",
+      "la": 9.32,
+      "lo": 76.68,
+      "tradition": "vanchipattu-snake-boat-rowing-songs",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2149795489754047",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2149795489754047/",
+      "by": "Trần Minh Mầu",
+      "label": "Rowers in a long racing boat at dusk in Vietnam",
+      "place": "Vietnam",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1430884835530818",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1430884835530818/",
+      "by": "Fanfara Bersaglieri \"C.Valotti\" Orzinuovi",
+      "label": "A Bersaglieri fanfare making its entrance at a festival in Calcinate, Italy, featuring the Fanfara Bersaglieri C. Valotti of Orzinuovi",
+      "place": "Calcinate, Italy",
+      "la": 45.62,
+      "lo": 9.8,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "concert",
+      "orient": "v",
+      "added": "2026-09-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-906235852350453",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/906235852350453/",
+      "by": "Người Lệ Thuỷ",
+      "label": "A youth crew drilling in a racing boat at Lệ Thủy, Quảng Bình, Vietnam, featuring the Thạch Tân youth crew",
+      "place": "Lệ Thủy, Quảng Bình, Vietnam",
+      "la": 17.22,
+      "lo": 106.79,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1642249437619839",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1642249437619839/",
+      "by": "সাদাসিধে মিন্টু",
+      "label": "A boat race crew practicing on the river in Bangladesh (sari gan)",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2195802914319386",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2195802914319386/",
+      "by": "Sayem Ahmed",
+      "label": "A boat race crew packed into their racing boat in Bangladesh (sari gan)",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1029107393163036",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1029107393163036/",
+      "by": "Ashwin Mathew",
+      "label": "A boat club rowing a snake boat in Niranam, Kerala, India (vanchipattu), featuring Niranam Boat Club",
+      "place": "Niranam, Kerala, India",
+      "la": 9.35,
+      "lo": 76.52,
+      "tradition": "vanchipattu-snake-boat-rowing-songs",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1784410389112862",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1784410389112862/",
+      "by": "গ্রাম গঞ্জের কথা",
+      "label": "Two boat race crews racing in Bangladesh (sari gan), featuring Royal Bengal and Sona Baju Express",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1390365416356472",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1390365416356472/",
+      "by": "NR NAIM MEDIA",
+      "label": "A boat race crew singing Hat chaira deo sonar deora re as they row in Bangladesh (sari gan)",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-25",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1774303806897997",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1774303806897997/",
+      "by": "NR NAIM MEDIA",
+      "label": "A boat race crew rehearsing in their racing boat in Bangladesh (sari gan), featuring the Sonar Bangla Bahiman crew",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-25",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2195328954359759",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2195328954359759/",
+      "by": "Rajbari Newsline",
+      "label": "A boat race crew singing on their racing boat in Bangladesh (sari gan), featuring the Haribhanga Ekota Express crew",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-25",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1413602080620175",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1413602080620175/",
+      "by": "গ্রাম বাংলার প্রতিভা",
+      "label": "A boat race crew at practice in Bangladesh (sari gan), featuring the Brajabala Seven Star crew",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-26",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1359981845639398",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1359981845639398/",
+      "by": "AK VAI",
+      "label": "A song leader with a drum aboard a racing boat in Ullapara, Sirajganj, Bangladesh (sari gan), featuring the Bahiman crew",
+      "place": "Ullapara, Sirajganj, Bangladesh",
+      "la": 24.31,
+      "lo": 89.57,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-26",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1758011932067588",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1758011932067588/",
+      "by": "Maine Maritime Academy's Regiment of Midshipmen",
+      "label": "Midshipmen rowing a pulling boat in Castine, Maine, featuring Delta Company of Maine Maritime Academy",
+      "place": "Castine, Maine",
+      "la": 44.39,
+      "lo": -68.8,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-27",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-40015073551424631",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/40015073551424631/",
+      "by": "Cha LY",
+      "label": "A racing boat crew paddling at speed in Cambodia",
+      "place": "Cambodia",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-27",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1707751933640150",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1707751933640150/",
+      "by": "Nurnobi Sorker Shimul",
+      "label": "A crew celebrating a boat race win at the Ramkantapur fair in Bangladesh (sari gan), featuring the Bostal Ekota Express crew",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2521045651727942",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2521045651727942/",
+      "by": "Drone Media 4k",
+      "label": "A pansi boat race crew on the water ahead of the Sonatala race in Bangladesh (sari gan)",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-4479489472312869",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4479489472312869/",
+      "by": "Alamin Hossain",
+      "label": "A boat race crew paddling past water hyacinth in Bangladesh (sari gan)",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1882853796030966",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1882853796030966/",
+      "by": "Sheikh Wazed",
+      "label": "A caller leading the crew of a racing boat in Bangladesh (sari gan), featuring Rashid Kaka and the Lalon Shah Ekota Express crew",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1043359511472585",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1043359511472585/",
+      "by": "NR NAIM MEDIA",
+      "label": "A song leader singing jari gan aboard a racing boat in Bangladesh, featuring the Sonar Bangla Bahiman crew",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1075598308403464",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1075598308403464/",
+      "by": "Huda Ahmad",
+      "label": "Boatbuilders hammering all day on a wooden hull",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1840499740174204",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1840499740174204/",
+      "by": "NR NAIM MEDIA",
+      "label": "A boat race crew singing Hat chaira deo as they row in Bangladesh (sari gan), featuring the Sonar Bangla Bahiman crew",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2899003017117416",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2899003017117416/",
+      "by": "রাজ কৃষি ২",
+      "label": "Men gathered to sing jari gan in Bangladesh",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1583070426018479",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1583070426018479/",
+      "by": "Sobuj Probashi",
+      "label": "A racing boat winning the boat race final at Gabtali, Bogura, Bangladesh (sari gan), featuring the boat Rakhe Allah Mare Ke",
+      "place": "Gabtali, Bogura, Bangladesh",
+      "la": 24.88,
+      "lo": 89.45,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1460264112583159",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1460264112583159/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "A crew driving six hexagonal piles by hand in Pathum Thani, Thailand, featuring the Chang Boss crew",
+      "place": "Pathum Thani, Thailand",
+      "la": 14.02,
+      "lo": 100.53,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1076584071503966",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1076584071503966/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "A crew driving a concrete pile by hand in Thailand, featuring the Chang Boss crew",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1404403831798068",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1404403831798068/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "A crew driving a concrete pile by hand beside a red house in Thailand, featuring the Chang Boss crew",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-3978607232443158",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/3978607232443158/",
+      "by": "NR NAIM MEDIA",
+      "label": "A song leader and crew singing Hat chaira deo sonar deora re aboard a racing boat in Bangladesh (sari gan), featuring the Sonar Bangla Bahiman crew",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1036768025721036",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1036768025721036/",
+      "by": "Brygida Sordyl",
+      "label": "A woman singing W poniedziałek rano, a haymaking song, as she rakes hay in the Żywiec region, Poland",
+      "place": "Żywiec region, Poland",
+      "la": 49.69,
+      "lo": 19.19,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1870597200984550",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1870597200984550/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "A crew driving a pile by hand beside a new house in Thailand, featuring the Chang Boss crew",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1067949132695704",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1067949132695704/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "A crew driving a pile by hand beside a grey house in Thailand, featuring the Chang Boss crew",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1104120082142463",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1104120082142463/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "A crew standing on a beam to drive a pile down in Thailand, featuring the Chang Boss crew",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1666317381104311",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1666317381104311/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "A crew driving a pile by hand on a building site in Thailand, featuring the Chang Boss crew",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1619388176322992",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1619388176322992/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "A crew driving a pile by hand in a narrow lane in Thailand, featuring the Chang Boss crew",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-4513458292221076",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4513458292221076/",
+      "by": "NR NAIM MEDIA",
+      "label": "A boat race crew rehearsing in their racing boat in Bangladesh (sari gan), featuring the Durjoy Bangla 71 crew",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1424717999485702",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1424717999485702/",
+      "by": "NR NAIM MEDIA",
+      "label": "A boat race crew rowing to the chant La ilaha illallah in Bangladesh (sari gan), featuring the Sonar Bangla Bahiman crew",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing",
+        "devotional"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1625180385927573",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1625180385927573/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "A crew driving 45 hexagonal piles by hand at Wat Lak Si, Bangkok, Thailand, featuring the Chang Boss crew",
+      "place": "Wat Lak Si, Bangkok, Thailand",
+      "la": 13.88,
+      "lo": 100.57,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1749410963057060",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1749410963057060/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "A crew driving a pile by hand under a tarp in Thailand, featuring the Chang Boss crew",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1838808180826268",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1838808180826268/",
+      "by": "RÚV English",
+      "label": "Riders and farmers rounding up horses at Laufskálarétt in Hjaltadalur, Iceland",
+      "place": "Hjaltadalur, Iceland",
+      "la": 65.73,
+      "lo": -19.12,
+      "tradition": "",
+      "uses": [
+        "animal-directed"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-03",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-2478038946024041",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2478038946024041/",
+      "by": "গ্রামীন জীবন বিডি",
+      "label": "A racing boat and its crew traveling by road through Kashinathpur bazar in Pabna, Bangladesh",
+      "place": "Kashinathpur, Pabna, Bangladesh",
+      "la": 23.95,
+      "lo": 89.63,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-04",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-2205072107053342",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2205072107053342/",
+      "by": "Melissocosmos",
+      "label": "Two women in Greece singing a traditional song about chestnuts and wine, walnuts and honey",
+      "place": "Greece",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-10-05",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1390189983282671",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1390189983282671/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "A crew driving a pile by hand, three men up on the beam, in Thailand, featuring the Chang Boss crew",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-09",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-2205060036707552",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2205060036707552/",
+      "by": "NR NAIM MEDIA",
+      "label": "A crew racing in a boat race in Bangladesh (sari gan), featuring the Al Madina Express crew",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1119102273897552",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1119102273897552/",
+      "by": "がっち夫婦のグルメ日記",
+      "label": "Mochi makers pounding rice to shouted calls at Mochimochi in Kiyomizu, Kyoto, Japan",
+      "place": "Kiyomizu, Kyoto, Japan",
+      "la": 34.99,
+      "lo": 135.78,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1038894295839618",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1038894295839618/",
+      "by": "সিRajবাড়ী",
+      "label": "A caller leading a boat race crew through a megaphone in Bangladesh (sari gan), featuring the New Shapla crew",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-984206114718611",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/984206114718611/",
+      "by": "がっち夫婦のグルメ日記",
+      "label": "Two mochi makers pounding and turning rice in rhythm at Mochimochi in Kiyomizu, Kyoto, Japan",
+      "place": "Kiyomizu, Kyoto, Japan",
+      "la": 34.99,
+      "lo": 135.78,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-2082992502300821",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2082992502300821/",
+      "by": "Les Avis de Coralie",
+      "label": "Mochi makers pounding rice with mallets at Mochimochi in Kyoto, Japan",
+      "place": "Kiyomizu, Kyoto, Japan",
+      "la": 34.99,
+      "lo": 135.78,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1837881344251816",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1837881344251816/",
+      "by": "ജലോത്സവ പ്രേമികൾ",
+      "label": "A snake boat crew on the water at Arpookara, Kottayam, Kerala, India (vanchipattu)",
+      "place": "Arpookara, Kottayam, Kerala, India",
+      "la": 9.63,
+      "lo": 76.51,
+      "tradition": "vanchipattu-snake-boat-rowing-songs",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1573178301158256",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1573178301158256/",
+      "by": "Nossa Senhora do Rosário Nespereira",
+      "label": "A folk group husking corn and singing at a desfolhada in Nespereira, Portugal, featuring the Rancho Folclórico de Santo Estêvão de Briteiros",
+      "place": "Nespereira, Portugal",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-2290927165064893",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2290927165064893/",
+      "by": "がっち夫婦のグルメ日記",
+      "label": "Mochi makers pounding rice to a shouted beat at Mochimochi in Kiyomizu, Kyoto, Japan",
+      "place": "Kiyomizu, Kyoto, Japan",
+      "la": 34.99,
+      "lo": 135.78,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-11",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1499777562172814",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1499777562172814/",
+      "by": "Nossa Senhora do Rosário Nespereira",
+      "label": "Musicians playing for the corn husking on the threshing floor in Nespereira, Portugal, featuring Projeto + Vida de Nespereira",
+      "place": "Nespereira, Portugal",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-10-11",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1097578096098894",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1097578096098894/",
+      "by": "Kadalmakrii",
+      "label": "A fishing crew hauling a net aboard, hand over hand",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-11",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-28861341243550829",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/28861341243550829/",
+      "by": "がっち夫婦のグルメ日記",
+      "label": "Mochi makers pounding steamed rice in a wooden mortar at Mochimochi in Kiyomizu, Kyoto, Japan",
+      "place": "Kiyomizu, Kyoto, Japan",
+      "la": 34.99,
+      "lo": 135.78,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-12",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-926103983245363",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/926103983245363/",
+      "by": "Vishnu G Mannar",
+      "label": "A boat club rowing a snake boat in Alappuzha, Kerala, India (vanchipattu), featuring Pallathuruthy Boat Club",
+      "place": "Alappuzha, Kerala, India",
+      "la": 9.5,
+      "lo": 76.34,
+      "tradition": "vanchipattu-snake-boat-rowing-songs",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-12",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-4440663109518759",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4440663109518759/",
+      "by": "Abraham El Charrito",
+      "label": "A boy singing as he works on a net in Tabasco, Mexico, featuring Abraham El Charrito",
+      "place": "Tabasco, Mexico",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-14",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-3945439682264266",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/3945439682264266/",
+      "by": "Abraham El Charrito",
+      "label": "A boy singing La de la mochila azul while he knots a cast net in Tabasco, Mexico, featuring Abraham El Charrito",
+      "place": "Tabasco, Mexico",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-14",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1353718499989804",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1353718499989804/",
+      "by": "Abraham El Charrito",
+      "label": "A boy singing the ranchera El Herradero in Tabasco, Mexico, featuring Abraham El Charrito",
+      "place": "Tabasco, Mexico",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-14",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-983428964052248",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/983428964052248/",
+      "by": "Sajjad Hossain SS",
+      "label": "A boat race crew cheering and singing in their boat in Bangladesh (sari gan)",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-15",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-27996549176685988",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/27996549176685988/",
+      "by": "J'aime mon pays - ML",
+      "label": "A man weaving a mat of palm leaves in Mali",
+      "place": "Mali",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-16",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1571533027715231",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1571533027715231/",
+      "by": "Luca Baz",
+      "label": "A herder singing to the cows on a mountain pasture in Trentino, Italy",
+      "place": "Trentino, Italy",
+      "la": 46.07,
+      "lo": 11.12,
+      "tradition": "",
+      "uses": [
+        "animal-directed"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-16",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-2008674510523680",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2008674510523680/",
+      "by": "Bagad Bro Konk Kerne - Concarneau",
+      "label": "A Breton bagad and dance circle marching in the Festival de Cornouaille parade in Quimper, Brittany, France, featuring the Cercle Celtique Ar Rouedoù Glas and Bagad Bro Konk Kerne",
+      "place": "Quimper, Brittany, France",
+      "la": 47.99,
+      "lo": -4.1,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "concert",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-941373278235345",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/941373278235345/",
+      "by": "Thaina & Thairine",
+      "label": "Two sisters singing La bella polenta while they make polenta, featuring Thaina & Thairine",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-2100418837221767",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2100418837221767/",
+      "by": "ตาต้น ตอกเสาเข็มแรงคน",
+      "label": "A crew driving a pile by hand among a field of piles in Thailand, featuring the Ta Ton crew",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1586591209642204",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1586591209642204/",
+      "by": "Le Média Breton",
+      "label": "A band marching through the street at the Festival Interceltique in Lorient, Brittany, France",
+      "place": "Lorient, Brittany, France",
+      "la": 47.75,
+      "lo": -3.37,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "concert",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1725657415206420",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1725657415206420/",
+      "by": "ตาต้น ตอกเสาเข็มแรงคน",
+      "label": "A crew driving a pile by hand beside a rice field in Thailand, featuring the Ta Ton crew",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1610728007203111",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1610728007203111/",
+      "by": "ตาต้น ตอกเสาเข็มแรงคน",
+      "label": "A crew driving a pile by hand against a house wall in Thailand, featuring the Ta Ton crew",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1778188966564483",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1778188966564483/",
+      "by": "Benjamin Mendlowitz",
+      "label": "School children setting sail on the schooner Shenandoah at Cuttyhunk, Massachusetts",
+      "place": "Cuttyhunk, Massachusetts",
+      "la": 41.42,
+      "lo": -70.93,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-4641283069483235",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4641283069483235/",
+      "by": "সিRajবাড়ী",
+      "label": "A boat race crew singing Hat chaira dao sonar deora re in their racing boat in Bangladesh (sari gan), featuring the Duldul Express crew",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1885816102225844",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1885816102225844/",
+      "by": "อัมพร น้อยบุญมา",
+      "label": "A running club running in step at five in the morning at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-4440430042889860",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4440430042889860/",
+      "by": "Chatchada Salux",
+      "label": "A running club running and singing at 186 steps a minute at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1383683926765515",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1383683926765515/",
+      "by": "Ann Phanida",
+      "label": "Seniors of a running club running in step at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-936983905701685",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/936983905701685/",
+      "by": "ตาต้น ตอกเสาเข็มแรงคน",
+      "label": "A crew driving a pile by hand beside a hedge in Thailand, featuring the Ta Ton crew",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-4495675290668380",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4495675290668380/",
+      "by": "Ann Phanida",
+      "label": "Seniors of a running club running in formation at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-4556670621220594",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4556670621220594/",
+      "by": "ตาต้น ตอกเสาเข็มแรงคน",
+      "label": "A crew driving a pile by hand on a plank over the sand in Thailand, featuring the Ta Ton crew",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-2218173445640048",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2218173445640048/",
+      "by": "อัมพร น้อยบุญมา",
+      "label": "A running club running in formation along a park road at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-2245284089380472",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2245284089380472/",
+      "by": "Ann Phanida",
+      "label": "Running club members running for health at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-2457236394786470",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2457236394786470/",
+      "by": "อัมพร น้อยบุญมา",
+      "label": "A running club exercising together at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-18",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-2304110800383094",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2304110800383094/",
+      "by": "Ann Phanida",
+      "label": "A running club keeping a slow, steady step at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-18",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-2255068831894634",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2255068831894634/",
+      "by": "อัมพร น้อยบุญมา",
+      "label": "A running club finishing a five kilometer run at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-18",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1532797771124737",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1532797771124737/",
+      "by": "อัมพร น้อยบุญมา",
+      "label": "A running club running to a left, right count at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-18",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1960091611359567",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1960091611359567/",
+      "by": "Ann Phanida",
+      "label": "Older runners of a running club running in step at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-18",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1122284926812659",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1122284926812659/",
+      "by": "Chatchada Salux",
+      "label": "Trainers drilling a running club at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-18",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1712308733337877",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1712308733337877/",
+      "by": "อัมพร น้อยบุญมา",
+      "label": "A running club on a morning run at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-18",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1683741013272051",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1683741013272051/",
+      "by": "Ann Phanida",
+      "label": "A running club running to burn fat at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1105866905379529",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1105866905379529/",
+      "by": "อัมพร น้อยบุญมา",
+      "label": "A running club running in step at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-2297482594372961",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2297482594372961/",
+      "by": "Vale do Mondego - Guarda",
+      "label": "Women washing clothes together at a public wash tank in the Mondego valley, Guarda, Portugal",
+      "place": "Vale do Mondego, Guarda, Portugal",
+      "la": 40.54,
+      "lo": -7.27,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-18",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-4678295739052889",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4678295739052889/",
+      "by": "Ricardo Duque",
+      "label": "Cante alentejano groups singing down Rua Direita at the FÓLIO festival in Óbidos, Portugal",
+      "place": "Óbidos, Portugal",
+      "la": 39.36,
+      "lo": -9.16,
+      "tradition": "cante-alentejano",
+      "uses": [
+        "walking"
+      ],
+      "shows": "concert",
+      "orient": "v",
+      "added": "2026-10-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-3192372684286167",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/3192372684286167/",
+      "by": "Utar Budi Setiawan",
+      "label": "Villagers pounding rice in Indonesia",
+      "place": "Indonesia",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-2119002582072245",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2119002582072245/",
+      "by": "Native Sadanga",
+      "label": "Harvesting rice by hand at Fat-tang in Sadanga, Mountain Province, Philippines",
+      "place": "Sadanga, Mountain Province, Philippines",
+      "la": 17.17,
+      "lo": 121.03,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1581242660367765",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1581242660367765/",
+      "by": "Bungu Combine Jogging",
+      "label": "A jogging club jogging and singing in Kibiti, Pwani, Tanzania (mchakamchaka), featuring Bungu Combine Jogging",
+      "place": "Kibiti, Pwani, Tanzania",
+      "la": -7.72,
+      "lo": 38.94,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1125372023200130",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1125372023200130/",
+      "by": "Bukuru LastBorn",
+      "label": "A jogging club jogging and singing in Tanzania (mchakamchaka), featuring Bungu Combine Jogging",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1081186431456721",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1081186431456721/",
+      "by": "Bukuru LastBorn",
+      "label": "A jogging club jogging and singing in a big crowd in Tanzania (mchakamchaka), featuring Dar Jogging Club",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1746458333243731",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1746458333243731/",
+      "by": "Bukuru LastBorn",
+      "label": "A young MC leading the song for a jogging club in Tanzania (mchakamchaka)",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-23",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-936627825942780",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/936627825942780/",
+      "by": "Bukuru LastBorn",
+      "label": "Two jogging clubs dancing off against each other in Tanzania (mchakamchaka), featuring Eagle Jogging and 51 Area Jogging",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-23",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1084605947411448",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1084605947411448/",
+      "by": "Bukuru LastBorn",
+      "label": "A woman MC leading a jogging club's song in Tanzania (mchakamchaka), featuring the MC of Wasafi Jogging Club",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1784039339507559",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1784039339507559/",
+      "by": "Mtoto Wa Panya",
+      "label": "Young joggers keeping the beat and the pace on a dirt road in Tanzania (mchakamchaka)",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-4024657431168815",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4024657431168815/",
+      "by": "Mtoto Wa Panya",
+      "label": "Young joggers moving in step down a red dirt road in Tanzania (mchakamchaka)",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1109694878643984",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1109694878643984/",
+      "by": "Bukuru LastBorn",
+      "label": "Two jogging clubs jogging and singing together in Tanzania (mchakamchaka), featuring Vimo Sports Club and Kibaha Jogging",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-28139037082393123",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/28139037082393123/",
+      "by": "Bungu Combine Jogging",
+      "label": "A jogging club jogging without tiring in Kibiti, Pwani, Tanzania (mchakamchaka), featuring Bungu Combine Jogging",
+      "place": "Kibiti, Pwani, Tanzania",
+      "la": -7.72,
+      "lo": 38.94,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1623586922888707",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1623586922888707/",
+      "by": "Piera Morelli",
+      "label": "Women in red headscarves gathered for the grape harvest in Italy",
+      "place": "Italy",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1105297062114442",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1105297062114442/",
+      "by": "Bukuru LastBorn",
+      "label": "A jogging club crowd singing with a song leader in Tanzania (mchakamchaka), featuring Chadumakopa Makopa",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1474235604554705",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1474235604554705/",
+      "by": "Vimo SportsClub Club",
+      "label": "A jogging club jogging and singing along a road in Tanzania (mchakamchaka), featuring Vimo Sports Club",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-889164520310237",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/889164520310237/",
+      "by": "Tagwireyi Philemon Munyaradzi",
+      "label": "A running club singing on a run in the Honde Valley, Zimbabwe, featuring Gweru Runners Club",
+      "place": "Honde Valley, Zimbabwe",
+      "la": -18.5,
+      "lo": 32.85,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-2158964778351952",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2158964778351952/",
+      "by": "Tagwireyi Philemon Munyaradzi",
+      "label": "A running club singing on a road run in Zimbabwe, featuring Gweru Runners Club",
+      "place": "Zimbabwe",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1443099571100589",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1443099571100589/",
+      "by": "Vimo SportsClub Club",
+      "label": "A jogging club jogging and singing in formation in Tanzania (mchakamchaka), featuring Vimo Sports Club",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1430539905675895",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1430539905675895/",
+      "by": "Vimo SportsClub Club",
+      "label": "A jogging club singer adding backing vocals on a jog in Tanzania (mchakamchaka), featuring Chico Mdachi and Vimo Sports Club",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1828703664953407",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1828703664953407/",
+      "by": "Juma Ndembo",
+      "label": "A jogging club jogging to a new song in Kibiti, Pwani, Tanzania (mchakamchaka), featuring Bungu Combine Jogging",
+      "place": "Kibiti, Pwani, Tanzania",
+      "la": -7.72,
+      "lo": 38.94,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-26",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-3030872610598405",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/3030872610598405/",
+      "by": "Native Sadanga",
+      "label": "Harvesting rice by hand on a mountainside in Sadanga, Mountain Province, Philippines",
+      "place": "Sadanga, Mountain Province, Philippines",
+      "la": 17.17,
+      "lo": 121.03,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-26",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1129980562914680",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1129980562914680/",
+      "by": "umeme_products_tz",
+      "label": "A crew hauling on a rope to move a power pole in Tanzania",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-2979304592403413",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2979304592403413/",
+      "by": "Efm Jogging Updates",
+      "label": "A jogger showing his moves on a jog in Tanga, Tanzania (mchakamchaka), featuring Mr Mshefa of the OTAB club",
+      "place": "Tanga, Tanzania",
+      "la": -5.07,
+      "lo": 39.1,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-899210036332390",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/899210036332390/",
+      "by": "Electian Gasto",
+      "label": "A line crew dragging a power pole through the grass in Tanzania",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1447468947361192",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1447468947361192/",
+      "by": "Bukuru LastBorn",
+      "label": "An MC leading a jogging club's song in Tanzania (mchakamchaka), featuring MC Nacko Lao",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1089074547259672",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1089074547259672/",
+      "by": "Electian Gasto",
+      "label": "Line workers in hard hats hauling together in Tanzania",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1018562257903262",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1018562257903262/",
+      "by": "Electian Gasto",
+      "label": "A line crew hauling a pole through dry woodland in Tanzania",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-2195423304649679",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2195423304649679/",
+      "by": "Bukuru LastBorn",
+      "label": "A singer leading a jogging club's song in Tanzania (mchakamchaka), featuring Maulidi Shabani",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1642258610624126",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1642258610624126/",
+      "by": "Electian Gasto",
+      "label": "A line crew hauling a power pole on ropes in Tanzania",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-28882152874803967",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/28882152874803967/",
+      "by": "Electian Gasto",
+      "label": "A line crew hauling to a call and response, Mama it hurts, sorry my child, in Tanzania",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1447766090500085",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1447766090500085/",
+      "by": "Electian Gasto",
+      "label": "A line crew singing as they haul through the woods in Tanzania",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1820754402459141",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1820754402459141/",
+      "by": "Mtoto Wa Panya",
+      "label": "Young joggers singing and stepping together on the road in Tanzania (mchakamchaka)",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-31",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1747162139828677",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1747162139828677/",
+      "by": "Tabac Presse Loto Jeux Pmu Jens Hervé et Caroline",
+      "label": "Military school cadets marching and singing in La Flèche, Sarthe, France, featuring the Prytanée National Militaire",
+      "place": "La Flèche, Sarthe, France",
+      "la": 47.7,
+      "lo": -0.08,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-01",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1778612536723664",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1778612536723664/",
+      "by": "อัมพร น้อยบุญมา",
+      "label": "A running club running in step in blue shirts at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-01",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1470898571528133",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1470898571528133/",
+      "by": "Chatchada Salux",
+      "label": "A running club running and singing, coached by its trainers, at Suan Luang Rama IX, Bangkok, Thailand, featuring the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-01",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-2023419264978758",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2023419264978758/",
+      "by": "Bukuru LastBorn",
+      "label": "A song leader with the crowd at the Makamuzi Jogging bonanza in Tanzania (mchakamchaka), featuring Afande Mnaa",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-05",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2512223172597986",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2512223172597986/",
+      "by": "Klapa Škvadra",
+      "label": "A klapa group singing Maslina je neobrana among the olive trees at harvest time, featuring Klapa Škvadra",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-11-07",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1127518633569814",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1127518633569814/",
+      "by": "Ghana My Motherland",
+      "label": "Villagers working clay together beside a mud house",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-08",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1156626106821388",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1156626106821388/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "A fishing crew hauling a net together",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-09",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1864423691589708",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1864423691589708/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "A fishing crew hauling a net aboard their boat",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-09",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1085180264259171",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1085180264259171/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "A crew of fishermen hauling in a seine net",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-09",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1441331241309707",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1441331241309707/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "Fishermen hauling a net aboard, shoulder to shoulder",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-09",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2170288740550695",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2170288740550695/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "Fishing canoes and crews working their nets on the beach",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-09",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1683479959378691",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1683479959378691/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "Fishermen hauling a net at sea",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-09",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2399961983866025",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2399961983866025/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "Fishermen lining a canoe to haul the net in",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-09",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1189927230346647",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1189927230346647/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "Fishermen hauling a net from a canoe",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-09",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1373399367907345",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1373399367907345/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "A fishing crew hauling a heavy net aboard",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-09",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2167506597520807",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2167506597520807/",
+      "by": "Opemeh News backup",
+      "label": "Fishermen bringing a net full of fish alongside their boat",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-09",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1444474740878532",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1444474740878532/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "Fishermen landing a big catch in their canoes",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2355932965217620",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2355932965217620/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "A fishing crew hauling a net over the side",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1407935881528665",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1407935881528665/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "A fishing crew hauling a net at first light",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-12",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1028843230190261",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1028843230190261/",
+      "by": "Tanji Online TV-Channel",
+      "label": "A fishing crew hauling a net aboard in Tanji, The Gambia",
+      "place": "Tanji, The Gambia",
+      "la": 13.35,
+      "lo": -16.79,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-12",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1092577169797486",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1092577169797486/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "A fishing crew hauling a net full of fish aboard",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-12",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-4560179914220201",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4560179914220201/",
+      "by": "بوابة إقليم خنيفرة",
+      "label": "Villagers threshing the maize harvest together in Jnan Imas, Khenifra Province, Morocco",
+      "place": "Jnan Imas, Khenifra Province, Morocco",
+      "la": 32.94,
+      "lo": -5.67,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-12",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1141340338466265",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1141340338466265/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "A fisherman standing at the bow of his boat, working a line",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-12",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1658291342680944",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1658291342680944/",
+      "by": "Omar El-ayyachy",
+      "label": "Villagers threshing maize in the Boussader area, near Khenifra, Morocco",
+      "place": "Boussader, near Khenifra, Morocco",
+      "la": 32.94,
+      "lo": -5.67,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-12",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1849986599388882",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1849986599388882/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "A fishing crew hauling a net together on deck",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-12",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1610565754433504",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1610565754433504/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "A fishing crew hauling a net hand over hand",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-12",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1746237116662158",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1746237116662158/",
+      "by": "Wassolo24",
+      "label": "Farmers hoeing a field together in the village of Nampala, Mali",
+      "place": "Nampala, Mali",
+      "la": null,
+      "lo": null,
+      "tradition": "bamana-and-senufo-hoeing-songs",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-12",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2124818958104743",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2124818958104743/",
+      "by": "Fransca show",
+      "label": "Farmers planting rice in a line in Haiti (konbit)",
+      "place": "Haiti",
+      "la": null,
+      "lo": null,
+      "tradition": "konbit-songs",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-14",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1801632024486108",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1801632024486108/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "A fishing crew hauling a net aboard a canoe",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-14",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1885821329073178",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1885821329073178/",
+      "by": "Hanson Ramirez Vixamar",
+      "label": "A konbit, a work party of farmers, hoeing a field in a line in Haiti",
+      "place": "Haiti",
+      "la": null,
+      "lo": null,
+      "tradition": "konbit-songs",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-14",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1560821979149289",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1560821979149289/",
+      "by": "Chelito Ortega",
+      "label": "Workers threshing beans with clubs",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-15",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-722372657584576",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/722372657584576/",
+      "by": "Soundhunterrr",
+      "label": "A talk about kongkurung, the instrument the Dayak Siang play while planting rice with a dibble stick in Murung Raya, Central Kalimantan, Indonesia",
+      "place": "Murung Raya, Central Kalimantan, Indonesia",
+      "la": -0.6,
+      "lo": 114.6,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "",
+      "orient": "v",
+      "added": "2025-12-11",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-940393625548843",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/940393625548843/",
+      "by": "Ouattara Peleforo Zie Abou",
+      "label": "A champion picker at the cotton harvest",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-2157413548142742",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2157413548142742/",
+      "by": "Mr.frank1411",
+      "label": "Harvesters walking in a long line with loads on their heads in Garkawa, Plateau State, Nigeria",
+      "place": "Garkawa, Plateau State, Nigeria",
+      "la": 8.97,
+      "lo": 9.78,
+      "tradition": "",
+      "uses": [
+        "carrying"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-38755392920742352",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/38755392920742352/",
+      "by": "Mr.frank1411",
+      "label": "Threshing the harvest by hand in Garkawa, Plateau State, Nigeria",
+      "place": "Garkawa, Plateau State, Nigeria",
+      "la": 8.97,
+      "lo": 9.78,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1609389484048308",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1609389484048308/",
+      "by": "Gloire Masasi Lubunza",
+      "label": "A crew in orange and blue singing and stepping in a line",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-11-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1241772924805903",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1241772924805903/",
+      "by": "Mr.frank1411",
+      "label": "A harvest crew crossing a field together in Garkawa, Plateau State, Nigeria",
+      "place": "Garkawa, Plateau State, Nigeria",
+      "la": 8.97,
+      "lo": 9.78,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1927974868185036",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1927974868185036/",
+      "by": "Famii Oro",
+      "label": "Friends threshing grain together with sticks in Ethiopia",
+      "place": "Ethiopia",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-3373583676339037",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/3373583676339037/",
+      "by": "CHIRO TOWN",
+      "label": "A work party threshing sorghum with sticks in Chiro, West Hararghe, Ethiopia (tumaa bishingaa)",
+      "place": "Chiro, West Hararghe, Ethiopia",
+      "la": 9.08,
+      "lo": 40.87,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-20",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1122935713834879",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1122935713834879/",
+      "by": "Gbagyi Dance vibes",
+      "label": "Gbagyi farmers planting a ridged field together in Nigeria",
+      "place": "Nigeria",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-20",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1559804425895853",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1559804425895853/",
+      "by": "Mr.frank1411",
+      "label": "A woman carrying the harvest on her head down a path in Garkawa, Plateau State, Nigeria",
+      "place": "Garkawa, Plateau State, Nigeria",
+      "la": 8.97,
+      "lo": 9.78,
+      "tradition": "",
+      "uses": [
+        "carrying"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-20",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-2226209667970529",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2226209667970529/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "A fishing crew hauling a net together, arms over the rail",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-20",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-3309871836068401",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/3309871836068401/",
+      "by": "Aneso Mohammed",
+      "label": "A guuza work party threshing sorghum in Hararghe, Ethiopia",
+      "place": "Hararghe, Ethiopia",
+      "la": 9.08,
+      "lo": 40.87,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1159653403686812",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1159653403686812/",
+      "by": "Ébano Expeditions Africa",
+      "label": "Three people pounding in one mortar, pestle after pestle",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-2017484892282203",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2017484892282203/",
+      "by": "Jifaaraa Caalchisaa CN",
+      "label": "Young farmers working a field together in Ethiopia",
+      "place": "Ethiopia",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1764111701302277",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1764111701302277/",
+      "by": "Ezequiel Alfredo Artur Manilson",
+      "label": "A woman grinding flour on a stone in Bocoio, Benguela, Angola",
+      "place": "Bocoio, Benguela, Angola",
+      "la": -12.47,
+      "lo": 14.13,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1751284675944166",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1751284675944166/",
+      "by": "ስማ በለው",
+      "label": "A farmer reaping grain with a sickle in Ethiopia",
+      "place": "Ethiopia",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-2230322244504837",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2230322244504837/",
+      "by": "Ibsaa Abdii",
+      "label": "A guuza work party threshing a heap of sorghum in Ethiopia",
+      "place": "Ethiopia",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-25",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-998954539131102",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/998954539131102/",
+      "by": "Illikwel Joseph",
+      "label": "A child pounding with a stone, sitting in the sand",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-25",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1063826033341066",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1063826033341066/",
+      "by": "CHIRO TOWN",
+      "label": "A work party threshing sorghum with sticks in Chiro, West Hararghe, Ethiopia",
+      "place": "Chiro, West Hararghe, Ethiopia",
+      "la": 9.08,
+      "lo": 40.87,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-25",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1092676713513973",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1092676713513973/",
+      "by": "CHIRO TOWN",
+      "label": "A guuza work party threshing sorghum together in Chiro, West Hararghe, Ethiopia",
+      "place": "Chiro, West Hararghe, Ethiopia",
+      "la": 9.08,
+      "lo": 40.87,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-25",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1146544057770318",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1146544057770318/",
+      "by": "Spectacular Norway",
+      "label": "Men mowing a turf roof with a scythe in summer in Norway",
+      "place": "Norway",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-26",
+      "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
         "label",
@@ -578,6 +7182,21 @@
       "id": "fb-2926260301073927",
       "why": "Bennett asked to remove it; Facebook tags it as AI content",
       "checked": "2026-11-13"
+    },
+    {
+      "id": "fb-1664669931906511",
+      "why": "Facebook tags it as AI content; the creator added the AI label",
+      "checked": "2026-11-26"
+    },
+    {
+      "id": "fb-1764111701302277",
+      "why": "Facebook tags it as AI content; the creator added the AI label",
+      "checked": "2026-11-26"
+    },
+    {
+      "id": "fb-1751284675944166",
+      "why": "Facebook tags it as AI content; the creator added the AI label",
+      "checked": "2026-11-26"
     }
   ],
   "skipped": [
@@ -605,6 +7224,106 @@
       "url": "https://www.instagram.com/reel/BvFyVYojxMLRjjqwoqpSY4hmu_KQ1CpVV3-_JA0/",
       "by": "sepp9",
       "why": "embed returns no video; the post is private or gone"
+    },
+    {
+      "url": "https://www.instagram.com/p/CkLjbtFLzMQ/",
+      "by": "dusttodigital",
+      "why": "carousel of 10 clips; the worksong clip is slide 2 (a Brazilian weaver beating cotton, with singing), and the embed opens on slide 1"
+    },
+    {
+      "url": "https://www.instagram.com/reel/CkWJk3MJj4f/",
+      "by": "jesssbaird",
+      "why": "not a worksong (a talk about being an empath)"
+    },
+    {
+      "url": "https://www.instagram.com/p/CpXxqi7OkZM/",
+      "by": "dusttodigital",
+      "why": "carousel of 10 clips; the shared clips are slides 5 and 6 (camel herders' calls in Saudi Arabia, and a man singing to his goat in Paraná, Brazil), and the embed opens on slide 1"
+    },
+    {
+      "url": "https://www.instagram.com/p/Ct4C8tYgEXj/",
+      "by": "dusttodigital",
+      "why": "carousel of 9 clips; the worksong clip is slide 2 (gejog lesung in Indonesia), and the embed opens on slide 1"
+    },
+    {
+      "url": "https://www.instagram.com/reel/C5RIAQTNH_R/",
+      "by": "tabletenniscoachbash",
+      "why": "not a worksong (a table tennis drill to recorded songs)"
+    },
+    {
+      "url": "https://www.instagram.com/p/C9FXid6gMGB/",
+      "by": "dusttodigital",
+      "why": "carousel of 10 clips; the shared clips are slides 3 and 6 (a blacksmith fanning a fire in rhythm in Korhogo, Côte d'Ivoire, and fishermen singing in Senegal), and the embed opens on slide 1"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DA5oRkcIcst/",
+      "by": "ekobae.com_",
+      "why": "embed refuses to play (Watch on Instagram); the same video is filed from chidiyaa_crafts"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DMLq_ezSTn_BfKcFKalvuO8U18nxWktJyVxb_s0/",
+      "by": "jofiddle_vt",
+      "why": "embed returns no video; the account is private"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DJFa4BpSEPv/",
+      "by": "blair_braverman",
+      "why": "not a worksong (a talk about a sled dog who keeps the team's morale up)"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DN1IRAbQoFo/",
+      "by": "distracted_by_the_planet",
+      "why": "embed returns no video; the reel is still up on Instagram"
+    },
+    {
+      "url": "https://www.instagram.com/p/DSgS8Gjkm0I/",
+      "by": "theoryforsuccess",
+      "why": "photos, not a video (an ad for a planning workbook)"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DSqBWmMDz0D/",
+      "by": "sealion_xiaoxiao",
+      "why": "not a worksong (a sea lion and a toy xylophone)"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DSvXl2UEkPB/",
+      "by": "adonis_bjornson",
+      "why": "not a worksong (an astrology pitch)"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DTR-Qp8jdsJ/",
+      "by": "christycoysh",
+      "why": "not a worksong (a comedy song)"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DU8ItFAk9z4/",
+      "by": "initiative_forum_2027",
+      "why": "not a worksong (a promo for a youth forum in Järna, Sweden, with a sung round)"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DYQrMpwORSm/",
+      "by": "jeffnarlockmusic",
+      "why": "not a worksong (a singer-songwriter introduces himself)"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DeSRXvNPPUf/",
+      "by": "bennettkonesni",
+      "why": "your own event announcement for Plant & Sing and Row & Sing on Oct 10 and 11, 2026, now past"
+    },
+    {
+      "url": "https://www.facebook.com/reel/2145860243479010/",
+      "by": "Máire Ní Churraoin",
+      "why": "not a worksong (a reflection on raising children without Irish)"
+    },
+    {
+      "url": "https://www.facebook.com/reel/1799964120993219/",
+      "by": "そうたグルメ",
+      "why": "Facebook refuses to embed it (content owned by someone else)"
+    },
+    {
+      "url": "https://www.facebook.com/reel/1542711524537518/",
+      "by": "Isamilo Sport",
+      "why": "Facebook refuses to embed it (content owned by someone else)"
     }
   ]
 }

@@ -59,6 +59,25 @@ cd worker && wrangler deploy
 
 Step 3 is only needed when the data or the list-page code changed. Step 2 is only needed when atlas-map.html changed. The map page in Ghost never needs touching once it points at the worker URL.
 
+### The map picture
+
+Both maps draw one coastline in three tan colors: the full map in `atlas-map.html`, and the small maps on the Scroll page (`tv.html`). Bennett chose this look on Nov 26, 2026: the detailed coastline, in tan and darker tan. Keep both maps on it.
+
+- `basemap/world.gif` is the source: the world as it was first drawn, white land on a black sea.
+- `scripts/build_basemap.py` colors it. It writes the picture inside `atlas-map.html`, and `tv/land.png`, the land shape for the small maps. It needs Pillow.
+- `scripts/build_tv.py` puts `tv/land.png` into `tv.html`.
+
+To change a color:
+
+```bash
+# 1. edit PAPER, SEA, or LAND at the top of scripts/build_basemap.py,
+#    and the same color in tv/template.html (--paper2, LOOK_PANEL), then
+python3 scripts/build_basemap.py
+python3 scripts/build_tv.py
+python3 scripts/check_atlas_page.py
+# 2. commit, then pin both ATLAS_MAP_SHA and TV_SHA in worker/worker.js to that commit
+```
+
 ## movingmusicTV
 
 A scrolling feed of worksong videos at `/tv/`, built from the Atlas data plus `tv/finds.json`. Full notes: `docs/movingmusic-tv.md`.
