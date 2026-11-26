@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Worksong Atlas</title>
+<title>Worksong Atlas | Moving Music</title>
 <meta name="description" content="Worksong videos from around the world, tied to the Worksong Atlas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +30,10 @@ a { color: inherit; }
 .tv { display: grid; grid-template-rows: auto auto 1fr; height: 100vh; height: 100dvh; }
 
 /* ---------- header ---------- */
-.top { position: relative; z-index: 5; padding: 10px 16px 8px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "brand cur view more" "browse browse browse browse"; gap: 0 8px; align-items: center; }
+.top { position: relative; z-index: 5; padding: 10px 16px 8px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "brand say cur view more" "browse browse browse browse browse"; gap: 0 8px; align-items: center; }
+/* The line that says what the Atlas holds. Bennett's words, Nov 26, 2026. Beside the title on
+   mid-width windows, under it in the left column of wide ones and on phones. */
+.say { grid-area: say; align-self: end; padding: 0 6px 1px 2px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 16px; line-height: 1.15; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cur { grid-area: cur; min-width: 0; font-family: var(--label); font-weight: 700; font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cur .cnt { font-weight: 500; margin-left: 6px; }
 .browse { display: none; position: absolute; top: 100%; left: 0; right: 0; padding: 10px 16px 12px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 6px 12px rgba(35,31,27,.12); }
@@ -184,7 +187,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
 }
 @media (max-width: 479px) {
   .cur { display: none; }
-  .top { grid-template-columns: 1fr auto auto; grid-template-areas: "brand view more"; }
+  .top { grid-template-columns: 1fr auto auto; grid-template-areas: "brand view more" "say say say"; }
 }
 @media (max-width: 979px) and (max-height: 620px) {
   .strip { height: 44px; }
@@ -212,7 +215,8 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
    the top of the left column, and --site-h is its height. ---------- */
 @media (min-width: 980px) {
   .tv { grid-template-rows: auto 1fr; grid-template-columns: 360px minmax(0, 1fr); }
-  .top { grid-column: 1; grid-row: 1; padding-top: calc(10px + var(--site-h, 0px)); }
+  .top { grid-column: 1; grid-row: 1; padding-top: calc(10px + var(--site-h, 0px)); grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "brand cur view more" "say say say say" "browse browse browse browse"; }
+  .say { padding: 5px 0 0; }
   /* The header is the top of the left column, and the map sits right under it.
      So the Browse panel opens in line and moves the map down; laid over, as on
      narrower windows, it would cover the map. Every channel shows at once. The
@@ -249,11 +253,13 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
    its own header and lets this page cover the screen down to the player bar. ---------- */
 @media (max-width: 700px) {
   html, body { background: #0f0d0b; }
-  .tv { display: block; position: relative; background: #0f0d0b; --th: 44px; }
+  .tv { display: block; position: relative; background: #0f0d0b; --th: 56px; }
   .top { position: absolute; top: 0; left: 0; right: 0; z-index: 6; height: var(--th); padding: 9px 10px 0; border: 0; color: #f3ede1; pointer-events: none; align-items: start; }
   .top::before { content: ""; position: absolute; inset: 0 0 -26px 0; z-index: -1; background: linear-gradient(to bottom, rgba(15,13,11,.82), rgba(15,13,11,0)); pointer-events: none; }
   .top > * { pointer-events: auto; }
   .brand { font-size: 21px; padding-top: 3px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .top { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "brand cur view more" "say say say say"; }
+  .say { align-self: start; padding: 2px 0 0; font-size: 14.5px; color: #f3ede1; opacity: .92; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
   .top > .pill { border-color: rgba(243,237,225,.6); background: rgba(15,13,11,.45); color: #f3ede1; }
   .browse { top: var(--th); color: var(--ink); max-height: calc(100dvh - var(--th) - 20px); overflow-y: auto; }
   .site { display: flex; }
@@ -267,6 +273,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   .tv.m .top > .pill { border-color: var(--line); background: transparent; color: var(--ink); }
   .tv.m .top > .pill.view { background: var(--ink); border-color: var(--ink); color: var(--paper); }
   .tv.m .brand { text-shadow: none; }
+  .tv.m .say { color: var(--muted); opacity: 1; text-shadow: none; }
 
   .card, .card.ar-16x9, .card.ar-4x3, .card.p-ig.ar-4x3 { position: relative; max-width: none; padding: 0; justify-content: center; color: #f3ede1; }
   .frame { border-radius: 0; }
@@ -310,6 +317,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
 <div class="tv" id="tv">
   <header class="top">
     <div class="brand">Worksong Atlas</div>
+    <div class="say">Moving music from around the world</div>
     <div class="cur" id="cur" aria-live="polite"></div>
     <button class="pill small view" id="o-view" title="Switch between the Scroll of videos and the full map">Map</button>
     <button class="pill small more" id="o-more" aria-expanded="false" aria-controls="browse">Browse</button>
@@ -508,14 +516,17 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   //     spread evenly from top to bottom, picks and Atlas videos together, newest first
   //     within a tradition. The mix is new each day and holds still within a day.
   //   Firm: never the same tradition twice in a row.
-  //   Softer: not the same country twice in a row, nor the same continent, when a
-  //     different video is close by.
+  //   Softer: not the same country twice in a row, nor the same kind of work, nor the
+  //     same continent, when a different video is within NEAR places. A tradition also
+  //     waits half its even gap before it shows again.
   //   Journey: the route from Maine, one video at each stop, then around again for the rest.
   //   Where one tradition is more than half of a list, each of its clubs (accounts) counts
   //     as a tradition there. Different clubs take turns, and never the same town twice in a row.
   // scripts/check_scroll_order.js tests every channel in both orders on the built page.
-  var NEAR = 6;  // how many places ahead the Mix looks for a video from another country
+  var NEAR = 8;  // how many places ahead the Mix looks for a video that differs more from the last one
   function placeOf(it) { return it.pl || STOPS[it.s].p || ''; }
+  function uses(it) { return it.u2 || STOPS[it.s].u || []; }
+  function sameWork(a, b) { var x = uses(a), y = uses(b); for (var i = 0; i < x.length; i++) if (y.indexOf(x[i]) >= 0) return true; return false; }
   function townOf(it) { var p = placeOf(it); return p.indexOf(',') < 0 ? '' : plain(p); }  // "Tanzania" alone names no town
   function hash01(s) {
     var h = 2166136261;
@@ -535,15 +546,18 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   }
   // How alike two videos in a row are. A higher number is worse.
   function clash(a, b) {
-    return (a.gr === b.gr ? 4 : 0) + (a.co && a.co === b.co ? 2 : 0) + (a.ct && a.ct === b.ct ? 1 : 0);
+    return (a.gr === b.gr ? 8 : 0) + (a.co && a.co === b.co ? 4 : 0) + (sameWork(a, b) ? 1 : 0) + (a.ct && a.ct === b.ct ? 1 : 0);
   }
   // Walk the wished-for order and settle who goes next. A video never follows one it is
   // barred from while another can take the place. Within `near` places it also steers
-  // clear of the same country and continent. The count check takes a large tradition in
+  // clear of the same country, kind of work, and continent, and of a tradition that
+  // showed less than half its even gap ago. The count check takes a large tradition in
   // time, so its last videos are not left to follow each other at the end.
   function settle(queue, firm, last, near) {
-    var left = queue.slice(), out = [], count = Object.create(null);
+    var left = queue.slice(), out = [], count = Object.create(null), gap = Object.create(null), seen = Object.create(null);
     left.forEach(function (i) { count[firm[i]] = (count[firm[i]] || 0) + 1; });
+    for (var k in count) gap[k] = left.length / count[k] / 2;
+    if (last >= 0) seen[firm[last]] = -1;
     function barred(a, b) {
       return firm[a] === firm[b] || (ITEMS[a].gr === ITEMS[b].gr && townOf(ITEMS[a]) !== '' && townOf(ITEMS[a]) === townOf(ITEMS[b]));
     }
@@ -557,7 +571,8 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
         var best = Infinity;
         for (q = 0; q < R && (q < near || pick < 0); q++) {
           if (last >= 0 && barred(last, left[q])) continue;
-          var score = q + (last < 0 ? 0 : clash(ITEMS[last], ITEMS[left[q]]) * near);
+          var f = firm[left[q]], soon = f in seen && out.length - seen[f] < gap[f];
+          var score = q + ((last < 0 ? 0 : clash(ITEMS[last], ITEMS[left[q]])) + (soon ? 8 : 0)) * near;
           if (score < best) { best = score; pick = q; }
         }
         for (q = 0; q < R && pick < 0; q++) if (firm[left[q]] !== lastKey) pick = q;
@@ -565,6 +580,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       }
       last = left.splice(pick, 1)[0];
       if (!--count[firm[last]]) delete count[firm[last]];
+      seen[firm[last]] = out.length;
       out.push(last);
     }
     // A barred pair can be left at the very end, where nothing else remained. Move the
@@ -621,7 +637,6 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   var state = { channel: 'all', order: 'mix', atWork: false, autoplay: true, engaged: false, list: [], cur: -1, trail: [] };
   var live = null, pendingPlay = -1, settleTimer = 0;
 
-  function uses(it) { return it.u2 || STOPS[it.s].u || []; }
   function inChannel(it, ch) {
     if (ch === 'all') return true;
     if (ch === 'finds') return !!it.f;

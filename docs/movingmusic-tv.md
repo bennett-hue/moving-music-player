@@ -11,6 +11,7 @@ At launch it holds 220 videos from 114 places: 210 YouTube, 8 Instagram, 1 Faceb
 
 - Channels are the Atlas uses, numbered 1 to 10: hauling, rowing, pounding, carrying, walking, solo pacing, signaling, animal calls, work parties, devotional. Two more channels sit in front: All, and Bennett's picks.
 - Two orders: Mix, the default, and Journey. See "The order" below.
+- The name is "Worksong Atlas", with the line "Moving music from around the world" beside or under it. Bennett weighed "Moving Music Atlas" on Nov 26, 2026 and kept the name, because "worksong" tells a stranger what the map holds. The line is his wording.
 - The map follows along. It is drawn from the Atlas base map in the same projection, so a dot on the TV sits where the pin sits on the Atlas. It has the same coastline and the same tan colors as the full map.
 - Every card from an Atlas tradition links to its pin: `/atlas/#tradition=slug`.
 - Every Atlas popup with a playable video links back: "Watch on movingmusicTV" opens `/tv/#tradition=slug`.
@@ -36,8 +37,10 @@ Rules in both orders:
 Softer rules, in Mix only:
 
 - Not the same country twice in a row.
+- Not the same kind of work twice in a row. Bennett added this the same day, after three running clubs from three countries came up in a row. Two videos share a kind of work when they share a use, such as walking or hauling.
 - Not the same continent twice in a row, if possible.
-- The page looks six places ahead for a video that fits. In the default list the same continent follows itself in about 1 place in 500. A channel that is mostly one continent, such as Rowing, cannot avoid it.
+- A tradition waits at least half its even gap before it shows again, so the softer rules cannot bunch it up.
+- The page looks eight places ahead for a video that fits. In the default list the same country almost never follows itself, the same kind of work does in about 1 place in 200, and the same continent in about 1 in 300. A channel is one kind of work, so that rule does nothing there. A channel that is mostly one continent, such as Rowing, cannot avoid the continent.
 
 Journey:
 

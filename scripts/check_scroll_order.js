@@ -17,9 +17,10 @@
 //   3. The Mix opens on the newest pick.
 //   4. The Mix spreads each tradition evenly: in a list of 100 videos or more, the gaps
 //      of a tradition with 5 or more videos stay within 25% to 250% of its even gap.
+//      The last 10 places are left out: they take whatever is left.
 //   5. The Mix is the same all day and different the next day: over a quarter of the places change.
-//   6. In the default list, the same country follows itself in under 1% of places and
-//      the same continent in under 3%.
+//   6. In the default list, the same country follows itself in under 1% of places, and
+//      the same kind of work and the same continent in under 3% each.
 //   7. Journey starts where the route starts, and its first lap plays one video from
 //      each tradition, in route order. A list where one tradition holds many of the
 //      videos is skipped: there the tradition has to come around again early.
@@ -76,12 +77,13 @@ function checkList(label, pool, list) {
     label + ': the same videos, each once', list.length + ' of ' + pool.length);
   const count = {};
   pool.forEach(i => { count[ITEMS[i].gr] = (count[ITEMS[i].gr] || 0) + 1; });
-  const tally = { repeat: 0, club: 0, town: 0, country: 0, continent: 0 };
+  const tally = { repeat: 0, club: 0, town: 0, country: 0, continent: 0, work: 0 };
   let first = '';
   for (let p = 1; p < list.length; p++) {
     const a = ITEMS[list[p - 1]], b = ITEMS[list[p]];
     if (a.co && a.co === b.co) tally.country++;
     if (a.ct && a.ct === b.ct) tally.continent++;
+    if (usesOf(a).some(u => usesOf(b).indexOf(u) >= 0)) tally.work++;
     if (a.gr !== b.gr) continue;
     if (count[a.gr] <= Math.ceil(pool.length / 2)) { tally.repeat++; first = first || 'place ' + p + ': ' + name(list[p - 1]) + ' then ' + name(list[p]); continue; }
     if (a.by === b.by) { tally.club++; first = first || 'place ' + p + ': the club ' + a.by + ' twice'; }
@@ -106,14 +108,14 @@ for (const ch of channels) {
     const over = Object.keys(count).some(g => count[g] > Math.ceil(pool.length / 2));
 
     // The Mix, day by day.
-    const sum = { country: 0, continent: 0, pairs: 0 };
+    const sum = { country: 0, continent: 0, work: 0, pairs: 0 };
     let lowGap = Infinity, highGap = 0, before = null, changed = Infinity, newest = -1;
     pool.forEach(i => { if (ITEMS[i].f && (newest < 0 || (ITEMS[i].a || '') > (ITEMS[newest].a || ''))) newest = i; });
     for (let k = 0; k < DAYS; k++) {
       const list = page.mixOrder(pool, dayOf(k));
       lists++;
       const tally = checkList('Mix, ' + label + ', ' + dayOf(k), pool, list);
-      sum.country += tally.country; sum.continent += tally.continent; sum.pairs += Math.max(0, list.length - 1);
+      sum.country += tally.country; sum.continent += tally.continent; sum.work += tally.work; sum.pairs += Math.max(0, list.length - 1);
       if (newest >= 0) ok(list[0] === newest, 'Mix, ' + label + ', ' + dayOf(k) + ': opens on the newest pick', name(list[0]));
       const at = {};
       list.forEach((i, p) => { (at[ITEMS[i].gr] = at[ITEMS[i].gr] || []).push(p); });
@@ -121,7 +123,11 @@ for (const ch of channels) {
         for (const g of Object.keys(at)) {
           if (at[g].length < 5 || count[g] > Math.ceil(pool.length / 2)) continue;
           const even = list.length / at[g].length;
-          for (let j = 1; j < at[g].length; j++) { const r = (at[g][j] - at[g][j - 1]) / even; lowGap = Math.min(lowGap, r); highGap = Math.max(highGap, r); }
+          for (let j = 1; j < at[g].length; j++) {
+            if (at[g][j] >= list.length - 10) break;
+            const r = (at[g][j] - at[g][j - 1]) / even;
+            lowGap = Math.min(lowGap, r); highGap = Math.max(highGap, r);
+          }
         }
       }
       if (k === 0) ok(String(page.mixOrder(pool, dayOf(k))) === String(list), 'Mix, ' + label + ': the same day gives the same order');
@@ -133,6 +139,7 @@ for (const ch of channels) {
     if (ch === 'all' && !work) {
       ok(sum.country / sum.pairs < 0.01, 'Mix, the default list: the same country rarely follows itself', share(sum.country, sum.pairs));
       ok(sum.continent / sum.pairs < 0.03, 'Mix, the default list: the same continent rarely follows itself', share(sum.continent, sum.pairs));
+      ok(sum.work / sum.pairs < 0.03, 'Mix, the default list: the same kind of work rarely follows itself', share(sum.work, sum.pairs));
     }
 
     // Journey.
@@ -150,7 +157,7 @@ for (const ch of channels) {
     }
     if (verbose) {
       console.log('  ' + label.padEnd(38) + String(pool.length).padStart(4) + ' videos' + (over ? ', one tradition over half' : '') +
-        ' | Mix: same country next ' + share(sum.country, sum.pairs) + ', same continent ' + share(sum.continent, sum.pairs) +
+        ' | Mix: same country next ' + share(sum.country, sum.pairs) + ', same work ' + share(sum.work, sum.pairs) + ', same continent ' + share(sum.continent, sum.pairs) +
         (lowGap !== Infinity ? ', gaps ' + lowGap.toFixed(2) + ' to ' + highGap.toFixed(2) + ' of even' : ''));
     }
   }

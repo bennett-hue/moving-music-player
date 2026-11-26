@@ -107,6 +107,15 @@ MEASURE = r"""() => {
   return out;
 }"""
 
+# The line that says what the Atlas holds, beside or under the title.
+SAY = r"""() => {
+  const s = document.querySelector('.say');
+  if (!s) return null;
+  const r = s.getBoundingClientRect();
+  const hits = sel => { const e = document.querySelector(sel); if (!e) return false; const b = e.getBoundingClientRect(); return !(r.right <= b.left || b.right <= r.left || r.bottom <= b.top || b.bottom <= r.top); };
+  return { text: s.textContent, shown: r.width > 0 && r.height > 0, whole: s.scrollWidth <= s.clientWidth + 1, over: hits('.brand') || hits('#o-view') || hits('#o-more') };
+}"""
+
 # How much of a map its second most common color covers: the land, after the sea.
 LAND_SHARE = r"""id => {
   const cv = document.getElementById(id);
@@ -192,6 +201,11 @@ class Run:
         page.wait_for_timeout(1600)  # the live finds arrive and the host answers with the header height
         return ctx, page, frame, errors
 
+    def say(self, fr):
+        s = fr.evaluate(SAY)
+        self.ok(bool(s) and s['shown'] and s['whole'] and not s['over'] and s['text'] == 'Moving music from around the world',
+                'the line by the title shows whole and covers nothing', s)
+
     def shot(self, page, name):
         if self.args.shots:
             os.makedirs(self.args.shots, exist_ok=True)
@@ -206,6 +220,7 @@ class Run:
         m0 = fr.evaluate(MEASURE)
         self.shot(page, slug + '-closed')
         ok(not m0['open'] and m0['browse'] is None, 'Browse starts closed')
+        self.say(fr)
         ok(m0['mapClear'], 'closed: the whole map shows')
         land = fr.evaluate(LAND_SHARE, 'map')
         ok(land > 0.15, 'the small map shows the land', round(land, 3))
@@ -298,6 +313,7 @@ class Run:
         slug = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
         ctx, page, fr, errors = self.open(browser, w, h, touch=touch)
         m0 = fr.evaluate(MEASURE)
+        self.say(fr)
         fr.click('#o-more'); page.wait_for_timeout(400)
         m1 = fr.evaluate(MEASURE)
         self.shot(page, slug + '-open')
