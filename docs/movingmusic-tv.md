@@ -32,6 +32,7 @@ At launch it holds 220 videos from 114 places: 210 YouTube, 8 Instagram, 1 Faceb
 - `tv/template.html`: the TV page: markup, style, and script.
 - `scripts/build_tv.py`: builds `tv.html` and `ghost/tv.card.html`.
 - `scripts/tv_intake.py`: lists inbox videos and files them into `tv/finds.json`.
+- `scripts/check_atlas_page.py`: opens the built page in headless Chrome at desktop, mid-width, and phone sizes, opens the Browse panel, and checks the layout. Run it after a change to `tv/template.html`, before the pin. `--shots DIR` saves screenshots to look at.
 - `worker/tv.js`: the worker routes `/tv-finds.json` (live finds) and `/tv-inbox` (the Send button).
 - `worker/suggest.js`: viewer suggestions from the Atlas, and Bennett's review page.
 - `tv.html`: the built page. Do not edit it by hand.

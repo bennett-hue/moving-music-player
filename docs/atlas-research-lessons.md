@@ -18,3 +18,13 @@ Rules:
 
 - Solo pacing means one person setting their own tempo. Any call-and-response or moving-in-formation tradition is a group tag (Communal work party, or whatever Bennett uses for cadence calls).
 - Read Bennett's own description of a tradition before assigning a tag, and mirror the tag he already uses for the closest existing atlas entry.
+
+## 2026-11-26: the Browse panel covered the map, and channel pills showed names where counts belong
+
+What went wrong: on Nov 13 the Atlas header moved into the left column on wide windows. The Browse panel still opened as a layer under the header, which now put it on top of the map. The same day's rewrite of the channel pills gave one array slot two meanings, so ten pills showed the channel's long name in place of its video count, and the channel label beside the title was cut to two letters. Nobody opened the panel in a desktop-size browser after either change. Bennett found all three in one screenshot.
+
+Rules:
+
+- After a layout change, open the built page in a browser at desktop, mid-width, and phone sizes, with every menu open, and look at the screenshots before the pin. `python3 scripts/check_atlas_page.py --shots DIR` does this.
+- When a piece of the page moves to a new spot, check each of its states there (open, closed, each view), not only the default.
+- When a rewrite gives an array slot or a variable a second meaning, read every place that uses it.
