@@ -4237,30 +4237,6 @@
       ]
     },
     {
-      "id": "fb-1799964120993219",
-      "platform": "facebook",
-      "url": "https://www.facebook.com/reel/1799964120993219/",
-      "by": "そうたグルメ",
-      "label": "For freshly pounded mochi in Okazaki: Omochiya Takumiya",
-      "place": "Okazaki, Aichi, Japan",
-      "la": 34.95,
-      "lo": 137.17,
-      "tradition": "",
-      "uses": [
-        "pounding"
-      ],
-      "shows": "at-work",
-      "orient": "v",
-      "added": "2026-10-10",
-      "from": "Facebook messages: worksongs.org",
-      "note": "",
-      "check": [
-        "label",
-        "uses",
-        "shows"
-      ]
-    },
-    {
       "id": "fb-1573178301158256",
       "platform": "facebook",
       "url": "https://www.facebook.com/reel/1573178301158256/",
@@ -5191,32 +5167,6 @@
         "label",
         "la",
         "lo"
-      ]
-    },
-    {
-      "id": "fb-1542711524537518",
-      "platform": "facebook",
-      "url": "https://www.facebook.com/reel/1542711524537518/",
-      "by": "Isamilo Sport",
-      "label": "Isamilo Jogging Club on the road in Mwanza",
-      "place": "Mwanza, Tanzania",
-      "la": -2.51,
-      "lo": 32.9,
-      "tradition": "mchakamchaka",
-      "uses": [
-        "walking"
-      ],
-      "shows": "at-work",
-      "orient": "v",
-      "added": "2026-10-22",
-      "from": "Facebook messages: worksongs.org",
-      "note": "",
-      "check": [
-        "label",
-        "place",
-        "la",
-        "lo",
-        "tradition"
       ]
     },
     {
@@ -7262,6 +7212,16 @@
       "url": "https://www.facebook.com/reel/2145860243479010/",
       "by": "Máire Ní Churraoin",
       "why": "not a worksong (a reflection on raising children without Irish)"
+    },
+    {
+      "url": "https://www.facebook.com/reel/1799964120993219/",
+      "by": "そうたグルメ",
+      "why": "Facebook refuses to embed it (content owned by someone else)"
+    },
+    {
+      "url": "https://www.facebook.com/reel/1542711524537518/",
+      "by": "Isamilo Sport",
+      "why": "Facebook refuses to embed it (content owned by someone else)"
     }
   ]
 }
