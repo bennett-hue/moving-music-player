@@ -10,7 +10,8 @@ Run it after any change to tv/template.html, before the pin:
 It opens the page at desktop, mid-width and phone sizes, opens the Browse panel,
 picks every channel, and checks that nothing covers the map, that the map shows
 the land, that every channel pill fits and shows a count, and that the video
-keeps its size.
+keeps its size. It also presses Mix and Journey and opens two day links. The
+rules of the order itself have their own check: scripts/check_scroll_order.js.
 
 The page runs inside a stand-in for the Ghost page: the real HTML card
 (ghost/atlas.card.html) under a look-alike of the site header, on a second
@@ -263,6 +264,33 @@ class Run:
         ok(not errors, 'no script errors', errors)
         ctx.close()
 
+    def order(self, browser):
+        """The Mix and Journey buttons, and the day links that fix which day's Mix shows."""
+        print('the order buttons and day links')
+        ok = self.ok
+        ids = "() => [...document.querySelectorAll('#feed > *')].map(c => c.id)"
+        pressed = "() => [document.getElementById('o-mix').getAttribute('aria-pressed'), document.getElementById('o-journey').getAttribute('aria-pressed')]"
+        ctx, page, fr, errors = self.open(browser, 1512, 772, state='day=2026-12-01')
+        mix = fr.evaluate(ids)
+        ok(fr.evaluate(pressed) == ['true', 'false'], 'the page opens on Mix')
+        fr.click('#o-more'); page.wait_for_timeout(300)
+        fr.click('#o-journey'); page.wait_for_timeout(900)
+        trip = fr.evaluate(ids)
+        ok(fr.evaluate(pressed) == ['false', 'true'], 'Journey takes over from Mix')
+        ok(sorted(trip) == sorted(mix) and trip != mix, 'Journey shows the same videos in another order')
+        fr.click('#o-mix'); page.wait_for_timeout(900)
+        ok(fr.evaluate(ids) == mix, 'back on Mix, the order is the same as before')
+        ok(not errors, 'no script errors', errors)
+        ctx.close()
+        ctx, page, fr, errors = self.open(browser, 1512, 772, state='day=2026-12-01')
+        ok(fr.evaluate(ids) == mix, 'the same day gives the same Mix')
+        ctx.close()
+        ctx, page, fr, errors = self.open(browser, 1512, 772, state='day=2026-12-02')
+        other = fr.evaluate(ids)
+        ok(sorted(other) == sorted(mix) and other[0] == mix[0] and other != mix, 'the next day gives a new Mix under the same first video')
+        ok(not errors, 'no script errors', errors)
+        ctx.close()
+
     def narrow(self, browser, w, h, label, touch=False):
         """Below 980px there is no left column. The panel opens over the video."""
         print('%s: %dx%d' % (label, w, h))
@@ -314,6 +342,7 @@ def main():
         run.wide(browser, 1512, 772, 'page by itself', framed=False, state=video)
         run.narrow(browser, 900, 700, 'mid-width window')
         run.narrow(browser, 390, 844, 'phone', touch=True)
+        run.order(browser)
         browser.close()
     print('%d checks passed, %d failed' % (run.passes, len(run.fails)))
     if run.args.shots:
