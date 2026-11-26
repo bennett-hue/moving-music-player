@@ -3749,6 +3749,587 @@
       "check": [
         "label"
       ]
+    },
+    {
+      "id": "fb-3978607232443158",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/3978607232443158/",
+      "by": "NR NAIM MEDIA",
+      "label": "Hat chaira deo sonar deora re, sung on the Sonar Bangla Bahiman boat",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1036768025721036",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1036768025721036/",
+      "by": "Brygida Sordyl",
+      "label": "W poniedziałek rano, a Żywiec song sung during haymaking",
+      "place": "Żywiec region, Poland",
+      "la": 49.69,
+      "lo": 19.19,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "place",
+        "la",
+        "lo",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1870597200984550",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1870597200984550/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "The Chang Boss crew drives a pile by hand beside a new house",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1067949132695704",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1067949132695704/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "The Chang Boss crew drives a pile by hand beside a grey house",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1104120082142463",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1104120082142463/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "The Chang Boss crew stands on a beam and drives a pile down",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1666317381104311",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1666317381104311/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "The Chang Boss crew drives a pile by hand on a building site",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1619388176322992",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1619388176322992/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "The Chang Boss crew drives a pile by hand in a narrow lane",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-4513458292221076",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4513458292221076/",
+      "by": "NR NAIM MEDIA",
+      "label": "Today's rehearsal of the Durjoy Bangla 71 boat",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1424717999485702",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1424717999485702/",
+      "by": "NR NAIM MEDIA",
+      "label": "La ilaha illallah, sung on the Sonar Bangla Bahiman boat",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing",
+        "devotional"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1625180385927573",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1625180385927573/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "All done: 45 hexagonal piles, 4 meters long, driven by hand, after a 200 meter carry",
+      "place": "Wat Lak Si, Bangkok, Thailand",
+      "la": 13.88,
+      "lo": 100.57,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1749410963057060",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1749410963057060/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "The Chang Boss crew drives a pile by hand under a tarp",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1838808180826268",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1838808180826268/",
+      "by": "RÚV English",
+      "label": "After the sheep, it is the turn of the horses: the annual Laufskálarétt round-up at Hjaltadalur",
+      "place": "Hjaltadalur, Iceland",
+      "la": 65.73,
+      "lo": -19.12,
+      "tradition": "",
+      "uses": [
+        "animal-directed"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-03",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "la",
+        "lo",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-2478038946024041",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2478038946024041/",
+      "by": "গ্রামীন জীবন বিডি",
+      "label": "The king of the waterways takes to the highway, crossing Kashinathpur bazar on the way to the Ramkantapur fair",
+      "place": "Kashinathpur, Pabna, Bangladesh",
+      "la": 23.95,
+      "lo": 89.63,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-04",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-2205072107053342",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2205072107053342/",
+      "by": "Melissocosmos",
+      "label": "The chestnut wants wine and the walnut wants honey",
+      "place": "Greece",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-10-05",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1390189983282671",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1390189983282671/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "The Chang Boss crew drives a pile by hand, three men up on the beam",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-09",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-2205060036707552",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2205060036707552/",
+      "by": "NR NAIM MEDIA",
+      "label": "Al Madina Express, boat race 2026",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1119102273897552",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1119102273897552/",
+      "by": "がっち夫婦のグルメ日記",
+      "label": "The mochi pounding show that is the talk of Kyoto: at Mochimochi in Kiyomizu, they pound to the call of Hai, yoi yoi, yoisho!",
+      "place": "Kiyomizu, Kyoto, Japan",
+      "la": 34.99,
+      "lo": 135.78,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1038894295839618",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1038894295839618/",
+      "by": "সিRajবাড়ী",
+      "label": "New Shapla: a caller leads the crew through a megaphone",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-984206114718611",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/984206114718611/",
+      "by": "がっち夫婦のグルメ日記",
+      "label": "Mochi pounding at Mochimochi in Kiyomizu, Kyoto, to the call of Hai, yoi yoi, yoisho!",
+      "place": "Kiyomizu, Kyoto, Japan",
+      "la": 34.99,
+      "lo": 135.78,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-2082992502300821",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2082992502300821/",
+      "by": "Les Avis de Coralie",
+      "label": "Go and try all the mochi of Japan, starting with the ones at Mochimochi in Kyoto",
+      "place": "Kiyomizu, Kyoto, Japan",
+      "la": 34.99,
+      "lo": 135.78,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1837881344251816",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1837881344251816/",
+      "by": "ജലോത്സവ പ്രേമികൾ",
+      "label": "Even a small lapse can cause a big accident: a snake boat at Arpookara",
+      "place": "Arpookara, Kottayam, Kerala, India",
+      "la": 9.63,
+      "lo": 76.51,
+      "tradition": "vanchipattu-snake-boat-rowing-songs",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1799964120993219",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1799964120993219/",
+      "by": "そうたグルメ",
+      "label": "For freshly pounded mochi in Okazaki: Omochiya Takumiya",
+      "place": "Okazaki, Aichi, Japan",
+      "la": 34.95,
+      "lo": 137.17,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1573178301158256",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1573178301158256/",
+      "by": "Nossa Senhora do Rosário Nespereira",
+      "label": "The Rancho Folclórico de Santo Estêvão de Briteiros keeps tradition alive with the corn husking",
+      "place": "Nespereira, Portugal",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-2290927165064893",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2290927165064893/",
+      "by": "がっち夫婦のグルメ日記",
+      "label": "The talk of Kyoto: mochi pounded to a shouted beat at Mochimochi in Kiyomizu",
+      "place": "Kiyomizu, Kyoto, Japan",
+      "la": 34.99,
+      "lo": 135.78,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-11",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1499777562172814",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1499777562172814/",
+      "by": "Nossa Senhora do Rosário Nespereira",
+      "label": "The corn husking has begun, and Projeto + Vida de Nespereira is already performing to liven up our threshing floor",
+      "place": "Nespereira, Portugal",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-10-11",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "shows"
+      ]
     }
   ],
   "hide": [
