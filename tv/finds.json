@@ -7182,6 +7182,21 @@
       "id": "fb-2926260301073927",
       "why": "Bennett asked to remove it; Facebook tags it as AI content",
       "checked": "2026-11-13"
+    },
+    {
+      "id": "fb-1664669931906511",
+      "why": "Facebook tags it as AI content; the creator added the AI label",
+      "checked": "2026-11-26"
+    },
+    {
+      "id": "fb-1764111701302277",
+      "why": "Facebook tags it as AI content; the creator added the AI label",
+      "checked": "2026-11-26"
+    },
+    {
+      "id": "fb-1751284675944166",
+      "why": "Facebook tags it as AI content; the creator added the AI label",
+      "checked": "2026-11-26"
     }
   ],
   "skipped": [
@@ -7248,7 +7263,7 @@
     {
       "url": "https://www.instagram.com/reel/DMLq_ezSTn_BfKcFKalvuO8U18nxWktJyVxb_s0/",
       "by": "jofiddle_vt",
-      "why": "embed returns no video; the post is private or gone"
+      "why": "embed returns no video; the account is private"
     },
     {
       "url": "https://www.instagram.com/reel/DJFa4BpSEPv/",
@@ -7258,7 +7273,7 @@
     {
       "url": "https://www.instagram.com/reel/DN1IRAbQoFo/",
       "by": "distracted_by_the_planet",
-      "why": "embed returns no video; the post is private or gone"
+      "why": "embed returns no video; the reel is still up on Instagram"
     },
     {
       "url": "https://www.instagram.com/p/DSgS8Gjkm0I/",
