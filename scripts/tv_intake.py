@@ -40,6 +40,9 @@ sys.path.insert(0, HERE)
 import build_tv as tv  # noqa: E402
 
 PLATFORM_OF = {'yt': 'youtube', 'ig': 'instagram', 'fb': 'facebook', 'tt': 'tiktok', 'file': 'file'}
+# Cloudflare turns Python's default user agent away with a 403 (error 1010, its browser
+# integrity check), so every call to the worker names itself.
+USER_AGENT = 'movingmusicTV-intake/1.0 (+https://movingmusic.works)'
 
 
 def load():
@@ -72,17 +75,25 @@ def clean_line(s):
     return re.sub(r'^[,\s]+|[,\s]+$', '', s)
 
 
-def fetch_live():
+def get_json(url):
+    """GET JSON from the worker. curl is the fallback if anything else on the way blocks Python."""
+    req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
     try:
-        with urllib.request.urlopen(tv.TV_LIVE_URL, timeout=20) as r:
+        with urllib.request.urlopen(req, timeout=20) as r:
             return json.load(r)
     except Exception as e:  # noqa: BLE001
-        # Cloudflare turns Python's default client away with a 403 from some networks. curl gets through.
         try:
-            out = subprocess.run(['curl', '-sS', '-f', '-m', '30', tv.TV_LIVE_URL], capture_output=True, check=True)
+            out = subprocess.run(['curl', '-sS', '-f', '-m', '30', url], capture_output=True, check=True)
             return json.loads(out.stdout.decode('utf-8'))
         except Exception as e2:  # noqa: BLE001
-            sys.exit('Could not read the live finds at %s: %s; curl: %s' % (tv.TV_LIVE_URL, e, e2))
+            raise RuntimeError('%s; curl: %s' % (e, e2))
+
+
+def fetch_live():
+    try:
+        return get_json(tv.TV_LIVE_URL)
+    except RuntimeError as e:
+        sys.exit('Could not read the live finds at %s: %s' % (tv.TV_LIVE_URL, e))
 
 
 def cmd_pull(args):
@@ -162,9 +173,8 @@ def cmd_lines(args):
 def cmd_suggestions(args):
     url = tv.TV_LIVE_URL.rsplit('/', 1)[0] + '/suggest-count'
     try:
-        with urllib.request.urlopen(url, timeout=20) as r:
-            data = json.load(r)
-    except Exception as e:  # noqa: BLE001
+        data = get_json(url)
+    except RuntimeError as e:
         sys.exit('Could not read the suggestion count at %s: %s' % (url, e))
     print(json.dumps({'pending': int(data.get('pending') or 0), 'review': data.get('review', '')}))
 
