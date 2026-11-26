@@ -5481,6 +5481,586 @@
         "place",
         "shows"
       ]
+    },
+    {
+      "id": "fb-1105297062114442",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1105297062114442/",
+      "by": "Bukuru LastBorn",
+      "label": "Chadumakopa Makopa, on fire",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1474235604554705",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1474235604554705/",
+      "by": "Vimo SportsClub Club",
+      "label": "The lines have their time. We are a family, we are an industry",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-889164520310237",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/889164520310237/",
+      "by": "Tagwireyi Philemon Munyaradzi",
+      "label": "Pain is temporary, but pride is forever! Honde Valley, we crushed it!",
+      "place": "Honde Valley, Zimbabwe",
+      "la": -18.5,
+      "lo": 32.85,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-2158964778351952",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2158964778351952/",
+      "by": "Tagwireyi Philemon Munyaradzi",
+      "label": "Your mental health matters",
+      "place": "Zimbabwe",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1443099571100589",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1443099571100589/",
+      "by": "Vimo SportsClub Club",
+      "label": "So did the children's mother leave with the children, or leave them behind? We are a family, we are an industry",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1430539905675895",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1430539905675895/",
+      "by": "Vimo SportsClub Club",
+      "label": "The administrator wants Chico Mdachi's number, so he can tell us what his backing vocals mean",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1828703664953407",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1828703664953407/",
+      "by": "Juma Ndembo",
+      "label": "Bungu Combine Jogging: every day a new song. Listen well",
+      "place": "Kibiti, Pwani, Tanzania",
+      "la": -7.72,
+      "lo": 38.94,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-26",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-3030872610598405",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/3030872610598405/",
+      "by": "Native Sadanga",
+      "label": "Harvesting rice on a mountainside in Sadanga",
+      "place": "Sadanga, Mountain Province, Philippines",
+      "la": 17.17,
+      "lo": 121.03,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-26",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1129980562914680",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1129980562914680/",
+      "by": "umeme_products_tz",
+      "label": "A crew hauls on a rope to move a power pole",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-2979304592403413",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2979304592403413/",
+      "by": "Efm Jogging Updates",
+      "label": "Meet Mr Mshefa, known as Big, of the OTAB club in Tanga: look at his moves",
+      "place": "Tanga, Tanzania",
+      "la": -5.07,
+      "lo": 39.1,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-899210036332390",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/899210036332390/",
+      "by": "Electian Gasto",
+      "label": "A line crew drags a power pole through the grass",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1447468947361192",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1447468947361192/",
+      "by": "Bukuru LastBorn",
+      "label": "MC Nacko Lao",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1089074547259672",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1089074547259672/",
+      "by": "Electian Gasto",
+      "label": "Line workers in hard hats haul together",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1018562257903262",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1018562257903262/",
+      "by": "Electian Gasto",
+      "label": "A line crew hauls a pole through dry woodland",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-2195423304649679",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2195423304649679/",
+      "by": "Bukuru LastBorn",
+      "label": "Maulidi Shabani on fire",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1642258610624126",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1642258610624126/",
+      "by": "Electian Gasto",
+      "label": "Every challenge is a lesson, and every step is progress",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-28882152874803967",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/28882152874803967/",
+      "by": "Electian Gasto",
+      "label": "Mama, it hurts! Sorry, my child!",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1447766090500085",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1447766090500085/",
+      "by": "Electian Gasto",
+      "label": "You guys have such a great vibe, I really love it!",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1820754402459141",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1820754402459141/",
+      "by": "Mtoto Wa Panya",
+      "label": "Stop slacking",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-31",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1747162139828677",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1747162139828677/",
+      "by": "Tabac Presse Loto Jeux Pmu Jens Hervé et Caroline",
+      "label": "The Prytanée National Militaire of La Flèche, Sarthe",
+      "place": "La Flèche, Sarthe, France",
+      "la": 47.7,
+      "lo": -0.08,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-01",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1778612536723664",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1778612536723664/",
+      "by": "อัมพร น้อยบุญมา",
+      "label": "No idea how to end this one: the Zone 2 Running Club at Suan Luang Rama IX",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-01",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1470898571528133",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1470898571528133/",
+      "by": "Chatchada Salux",
+      "label": "Zone 2 running: the trainers here are skilled, and they coach us hard to sing better every day",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-01",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-2023419264978758",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2023419264978758/",
+      "by": "Bukuru LastBorn",
+      "label": "Punch, punch from Afande Mnaa, part 2: the Makamuzi Jogging bonanza, 8 November 2026",
+      "place": "Tanzania",
+      "la": null,
+      "lo": null,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-05",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2512223172597986",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2512223172597986/",
+      "by": "Klapa Škvadra",
+      "label": "Maslina je neobrana: while the olives wait to be picked, Klapa Škvadra is already singing",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-11-07",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1127518633569814",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1127518633569814/",
+      "by": "Ghana My Motherland",
+      "label": "United Africa: a historic and moral song from the legend Kayabu",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-08",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "uses",
+        "shows"
+      ]
     }
   ],
   "hide": [
