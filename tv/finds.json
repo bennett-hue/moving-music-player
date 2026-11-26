@@ -3168,6 +3168,587 @@
         "label",
         "place"
       ]
+    },
+    {
+      "id": "fb-1430884835530818",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1430884835530818/",
+      "by": "Fanfara Bersaglieri \"C.Valotti\" Orzinuovi",
+      "label": "Our entrance at the Bersaglieri festival in Calcinate",
+      "place": "Calcinate, Italy",
+      "la": 45.62,
+      "lo": 9.8,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "concert",
+      "orient": "v",
+      "added": "2026-09-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-906235852350453",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/906235852350453/",
+      "by": "Người Lệ Thuỷ",
+      "label": "The Thạch Tân youth crew this afternoon: so well drilled, so good",
+      "place": "Lệ Thủy, Quảng Bình, Vietnam",
+      "la": 17.22,
+      "lo": 106.79,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1642249437619839",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1642249437619839/",
+      "by": "সাদাসিধে মিন্টু",
+      "label": "A racing boat crew at practice on the river",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2195802914319386",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2195802914319386/",
+      "by": "Sayem Ahmed",
+      "label": "The crew of a racing boat, packed in at their seats",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1029107393163036",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1029107393163036/",
+      "by": "Ashwin Mathew",
+      "label": "Niranam Boat Club, country style",
+      "place": "Niranam, Kerala, India",
+      "la": 9.35,
+      "lo": 76.52,
+      "tradition": "vanchipattu-snake-boat-rowing-songs",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1784410389112862",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1784410389112862/",
+      "by": "গ্রাম গঞ্জের কথা",
+      "label": "Royal Bengal versus Sona Baju Express: a boat race",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1390365416356472",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1390365416356472/",
+      "by": "NR NAIM MEDIA",
+      "label": "The boat race song Hat chaira deo sonar deora re",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-25",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1774303806897997",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1774303806897997/",
+      "by": "NR NAIM MEDIA",
+      "label": "Today's rehearsal of the Sonar Bangla Bahiman boat, July 22, 2026",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-25",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2195328954359759",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2195328954359759/",
+      "by": "Rajbari Newsline",
+      "label": "A wonderful song on a boat trip, drifting over from the Haribhanga Ekota Express",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-25",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1413602080620175",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1413602080620175/",
+      "by": "গ্রাম বাংলার প্রতিভা",
+      "label": "Practice rehearsal of the Brajabala Seven Star boat, 2026",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-26",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1359981845639398",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1359981845639398/",
+      "by": "AK VAI",
+      "label": "The Bahiman boat of Ullapara, Sirajganj",
+      "place": "Ullapara, Sirajganj, Bangladesh",
+      "la": 24.31,
+      "lo": 89.57,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-26",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1758011932067588",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1758011932067588/",
+      "by": "Maine Maritime Academy's Regiment of Midshipmen",
+      "label": "Delta Company MUGs are on the move!",
+      "place": "Castine, Maine",
+      "la": 44.39,
+      "lo": -68.8,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-27",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-40015073551424631",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/40015073551424631/",
+      "by": "Cha LY",
+      "label": "Watch the speed, brothers. We meet at Pchum Ben",
+      "place": "Cambodia",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-27",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1707751933640150",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1707751933640150/",
+      "by": "Nurnobi Sorker Shimul",
+      "label": "Bostal Ekota Express, champion at the Ramkantapur fair",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2521045651727942",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2521045651727942/",
+      "by": "Drone Media 4k",
+      "label": "Coming to Sonatala on the 24th: the pansi boat race",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-4479489472312869",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4479489472312869/",
+      "by": "Alamin Hossain",
+      "label": "A racing boat crew paddles past the water hyacinth",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1882853796030966",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1882853796030966/",
+      "by": "Sheikh Wazed",
+      "label": "Rashid Kaka, the caller of the Lalon Shah Ekota Express boat, is very responsible and experienced",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1043359511472585",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1043359511472585/",
+      "by": "NR NAIM MEDIA",
+      "label": "Jari gan 2026 on the Sonar Bangla Bahiman boat",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1075598308403464",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1075598308403464/",
+      "by": "Huda Ahmad",
+      "label": "Don't you get tired of hammering all day? Maybe their bodies get tired, but their hearts are enjoying every moment",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1840499740174204",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1840499740174204/",
+      "by": "NR NAIM MEDIA",
+      "label": "Hat chaira deo, on the Sonar Bangla Bahiman boat",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2899003017117416",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2899003017117416/",
+      "by": "রাজ কৃষি ২",
+      "label": "Jari gan",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-09-28",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1583070426018479",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1583070426018479/",
+      "by": "Sobuj Probashi",
+      "label": "The boat Rakhe Allah Mare Ke wins the final of the Gabtali Tarunihat boat race",
+      "place": "Gabtali, Bogura, Bangladesh",
+      "la": 24.88,
+      "lo": 89.45,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-29",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1460264112583159",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1460264112583159/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "All done: the Chang Boss team drives six hexagonal piles, 6 meters long, by hand",
+      "place": "Pathum Thani, Thailand",
+      "la": 14.02,
+      "lo": 100.53,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1076584071503966",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1076584071503966/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "The Chang Boss crew drives a concrete pile by hand",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1404403831798068",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1404403831798068/",
+      "by": "ช่างบอส รับเหมาตอกเสาเข็ม ทุบรื้อถอน ขุดถังแซก ขุดท่อน้ำทิ้ง",
+      "label": "The Chang Boss crew drives a concrete pile by hand, beside a red house",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-02",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
     }
   ],
   "hide": [
