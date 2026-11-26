@@ -144,7 +144,7 @@ def cmd_add(args):
         if given['wh']:
             f['wh'] = given['wh']
         if not f['label']:
-            sys.exit('A new find needs --label (one line: what the video shows).')
+            sys.exit('A new find needs --label (one line: who is doing what, and where; then ", featuring NAME" when the post names who is shown).')
         finds.append(f)
         print('added', fid)
     save(doc)

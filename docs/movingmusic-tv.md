@@ -72,6 +72,19 @@ The key lives in the shortcut and in the worker secret `TV_INBOX_KEY`, never in 
 
 Instagram and Facebook block captions from servers, so Claude files those from your line, or from the post itself when your Mac is on with the Claude app open.
 
+### Labels
+
+Bennett set this rule on Nov 26, 2026. It replaces the earlier rule of keeping the post's own title.
+
+- A label is a simple description of who is doing what, and where: "A singing jogging club in Mwanza, Tanzania". Write it in plain English, in the -ing form, with the place last. A local name for the tradition can follow in parentheses: "(mchakamchaka)".
+- Do not use the post's caption as the label. Captions sell, joke, or greet. The label says what the video shows.
+- When the post or the account names the singer, person, or group shown, add it at the end: "A farmer reaping grain with a sickle in Ethiopia, featuring NAME".
+- A name counts when the caption states it, when the post tags the person as the one singing or leading, or when the account plainly belongs to the people shown, such as a club, a band, a crew, or a singer posting their own song. Use an @handle when the post gives no other name.
+- The account that posted a video is often not the singer. Pages repost, and many people film others. With no evidence, add no name. Never guess one.
+- List `label` in `--check` when you write it.
+
+To read a caption without playing the video, fetch the post's public page from a browser tab on the same site and read its `og:description` (Facebook) or its `/embed/captioned/` page (Instagram).
+
 ## The @work_songs backlog
 
 Before the Send button, Bennett forwarded videos by direct message to The Worksong Project (@work_songs) on Instagram and to its Facebook page. Claude can pull them from his Instagram thread through the built-in browser while his Mac is on with the Claude app open. For Facebook, the built-in browser has to be signed in first.
