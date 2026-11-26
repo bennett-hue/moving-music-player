@@ -6627,6 +6627,512 @@
         "label",
         "uses"
       ]
+    },
+    {
+      "id": "fb-722372657584576",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/722372657584576/",
+      "by": "Soundhunterrr",
+      "label": "Kongkurung: the Dayak Siang of Murung Raya, Central Kalimantan, and a farming system passed down through generations",
+      "place": "Murung Raya, Central Kalimantan, Indonesia",
+      "la": -0.6,
+      "lo": 114.6,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "",
+      "orient": "v",
+      "added": "2025-12-11",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-940393625548843",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/940393625548843/",
+      "by": "Ouattara Peleforo Zie Abou",
+      "label": "It's the cotton harvest season. Where are the lazy ones, to come and congratulate the great champion of the harvest?",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-2157413548142742",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2157413548142742/",
+      "by": "Mr.frank1411",
+      "label": "Harvesters walk in a long line with loads on their heads, in Garkawa",
+      "place": "Garkawa, Plateau State, Nigeria",
+      "la": 8.97,
+      "lo": 9.78,
+      "tradition": "",
+      "uses": [
+        "carrying"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-38755392920742352",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/38755392920742352/",
+      "by": "Mr.frank1411",
+      "label": "Threshing the harvest by hand in Garkawa",
+      "place": "Garkawa, Plateau State, Nigeria",
+      "la": 8.97,
+      "lo": 9.78,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1609389484048308",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1609389484048308/",
+      "by": "Gloire Masasi Lubunza",
+      "label": "A crew in orange and blue sings and steps in a line",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-11-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1241772924805903",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1241772924805903/",
+      "by": "Mr.frank1411",
+      "label": "A harvest crew crosses a field together, in Garkawa",
+      "place": "Garkawa, Plateau State, Nigeria",
+      "la": 8.97,
+      "lo": 9.78,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1927974868185036",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1927974868185036/",
+      "by": "Famii Oro",
+      "label": "Memories with my friends",
+      "place": "Ethiopia",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-3373583676339037",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/3373583676339037/",
+      "by": "CHIRO TOWN",
+      "label": "Tumaa bishingaa: threshing sorghum in Hararghe",
+      "place": "Chiro, West Hararghe, Ethiopia",
+      "la": 9.08,
+      "lo": 40.87,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-20",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1122935713834879",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1122935713834879/",
+      "by": "Gbagyi Dance vibes",
+      "label": "Let the whole world witness and appreciate the beauty, richness and uniqueness of our traditional farming practices",
+      "place": "Nigeria",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-20",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1559804425895853",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1559804425895853/",
+      "by": "Mr.frank1411",
+      "label": "A woman carries the harvest on her head down a path in Garkawa",
+      "place": "Garkawa, Plateau State, Nigeria",
+      "la": 8.97,
+      "lo": 9.78,
+      "tradition": "",
+      "uses": [
+        "carrying"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-20",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-2226209667970529",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2226209667970529/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "Some days you catch fish. Some days fish catches your patience",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "seine-hauling-songs",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-20",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-3309871836068401",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/3309871836068401/",
+      "by": "Aneso Mohammed",
+      "label": "My Hararghe threshes sorghum like this, in a guuza work party",
+      "place": "Hararghe, Ethiopia",
+      "la": 9.08,
+      "lo": 40.87,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1159653403686812",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1159653403686812/",
+      "by": "Ébano Expeditions Africa",
+      "label": "Three people pound in one mortar, pestle after pestle",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-2017484892282203",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2017484892282203/",
+      "by": "Jifaaraa Caalchisaa CN",
+      "label": "A person's honor is work, and only work! Look at the country lad",
+      "place": "Ethiopia",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1764111701302277",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1764111701302277/",
+      "by": "Ezequiel Alfredo Artur Manilson",
+      "label": "This is what I call cultural heritage! Bocoio",
+      "place": "Bocoio, Benguela, Angola",
+      "la": -12.47,
+      "lo": 14.13,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1751284675944166",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1751284675944166/",
+      "by": "ስማ በለው",
+      "label": "A farmer reaps grain with a sickle",
+      "place": "Ethiopia",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-24",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-2230322244504837",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2230322244504837/",
+      "by": "Ibsaa Abdii",
+      "label": "A guuza work party threshes a heap of sorghum",
+      "place": "Ethiopia",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-25",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-998954539131102",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/998954539131102/",
+      "by": "Illikwel Joseph",
+      "label": "A child pounds with a stone, sitting in the sand",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-25",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1063826033341066",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1063826033341066/",
+      "by": "CHIRO TOWN",
+      "label": "Tumaa bishingaa: a work party threshes sorghum",
+      "place": "Chiro, West Hararghe, Ethiopia",
+      "la": 9.08,
+      "lo": 40.87,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-25",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1092676713513973",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1092676713513973/",
+      "by": "CHIRO TOWN",
+      "label": "Guuza: threshing sorghum together",
+      "place": "Chiro, West Hararghe, Ethiopia",
+      "la": 9.08,
+      "lo": 40.87,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-25",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1146544057770318",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1146544057770318/",
+      "by": "Spectacular Norway",
+      "label": "Summer tradition in Norway",
+      "place": "Norway",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-11-26",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "uses"
+      ]
     }
   ],
   "hide": [
@@ -6751,6 +7257,11 @@
       "url": "https://www.instagram.com/reel/DeSRXvNPPUf/",
       "by": "bennettkonesni",
       "why": "your own event announcement for Plant & Sing and Row & Sing on Oct 10 and 11, 2026, now past"
+    },
+    {
+      "url": "https://www.facebook.com/reel/2145860243479010/",
+      "by": "Máire Ní Churraoin",
+      "why": "not a worksong (a reflection on raising children without Irish)"
     }
   ]
 }
