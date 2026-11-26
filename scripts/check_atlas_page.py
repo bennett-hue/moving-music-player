@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""Open the Atlas page (tv.html) in headless Chrome and check its layout.
+
+Run it after any change to tv/template.html, before the pin:
+
+    python3 scripts/build_tv.py
+    python3 scripts/check_atlas_page.py                   # the checks
+    python3 scripts/check_atlas_page.py --shots /tmp/atlas  # and screenshots to look at
+
+It opens the page at desktop, mid-width and phone sizes, opens the Browse panel,
+picks every channel, and checks that nothing covers the map, that every channel
+pill fits and shows a count, and that the video keeps its size.
+
+The page runs inside a stand-in for the Ghost page: the real HTML card
+(ghost/atlas.card.html) under a look-alike of the site header, on a second
+origin, so it is framed the way the live site frames it. Videos, posters and
+the live finds feed are stubbed, so nothing leaves this machine.
+
+Needs Playwright for Python (pip install playwright) and Chrome, or the browser
+from `playwright install chromium`.
+
+Fonts: pass --fonts DIR to draw with the site's real fonts, where DIR comes from
+    npm i --prefix /tmp/atlas-fonts @fontsource/eb-garamond @fontsource/alegreya-sans @fontsource/work-sans
+and is /tmp/atlas-fonts/node_modules/@fontsource. Without it the page asks
+Google Fonts, and falls back to system fonts when offline. Widths then shift a
+little, so judge screenshots only with the real fonts.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE, WORKER, FONT_HOST = 'http://site.test', 'http://worker.test', 'http://fonts.test/'
+WORKER_PAGE = 'https://mmp-sync.bennett-727.workers.dev/tv.html'
+FONT_FILES = (
+    ('eb-garamond', ('500.css', '600.css', '500-italic.css')),
+    ('alegreya-sans', ('500.css', '700.css', '800.css')),
+    ('work-sans', ('400.css', '500.css', '600.css')),
+)
+
+# A look-alike of the site header. Its job is to give the page about the same
+# header height the live site reports, so the left column starts where it does.
+HOST_HEAD = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Worksong Atlas</title>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#F3EDE1;color:#231F1B;font-family:'Work Sans',sans-serif}
+  .mm-head{padding:14px 20px 10px;border-bottom:1px solid #d6c9b3}
+  .mm-head-inner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;max-width:1460px;margin:0 auto}
+  .mm-brand{display:flex;flex-direction:column}
+  .mm-lockup{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:inherit}
+  .mm-lockup .l1{font-family:'Alegreya Sans';font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#4d6f96;font-size:22px}
+  .mm-lockup .l2{font-family:'EB Garamond';font-style:italic;font-weight:500;font-size:19px}
+  .mm-strap{display:flex;flex-wrap:wrap;font-family:'EB Garamond';font-weight:500;font-size:15px;gap:0 8px;line-height:1.55}
+  .mm-strap i{font-style:normal;color:#a39582}
+  .mm-nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-left:auto}
+  .mm-nav a.menu{font-family:'Alegreya Sans';font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:15px;line-height:1.5;text-decoration:none;color:inherit}
+  .mm-login{font-family:'Alegreya Sans';font-weight:700;font-size:14px;color:#4d6f96;text-decoration:none;padding:5px 12px}
+  .mm-pagewrap{padding:24px 0}
+  .mm-wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+  .mmp-bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#231F1B}
+</style></head><body class="page-atlas">
+<header class="mm-head"><div class="mm-head-inner">
+  <div class="mm-brand">
+    <a class="mm-lockup" href="#"><span class="l1">Bennett's Songbook</span><span class="l2">Moving Music</span></a>
+    <div class="mm-strap"><span>Worksongs</span><i>&middot;</i><span>Original Songwriting</span><i>&middot;</i><span>Songs of Courage</span><i>&middot;</i><span>Dance Tunes</span></div>
+  </div>
+  <nav class="mm-nav"><a class="menu" href="#">Chorus</a><a class="menu" href="#">Songbooks</a><a class="menu" href="#">Index</a><a class="menu" href="#">About</a><a class="mm-login" href="#">Account</a></nav>
+</div></header>
+<main class="mm-pagewrap"><div class="mm-wrap"><div class="gh-content mm-prose">
+"""
+HOST_FOOT = '\n</div></div></main><div class="mmp-bar"></div></body></html>'
+POSTER = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" preserveAspectRatio="none"><defs>'
+          '<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d4a3a"/>'
+          '<stop offset="1" stop-color="#1e2a26"/></linearGradient></defs><rect width="480" height="360" fill="url(#g)"/></svg>')
+
+# What the page looks like right now, measured inside the page.
+MEASURE = r"""() => {
+  const q = s => document.querySelector(s);
+  const box = el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom }; };
+  const shown = el => !!el && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
+  const top = q('.top'), browse = q('#browse'), map = q('#mapwrap'), cur = q('#cur'), side = q('.side'), frame = q('.card .frame');
+  const out = {
+    open: top.classList.contains('open'), expanded: q('#o-more').getAttribute('aria-expanded'),
+    inLine: getComputedStyle(browse).position === 'static', browse: shown(browse) ? box(browse) : null,
+    map: shown(map) ? box(map) : null, side: shown(side) ? box(side) : null,
+    cur: shown(cur) ? Object.assign(box(cur), { clipped: cur.scrollWidth > cur.clientWidth + 1 }) : null,
+    curText: cur.textContent, pos: q('.now .pos') ? q('.now .pos').textContent : '',
+    video: frame ? [Math.round(frame.getBoundingClientRect().width), Math.round(frame.getBoundingClientRect().height)] : null,
+    keys: shown(q('.keys')), view: [innerWidth, innerHeight], cls: q('#tv').className.split(' '),
+  };
+  out.pills = [...document.querySelectorAll('#chan .pill')].map(p => { const r = p.getBoundingClientRect(); return {
+    ch: p.dataset.ch, name: [...p.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(''),
+    cnt: p.querySelector('.cnt').textContent, off: p.disabled, title: p.title, x: r.left, y: r.top, r: r.right }; });
+  // Nine points across the map: is the map itself on top at each one?
+  out.mapClear = !!out.map;
+  if (out.map) for (const fx of [0.1, 0.5, 0.9]) for (const fy of [0.05, 0.5, 0.95]) {
+    const e = document.elementFromPoint(out.map.x + out.map.w * fx, out.map.y + out.map.h * fy);
+    if (!e || !e.closest('#mapwrap')) out.mapClear = false;
+  }
+  return out;
+}"""
+
+
+class Run:
+    def __init__(self, args):
+        self.args, self.fails, self.passes = args, [], 0
+        self.tv = open(os.path.join(ROOT, 'tv.html'), encoding='utf-8').read()
+        card = open(os.path.join(ROOT, 'ghost', 'atlas.card.html'), encoding='utf-8').read()
+        if WORKER_PAGE not in card:
+            sys.exit('ghost/atlas.card.html no longer points at ' + WORKER_PAGE)
+        self.host = HOST_HEAD + card.replace(WORKER_PAGE, WORKER + '/tv.html') + HOST_FOOT
+        finds = json.load(open(os.path.join(ROOT, 'tv', 'finds.json'), encoding='utf-8'))
+        self.live = json.dumps({'finds': finds['finds'], 'hide': finds['hide']})
+        self.font_css = None
+        if args.fonts:
+            css = []
+            for pkg, files in FONT_FILES:
+                for f in files:
+                    text = open(os.path.join(args.fonts, pkg, f), encoding='utf-8').read()
+                    css.append(text.replace('url(./files/', 'url(%s%s/files/' % (FONT_HOST, pkg)))
+            self.font_css = '\n'.join(css)
+        else:
+            print('note: no --fonts, so the page asks Google Fonts and falls back to system fonts offline')
+
+    def ok(self, cond, msg, detail=None):
+        if cond:
+            self.passes += 1
+        else:
+            self.fails.append(msg)
+        if not cond or self.args.verbose:
+            print(('  ok   ' if cond else '  FAIL ') + msg + ('' if cond or detail is None else ' :: ' + str(detail)[:300]))
+
+    def route(self, r):
+        u = r.request.url
+        if u.startswith(SITE + '/atlas/'):
+            return r.fulfill(status=200, content_type='text/html; charset=utf-8', body=self.host)
+        if u.startswith(WORKER + '/tv.html'):
+            return r.fulfill(status=200, content_type='text/html; charset=utf-8', body=self.tv)
+        if u.startswith(FONT_HOST):
+            body = open(os.path.join(self.args.fonts, u[len(FONT_HOST):]), 'rb').read()
+            return r.fulfill(status=200, content_type='font/woff2', body=body, headers={'Access-Control-Allow-Origin': '*'})
+        if u.startswith('https://fonts.googleapis.com/') or u.startswith('https://fonts.gstatic.com/'):
+            if self.font_css is None:
+                return r.continue_()
+            return r.fulfill(status=200, content_type='text/css; charset=utf-8', body=self.font_css)
+        if 'tv-finds.json' in u:
+            return r.fulfill(status=200, content_type='application/json', body=self.live, headers={'Access-Control-Allow-Origin': '*'})
+        if 'i.ytimg.com' in u:
+            return r.fulfill(status=200, content_type='image/svg+xml', body=POSTER)
+        if re.search(r'youtube(-nocookie)?\.com/embed/', u):
+            return r.fulfill(status=200, content_type='text/html', body='<body style="margin:0;background:#26302b"></body>')
+        return r.abort()
+
+    def open(self, browser, w, h, touch=False, framed=True, state=''):
+        ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2 if self.args.shots else 1,
+                                  has_touch=touch, is_mobile=touch)
+        page = ctx.new_page()
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.route('**/*', self.route)
+        if framed:
+            page.goto(SITE + '/atlas/' + ('#' + state if state else ''))
+            page.wait_for_selector('#tv-iframe[src]')
+            frame = None
+            for _ in range(100):
+                frame = next((f for f in page.frames if f.url.startswith(WORKER)), None)
+                if frame:
+                    break
+                page.wait_for_timeout(50)
+        else:
+            page.goto(WORKER + '/tv.html' + ('?state=' + state if state else ''))
+            frame = page.main_frame
+        frame.wait_for_selector('.card')
+        frame.evaluate('document.fonts.ready')
+        page.wait_for_timeout(1600)  # the live finds arrive and the host answers with the header height
+        return ctx, page, frame, errors
+
+    def shot(self, page, name):
+        if self.args.shots:
+            os.makedirs(self.args.shots, exist_ok=True)
+            page.screenshot(path=os.path.join(self.args.shots, name + '.png'))
+
+    def wide(self, browser, w, h, label, framed=True, state=''):
+        """The left column: header, Browse panel, map, entry."""
+        print('%s: %dx%d' % (label, w, h))
+        ok = self.ok
+        slug = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
+        ctx, page, fr, errors = self.open(browser, w, h, framed=framed, state=state)
+        m0 = fr.evaluate(MEASURE)
+        self.shot(page, slug + '-closed')
+        ok(not m0['open'] and m0['browse'] is None, 'Browse starts closed')
+        ok(m0['mapClear'], 'closed: the whole map shows')
+        ok(m0['cur'] is None or m0['cur']['w'] <= 1.5, 'no clipped channel label beside the title', m0['cur'])
+        ok(m0['curText'] != '', 'the channel label for screen readers has text')
+        ok(bool(re.match(r'^All · \d+ of \d+$', m0['pos'])), 'the entry names the channel and the place in line', m0['pos'])
+
+        fr.click('#o-more'); page.wait_for_timeout(400)
+        m1 = fr.evaluate(MEASURE)
+        self.shot(page, slug + '-open')
+        ok(m1['open'] and m1['expanded'] == 'true' and m1['browse'] is not None, 'Browse opens')
+        ok(m1['inLine'], 'open: the panel is in line, not laid over the column')
+        ok(m1['mapClear'], 'open: nothing sits on top of the map')
+        ok(m1['map'] is not None and m1['browse']['b'] <= m1['map']['y'], 'open: the panel ends above the map')
+        ok(m1['map'] is not None and m1['map']['y'] >= 0 and m1['map']['b'] <= m1['view'][1] + 0.5, 'open: the whole map is in the window', (m1['map'], m1['view']))
+        ok(m1['video'] == m0['video'], 'open: the video keeps its size', (m0['video'], m1['video']))
+        ok(all(p['x'] >= m1['browse']['x'] - 0.5 and p['r'] <= m1['browse']['r'] + 0.5 for p in m1['pills']), 'open: every channel pill fits in the column')
+        ok(len(m1['pills']) == 12, 'twelve channels', len(m1['pills']))
+        ok(all(re.match(r'^\d+$', p['cnt']) for p in m1['pills']), 'every pill ends in a count', [p['cnt'] for p in m1['pills']])
+        ok(all(p['title'] for p in m1['pills'][2:]) and not any(p['title'] for p in m1['pills'][:2]), 'the ten work channels carry their fuller name as a hover title')
+        ok(m1['keys'], 'open: the keyboard hints show')
+
+        bad = []
+        for p in m1['pills']:
+            if p['off']:
+                continue
+            fr.click('.pill[data-ch="%s"]' % p['ch']); page.wait_for_timeout(250)
+            m = fr.evaluate(MEASURE)
+            if m['pos'] != '%s · 1 of %s' % (p['name'], p['cnt']) or m['curText'] != p['name'] + p['cnt']:
+                bad.append((p['ch'], p['cnt'], m['pos'], m['curText']))
+            if m['map'] is not None and not m['mapClear']:
+                bad.append((p['ch'], 'map covered'))
+        ok(not bad, 'each count matches its channel, and the entry follows', bad)
+
+        fr.click('.pill[data-ch="all"]'); page.wait_for_timeout(250)
+        fr.click('#o-work'); page.wait_for_timeout(400)
+        m2 = fr.evaluate(MEASURE)
+        ok(int(m2['pills'][0]['cnt']) < int(m1['pills'][0]['cnt']), 'At work only lowers the counts')
+        ok(all((p['cnt'] == '0') == p['off'] for p in m2['pills']), 'a channel with no videos is switched off')
+        ok(m2['map'] is None or m2['mapClear'], 'At work only: the map stays clear')
+        fr.click('#o-work'); page.wait_for_timeout(300)
+
+        fr.click('#o-more'); page.wait_for_timeout(400)
+        m3 = fr.evaluate(MEASURE)
+        ok(not m3['open'] and m3['expanded'] == 'false' and m3['browse'] is None, 'Browse closes')
+        fr.focus('#feed'); page.keyboard.press('2'); page.wait_for_timeout(350)
+        ok(fr.evaluate(MEASURE)['pos'].startswith('Rowing · 1 of '), 'key 2 with the panel closed: the entry says Rowing')
+        page.keyboard.press('0'); page.wait_for_timeout(350)
+        ok(fr.evaluate(MEASURE)['pos'].startswith('All · '), 'key 0: back to All')
+
+        fr.click('#o-view'); page.wait_for_timeout(500)
+        fr.click('#o-more'); page.wait_for_timeout(400)
+        m5 = fr.evaluate(MEASURE)
+        self.shot(page, slug + '-mapview-open')
+        ok('m' in m5['cls'] and m5['inLine'] and m5['browse']['b'] <= m5['side']['y'] + 0.5, 'Map view: the panel sits above the entry, not over it')
+        ok(not errors, 'no script errors', errors)
+        ctx.close()
+
+    def narrow(self, browser, w, h, label, touch=False):
+        """Below 980px there is no left column. The panel opens over the video."""
+        print('%s: %dx%d' % (label, w, h))
+        ok = self.ok
+        slug = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
+        ctx, page, fr, errors = self.open(browser, w, h, touch=touch)
+        m0 = fr.evaluate(MEASURE)
+        fr.click('#o-more'); page.wait_for_timeout(400)
+        m1 = fr.evaluate(MEASURE)
+        self.shot(page, slug + '-open')
+        ok(m1['open'] and not m1['inLine'], 'the panel opens over the video')
+        ok(m1['video'] == m0['video'], 'opening it does not resize the video', (m0['video'], m1['video']))
+        ok(m1['side'] is None, 'no side panel at this width')
+        ok(all(re.match(r'^\d+$', p['cnt']) for p in m1['pills']), 'every pill ends in a count', [p['cnt'] for p in m1['pills']])
+        ok(len(set(round(p['y']) for p in m1['pills'])) == 1, 'the channels stay on one row')
+        if m1['view'][0] >= 480:
+            fr.click('.pill[data-ch="hauling"]'); page.wait_for_timeout(300)
+            m2 = fr.evaluate(MEASURE)
+            ok(m2['cur'] is not None and not m2['cur']['clipped'] and bool(re.match(r'^Hauling\d+$', m2['curText'])), 'the header label reads Hauling and a count', m2['curText'])
+        else:
+            ok(m1['cur'] is None, 'no header label on a phone')
+        ok(not errors, 'no script errors', errors)
+        ctx.close()
+
+
+def launch(p):
+    tries = ({}, {'channel': 'chrome'}, {'executable_path': '/usr/bin/google-chrome'})
+    for extra in tries:
+        try:
+            return p.chromium.launch(headless=True, args=['--no-sandbox'], **extra)
+        except Exception:  # noqa: BLE001  (try the next browser)
+            continue
+    sys.exit('No browser found. Run: playwright install chromium')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--fonts', help='folder with the @fontsource packages (see the note at the top of this file)')
+    ap.add_argument('--shots', help='folder to save screenshots in')
+    ap.add_argument('--verbose', action='store_true', help='list every check, not only the failures')
+    run = Run(ap.parse_args())
+    video = 'v=yt-tBuf2x6ZX60'  # a wide video, so the left column is at its narrowest
+    with sync_playwright() as p:
+        browser = launch(p)
+        run.wide(browser, 1512, 772, 'laptop', state=video)
+        run.wide(browser, 1512, 772, 'laptop, tall video')
+        run.wide(browser, 1000, 700, 'narrowest wide window', state=video)
+        run.wide(browser, 1920, 1080, 'large monitor', state=video)
+        run.wide(browser, 1512, 772, 'page by itself', framed=False, state=video)
+        run.narrow(browser, 900, 700, 'mid-width window')
+        run.narrow(browser, 390, 844, 'phone', touch=True)
+        browser.close()
+    print('%d checks passed, %d failed' % (run.passes, len(run.fails)))
+    if run.args.shots:
+        print('screenshots in ' + run.args.shots)
+    return 1 if run.fails else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
