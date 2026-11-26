@@ -1,5 +1,5 @@
 {
-  "_about": "Bennett's finds for movingmusicTV: videos from Instagram, Facebook, TikTok, and YouTube that are not on the Atlas yet. One object per video. Fields: id (unique, platform prefix), platform (instagram, facebook, tiktok, youtube), url (the original post), by (account that posted it), label (one line: a simple description of who is doing what, and where, such as \"A singing jogging club in Mwanza, Tanzania\"; then \", featuring NAME\" when the post or the account names the singer, person, or group shown; never a guessed name, and not the post's own caption), place, la/lo (null when the place is unknown), tradition (an Atlas slug, or empty when the Atlas has no pin for it), uses (Atlas use slugs), shows (at-work, shared, concert, or empty), orient (v for vertical, h for horizontal), added (date saved), from (where Bennett saved it), note (Bennett's own line, shown on the card), check (fields Claude guessed from the caption; Bennett confirms, then clears the list). The hide list takes any video off the TV, Atlas videos included: use it for takedown requests and for videos whose owners block embedding.",
+  "_about": "Bennett's finds for movingmusicTV: videos from Instagram, Facebook, TikTok, and YouTube that are not on the Atlas yet. One object per video. Fields: id (unique, platform prefix), platform (instagram, facebook, tiktok, youtube), url (the original post), by (account that posted it), label (one line: a simple description of who is doing what, and where, such as \"A singing jogging club in Mwanza, Tanzania\"; then \", featuring NAME\" when the post or the account names the singer, person, or group shown; never a guessed name, and not the post's own caption), place, la/lo (null when the place is unknown), tradition (an Atlas slug, or empty when the Atlas has no pin for it; the card prints that pin's own line under the video, so use a slug only when that line is true of this video), uses (Atlas use slugs), shows (at-work, shared, concert, or empty), orient (v for vertical, h for horizontal), added (date saved), from (where Bennett saved it), note (Bennett's own line, shown on the card), check (fields Claude guessed from the caption; Bennett confirms, then clears the list). The hide list takes any video off the TV, Atlas videos included: use it for takedown requests and for videos whose owners block embedding.",
   "finds": [
     {
       "id": "ig-CDoWRO9nFdw",
@@ -441,7 +441,7 @@
       "place": "Ghana",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -452,8 +452,7 @@
       "note": "I love the heavy almost trance like rhythm these guys develop",
       "check": [
         "label",
-        "place",
-        "tradition"
+        "place"
       ],
       "noted": "2026-11-13T11:38:16Z"
     },
@@ -466,7 +465,7 @@
       "place": "Ghana",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -477,8 +476,7 @@
       "note": "",
       "check": [
         "label",
-        "place",
-        "tradition"
+        "place"
       ]
     },
     {
@@ -6087,7 +6085,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6097,8 +6095,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6110,7 +6107,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6120,8 +6117,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6133,7 +6129,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6143,8 +6139,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6156,7 +6151,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6166,8 +6161,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6179,7 +6173,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6189,8 +6183,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6202,7 +6195,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6212,8 +6205,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6225,7 +6217,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6235,8 +6227,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6248,7 +6239,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6258,8 +6249,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6271,7 +6261,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6281,8 +6271,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6294,7 +6283,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6304,8 +6293,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6317,7 +6305,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6327,8 +6315,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6340,7 +6327,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6350,8 +6337,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6363,7 +6349,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6373,8 +6359,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6411,7 +6396,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6421,8 +6406,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6459,7 +6443,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6469,8 +6453,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6507,7 +6490,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6517,8 +6500,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6530,7 +6512,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6540,8 +6522,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6600,7 +6581,7 @@
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6610,8 +6591,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
@@ -6913,11 +6893,11 @@
       "platform": "facebook",
       "url": "https://www.facebook.com/reel/2226209667970529/",
       "by": "Emmanuel Tetteh Ashiangmor",
-      "label": "A fishing crew hauling a net together, arms over the rail",
+      "label": "A fishing crew hauling a purse seine together, arms over the rail",
       "place": "",
       "la": null,
       "lo": null,
-      "tradition": "seine-hauling-songs",
+      "tradition": "",
       "uses": [
         "hauling"
       ],
@@ -6927,8 +6907,7 @@
       "from": "Facebook messages: worksongs.org",
       "note": "",
       "check": [
-        "label",
-        "tradition"
+        "label"
       ]
     },
     {
