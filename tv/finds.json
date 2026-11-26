@@ -4330,6 +4330,574 @@
         "place",
         "shows"
       ]
+    },
+    {
+      "id": "fb-1097578096098894",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1097578096098894/",
+      "by": "Kadalmakrii",
+      "label": "A crew hauls the net aboard, hand over hand",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-11",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-28861341243550829",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/28861341243550829/",
+      "by": "がっち夫婦のグルメ日記",
+      "label": "Mochi pounded the old way at Mochimochi in Kiyomizu: steamed rice, a wooden mortar, a mallet, and a shouted beat",
+      "place": "Kiyomizu, Kyoto, Japan",
+      "la": 34.99,
+      "lo": 135.78,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-12",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-926103983245363",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/926103983245363/",
+      "by": "Vishnu G Mannar",
+      "label": "Pallathuruthy Boat Club",
+      "place": "Alappuzha, Kerala, India",
+      "la": 9.5,
+      "lo": 76.34,
+      "tradition": "vanchipattu-snake-boat-rowing-songs",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-12",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-4440663109518759",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4440663109518759/",
+      "by": "Abraham El Charrito",
+      "label": "I share this little video with you: let the children sing",
+      "place": "Tabasco, Mexico",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-14",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-3945439682264266",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/3945439682264266/",
+      "by": "Abraham El Charrito",
+      "label": "The one about the blue backpack. Keep those hands moving, because money does not fall from the sky",
+      "place": "Tabasco, Mexico",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-14",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1353718499989804",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1353718499989804/",
+      "by": "Abraham El Charrito",
+      "label": "I share this lovely ranchera with you: El Herradero",
+      "place": "Tabasco, Mexico",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-14",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-983428964052248",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/983428964052248/",
+      "by": "Sajjad Hossain SS",
+      "label": "A different kind of fun. No one understands it until they get in this boat",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-15",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-27996549176685988",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/27996549176685988/",
+      "by": "J'aime mon pays - ML",
+      "label": "Traditional: a man weaves a mat of palm leaves",
+      "place": "Mali",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-16",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1571533027715231",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1571533027715231/",
+      "by": "Luca Baz",
+      "label": "Little goats, a bit grown up",
+      "place": "Trentino, Italy",
+      "la": 46.07,
+      "lo": 11.12,
+      "tradition": "",
+      "uses": [
+        "animal-directed"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-16",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-2008674510523680",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2008674510523680/",
+      "by": "Bagad Bro Konk Kerne - Concarneau",
+      "label": "The Cercle Celtique Ar Rouedoù Glas and the Bagad in the parade of the Festival de Cornouaille",
+      "place": "Quimper, Brittany, France",
+      "la": 47.99,
+      "lo": -4.1,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "concert",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-941373278235345",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/941373278235345/",
+      "by": "Thaina & Thairine",
+      "label": "Some of the steps in making the polenta",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-2100418837221767",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2100418837221767/",
+      "by": "ตาต้น ตอกเสาเข็มแรงคน",
+      "label": "The Ta Ton crew drives a pile by hand among a field of piles",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1586591209642204",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1586591209642204/",
+      "by": "Le Média Breton",
+      "label": "It's the Interceltique!",
+      "place": "Lorient, Brittany, France",
+      "la": 47.75,
+      "lo": -3.37,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "concert",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1725657415206420",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1725657415206420/",
+      "by": "ตาต้น ตอกเสาเข็มแรงคน",
+      "label": "The Ta Ton crew drives a pile by hand beside a rice field",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1610728007203111",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1610728007203111/",
+      "by": "ตาต้น ตอกเสาเข็มแรงคน",
+      "label": "The Ta Ton crew drives a pile by hand against a house wall",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1778188966564483",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1778188966564483/",
+      "by": "Benjamin Mendlowitz",
+      "label": "Schooner Shenandoah sets sail from Cuttyhunk during her last cruise of the season with Martha's Vineyard school children",
+      "place": "Cuttyhunk, Massachusetts",
+      "la": 41.42,
+      "lo": -70.93,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-4641283069483235",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4641283069483235/",
+      "by": "সিRajবাড়ী",
+      "label": "Duldul Express: Hat chaira dao sonar deora re",
+      "place": "Bangladesh",
+      "la": null,
+      "lo": null,
+      "tradition": "sari-gan",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1885816102225844",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1885816102225844/",
+      "by": "อัมพร น้อยบุญมา",
+      "label": "The early morning air at five o'clock, with the Zone 2 Running Club",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-4440430042889860",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4440430042889860/",
+      "by": "Chatchada Salux",
+      "label": "Zone 2 Running Club at Suan Luang Rama IX: the fast round, a steady 186 steps a minute",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1383683926765515",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1383683926765515/",
+      "by": "Ann Phanida",
+      "label": "Growing old well: Zone 2 running builds health every day",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-936983905701685",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/936983905701685/",
+      "by": "ตาต้น ตอกเสาเข็มแรงคน",
+      "label": "The Ta Ton crew drives a pile by hand beside a hedge",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-4495675290668380",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4495675290668380/",
+      "by": "Ann Phanida",
+      "label": "Seniors who care about health: Zone 2 is good for the heart",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-4556670621220594",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4556670621220594/",
+      "by": "ตาต้น ตอกเสาเข็มแรงคน",
+      "label": "The Ta Ton crew drives a pile by hand on a plank over the sand",
+      "place": "Thailand",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-2218173445640048",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2218173445640048/",
+      "by": "อัมพร น้อยบุญมา",
+      "label": "If you have the heart, come along. Age is only a number",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-2245284089380472",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2245284089380472/",
+      "by": "Ann Phanida",
+      "label": "Zone 2 is good for the heart: running for health",
+      "place": "Suan Luang Rama IX, Bangkok, Thailand",
+      "la": 13.69,
+      "lo": 100.66,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
     }
   ],
   "hide": [
