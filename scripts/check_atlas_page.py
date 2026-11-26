@@ -8,8 +8,9 @@ Run it after any change to tv/template.html, before the pin:
     python3 scripts/check_atlas_page.py --shots /tmp/atlas  # and screenshots to look at
 
 It opens the page at desktop, mid-width and phone sizes, opens the Browse panel,
-picks every channel, and checks that nothing covers the map, that every channel
-pill fits and shows a count, and that the video keeps its size.
+picks every channel, and checks that nothing covers the map, that the map shows
+the land, that every channel pill fits and shows a count, and that the video
+keeps its size.
 
 The page runs inside a stand-in for the Ghost page: the real HTML card
 (ghost/atlas.card.html) under a look-alike of the site header, on a second
@@ -105,6 +106,16 @@ MEASURE = r"""() => {
   return out;
 }"""
 
+# How much of a map its second most common color covers: the land, after the sea.
+LAND_SHARE = r"""id => {
+  const cv = document.getElementById(id);
+  if (!cv || !cv.width) return 0;
+  const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, n = new Map();
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] === 255) { const k = d[i] << 16 | d[i + 1] << 8 | d[i + 2]; n.set(k, (n.get(k) || 0) + 1); }
+  const top = [...n.values()].sort((a, b) => b - a);
+  return (top[1] || 0) / (cv.width * cv.height);
+}"""
+
 
 class Run:
     def __init__(self, args):
@@ -195,6 +206,8 @@ class Run:
         self.shot(page, slug + '-closed')
         ok(not m0['open'] and m0['browse'] is None, 'Browse starts closed')
         ok(m0['mapClear'], 'closed: the whole map shows')
+        land = fr.evaluate(LAND_SHARE, 'map')
+        ok(land > 0.15, 'the small map shows the land', round(land, 3))
         ok(m0['cur'] is None or m0['cur']['w'] <= 1.5, 'no clipped channel label beside the title', m0['cur'])
         ok(m0['curText'] != '', 'the channel label for screen readers has text')
         ok(bool(re.match(r'^All · \d+ of \d+$', m0['pos'])), 'the entry names the channel and the place in line', m0['pos'])

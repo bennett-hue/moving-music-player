@@ -6,6 +6,7 @@ Sources (edit these, never tv.html):
     tv/finds.json           Bennett's finds: videos saved from Instagram, Facebook,
                             TikTok, or YouTube that are not on the Atlas yet
     tv/youtube-meta.json    YouTube channel names and frame shapes (a cache)
+    tv/land.png             the land shape for the small maps, written by scripts/build_basemap.py
     tv/template.html        the TV page: markup, style, and script
 
 Outputs:
@@ -25,6 +26,7 @@ import json
 import math
 import os
 import re
+import struct
 import sys
 import urllib.parse
 import urllib.request
@@ -38,6 +40,7 @@ TV_DIR = os.path.join(ROOT, 'tv')
 FINDS = os.path.join(TV_DIR, 'finds.json')
 YT_META = os.path.join(TV_DIR, 'youtube-meta.json')
 TEMPLATE = os.path.join(TV_DIR, 'template.html')
+LAND_PNG = os.path.join(TV_DIR, 'land.png')
 OUT_PAGE = os.path.join(ROOT, 'tv.html')
 OUT_CARD = os.path.join(ROOT, 'ghost', 'tv.card.html')
 OUT_ATLAS_CARD = os.path.join(ROOT, 'ghost', 'atlas.card.html')
@@ -62,7 +65,6 @@ SHOWS = {
 SHOWS_ORDER = {'at-work': 0, 'shared': 1, 'concert': 2, '': 3}
 PLATFORMS = ('instagram', 'facebook', 'tiktok', 'youtube', 'file')
 NO_CREDIT = {'release', 'n/a', ''}
-LAND_COLS = 120
 
 
 # ---------- parsing ----------
@@ -170,39 +172,26 @@ def make_project(P):
     return project
 
 
-def land_mask(src, P, project):
-    """Downsample the Atlas base map (white land on black) to a bitmask of LAND_COLS columns."""
-    from PIL import Image
-    import io
-    m = re.search(r'L\.imageOverlay\("data:image/gif;base64,([A-Za-z0-9+/=]+)"', src)
-    if not m:
-        raise SystemExit('atlas-map.html: base map image not found')
-    im = Image.open(io.BytesIO(base64.b64decode(m.group(1)))).convert('L')
-    W, H = im.size
-    if (W, H) != (int(P['IMGW']), int(P['IMGH'])):
-        raise SystemExit('base map is %dx%d, expected %dx%d' % (W, H, P['IMGW'], P['IMGH']))
-    for lat, lon, want in ((44.4, -69.0, True), (0.0, -30.0, False), (-25.0, 134.0, True)):
-        px, py = project(lat, lon)
-        if (im.getpixel((int(px), int(py))) > 128) != want:
-            raise SystemExit('base map check failed at %s,%s: land is not white on this image' % (lat, lon))
-    cols = LAND_COLS
-    rows = int(round(H * cols / W))
-    small = im.resize((cols, rows), Image.BOX)
-    bits = bytearray((cols * rows + 7) // 8)
-    n = 0
-    for r in range(rows):
-        for c in range(cols):
-            if small.getpixel((c, r)) > 0.32 * 255:
-                k = r * cols + c
-                bits[k >> 3] |= 1 << (k & 7)
-                n += 1
-    return {'cols': cols, 'rows': rows, 'bits': base64.b64encode(bytes(bits)).decode(), 'dots': n}
+def land_picture(P):
+    """tv/land.png as a data URI: the land shape the small maps tint and draw."""
+    try:
+        png = open(LAND_PNG, 'rb').read()
+    except OSError:
+        raise SystemExit('tv/land.png not found: run scripts/build_basemap.py')
+    if png[:8] != b'\x89PNG\r\n\x1a\n' or png[12:16] != b'IHDR':
+        raise SystemExit('tv/land.png is not a PNG: run scripts/build_basemap.py')
+    w, h = struct.unpack('>II', png[16:24])
+    if abs(w * P['IMGH'] - h * P['IMGW']) > P['IMGW']:
+        raise SystemExit('tv/land.png is %dx%d, not the shape of the %dx%d base map' % (w, h, P['IMGW'], P['IMGH']))
+    return 'data:image/png;base64,' + base64.b64encode(png).decode(), (w, h)
 
 
-def outline(P, project):
+def outline(P, project, step=1.0):
+    """The edge of the world in image px, clockwise from the north pole, one point every `step` degrees."""
     e = 1e-6
-    right = [project(lat, P['LAM0'] + 180 - e) for lat in range(90, -91, -3)]
-    left = [project(lat, P['LAM0'] - 180 + e) for lat in range(-90, 91, 3)]
+    lats = [90 - i * step for i in range(int(round(180 / step)) + 1)]
+    right = [project(lat, P['LAM0'] + 180 - e) for lat in lats]
+    left = [project(lat, P['LAM0'] - 180 + e) for lat in reversed(lats)]
     return [[round(x, 1), round(y, 1)] for x, y in right + left]
 
 
@@ -329,7 +318,7 @@ def build_data(entries, finds, ytmeta, src, hide=()):
             continue
         kept.append(slim_find(f))
 
-    land = land_mask(src, P, project)
+    land, land_size = land_picture(P)
     data = {
         'built': datetime.date.today().isoformat(),
         'site': SITE,
@@ -343,12 +332,12 @@ def build_data(entries, finds, ytmeta, src, hide=()):
         'finds': kept,
         'hide': sorted(hide),
         'img': [P['IMGW'], P['IMGH']],
-        'land': {'cols': land['cols'], 'rows': land['rows'], 'bits': land['bits']},
+        'land': land,
         'outline': outline(P, project),
     }
     used = {it['s'] for it in items}
     stats = {'stops': len(used), 'items': len(items) + len(kept), 'finds': len(kept),
-             'unplaced': sum(1 for f in kept if f.get('la') is None), 'land_dots': land['dots'],
+             'unplaced': sum(1 for f in kept if f.get('la') is None), 'land': '%dx%d' % land_size,
              'platforms': {p: sum(1 for it in items if it['p'] == p) for p in ('yt', 'ig', 'fb', 'tt', 'file')}}
     for f in kept:
         code = (parse_video(f['url']) or {}).get('p')
@@ -505,7 +494,7 @@ def main():
     for n in notes:
         print('  note:', n)
     print('TV: %(items)d videos (%(finds)d finds, %(unplaced)d without a place), Atlas videos at %(stops)d '
-          'traditions, %(land_dots)d land dots' % stats)
+          'traditions, land shape %(land)s px' % stats)
     print('    by platform: ' + ', '.join('%s %d' % kv for kv in stats['platforms'].items()))
     if '--check' in sys.argv:
         return
