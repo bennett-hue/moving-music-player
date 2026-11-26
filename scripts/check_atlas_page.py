@@ -10,7 +10,8 @@ Run it after any change to tv/template.html, before the pin:
 It opens the page at desktop, mid-width and phone sizes, opens the Browse panel,
 picks every channel, and checks that nothing covers the map, that the map shows
 the land, that every channel pill fits and shows a count, and that the video
-keeps its size.
+keeps its size. It also presses Mix and Journey and opens two day links. The
+rules of the order itself have their own check: scripts/check_scroll_order.js.
 
 The page runs inside a stand-in for the Ghost page: the real HTML card
 (ghost/atlas.card.html) under a look-alike of the site header, on a second
@@ -106,6 +107,15 @@ MEASURE = r"""() => {
   return out;
 }"""
 
+# The line that says what the Atlas holds, beside or under the title.
+SAY = r"""() => {
+  const s = document.querySelector('.say');
+  if (!s) return null;
+  const r = s.getBoundingClientRect();
+  const hits = sel => { const e = document.querySelector(sel); if (!e) return false; const b = e.getBoundingClientRect(); return !(r.right <= b.left || b.right <= r.left || r.bottom <= b.top || b.bottom <= r.top); };
+  return { text: s.textContent, shown: r.width > 0 && r.height > 0, whole: s.scrollWidth <= s.clientWidth + 1, over: hits('.brand') || hits('#o-view') || hits('#o-more') };
+}"""
+
 # How much of a map its second most common color covers: the land, after the sea.
 LAND_SHARE = r"""id => {
   const cv = document.getElementById(id);
@@ -191,6 +201,11 @@ class Run:
         page.wait_for_timeout(1600)  # the live finds arrive and the host answers with the header height
         return ctx, page, frame, errors
 
+    def say(self, fr):
+        s = fr.evaluate(SAY)
+        self.ok(bool(s) and s['shown'] and s['whole'] and not s['over'] and s['text'] == 'Moving music from around the world',
+                'the line by the title shows whole and covers nothing', s)
+
     def shot(self, page, name):
         if self.args.shots:
             os.makedirs(self.args.shots, exist_ok=True)
@@ -205,6 +220,7 @@ class Run:
         m0 = fr.evaluate(MEASURE)
         self.shot(page, slug + '-closed')
         ok(not m0['open'] and m0['browse'] is None, 'Browse starts closed')
+        self.say(fr)
         ok(m0['mapClear'], 'closed: the whole map shows')
         land = fr.evaluate(LAND_SHARE, 'map')
         ok(land > 0.15, 'the small map shows the land', round(land, 3))
@@ -263,6 +279,33 @@ class Run:
         ok(not errors, 'no script errors', errors)
         ctx.close()
 
+    def order(self, browser):
+        """The Mix and Journey buttons, and the day links that fix which day's Mix shows."""
+        print('the order buttons and day links')
+        ok = self.ok
+        ids = "() => [...document.querySelectorAll('#feed > *')].map(c => c.id)"
+        pressed = "() => [document.getElementById('o-mix').getAttribute('aria-pressed'), document.getElementById('o-journey').getAttribute('aria-pressed')]"
+        ctx, page, fr, errors = self.open(browser, 1512, 772, state='day=2026-12-01')
+        mix = fr.evaluate(ids)
+        ok(fr.evaluate(pressed) == ['true', 'false'], 'the page opens on Mix')
+        fr.click('#o-more'); page.wait_for_timeout(300)
+        fr.click('#o-journey'); page.wait_for_timeout(900)
+        trip = fr.evaluate(ids)
+        ok(fr.evaluate(pressed) == ['false', 'true'], 'Journey takes over from Mix')
+        ok(sorted(trip) == sorted(mix) and trip != mix, 'Journey shows the same videos in another order')
+        fr.click('#o-mix'); page.wait_for_timeout(900)
+        ok(fr.evaluate(ids) == mix, 'back on Mix, the order is the same as before')
+        ok(not errors, 'no script errors', errors)
+        ctx.close()
+        ctx, page, fr, errors = self.open(browser, 1512, 772, state='day=2026-12-01')
+        ok(fr.evaluate(ids) == mix, 'the same day gives the same Mix')
+        ctx.close()
+        ctx, page, fr, errors = self.open(browser, 1512, 772, state='day=2026-12-02')
+        other = fr.evaluate(ids)
+        ok(sorted(other) == sorted(mix) and other[0] == mix[0] and other != mix, 'the next day gives a new Mix under the same first video')
+        ok(not errors, 'no script errors', errors)
+        ctx.close()
+
     def narrow(self, browser, w, h, label, touch=False):
         """Below 980px there is no left column. The panel opens over the video."""
         print('%s: %dx%d' % (label, w, h))
@@ -270,6 +313,7 @@ class Run:
         slug = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
         ctx, page, fr, errors = self.open(browser, w, h, touch=touch)
         m0 = fr.evaluate(MEASURE)
+        self.say(fr)
         fr.click('#o-more'); page.wait_for_timeout(400)
         m1 = fr.evaluate(MEASURE)
         self.shot(page, slug + '-open')
@@ -314,6 +358,7 @@ def main():
         run.wide(browser, 1512, 772, 'page by itself', framed=False, state=video)
         run.narrow(browser, 900, 700, 'mid-width window')
         run.narrow(browser, 390, 844, 'phone', touch=True)
+        run.order(browser)
         browser.close()
     print('%d checks passed, %d failed' % (run.passes, len(run.fails)))
     if run.args.shots:

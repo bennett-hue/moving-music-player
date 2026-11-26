@@ -22,6 +22,7 @@ Usage:
 import base64
 import datetime
 import hashlib
+import html
 import json
 import math
 import os
@@ -65,6 +66,50 @@ SHOWS = {
 SHOWS_ORDER = {'at-work': 0, 'shared': 1, 'concert': 2, '': 3}
 PLATFORMS = ('instagram', 'facebook', 'tiktok', 'youtube', 'file')
 NO_CREDIT = {'release', 'n/a', ''}
+
+# Countries by continent, for the Scroll's order: it tries not to show one country, or one
+# continent, twice in a row. A bar adds another spelling of the same country. A place name
+# is matched by its last part ("Mwanza, Tanzania"), so states and provinces are listed too.
+# "Georgia" is the country. The page reads this list as TV.lands.
+LANDS = {
+    'Africa': '''Algeria; Angola; Benin; Botswana; Burkina Faso; Burundi; Cabo Verde|Cape Verde; Cameroon;
+        Central African Republic; Chad; Comoros; Republic of the Congo|Congo|Congo-Brazzaville;
+        Democratic Republic of the Congo|DR Congo|DRC|Congo-Kinshasa; Côte d'Ivoire|Cote d'Ivoire|Ivory Coast;
+        Djibouti; Egypt; Equatorial Guinea; Eritrea; Eswatini|Swaziland; Ethiopia; Gabon; Gambia|The Gambia;
+        Ghana; Guinea; Guinea-Bissau; Kenya; Lesotho; Liberia; Libya; Madagascar; Malawi; Mali; Mauritania;
+        Mauritius; Morocco; Mozambique; Namibia; Niger; Nigeria; Réunion|Reunion; Rwanda;
+        São Tomé and Príncipe|Sao Tome and Principe; Senegal; Seychelles; Sierra Leone; Somalia; Somaliland;
+        South Africa; South Sudan; Sudan; Tanzania|Zanzibar; Togo; Tunisia; Uganda; Western Sahara; Zambia;
+        Zimbabwe''',
+    'Asia': '''Afghanistan; Armenia; Azerbaijan; Bahrain; Bangladesh; Bhutan; Brunei; Cambodia; China;
+        Georgia; Hong Kong; India; Indonesia; Iran; Iraq; Israel; Japan; Jordan; Kazakhstan; Kuwait;
+        Kyrgyzstan; Laos; Lebanon; Malaysia; Maldives; Mongolia; Myanmar|Burma; Nepal; North Korea; Oman;
+        Pakistan; Palestine; Philippines|The Philippines; Qatar; Saudi Arabia; Singapore;
+        South Korea|Korea; Sri Lanka; Syria; Taiwan; Tajikistan; Thailand; Tibet; Timor-Leste|East Timor;
+        Turkey|Türkiye|Turkiye; Turkmenistan; United Arab Emirates|UAE; Uzbekistan; Vietnam|Viet Nam;
+        Yemen''',
+    'Europe': '''Albania; Andorra; Austria; Belarus; Belgium; Bosnia and Herzegovina|Bosnia; Bulgaria;
+        Croatia; Cyprus; Czechia|Czech Republic; Denmark; England; Estonia; Faroe Islands; Finland; France;
+        Germany; Greece; Hungary; Iceland; Ireland; Isle of Man; Italy; Kosovo; Latvia; Liechtenstein; Lithuania;
+        Luxembourg; Malta; Moldova; Monaco; Montenegro; Netherlands|The Netherlands|Holland;
+        North Macedonia|Macedonia; Northern Ireland; Norway; Poland; Portugal; Romania; Russia; San Marino;
+        Scotland; Serbia; Slovakia; Slovenia; Spain; Sweden; Switzerland; Ukraine;
+        United Kingdom|UK|Great Britain|Britain; Wales''',
+    'North America': '''Antigua and Barbuda; Bahamas|The Bahamas; Barbados; Belize; Bermuda;
+        Canada|Alberta|British Columbia|Manitoba|New Brunswick|Newfoundland and Labrador|Newfoundland|Labrador|Northwest Territories|Nova Scotia|Nunavut|Ontario|Prince Edward Island|Quebec|Québec|Saskatchewan|Yukon;
+        Costa Rica; Cuba; Dominica; Dominican Republic; El Salvador; Greenland; Grenada; Guadeloupe; Guatemala;
+        Haiti; Honduras; Jamaica; Martinique; Mexico|México; Nicaragua; Panama; Puerto Rico;
+        St. Kitts and Nevis|Saint Kitts and Nevis; St. Lucia|Saint Lucia;
+        St. Vincent and the Grenadines|Saint Vincent and the Grenadines; Trinidad and Tobago;
+        United States|USA|US|U.S.|U.S.A.|United States of America|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|District of Columbia|Washington DC|Florida|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming;
+        Diné (Navajo Nation)|Navajo Nation; Ahousaht (Nuu-chah-nulth)''',
+    'South America': '''Argentina; Bolivia; Brazil|Brasil; Chile; Colombia; Ecuador; French Guiana; Guyana;
+        Paraguay; Peru|Perú; Suriname; Uruguay; Venezuela''',
+    'Oceania': '''American Samoa; Australia; Cook Islands; Fiji; French Polynesia|Tahiti; Guam; Hawai'i|Hawaii; Kiribati;
+        Marshall Islands; Micronesia; Nauru; New Caledonia;
+        New Zealand|Aotearoa|Aotearoa New Zealand|Aotearoa (New Zealand); Palau; Papua New Guinea;
+        Rapa Nui|Easter Island; Samoa; Solomon Islands; Tonga; Tuvalu; Vanuatu''',
+}
 
 
 # ---------- parsing ----------
@@ -195,6 +240,35 @@ def outline(P, project, step=1.0):
     return [[round(x, 1), round(y, 1)] for x, y in right + left]
 
 
+def plain(name):
+    """A place name as the page compares it: lower case, straight apostrophes. plain() in tv/template.html matches."""
+    return re.sub('[\u2018\u2019\u02bb`]', "'", name or '').strip().lower()
+
+
+def lands():
+    """LANDS as the page reads it: for each continent, a list of 'Country|other spelling|...'."""
+    out, seen = {}, {}
+    for continent, text in LANDS.items():
+        rows = ['|'.join(n.strip() for n in row.split('|')) for row in text.split(';') if row.strip()]
+        for row in rows:
+            for name in row.split('|'):
+                if plain(name) in seen:
+                    raise SystemExit('LANDS lists %r twice: under %s and %s' % (name, seen[plain(name)], continent))
+                seen[plain(name)] = continent
+        out[continent] = rows
+    return out
+
+
+def land_of(place, table):
+    """The country a place name ends with, the way landOf() in tv/template.html finds it. None if unknown."""
+    end = plain((place or '').split(',')[-1])
+    names = {plain(n): row.split('|')[0] for rows in table.values() for row in rows for n in row.split('|')}
+    if end in names:
+        return names[end]
+    fits = [n for n in names if end.endswith(' ' + n)]
+    return names[max(fits, key=len)] if fits else None
+
+
 def km(a, b):
     la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
     h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
@@ -277,7 +351,7 @@ def build_data(entries, finds, ytmeta, src, hide=()):
         slug = atlas.slugify(e['n'])
         si = len(stops)
         x, y = project(e['la'], e['lo'])
-        stops.append({'id': slug, 'n': e['n'], 'p': e['p'], 'la': e['la'], 'lo': e['lo'],
+        stops.append({'id': slug, 'n': e['n'], 'p': e['p'], 'g': html.unescape(e.get('g', '')), 'la': e['la'], 'lo': e['lo'],
                       'x': round(x, 1), 'y': round(y, 1), 's': e.get('s', ''), 'u': e['u'], 'atlas': 1})
         for v in e['v']:
             pv = parse_video(v['u'])
@@ -318,6 +392,14 @@ def build_data(entries, finds, ytmeta, src, hide=()):
             continue
         kept.append(slim_find(f))
 
+    # Places the Scroll cannot give a country: it then cannot keep their country or continent apart.
+    table = lands()
+    lost = sorted({s['g'] for s in stops if not land_of(s['g'], table)} |
+                  {f['place'] for f in kept if f.get('place') and not land_of(f['place'], table)
+                   and not (f.get('tradition') and any(s['id'] == f['tradition'] for s in stops))})
+    if lost:
+        notes.append('no country in LANDS for: ' + '; '.join(lost))
+
     land, land_size = land_picture(P)
     data = {
         'built': datetime.date.today().isoformat(),
@@ -333,6 +415,7 @@ def build_data(entries, finds, ytmeta, src, hide=()):
         'hide': sorted(hide),
         'img': [P['IMGW'], P['IMGH']],
         'land': land,
+        'lands': table,
         'outline': outline(P, project),
     }
     used = {it['s'] for it in items}

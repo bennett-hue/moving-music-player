@@ -10,16 +10,55 @@ At launch it holds 220 videos from 114 places: 210 YouTube, 8 Instagram, 1 Faceb
 ## How it ties to the Atlas
 
 - Channels are the Atlas uses, numbered 1 to 10: hauling, rowing, pounding, carrying, walking, solo pacing, signaling, animal calls, work parties, devotional. Two more channels sit in front: All, and Bennett's picks.
-- Newest order, the default, puts the latest finds first and then follows the journey. Journey order starts in Belfast, Maine and goes to the nearest place each time.
+- Two orders: Mix, the default, and Journey. See "The order" below.
+- The name is "Worksong Atlas", with the line "Moving music from around the world" beside or under it. Bennett weighed "Moving Music Atlas" on Nov 26, 2026 and kept the name, because "worksong" tells a stranger what the map holds. The line is his wording.
 - The map follows along. It is drawn from the Atlas base map in the same projection, so a dot on the TV sits where the pin sits on the Atlas. It has the same coastline and the same tan colors as the full map.
 - Every card from an Atlas tradition links to its pin: `/atlas/#tradition=slug`.
 - Every Atlas popup with a playable video links back: "Watch on movingmusicTV" opens `/tv/#tradition=slug`.
 - Finds reach the Atlas too, live. A find filed under a tradition is listed in that tradition's popup under "Bennett's picks". A find with a place but no tradition gets its own dot with a brick ring. A find with no place yet shows on the TV only.
 - Inside the Ghost page, YouTube cards have "Play in bar": the video moves to the site's player bar and keeps playing while the visitor browses.
 
+## The order
+
+Bennett set these rules on Nov 26, 2026, in eight answers. The Scroll's main job is to show the range to a first-time visitor: each video feels different from the last.
+
+Mix, the default order:
+
+- The newest pick opens the Scroll.
+- Below it, picks and Atlas videos mix. Each tradition's videos are spread evenly from top to bottom. Mchakamchaka has 45 of 498 videos, so about every 11th video is a jogging club. Within a tradition, the newest video comes first.
+- The mix is new each day. It holds still within a day, so a visitor keeps their place. The day is the visitor's own calendar day when the page opens.
+
+Rules in both orders:
+
+- Firm: never the same tradition twice in a row.
+- A tradition is an Atlas tradition. Picks with no Atlas tradition count as one tradition when they share a place and a kind of work, such as the 18 videos of one Bangkok running club.
+- Where one tradition is more than half of a list, such as mchakamchaka in Walking, no order can keep it apart. There its clubs (accounts) take turns: never the same club or town twice in a row.
+
+Softer rules, in Mix only:
+
+- Not the same country twice in a row.
+- Not the same kind of work twice in a row. Bennett added this the same day, after three running clubs from three countries came up in a row. Two videos share a kind of work when they share a use, such as walking or hauling.
+- Not the same continent twice in a row, if possible.
+- A tradition waits at least half its even gap before it shows again, so the softer rules cannot bunch it up.
+- The page looks eight places ahead for a video that fits. In the default list the same country almost never follows itself, the same kind of work does in about 1 place in 200, and the same continent in about 1 in 300. A channel is one kind of work, so that rule does nothing there. A channel that is mostly one continent, such as Rowing, cannot avoid the continent.
+
+Journey:
+
+- The route starts in Belfast, Maine and goes to the nearest place each time.
+- It plays one video at each stop, then goes around again for the others.
+- Late laps hold only the largest traditions, so the end of Journey takes turns between them.
+
+How it works, for whoever changes it:
+
+- The code is the "order" section of `tv/template.html`: `mixOrder()`, `journeyOrder()`, and `settle()`, which applies the rules.
+- A video's country is the last part of its place, such as "Mwanza, Tanzania". `LANDS` in `scripts/build_tv.py` lists the countries of each continent, with other spellings, US states, and Canadian provinces. The build prints a note for any place it cannot match. A video with no known country still follows the firm rule.
+- `node scripts/check_scroll_order.js` runs the page's own ordering code for every channel, with and without "At work only", in both orders, over 30 days. Run it after any change to the order, and after `scripts/build_tv.py`.
+- `/atlas/#day=2026-12-01` shows the Mix of that day. Use it to see another day's order or to repeat a report.
+- When the live list arrives and the visitor is still on the first video, the page opens on the new list's first video. It never swaps the list under a playing video.
+
 ## Links
 
-- `/tv/` opens with the newest finds.
+- `/tv/` opens on the newest pick.
 - `/tv/#v=yt-QZQNe4GJz1c` opens one video. "Copy link" on each card makes these.
 - `/tv/#tradition=menhaden-chanteys` opens the first video of a tradition.
 - `/tv/#channel=rowing` opens a channel. Use these for QR codes: a rowing handout can point at the rowing channel.
@@ -33,6 +72,7 @@ At launch it holds 220 videos from 114 places: 210 YouTube, 8 Instagram, 1 Faceb
 - `tv/template.html`: the TV page: markup, style, and script.
 - `scripts/build_tv.py`: builds `tv.html` and `ghost/tv.card.html`.
 - `scripts/tv_intake.py`: lists inbox videos and files them into `tv/finds.json`.
+- `scripts/check_scroll_order.js`: checks the order of the Scroll on the built page: no tradition twice in a row, an even spread, the newest pick first, a new mix each day. Needs Node, no packages.
 - `scripts/check_atlas_page.py`: opens the built page in headless Chrome at desktop, mid-width, and phone sizes, opens the Browse panel, and checks the layout. Run it after a change to `tv/template.html` or the map picture, before the pin. `--shots DIR` saves screenshots to look at.
 - `worker/tv.js`: the worker routes `/tv-finds.json` (live finds) and `/tv-inbox` (the Send button).
 - `worker/suggest.js`: viewer suggestions from the Atlas, and Bennett's review page.
@@ -65,7 +105,7 @@ The key lives in the shortcut and in the worker secret `TV_INBOX_KEY`, never in 
 1. The worker checks the key, finds the video id in the link, strips share-tracking parameters, and follows short links (vm.tiktok.com, fb.watch, facebook.com/share) to the real video. Facebook links come out as plain www.facebook.com links.
 2. It finds the post's title. YouTube and TikTok titles and channels come from their public oEmbed. Facebook and Instagram offer titles only to approved apps, and no longer return them even then, so their titles come from the phone: the name the share menu shows, minus view counts, the site name, and trailing hashtags. "Reel by Name" on Facebook becomes the credit, and so does an Instagram handle in the title. A title in another language is put into English by Workers AI (the worker's `AI` binding); the original stays with the inbox copy as `title_orig` for the daily filing. Without the binding, or if the translation fails, the title stays as it came.
 3. It stores the video in KV as `tvin:<id>`, with the link, the title and credit, your line, the time of the line, and the date. The same video sent twice is stored once. A new line replaces the old one. A video stored without a title gets one when it is sent again.
-4. Within a minute it is on the TV, first in Newest, under Bennett's picks, with your line under it. Its title is the post's title, or the platform, such as "Instagram video", when there is none. It has no place yet, so it has no map dot and no Atlas presence.
+4. Within a minute it is on the TV, first in the Scroll while it is your newest pick, and under Bennett's picks, with your line under it. Its title is the post's title, or the platform, such as "Instagram video", when there is none. It has no place yet, so it has no map dot and no Atlas presence.
 5. Every day a scheduled task files the day's videos: place, coordinates, Atlas tradition, uses, what the video shows, credit. It runs `python3 scripts/tv_intake.py pull` to list what's waiting, then `python3 scripts/tv_intake.py add --url ... --label ... --place ... --la ... --lo ...` for each. Guesses go in `--check`.
 6. It runs `python3 scripts/tv_intake.py lines`, which copies your lines into `tv/finds.json` word for word, including new lines on videos filed earlier. Claude never writes or rewrites your line. If you ask Claude to change one, `add --note` stamps the change, so an older send can't overwrite it.
 7. It runs `python3 scripts/build_tv.py --check`, commits `tv/finds.json` to `main`, and pushes. Within about five minutes the filed copy replaces the inbox copy on the TV, and the Atlas picks it up.
@@ -154,7 +194,7 @@ Legal context, not legal advice (Claude is not a lawyer): embedding is common pr
 
 - Instagram and Facebook players show their own frame and do not report when a video ends, so autoplay stops on those cards. YouTube, TikTok, and video files move on by themselves.
 - Some viewers see a login prompt inside Instagram's player.
-- A sent video shows at the end of the journey until it is filed with a place, because it has none. Newest order shows it first.
+- A sent video shows at the end of Journey's first lap until it is filed with a place, because it has none. Mix shows it first while it is the newest pick. Only the newest pick leads: earlier sends land in the mix.
 - Your line publishes as sent. There is no review step, only a re-send to replace it.
 - `python3 scripts/build_tv.py --refresh-youtube` re-checks every YouTube video (200 plays, 401 embedding off, 404 gone). Instagram and Facebook links need a browser check.
 - The TV has no analytics yet.

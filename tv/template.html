@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Worksong Atlas</title>
+<title>Worksong Atlas | Moving Music</title>
 <meta name="description" content="Worksong videos from around the world, tied to the Worksong Atlas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +30,10 @@ a { color: inherit; }
 .tv { display: grid; grid-template-rows: auto auto 1fr; height: 100vh; height: 100dvh; }
 
 /* ---------- header ---------- */
-.top { position: relative; z-index: 5; padding: 10px 16px 8px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "brand cur view more" "browse browse browse browse"; gap: 0 8px; align-items: center; }
+.top { position: relative; z-index: 5; padding: 10px 16px 8px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "brand say cur view more" "browse browse browse browse browse"; gap: 0 8px; align-items: center; }
+/* The line that says what the Atlas holds. Bennett's words, Nov 26, 2026. Beside the title on
+   mid-width windows, under it in the left column of wide ones and on phones. */
+.say { grid-area: say; align-self: end; padding: 0 6px 1px 2px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 16px; line-height: 1.15; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cur { grid-area: cur; min-width: 0; font-family: var(--label); font-weight: 700; font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cur .cnt { font-weight: 500; margin-left: 6px; }
 .browse { display: none; position: absolute; top: 100%; left: 0; right: 0; padding: 10px 16px 12px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 6px 12px rgba(35,31,27,.12); }
@@ -184,7 +187,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
 }
 @media (max-width: 479px) {
   .cur { display: none; }
-  .top { grid-template-columns: 1fr auto auto; grid-template-areas: "brand view more"; }
+  .top { grid-template-columns: 1fr auto auto; grid-template-areas: "brand view more" "say say say"; }
 }
 @media (max-width: 979px) and (max-height: 620px) {
   .strip { height: 44px; }
@@ -212,7 +215,8 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
    the top of the left column, and --site-h is its height. ---------- */
 @media (min-width: 980px) {
   .tv { grid-template-rows: auto 1fr; grid-template-columns: 360px minmax(0, 1fr); }
-  .top { grid-column: 1; grid-row: 1; padding-top: calc(10px + var(--site-h, 0px)); }
+  .top { grid-column: 1; grid-row: 1; padding-top: calc(10px + var(--site-h, 0px)); grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "brand cur view more" "say say say say" "browse browse browse browse"; }
+  .say { padding: 5px 0 0; }
   /* The header is the top of the left column, and the map sits right under it.
      So the Browse panel opens in line and moves the map down; laid over, as on
      narrower windows, it would cover the map. Every channel shows at once. The
@@ -249,11 +253,13 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
    its own header and lets this page cover the screen down to the player bar. ---------- */
 @media (max-width: 700px) {
   html, body { background: #0f0d0b; }
-  .tv { display: block; position: relative; background: #0f0d0b; --th: 44px; }
+  .tv { display: block; position: relative; background: #0f0d0b; --th: 56px; }
   .top { position: absolute; top: 0; left: 0; right: 0; z-index: 6; height: var(--th); padding: 9px 10px 0; border: 0; color: #f3ede1; pointer-events: none; align-items: start; }
   .top::before { content: ""; position: absolute; inset: 0 0 -26px 0; z-index: -1; background: linear-gradient(to bottom, rgba(15,13,11,.82), rgba(15,13,11,0)); pointer-events: none; }
   .top > * { pointer-events: auto; }
   .brand { font-size: 21px; padding-top: 3px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .top { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "brand cur view more" "say say say say"; }
+  .say { align-self: start; padding: 2px 0 0; font-size: 14.5px; color: #f3ede1; opacity: .92; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
   .top > .pill { border-color: rgba(243,237,225,.6); background: rgba(15,13,11,.45); color: #f3ede1; }
   .browse { top: var(--th); color: var(--ink); max-height: calc(100dvh - var(--th) - 20px); overflow-y: auto; }
   .site { display: flex; }
@@ -267,6 +273,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   .tv.m .top > .pill { border-color: var(--line); background: transparent; color: var(--ink); }
   .tv.m .top > .pill.view { background: var(--ink); border-color: var(--ink); color: var(--paper); }
   .tv.m .brand { text-shadow: none; }
+  .tv.m .say { color: var(--muted); opacity: 1; text-shadow: none; }
 
   .card, .card.ar-16x9, .card.ar-4x3, .card.p-ig.ar-4x3 { position: relative; max-width: none; padding: 0; justify-content: center; color: #f3ede1; }
   .frame { border-radius: 0; }
@@ -310,13 +317,14 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
 <div class="tv" id="tv">
   <header class="top">
     <div class="brand">Worksong Atlas</div>
+    <div class="say">Moving music from around the world</div>
     <div class="cur" id="cur" aria-live="polite"></div>
     <button class="pill small view" id="o-view" title="Switch between the Scroll of videos and the full map">Map</button>
     <button class="pill small more" id="o-more" aria-expanded="false" aria-controls="browse">Browse</button>
     <div class="browse" id="browse">
       <div class="ctrl" id="ctrl" role="group" aria-label="Viewing options">
-        <button class="pill small" id="o-newest" aria-pressed="true" title="Newest finds first, then the journey">Newest</button>
-        <button class="pill small" id="o-journey" aria-pressed="false" title="Start in Maine and travel to the nearest place each time">Journey</button>
+        <button class="pill small" id="o-mix" aria-pressed="true" title="The newest pick first, then a fresh mix of every tradition each day">Mix</button>
+        <button class="pill small" id="o-journey" aria-pressed="false" title="Start in Maine and travel to the nearest place each time, one video at each stop">Journey</button>
         <button class="pill small" id="o-work" aria-pressed="false" title="Only videos where the song is sung while the work happens">At work only</button>
         <button class="pill small" id="o-auto" aria-pressed="true" title="Start each video when it comes into view, and play the next one when it ends">Autoplay</button>
         <button class="pill small" id="o-bar" aria-pressed="false" title="Show or hide the site's music player along the bottom" hidden>Music player</button>
@@ -351,7 +359,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
 (function () {
   'use strict';
   var TV = JSON.parse(document.getElementById('tv-data').textContent);
-  var ITEMS = [], STOPS = [], ORDER = { journey: [], newest: [] }, pendingData = null;
+  var ITEMS = [], STOPS = [], ORDER = { journey: [] }, pendingData = null;
   var IMGW = TV.img[0], IMGH = TV.img[1];
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var FRAMED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
@@ -410,6 +418,28 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     return 2 * 6371 * Math.asin(Math.sqrt(h));
   }
   function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  // TV.lands lists the countries of each continent, and a bar adds another spelling.
+  // LANDS maps every spelling to [country, continent]. plain() in scripts/build_tv.py matches.
+  var LANDS = Object.create(null), landMemo = Object.create(null);
+  function plain(s) { return String(s || '').replace(/[\u2018\u2019\u02bb`]/g, "'").trim().toLowerCase(); }
+  Object.keys(TV.lands || {}).forEach(function (continent) {
+    TV.lands[continent].forEach(function (row) {
+      var names = row.split('|');
+      names.forEach(function (n) { LANDS[plain(n)] = [names[0], continent]; });
+    });
+  });
+  // The country a place name ends with: "Mwanza, Tanzania" and "Northern Nigeria" both have one.
+  function landOf(place) {
+    var end = plain(String(place || '').split(',').pop());
+    if (!end) return null;
+    if (end in landMemo) return landMemo[end];
+    var hit = LANDS[end] || null, best = '';
+    if (!hit) {
+      for (var n in LANDS) if (n.length > best.length && end.slice(-n.length - 1) === ' ' + n) best = n;
+      if (best) hit = LANDS[best];
+    }
+    return (landMemo[end] = hit);
+  }
   // Merge finds into the Atlas videos, then order everything. A find with an Atlas
   // tradition joins that stop; any other find is a stop of its own.
   function assemble(finds, hide) {
@@ -445,7 +475,14 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       }
       items.push(it);
     });
-    // Journey: start in Belfast, go to the nearest place each time.
+    // What the order needs to know about each video: its tradition, country, and continent.
+    // One tradition is an Atlas tradition, or picks that share a place and a kind of work.
+    items.forEach(function (it) {
+      var st = stops[it.s], place = it.pl || st.p || '', land = landOf(it.pl) || landOf(st.g) || landOf(st.p);
+      it.co = land ? land[0] : ''; it.ct = land ? land[1] : '';
+      it.gr = st.atlas ? 't:' + st.id : place ? 'p:' + plain(place) + '|' + ((it.u2 || st.u || [])[0] || '') : 'v:' + it.id;
+    });
+    // The route: start in Belfast, go to the nearest place each time.
     var byStop = {};
     items.forEach(function (it, i) { (byStop[it.s] = byStop[it.s] || []).push(i); });
     var used = Object.keys(byStop).map(Number).sort(function (a, b) { return a - b; });
@@ -467,30 +504,159 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       byStop[si].slice().sort(function (a, b) { return (items[b].f - items[a].f) || (r(a) - r(b)) || (a - b); })
         .forEach(function (i) { journey.push(i); });
     });
-    var fresh = journey.filter(function (i) { return items[i].f; })
-      .sort(function (a, b) { return (items[b].a || '').localeCompare(items[a].a || ''); });
-    return { items: items, stops: stops, order: { journey: journey, newest: fresh.concat(journey.filter(function (i) { return !items[i].f; })) } };
+    return { items: items, stops: stops, order: { journey: journey } };
   }
   function commit(d) { ITEMS = d.items; STOPS = d.stops; ORDER = d.order; }
   function applyPending() { if (pendingData) { commit(pendingData); pendingData = null; updateFine(); } }
   commit(assemble(TV.finds, TV.hide));
 
+  // ---------- order ----------
+  // Bennett set these rules on Nov 26, 2026. The Scroll's job is to show the range.
+  //   Mix, the main order: the newest pick opens. Below it, each tradition's videos are
+  //     spread evenly from top to bottom, picks and Atlas videos together, newest first
+  //     within a tradition. The mix is new each day and holds still within a day.
+  //   Firm: never the same tradition twice in a row.
+  //   Softer: not the same country twice in a row, nor the same kind of work, nor the
+  //     same continent, when a different video is within NEAR places. A tradition also
+  //     waits half its even gap before it shows again.
+  //   Journey: the route from Maine, one video at each stop, then around again for the rest.
+  //   Where one tradition is more than half of a list, each of its clubs (accounts) counts
+  //     as a tradition there. Different clubs take turns, and never the same town twice in a row.
+  // scripts/check_scroll_order.js tests every channel in both orders on the built page.
+  var NEAR = 8;  // how many places ahead the Mix looks for a video that differs more from the last one
+  function placeOf(it) { return it.pl || STOPS[it.s].p || ''; }
+  function uses(it) { return it.u2 || STOPS[it.s].u || []; }
+  function sameWork(a, b) { var x = uses(a), y = uses(b); for (var i = 0; i < x.length; i++) if (y.indexOf(x[i]) >= 0) return true; return false; }
+  function townOf(it) { var p = placeOf(it); return p.indexOf(',') < 0 ? '' : plain(p); }  // "Tanzania" alone names no town
+  function hash01(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  // The tradition each video counts as in this list. `first`, if any, is already placed at the top.
+  function firmKeys(list, first) {
+    var n = Object.create(null), firm = Object.create(null), rest = list.length - (first < 0 ? 0 : 1);
+    list.forEach(function (i) { if (i !== first) n[ITEMS[i].gr] = (n[ITEMS[i].gr] || 0) + 1; });
+    list.forEach(function (i) {
+      var it = ITEMS[i], room = first >= 0 && ITEMS[first].gr === it.gr ? Math.floor(rest / 2) : Math.ceil(rest / 2);
+      firm[i] = (n[it.gr] || 0) > room ? it.gr + '#' + (it.by || placeOf(it) || it.id) : it.gr;
+    });
+    return firm;
+  }
+  // How alike two videos in a row are. A higher number is worse.
+  function clash(a, b) {
+    return (a.gr === b.gr ? 8 : 0) + (a.co && a.co === b.co ? 4 : 0) + (sameWork(a, b) ? 1 : 0) + (a.ct && a.ct === b.ct ? 1 : 0);
+  }
+  // Walk the wished-for order and settle who goes next. A video never follows one it is
+  // barred from while another can take the place. Within `near` places it also steers
+  // clear of the same country, kind of work, and continent, and of a tradition that
+  // showed less than half its even gap ago. The count check takes a large tradition in
+  // time, so its last videos are not left to follow each other at the end.
+  function settle(queue, firm, last, near) {
+    var left = queue.slice(), out = [], count = Object.create(null), gap = Object.create(null), seen = Object.create(null);
+    left.forEach(function (i) { count[firm[i]] = (count[firm[i]] || 0) + 1; });
+    for (var k in count) gap[k] = left.length / count[k] / 2;
+    if (last >= 0) seen[firm[last]] = -1;
+    function barred(a, b) {
+      return firm[a] === firm[b] || (ITEMS[a].gr === ITEMS[b].gr && townOf(ITEMS[a]) !== '' && townOf(ITEMS[a]) === townOf(ITEMS[b]));
+    }
+    while (left.length) {
+      var R = left.length, lastKey = last < 0 ? '' : firm[last], big = '', pick = -1, q;
+      for (var g in count) if (!big || count[g] > count[big]) big = g;
+      if (big !== lastKey && count[big] > Math.ceil((R - 1) / 2)) {
+        for (q = 0; q < R && pick < 0; q++) if (firm[left[q]] === big && !(last >= 0 && barred(last, left[q]))) pick = q;
+        for (q = 0; q < R && pick < 0; q++) if (firm[left[q]] === big) pick = q;
+      } else {
+        var best = Infinity;
+        for (q = 0; q < R && (q < near || pick < 0); q++) {
+          if (last >= 0 && barred(last, left[q])) continue;
+          var f = firm[left[q]], soon = f in seen && out.length - seen[f] < gap[f];
+          var score = q + ((last < 0 ? 0 : clash(ITEMS[last], ITEMS[left[q]])) + (soon ? 8 : 0)) * near;
+          if (score < best) { best = score; pick = q; }
+        }
+        for (q = 0; q < R && pick < 0; q++) if (firm[left[q]] !== lastKey) pick = q;
+        if (pick < 0) pick = 0;
+      }
+      last = left.splice(pick, 1)[0];
+      if (!--count[firm[last]]) delete count[firm[last]];
+      seen[firm[last]] = out.length;
+      out.push(last);
+    }
+    // A barred pair can be left at the very end, where nothing else remained. Move the
+    // second video of such a pair to the nearest place where it fits.
+    function fits(v, at) { return (at === 0 || !barred(out[at - 1], v)) && (at === out.length || !barred(v, out[at])); }
+    for (var p = 1; p < out.length; p++) {
+      if (!barred(out[p - 1], out[p])) continue;
+      var v = out.splice(p, 1)[0], home = p;
+      for (var d = 1; d < out.length && home === p; d++) {
+        if (p - d >= 0 && fits(v, p - d)) home = p - d;
+        else if (p + d <= out.length && fits(v, p + d)) home = p + d;
+      }
+      out.splice(home, 0, v);
+      if (home !== p && p < out.length && barred(out[p - 1], out[p])) { out.splice(home, 1); out.splice(p, 0, v); }  // taking it out made a new pair: put it back
+    }
+    return out;
+  }
+  // `pool` is a list of videos in route order. `day` is a date such as 2026-11-26.
+  function mixOrder(pool, day) {
+    var first = -1;
+    pool.forEach(function (i) { if (ITEMS[i].f && (first < 0 || (ITEMS[i].a || '') > (ITEMS[first].a || ''))) first = i; });
+    var firm = firmKeys(pool, first), groups = Object.create(null), sizes = Object.create(null), queue = [];
+    pool.forEach(function (i) { if (i !== first) (groups[firm[i]] = groups[firm[i]] || []).push(i); });
+    Object.keys(groups).forEach(function (g) { (sizes[groups[g].length] = sizes[groups[g].length] || []).push(g); });
+    // A tradition with n videos gets one in every nth part of the Scroll. Where it starts
+    // moves each day. Traditions of one size take evenly spaced starts, in the day's
+    // shuffled order, so that they do not bunch up by chance.
+    Object.keys(sizes).forEach(function (n) {
+      var same = sizes[n], shift = hash01(day + '|size ' + n);
+      same.sort(function (a, b) { return hash01(day + '|' + a) - hash01(day + '|' + b); });
+      same.forEach(function (g, r) {
+        var list = groups[g], start = (r + shift) / same.length, len = list.length;
+        // The tradition of the video at the top starts one full step down from it.
+        if (first >= 0 && g === firm[first]) { start = 1; len += 1; }
+        // Within a tradition: picks before Atlas videos, and the newest pick first.
+        list.sort(function (a, b) { var x = ITEMS[a].a || '', y = ITEMS[b].a || ''; return (ITEMS[b].f - ITEMS[a].f) || (x < y ? 1 : x > y ? -1 : 0) || (a - b); });
+        list.forEach(function (i, j) { queue.push({ i: i, at: (j + start) / len, tie: hash01(day + '|' + ITEMS[i].id) }); });
+      });
+    });
+    queue.sort(function (a, b) { return (a.at - b.at) || (a.tie - b.tie); });
+    return (first < 0 ? [] : [first]).concat(settle(queue.map(function (e) { return e.i; }), firm, first, NEAR));
+  }
+  function journeyOrder(pool) {
+    var firm = firmKeys(pool, -1), groups = Object.create(null), keys = [], queue = [];
+    pool.forEach(function (i) { var g = firm[i]; if (!groups[g]) { groups[g] = []; keys.push(g); } groups[g].push(i); });
+    for (var lap = 0, more = true; more; lap++) {
+      more = false;
+      keys.forEach(function (g) { if (lap < groups[g].length) { queue.push(groups[g][lap]); more = true; } });
+    }
+    return settle(queue, firm, -1, 1);
+  }
+
   // ---------- state ----------
-  var state = { channel: 'all', order: 'newest', atWork: false, autoplay: true, engaged: false, list: [], cur: -1, trail: [] };
+  var state = { channel: 'all', order: 'mix', atWork: false, autoplay: true, engaged: false, list: [], cur: -1, trail: [] };
   var live = null, pendingPlay = -1, settleTimer = 0;
 
-  function uses(it) { return it.u2 || STOPS[it.s].u || []; }
   function inChannel(it, ch) {
     if (ch === 'all') return true;
     if (ch === 'finds') return !!it.f;
     return uses(it).indexOf(ch) >= 0;
   }
   function passes(it, ch) { return inChannel(it, ch) && (!state.atWork || it.sh === 'at-work'); }
+  // The day's mix holds still from the moment the page opens. A link can ask for another day: #day=2026-12-01.
+  var DAY = '';
+  function dayKey() {
+    if (!DAY) {
+      var d = new Date(), asked = readState().day || '';
+      DAY = /^\d{4}-\d\d-\d\d$/.test(asked) ? asked : d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+    return DAY;
+  }
   function computeList() {
-    state.list = ORDER[state.order].filter(function (i) { return passes(ITEMS[i], state.channel); });
+    var pool = ORDER.journey.filter(function (i) { return passes(ITEMS[i], state.channel); });
+    state.list = state.order === 'journey' ? journeyOrder(pool) : mixOrder(pool, dayKey());
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function placeOf(it) { return it.pl || STOPS[it.s].p || ''; }
   function xyOf(it) { var s = STOPS[it.s]; return it.x != null ? [it.x, it.y] : (s.x != null ? [s.x, s.y] : null); }
   function atlasUrl(st) { return TV.site + '/atlas/#tradition=' + st.id + '&view=map'; }
   function shareUrl(it) { return TV.site + '/atlas/#v=' + it.id; }
@@ -829,8 +995,8 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
 
   // ---------- options ----------
   function setPressed(id, on) { $(id).setAttribute('aria-pressed', String(on)); }
-  $('o-journey').addEventListener('click', function () { if (state.order === 'journey') return; state.order = 'journey'; setPressed('o-journey', true); setPressed('o-newest', false); rebuild(); });
-  $('o-newest').addEventListener('click', function () { if (state.order === 'newest') return; state.order = 'newest'; setPressed('o-newest', true); setPressed('o-journey', false); rebuild(); });
+  $('o-journey').addEventListener('click', function () { if (state.order === 'journey') return; state.order = 'journey'; setPressed('o-journey', true); setPressed('o-mix', false); rebuild(); });
+  $('o-mix').addEventListener('click', function () { if (state.order === 'mix') return; state.order = 'mix'; setPressed('o-mix', true); setPressed('o-journey', false); rebuild(); });
   $('o-work').addEventListener('click', function () {
     var keep = state.cur >= 0 ? state.list[state.cur] : null;
     state.atWork = !state.atWork; setPressed('o-work', state.atWork);
@@ -1163,8 +1329,9 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
         var fresh = assemble(d.finds, d.hide);
         var sig = function (o) { return o.order.journey.map(function (i) { var it = o.items[i]; return it.id + '|' + it.t + '|' + it.s + '|' + it.n; }).join(','); };
         if (sig(fresh) === sig({ items: ITEMS, order: ORDER })) return;
-        if (state.engaged) { pendingData = fresh; return; }
-        var curId = state.cur >= 0 ? ITEMS[state.list[state.cur]].id : null;
+        if (state.engaged || live) { pendingData = fresh; return; }
+        // Still on the first video: open on the new list's first, the newest pick. Further down: stay on this video.
+        var curId = state.cur > 0 ? ITEMS[state.list[state.cur]].id : null;
         commit(fresh);
         var target = startTarget();
         if (target == null && curId) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === curId) { target = i; break; } }
