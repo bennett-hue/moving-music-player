@@ -566,6 +566,686 @@
         "label",
         "uses"
       ]
+    },
+    {
+      "id": "ig-CiP2NHIL9qU",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/CiP2NHIL9qU/",
+      "by": "seascapebelfast",
+      "label": "Oh, Maine. These are the little gifts that take your breath away.",
+      "place": "Belfast, Maine",
+      "la": 44.43,
+      "lo": -69.01,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2022-10-03",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-Cj0bstoun-N",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/p/Cj0bstoun-N/",
+      "by": "dusttodigital",
+      "label": "A market worker in Turkey opening a container of cheese",
+      "place": "Turkey",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2022-10-18",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses"
+      ],
+      "wh": [
+        500,
+        625
+      ]
+    },
+    {
+      "id": "ig-CiivxRJuhVP",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/CiivxRJuhVP/",
+      "by": "fleur__elise",
+      "label": "Pa'at sang us this song of celebration the morning that we left Hart's Pass",
+      "place": "Hart's Pass, Washington",
+      "la": 48.72,
+      "lo": -120.67,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2022-10-28",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "la",
+        "lo",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-CtHGxAcJZJR",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/CtHGxAcJZJR/",
+      "by": "dylaniwakuni",
+      "label": "Hardening the ground for a stone foundation by the Yoitomake method, following the rhythm of a song",
+      "place": "Japan",
+      "la": null,
+      "lo": null,
+      "tradition": "kiyari-and-jizuki-uta",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2023-06-05",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-CyE8exerY_E",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/CyE8exerY_E/",
+      "by": "angasurunning",
+      "label": "Ethiopian warm-up drills",
+      "place": "Ethiopia",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2023-10-15",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-C7C02kCPshk",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/C7C02kCPshk/",
+      "by": "michaeldbrandt",
+      "label": "The energy your city run club is missing",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2024-05-23",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-C8oOQw5NZo0",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/C8oOQw5NZo0/",
+      "by": "kasi_hustlers_sa",
+      "label": "This is hard labour, but song makes it enjoyable and easy",
+      "place": "South Africa",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2024-07-14",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "place",
+        "uses"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-C-VW2uNMBT1",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/C-VW2uNMBT1/",
+      "by": "schoonerriggin",
+      "label": "When it's time to crank up our anchor, there's nothing better than a good sea shanty to keep us on beat",
+      "place": "Penobscot Bay, Maine",
+      "la": 44.2,
+      "lo": -68.9,
+      "tradition": "maine-coasting-schooner-shanties",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2024-08-07",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-C9h014yMsXj",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/C9h014yMsXj/",
+      "by": "greta.0v",
+      "label": "Grandma Gyozal has an incredibly beautiful voice",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2024-08-24",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-C_ehPpAiPfN",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/C_ehPpAiPfN/",
+      "by": "wecrochetofficial",
+      "label": "Discover the tradition of wool waulking",
+      "place": "Scotland",
+      "la": null,
+      "lo": null,
+      "tradition": "waulking-songs-rain-luaidh",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2024-09-11",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "place",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DGdv8USuhag",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DGdv8USuhag/",
+      "by": "lancasterfarming",
+      "label": "The old-fashioned pretzels at Martin's Pretzels",
+      "place": "Akron, Pennsylvania",
+      "la": 40.16,
+      "lo": -76.2,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-02-26",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "place",
+        "la",
+        "lo",
+        "uses"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DHkmBfqRlYQ",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DHkmBfqRlYQ/",
+      "by": "maoriworldwide",
+      "label": "Waka at the Turangawaewae Regatta 2025",
+      "place": "Ngāruawāhia, Aotearoa New Zealand",
+      "la": -37.67,
+      "lo": 175.15,
+      "tradition": "haut-paddling-chants",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-04-13",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        889
+      ]
+    },
+    {
+      "id": "ig-DIRJEqoumu5",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DIRJEqoumu5/",
+      "by": "take_a_listen_",
+      "label": "A singer slices a watermelon and sings Stand by Me",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-07-19",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DNR-SdMuYD1",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DNR-SdMuYD1/",
+      "by": "danymorales776",
+      "label": "Greetings, my friends: a roofer nails down shingles",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-08-30",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DIIbG7-obxR",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DIIbG7-obxR/",
+      "by": "chidiyaa_crafts",
+      "label": "The rhythm of life: Ayya, a 96-year-old weaver, on the rhythm in his loom",
+      "place": "India",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-09-10",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ],
+      "wh": [
+        500,
+        889
+      ]
+    },
+    {
+      "id": "ig-DN_n1thEcR2",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DN_n1thEcR2/",
+      "by": "caitygyorgy",
+      "label": "The electrician came out of nowhere",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2025-09-11",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DKmq7LrRBui",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DKmq7LrRBui/",
+      "by": "quartetodaarriacao",
+      "label": "Saturday! Here we go with the rhythm that was a hit with all ages",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2025-09-26",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DNEXj8LS4b-",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DNEXj8LS4b-/",
+      "by": "igotastoreinmytrunk",
+      "label": "Thanks for supporting my hustle, Stow N the Trunk. No rehearsal needed, it came natural",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2025-09-26",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DN4Wg5UjO4Q",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DN4Wg5UjO4Q/",
+      "by": "xoxo_krissy29",
+      "label": "I should've been a rapper but I chose the teacher life: our morning chant",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-09-26",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        889
+      ]
+    },
+    {
+      "id": "ig-DK1_qeCIEpV",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DK1_qeCIEpV/",
+      "by": "joshschippers",
+      "label": "How's the choir? Almost 4 hours into the Comrades Marathon, the guys from Waterfall City AC are only getting started",
+      "place": "KwaZulu-Natal, South Africa",
+      "la": -29.75,
+      "lo": 30.65,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-09-27",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "place",
+        "la",
+        "lo"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DPbt4UsCfpM",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DPbt4UsCfpM/",
+      "by": "auralarchipelago",
+      "label": "In West Sumatra, there was once a tradition of musical bus horns called kalason",
+      "place": "West Sumatra, Indonesia",
+      "la": -0.74,
+      "lo": 100.8,
+      "tradition": "",
+      "uses": [
+        "signaling"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2025-10-06",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "la",
+        "lo",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        281
+      ]
+    },
+    {
+      "id": "ig-DLp-XaXt955",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DLp-XaXt955/",
+      "by": "sahelsounds",
+      "label": "Workers in Mali rhythmically ironing a textile",
+      "place": "Mali",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-10-21",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DQRTV_pid49",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DQRTV_pid49/",
+      "by": "swissinfo.ch_en",
+      "label": "Imagine getting on a Swiss PostBus and suddenly the driver starts singing",
+      "place": "Bernese Oberland, Switzerland",
+      "la": 46.6,
+      "lo": 7.9,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-10-29",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "la",
+        "lo",
+        "uses"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-C87pkolKGDw",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/C87pkolKGDw/",
+      "by": "culture_diola",
+      "label": "A Diola farmer turns the soil into ridges",
+      "place": "Casamance, Senegal",
+      "la": 12.57,
+      "lo": -16.27,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-11-04",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DQRuh3jiKzG",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DQRuh3jiKzG/",
+      "by": "culture_diola",
+      "label": "An event that celebrates a new pirogue, a sacred moment",
+      "place": "Mlomp, Casamance, Senegal",
+      "la": 12.8,
+      "lo": -16.52,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-11-04",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ],
+      "wh": [
+        500,
+        887
+      ]
     }
   ],
   "hide": [
@@ -605,6 +1285,91 @@
       "url": "https://www.instagram.com/reel/BvFyVYojxMLRjjqwoqpSY4hmu_KQ1CpVV3-_JA0/",
       "by": "sepp9",
       "why": "embed returns no video; the post is private or gone"
+    },
+    {
+      "url": "https://www.instagram.com/p/CkLjbtFLzMQ/",
+      "by": "dusttodigital",
+      "why": "carousel of 10 clips; the worksong clip is slide 2 (a Brazilian weaver beating cotton, with singing), and the embed opens on slide 1"
+    },
+    {
+      "url": "https://www.instagram.com/reel/CkWJk3MJj4f/",
+      "by": "jesssbaird",
+      "why": "not a worksong (a talk about being an empath)"
+    },
+    {
+      "url": "https://www.instagram.com/p/CpXxqi7OkZM/",
+      "by": "dusttodigital",
+      "why": "carousel of 10 clips; the shared clips are slides 5 and 6 (camel herders' calls in Saudi Arabia, and a man singing to his goat in Paraná, Brazil), and the embed opens on slide 1"
+    },
+    {
+      "url": "https://www.instagram.com/p/Ct4C8tYgEXj/",
+      "by": "dusttodigital",
+      "why": "carousel of 9 clips; the worksong clip is slide 2 (gejog lesung in Indonesia), and the embed opens on slide 1"
+    },
+    {
+      "url": "https://www.instagram.com/reel/C5RIAQTNH_R/",
+      "by": "tabletenniscoachbash",
+      "why": "not a worksong (a table tennis drill to recorded songs)"
+    },
+    {
+      "url": "https://www.instagram.com/p/C9FXid6gMGB/",
+      "by": "dusttodigital",
+      "why": "carousel of 10 clips; the shared clips are slides 3 and 6 (a blacksmith fanning a fire in rhythm in Korhogo, Côte d'Ivoire, and fishermen singing in Senegal), and the embed opens on slide 1"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DA5oRkcIcst/",
+      "by": "ekobae.com_",
+      "why": "embed refuses to play (Watch on Instagram); the same video is filed from chidiyaa_crafts"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DMLq_ezSTn_BfKcFKalvuO8U18nxWktJyVxb_s0/",
+      "by": "jofiddle_vt",
+      "why": "embed returns no video; the post is private or gone"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DJFa4BpSEPv/",
+      "by": "blair_braverman",
+      "why": "not a worksong (a talk about a sled dog who keeps the team's morale up)"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DN1IRAbQoFo/",
+      "by": "distracted_by_the_planet",
+      "why": "embed returns no video; the post is private or gone"
+    },
+    {
+      "url": "https://www.instagram.com/p/DSgS8Gjkm0I/",
+      "by": "theoryforsuccess",
+      "why": "photos, not a video (an ad for a planning workbook)"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DSqBWmMDz0D/",
+      "by": "sealion_xiaoxiao",
+      "why": "not a worksong (a sea lion and a toy xylophone)"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DSvXl2UEkPB/",
+      "by": "adonis_bjornson",
+      "why": "not a worksong (an astrology pitch)"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DTR-Qp8jdsJ/",
+      "by": "christycoysh",
+      "why": "not a worksong (a comedy song)"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DU8ItFAk9z4/",
+      "by": "initiative_forum_2027",
+      "why": "not a worksong (a promo for a youth forum in Järna, Sweden, with a sung round)"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DYQrMpwORSm/",
+      "by": "jeffnarlockmusic",
+      "why": "not a worksong (a singer-songwriter introduces himself)"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DeSRXvNPPUf/",
+      "by": "bennettkonesni",
+      "why": "your own event announcement for Plant & Sing and Row & Sing on Oct 10 and 11, 2026, now past"
     }
   ]
 }
