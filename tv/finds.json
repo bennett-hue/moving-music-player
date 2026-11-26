@@ -1246,6 +1246,694 @@
         500,
         887
       ]
+    },
+    {
+      "id": "ig-DLCoCcft3Ap",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DLCoCcft3Ap/",
+      "by": "culture_diola",
+      "label": "A line of Diola men turn a field together",
+      "place": "Casamance, Senegal",
+      "la": 12.57,
+      "lo": -16.27,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-11-04",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo"
+      ],
+      "wh": [
+        500,
+        282
+      ]
+    },
+    {
+      "id": "ig-DMxyjsGNHlR",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DMxyjsGNHlR/",
+      "by": "oberbaierischerkalender",
+      "label": "Come along to the Garmisch festival week of the folk costume society",
+      "place": "Garmisch-Partenkirchen, Germany",
+      "la": 47.49,
+      "lo": 11.1,
+      "tradition": "",
+      "uses": [],
+      "shows": "concert",
+      "orient": "v",
+      "added": "2025-11-21",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        889
+      ]
+    },
+    {
+      "id": "ig-DRYMqnvDc7d",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DRYMqnvDc7d/",
+      "by": "curiousrock27",
+      "label": "Why do these men dig in perfect sync",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-11-24",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DSVz6rjiEV4",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DSVz6rjiEV4/",
+      "by": "culture_diola",
+      "label": "The Diola rice harvest",
+      "place": "Casamance, Senegal",
+      "la": 12.57,
+      "lo": -16.27,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2025-12-16",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "place",
+        "la",
+        "lo",
+        "shows"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DS4o-ocgEvp",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DS4o-ocgEvp/",
+      "by": "stillplaying.music",
+      "label": "A millennia-old cotton bow, playing a new melody",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-01-03",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DTLBX4UjOm9",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DTLBX4UjOm9/",
+      "by": "powermont.se",
+      "label": "The job is not done yet: our line crews take down trees along the power lines",
+      "place": "Sweden",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-01-16",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ],
+      "wh": [
+        500,
+        889
+      ]
+    },
+    {
+      "id": "ig-DUgC5CdDQ1U",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DUgC5CdDQ1U/",
+      "by": "soundhunterrr",
+      "label": "Work songs represent a creative excess: a field recording by Michel Giacometti from rural Portugal",
+      "place": "Portugal",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "",
+      "orient": "v",
+      "added": "2026-02-08",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "shows"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DVbBEUhDZ8g",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DVbBEUhDZ8g/",
+      "by": "soundhunterrr",
+      "label": "Work songs, Accra 1980: why do we sing while we work?",
+      "place": "Accra, Ghana",
+      "la": 5.56,
+      "lo": -0.2,
+      "tradition": "",
+      "uses": [],
+      "shows": "",
+      "orient": "v",
+      "added": "2026-03-14",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DXHm4PXDZz6",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DXHm4PXDZz6/",
+      "by": "bonniemedicine",
+      "label": "Almost a whole year since these songbirds joined together in the name of belonging at our last Women's Wilderness Immersion",
+      "place": "Scotland",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "walking"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-04-16",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "place",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DXin-E8Dhbc",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DXin-E8Dhbc/",
+      "by": "nikkibooluvsu",
+      "label": "Fourth graders making candles: why did they all sync up like that?",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-04-28",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DR96NM9jBMX",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DR96NM9jBMX/",
+      "by": "reteti",
+      "label": "Under the open Samburu sky, the Milk Mamas raise their voices in a song of hope",
+      "place": "Namunyak, Samburu County, Kenya",
+      "la": 1.11,
+      "lo": 37.45,
+      "tradition": "",
+      "uses": [
+        "devotional"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-05-09",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "la",
+        "lo",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-Dap3kXiM1Gg",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/Dap3kXiM1Gg/",
+      "by": "mhmetozcn",
+      "label": "Mowers scythe a meadow in a staggered line at Sinek Yaylası",
+      "place": "Sinek Yaylası, Iğdır, Turkey",
+      "la": 39.92,
+      "lo": 44.04,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-07-13",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ],
+      "wh": [
+        500,
+        887
+      ]
+    },
+    {
+      "id": "ig-DaGnxDIj8XB",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DaGnxDIj8XB/",
+      "by": "theborderlinesnews",
+      "label": "Beautiful cultivation inspired by cultural and traditional practices in a South Sudanese community",
+      "place": "South Sudan",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-08-09",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses"
+      ],
+      "wh": [
+        500,
+        640
+      ]
+    },
+    {
+      "id": "ig-DacZsbLtT8X",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DacZsbLtT8X/",
+      "by": "1bigmarathon",
+      "label": "See persistence: a crew shovels concrete up a building, level to level",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-08-26",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ],
+      "wh": [
+        500,
+        889
+      ]
+    },
+    {
+      "id": "ig-DcT-b81DSWN",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DcT-b81DSWN/",
+      "by": "jpcraftandconstruction",
+      "label": "Men at work: construction lovers",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-08-26",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DcWRhyZvN19",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DcWRhyZvN19/",
+      "by": "sewer_singer",
+      "label": "For my fellow workers: The Idiot, by Stan Rogers",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-08-28",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DdHNSZJxu_s",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DdHNSZJxu_s/",
+      "by": "brdfoss",
+      "label": "A beautiful sunset cruise in Humanité off of Belfast",
+      "place": "Belfast, Maine",
+      "la": 44.43,
+      "lo": -69.01,
+      "tradition": "sea-shanties",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-11",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "tradition",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DeRRl0oR63U",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DeRRl0oR63U/",
+      "by": "johadele",
+      "label": "A crew works a field beside a tractor and trailer",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-09",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DeSFhbsxA5E",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DeSFhbsxA5E/",
+      "by": "emmabug_",
+      "label": "Singing together and learning how to spin wool at the Conscious Growth Convergence",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "uses",
+        "shows"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DayNZ9vNI0x",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DayNZ9vNI0x/",
+      "by": "mwandiga_jogging_club",
+      "label": "Mwandiga Jogging Club at Chimpanzee Day",
+      "place": "Kigoma, Tanzania",
+      "la": -4.88,
+      "lo": 29.63,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-10",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        281
+      ]
+    },
+    {
+      "id": "ig-DevgiLJMDYr",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DevgiLJMDYr/",
+      "by": "isamilo_joggingclub",
+      "label": "When you hear that the jog has caught fire, this is it",
+      "place": "Mwanza, Tanzania",
+      "la": -2.51,
+      "lo": 32.9,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-21",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-Deqv_cWsMxI",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/Deqv_cWsMxI/",
+      "by": "isamilo_joggingclub",
+      "label": "If you have something to say, say it. Here we are, Isamilo Jogging Club, the city kids",
+      "place": "Mwanza, Tanzania",
+      "la": -2.51,
+      "lo": 32.9,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-21",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-Des4GStMLJO",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/Des4GStMLJO/",
+      "by": "isamilo_joggingclub",
+      "label": "We call him the heavyweight MC. For him, exercise is medicine",
+      "place": "Mwanza, Tanzania",
+      "la": -2.51,
+      "lo": 32.9,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-21",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DeMlzfXsbhg",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DeMlzfXsbhg/",
+      "by": "isamilo_joggingclub",
+      "label": "So, what do you remember from your time in the JKT, the national service?",
+      "place": "Mwanza, Tanzania",
+      "la": -2.51,
+      "lo": 32.9,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-21",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        888
+      ]
+    },
+    {
+      "id": "ig-DehcngCM0KV",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/reel/DehcngCM0KV/",
+      "by": "isamilo_joggingclub",
+      "label": "Tell me, what do you like in this video?",
+      "place": "Mwanza, Tanzania",
+      "la": -2.51,
+      "lo": 32.9,
+      "tradition": "mchakamchaka",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-10-22",
+      "from": "Instagram messages: @work_songs",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ],
+      "wh": [
+        500,
+        887
+      ]
     }
   ],
   "hide": [
