@@ -2591,6 +2591,583 @@
         "place",
         "uses"
       ]
+    },
+    {
+      "id": "fb-1874481710624678",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1874481710624678/",
+      "by": "El Agricultor",
+      "label": "A minga to cut the wheat, Cajamarca 2026",
+      "place": "Cajamarca, Peru",
+      "la": -7.16,
+      "lo": -78.5,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1723423018546625",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1723423018546625/",
+      "by": "Rancho Típico Das Lavradeiras De Aboim Da Nóbrega",
+      "label": "Sowing the flax, honoring the roots: the Rancho Típico das Lavradeiras de Aboim da Nóbrega recreates the ancestral gesture of sowing flax",
+      "place": "Aboim da Nóbrega, Vila Verde, Portugal",
+      "la": 41.72,
+      "lo": -8.37,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "shared",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "shows"
+      ]
+    },
+    {
+      "id": "fb-1096135972858370",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1096135972858370/",
+      "by": "Bínû Xeťtri",
+      "label": "Stacking maize cobs on a tall drying pole",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1591101542417669",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1591101542417669/",
+      "by": "الجزيرة - السودان",
+      "label": "Harvest chants and joy: threshing the millet from the ears, the daqq al-aish, in Kordofan",
+      "place": "Kordofan, Sudan",
+      "la": 13.2,
+      "lo": 30.2,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-2243580083130952",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2243580083130952/",
+      "by": "Gbagyi Dance vibes",
+      "label": "Fa'papa: while the men toil and cultivate the soil, the women follow close behind and plant, and the drummers give life and strength to the farmers",
+      "place": "Nigeria",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-13",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "place"
+      ]
+    },
+    {
+      "id": "fb-2166603450587114",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2166603450587114/",
+      "by": "Gbagyi Dance vibes",
+      "label": "No food for a lazy man!",
+      "place": "Nigeria",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1570888258121159",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1570888258121159/",
+      "by": "Gbagyi Dance vibes",
+      "label": "Should the drummers put down their drums and join the farmers, or keep drumming and cheering them on?",
+      "place": "Nigeria",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1306136658027799",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1306136658027799/",
+      "by": "MèMòréĆ",
+      "label": "Wheat harvest",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-4657707274461135",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4657707274461135/",
+      "by": "El Agricultor",
+      "label": "Ancestral customs of my Cajamarca: reaping the wheat",
+      "place": "Cajamarca, Peru",
+      "la": -7.16,
+      "lo": -78.5,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo"
+      ]
+    },
+    {
+      "id": "fb-1606914834204066",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1606914834204066/",
+      "by": "Stephen Dan Ashiyi",
+      "label": "See where we are this morning",
+      "place": "Nigeria",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-28344590028540182",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/28344590028540182/",
+      "by": "Antonio Faria de Castro",
+      "label": "Treading grapes at Quinta da Pacheca",
+      "place": "Quinta da Pacheca, Lamego, Portugal",
+      "la": 41.15,
+      "lo": -7.79,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-17",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-28302736756050573",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/28302736756050573/",
+      "by": "Quim Fàbregas - Fotografía y Viajes.",
+      "label": "Mountain Mumuila community: in southern Angola, Mumuila women keep traditional knowledge passed down from generation to generation",
+      "place": "Southern Angola",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1419852310229647",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1419852310229647/",
+      "by": "Quim Fàbregas - Fotografía y Viajes.",
+      "label": "In the Mutua community, ochre is not only a color: it is part of their identity",
+      "place": "Angola",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1820896452608991",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1820896452608991/",
+      "by": "椰子要干饭了",
+      "label": "Play and sing a tune: fluffing cotton with a bow",
+      "place": "China",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1114890047559227",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1114890047559227/",
+      "by": "Quim Fàbregas - Fotografía y Viajes.",
+      "label": "Mountain Mumuila, Angola: ochre is much more than a color",
+      "place": "Angola",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1372298437950505",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1372298437950505/",
+      "by": "Akkal Bist",
+      "label": "The day of Teej: maize cobs go up on the drying rack",
+      "place": "Nepal",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-19",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-2162134458033092",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2162134458033092/",
+      "by": "Jeanette Cruz",
+      "label": "The ochre used in traditional Muila hairstyles, Angola",
+      "place": "Angola",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-20",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-986519804439196",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/986519804439196/",
+      "by": "The Baba Tree Basket Company",
+      "label": "They sing while they weave, under the trees, beside one of the ponds, out on our land in Bolgatanga",
+      "place": "Bolgatanga, Ghana",
+      "la": 10.79,
+      "lo": -0.85,
+      "tradition": "",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-21",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1596760728831430",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1596760728831430/",
+      "by": "Abraham El Charrito",
+      "label": "Abraham El Charrito sings as he knots a net",
+      "place": "Tabasco, Mexico",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-21",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1436165448448475",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1436165448448475/",
+      "by": "Quim Fàbregas - Fotografía y Viajes.",
+      "label": "In the mountain Mumuila community, even daily tasks fill with joy as they grind ochre on the stone",
+      "place": "Angola",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-21",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-4621759294817803",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/4621759294817803/",
+      "by": "Sahassavat Nakok",
+      "label": "The royal barge Suphannahong before the Temple of the Emerald Buddha",
+      "place": "Bangkok, Thailand",
+      "la": 13.75,
+      "lo": 100.49,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1080468711590325",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1080468711590325/",
+      "by": "Sahassavat Nakok",
+      "label": "Second minor rehearsal: the royal barge Anantanakkharat",
+      "place": "Bangkok, Thailand",
+      "la": 13.75,
+      "lo": 100.49,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label"
+      ]
+    },
+    {
+      "id": "fb-1664669931906511",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1664669931906511/",
+      "by": "กล ฅนโคราช",
+      "label": "Kept as a memory: the royal barge oarsmen train in the dock",
+      "place": "Bangkok, Thailand",
+      "la": 13.75,
+      "lo": 100.49,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
+    },
+    {
+      "id": "fb-1073369348584921",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1073369348584921/",
+      "by": "Nandu Suresh",
+      "label": "Aranmula Vallasadya 2026",
+      "place": "Aranmula, Kerala, India",
+      "la": 9.32,
+      "lo": 76.68,
+      "tradition": "vanchipattu-snake-boat-rowing-songs",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2149795489754047",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2149795489754047/",
+      "by": "Trần Minh Mầu",
+      "label": "Very beautiful: a long racing boat and its rowers at dusk",
+      "place": "Vietnam",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "rowing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-09-22",
+      "from": "Facebook messages: worksongs.org",
+      "note": "",
+      "check": [
+        "label",
+        "place"
+      ]
     }
   ],
   "hide": [
