@@ -216,6 +216,13 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
 @media (min-width: 980px) {
   .tv { grid-template-rows: auto 1fr; grid-template-columns: 360px minmax(0, 1fr); }
   .top { grid-column: 1; grid-row: 1; padding-top: calc(10px + var(--site-h, 0px)); grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "brand cur view more" "say say say say" "browse browse browse browse"; }
+  /* Bennett's Songbook, the site's header, sits on a card of its own, so it reads
+     apart from the Atlas header under it (Bennett, Nov 26, 2026). The site lays its
+     header over this spot with no backing of its own, at 10px from the top and 16px
+     from the sides (build_card in scripts/build_tv.py), so the card is drawn here:
+     the site's card paper and its soft shadow. .sh is set while a site header is there. */
+  .tv.sh .top { padding-top: calc(var(--site-h) + 19px); }
+  .tv.sh .top::before { content: ""; position: absolute; top: 4px; left: 5px; right: 5px; height: calc(var(--site-h) + 3px); z-index: -1; background: #fbf8f2; box-shadow: 0 1px 2px rgba(35,31,27,.12), 0 3px 10px rgba(35,31,27,.12); pointer-events: none; }
   .say { padding: 5px 0 0; }
   /* The header is the top of the left column, and the map sits right under it.
      So the Browse panel opens in line and moves the map down; laid over, as on
@@ -1228,6 +1235,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     if (ev.source !== window.parent || !d || d.source !== 'mmtv-host' || d.action !== 'head') return;
     var h = Math.max(0, Math.min(320, Math.round(+d.h || 0)));
     $('tv').style.setProperty('--site-h', h + 'px');
+    $('tv').classList.toggle('sh', h > 0);
     drawPanel();
   });
   function updatePanels() {
