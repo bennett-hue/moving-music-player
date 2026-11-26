@@ -67,7 +67,7 @@ const GHOST_ADMIN_HOST = 'https://moving-music.ghost.io';
 const ATLAS_MAP_REPO = 'bennett-hue/moving-music-player';
 const ATLAS_MAP_SHA = '79fe96a';
 // Commit movingmusicTV (tv.html) is served from. Bump after each TV rebuild.
-const TV_SHA = '240f819';
+const TV_SHA = '7f193a2';
 
 function corsHeaders() {
   return {
