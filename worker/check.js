@@ -9,7 +9,7 @@
 //   POST /checks/<find id>  One verdict. Needs the inbox key.
 //                           { verdict: "ok" | "fix" | "hide" | "clear",
 //                             fix: { label, place, tradition, uses, shows },  (fix: changed fields only)
-//                             why: "...",                                     (hide)
+//                             why: "...",                                     (hide: required; fix: optional)
 //                             seen: { the fields as the page showed them } }
 //                           "clear" deletes the verdict (undo).
 //
@@ -98,6 +98,8 @@ export async function checkPost(request, env, id) {
     if ('label' in fix && !fix.label) return json(400, { ok: false, message: 'A label cannot be empty.' });
     if (!Object.keys(fix).length) return json(400, { ok: false, message: 'Nothing changed. Mark it Correct instead.' });
     rec.fix = fix;
+    const why = line(body.why, 300);
+    if (why) rec.why = why;  // optional: why the guess was wrong, so Claude can learn from it
   }
   if (verdict === 'hide') {
     rec.why = line(body.why, 200);
@@ -181,7 +183,7 @@ export const CHECK_HTML = String.raw`<!DOCTYPE html>
     <button class="primary" type="submit">Open</button>
   </form>
   <div id="view"></div>
-  <p class="help">Fields marked <span class="g">guessed</span> are Claude's guesses. Correct confirms everything on the card. Fix lets you change any field. Hide takes the video off the Atlas and the Scroll. Keys: <kbd>Y</kbd> correct, <kbd>F</kbd> fix, <kbd>H</kbd> hide, <kbd>J</kbd> next, <kbd>K</kbd> back. Claude applies your verdicts to the site when you ask.</p>
+  <p class="help">Fields marked <span class="g">guessed</span> are Claude's guesses. Correct confirms everything on the card. Fix lets you change any field and, if you like, say why it was wrong, so Claude learns from it. Hide takes the video off the Atlas and the Scroll. Keys: <kbd>Y</kbd> correct, <kbd>F</kbd> fix, <kbd>H</kbd> hide, <kbd>J</kbd> next, <kbd>K</kbd> back. Claude applies your verdicts to the site when you ask.</p>
 </main>
 <script>
 {
@@ -254,10 +256,10 @@ export const CHECK_HTML = String.raw`<!DOCTYPE html>
         (f.note ? row('Your line', false, '<div class="v">' + esc(f.note) + '</div>') : '');
     }
     let acts;
-    if (edit) acts = '<button class="primary" id="b-save">Save fix</button><button id="b-cancel">Cancel</button>';
+    if (edit) acts = '<input type="text" id="f-whyfix" placeholder="Optional: why was it wrong? Such as: a purse seine, not a beach seine"><button class="primary" id="b-save">Save fix</button><button id="b-cancel">Cancel</button>';
     else if (hide) acts = '<input type="text" id="f-why" placeholder="Why it comes off, such as: the singing may be an overdub"><button class="primary" id="b-hide2">Hide it</button><button id="b-cancel">Cancel</button>';
     else acts = '<button class="ok" id="b-ok">Correct<kbd>Y</kbd></button><button id="b-fix">Fix<kbd>F</kbd></button><button id="b-hide">Hide<kbd>H</kbd></button>' + (v ? '<button id="b-undo">Undo verdict</button>' : '');
-    const vtxt = v ? (v.verdict === 'ok' ? 'You marked it correct.' : v.verdict === 'fix' ? 'You fixed: ' + Object.keys(v.fix || {}).join(', ') + '.' : 'You hid it: ' + v.why) : '';
+    const vtxt = v ? (v.verdict === 'ok' ? 'You marked it correct.' : v.verdict === 'fix' ? 'You fixed: ' + Object.keys(v.fix || {}).join(', ') + '.' + (v.why ? ' Why: ' + v.why : '') : 'You hid it: ' + v.why) : '';
     $('view').innerHTML =
       '<div class="card"><div><div class="vid' + (f.orient === 'h' ? ' h' : '') + '">' + (src ? '<iframe src="' + esc(src) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>' : '<p style="color:#fff">No player for this link.</p>') + '</div>' +
       '<div class="links"><a target="_blank" rel="noopener" href="' + esc(f.url) + '">Open on ' + esc(PLAT[f.platform] || 'the site') + '</a><a target="_blank" rel="noopener" href="https://movingmusic.works/atlas/#v=' + encodeURIComponent(f.id) + '">Open in the Scroll</a><span class="muted">' + esc(f.by || '') + '</span></div></div>' +
@@ -289,7 +291,8 @@ export const CHECK_HTML = String.raw`<!DOCTYPE html>
       if (shows !== (f.shows || '')) fix.shows = shows;
       if (uses.slice().sort().join() !== (f.uses || []).slice().sort().join()) fix.uses = uses;
       if (!Object.keys(fix).length) return save({ verdict: 'ok' });
-      save({ verdict: 'fix', fix });
+      const why = $('f-whyfix').value.trim();
+      save(why ? { verdict: 'fix', fix, why } : { verdict: 'fix', fix });
     });
     on('b-hide2', () => {
       const why = $('f-why').value.trim();
