@@ -114,16 +114,37 @@ Instagram and Facebook block captions from servers, so Claude files those from y
 
 ### Labels
 
-Bennett set this rule on Nov 26, 2026. It replaces the earlier rule of keeping the post's own title.
+Bennett set the label rule on Nov 26, 2026. It replaces the earlier rule of keeping the post's own title. On Nov 27, 2026 he asked for one consolidated set. This is it, and it is the only full copy. The header of `tv/finds.json` carries a short form that points here.
 
-- A label is a simple description of who is doing what, and where: "A singing jogging club in Mwanza, Tanzania". Write it in plain English, in the -ing form, with the place last. A local name for the tradition can follow in parentheses: "(mchakamchaka)".
-- Do not use the post's caption as the label. Captions sell, joke, or greet. The label says what the video shows.
-- When the post or the account names the singer, person, or group shown, add it at the end: "A farmer reaping grain with a sickle in Ethiopia, featuring NAME".
-- A name counts when the caption states it, when the post tags the person as the one singing or leading, or when the account plainly belongs to the people shown, such as a club, a band, a crew, or a singer posting their own song. Use an @handle when the post gives no other name.
-- The account that posted a video is often not the singer. Pages repost, and many people film others. With no evidence, add no name. Never guess one.
-- List `label` in `--check` when you write it.
+A label is one line on the card:
+
+    who + doing what + where (tradition), featuring NAME
+
+Models:
+
+- "A market worker in Turkey opening a container of cheese". Bennett calls this one perfect.
+- "A singing jogging club in Mwanza, Tanzania (mchakamchaka)"
+- "A farmer reaping grain with a sickle in Ethiopia, featuring NAME"
+- "Runners singing in step at Suan Luang Rama IX Park, Bangkok, Thailand, featuring the Zone 2 Running Club"
+
+The rules:
+
+1. Say who is doing what, and where. Write it in plain English, in the -ing form. The usual order is who, what, where. Name the work with its tool or its method when that defines it: "reaping grain with a sickle", "driving a pile by hand".
+2. Say only what the video shows or the post states. Never guess a place, a name, a tradition, a kind of work, or who the people are. A right general word beats a wrong exact one: "hauling a net", not "hauling a beach seine", unless you can tell which net it is. If the evidence does not say what the video shows, write no label. Keep the inbox label and tell Bennett the video still needs one.
+3. Say what the people do with the song when you know it: sing, chant, count, call. Examples: "singing in step", "keeping step to a chanted left, right count", "to the chant How old are you?". You know it when the post says so or when you have checked the sound. When you do not know, name the work alone.
+4. Give the place as fully as you know it, smallest part first: "at Tinder Hearth in Brooksville, Maine", "in Jnan Imas, Khenifra Province, Morocco", "in Turkey". Add a plain word when a name does not say what the place is: "Suan Luang Rama IX Park". Leave the place out when you do not know it.
+5. A local name for the tradition can follow the place in parentheses: "(mchakamchaka)". Use it only when you are sure of it.
+6. When the post or the account names the singer, person, or group shown, end with ", featuring NAME". A name counts when the caption states it, when the post tags the person as the one singing or leading, or when the account plainly belongs to the people shown, such as a club, a band, a crew, or a singer posting their own song. Use an @handle when the post gives no other name. The account that posted a video is often not the singer. Pages repost, and many people film others. With no evidence, add no name.
+7. Say a thing once. When the name already says what the group is, open with the people: "Runners singing in step ..., featuring the Zone 2 Running Club", not "A running club running in step ..., featuring the Zone 2 Running Club".
+8. Add a detail only when it tells something about the work, the song, the site, or the occasion: "by hand", "beside a rice field", "on Chimpanzee Day". Leave out the rest, such as the color of a shirt, and all praise. Two videos that show the same thing can share a label.
+9. The post's title and caption are evidence, never the label. Captions sell, joke, or greet. Bennett's typed line is his note. Read it for the place and the work, and never copy it into the label.
+10. Write one line with no period at the end, no quote marks, and no em dashes or double hyphens. A song's title goes in plain, with no marks around it. `build_tv.py --check` rejects the dashes. List `label` in `--check` on every label you write. Bennett confirms it, then clears the list.
+
+Labels written before Nov 27, 2026 may not meet rules 7 and 8 yet. Follow the rules, not the older labels.
 
 To read a caption without playing the video, fetch the post's public page from a browser tab on the same site and read its `og:description` (Facebook) or its `/embed/captioned/` page (Instagram).
+
+To check the sound and the picture without playing the video aloud, use a browser tab on facebook.com while Bennett's Mac is on. Fetch the video's plugin page (`/plugins/video.php?href=` plus the video's link), take its `sd_src` file, and decode the file's audio with an `OfflineAudioContext`. A spectrogram shows sung voices as stacked lines and the step as an even row of clicks. For the picture, draw four frames from a muted video element. Claude cannot hear, so say when a label rests on a spectrogram.
 
 ## The @work_songs backlog
 
