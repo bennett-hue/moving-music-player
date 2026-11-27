@@ -31,7 +31,7 @@
 
 import { tvFindsGet, tvInboxPost } from './tv.js';
 import { suggestConfigGet, suggestPost, suggestCountGet, suggestionsGet, suggestionAct, reviewPage } from './suggest.js';
-import { checksGet, checkPost, checkPage } from './check.js';
+import { checksGet, checkPost, checkPage, qfixPost } from './check.js';
 
 const ALLOWED_ORIGIN = 'https://movingmusic.works';
 
@@ -622,6 +622,11 @@ export default {
     }
     if (url.pathname === '/checks' && request.method === 'GET') {
       return checksGet(env);
+    }
+    if (url.pathname === '/qfix' && request.method === 'POST') {
+      const rl = await rateLimit(env, 'tv-inbox', 'check:' + clientIp(request));
+      if (!rl.ok) return new Response(JSON.stringify({ ok: false, message: 'Too fast. Wait a minute.' }), { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfter) } });
+      return qfixPost(request, env);
     }
     const cm = url.pathname.match(/^\/checks\/([^/]+)$/);
     if (cm && request.method === 'POST') {

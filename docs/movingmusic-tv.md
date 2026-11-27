@@ -162,12 +162,14 @@ How the label rules learn from the checks:
 - Fix has an optional reason box. Bennett can say why a guess was wrong, such as "a purse seine, not a beach seine".
 - `checks` logs every applied verdict in tv/check-log.jsonl: the fields Claude guessed, the card as Bennett saw it, what he changed, and his reason. Commit the log with tv/finds.json.
 - `python3 scripts/tv_intake.py lessons` reads the log. It shows, per field, how often Claude's guesses were right, and lists every correction with its reason.
-- A learning pass runs every hour (the scheduled task "Learn from Bennett's checks"). Bennett set this on Nov 27, 2026: any correction he makes should correct every pick still in his queue, so he never sees the same issue twice. Each pass:
+- A learning pass runs when Bennett says "learn from my checks", or hourly if he creates the scheduled task "Learn from Bennett's checks". Bennett set this on Nov 27, 2026: any correction he makes should correct every pick still in his queue, so he never sees the same issue twice. Each pass:
   1. Reads GET /checks and takes the Fix and Hide verdicts not yet listed in tv/check-lessons.json.
   2. Works out the lesson in each: from the reason when he gave one, from the change when he did not. A one-off fact about one video (a name, a place, a detail only he knows) is not a lesson.
   3. Writes each lesson as a numbered rule in the Labels section, or sharpens the rule it belongs to.
   4. Rewrites every pick still in his queue (no verdict yet, label on its check list) that breaks the rule, with `add --url --label` (or the field the rule is about). Those fields stay on the check list.
   5. Records the verdicts it handled, and what it changed, in tv/check-lessons.json. It commits tv/finds.json, tv/check-lessons.json and docs/movingmusic-tv.md to main, and tells Bennett in a few lines.
+- Instant fixes: when Bennett saves a label fix, the page finds the phrase he changed and lists the other unchecked picks that have it, each with its new label. He keeps the ones he wants and they change on his screen at once. They are stored in the worker as qfix:<id> (POST /qfix, key required) and returned by GET /checks as qfixes. `checks` writes them into tv/finds.json before the verdicts, only where the label is still the one he saw, and leaves label on the check list. A plain word change is all this catches; anything that needs judgment waits for the learning pass.
+- Bennett chose this, plus a learning pass run in chat when he says "learn from my checks", on Nov 27, 2026. An hourly scheduled task for the pass was blocked by the session's safety check; he can create it himself with the steps above.
 - The check page refetches the picks every two minutes, so a rewritten label reaches his screen without a reload. A pick on screen when its label changes is skipped by `checks` and reported, not overwritten.
 - The daily filing reads the Labels section, so every new label follows the lessons too.
 

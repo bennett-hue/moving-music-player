@@ -13,11 +13,18 @@
 //                             seen: { the fields as the page showed them } }
 //                           "clear" deletes the verdict (undo).
 //
-// scripts/tv_intake.py checks applies the verdicts to tv/finds.json.
+//   POST /qfix              Instant fixes: when Bennett fixes a label, the page offers
+//                           the same word change for other picks still in his queue.
+//                           { source: <find id>, items: [{ id, before, label }] }.
+//                           Needs the inbox key. Stored as qfix:<id>; GET /checks
+//                           returns them as qfixes. The page shows them at once.
+//
+// scripts/tv_intake.py checks applies the instant fixes, then the verdicts.
 
 import { safeEqual } from './tv.js';
 
 const PREFIX = 'check:';
+const QPREFIX = 'qfix:';
 const FIND_ID = /^(?:yt|ig|fb|tt|file)-[\w-]{4,40}$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const USES = ['hauling', 'rowing', 'pounding', 'carrying', 'walking', 'solo-pacing', 'signaling', 'animal-directed', 'communal-work-party', 'devotional'];
@@ -38,7 +45,7 @@ function authorized(request, env) {
 // One line of text: no control characters, no em dash or double hyphen, trimmed, capped.
 function line(s, max) {
   s = String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
-  s = s.replace(/\s*(?:—|-{2,})\s*/g, ', ');
+  s = s.replace(/\s*(?:\u2014|-{2,})\s*/g, ', ');
   return s.slice(0, max);
 }
 
@@ -63,18 +70,43 @@ function fields(o) {
   return out;
 }
 
-export async function checksGet(env) {
-  const checks = {};
+async function readAll(env, prefix) {
+  const out = {};
   let cursor;
   do {
-    const page = await env.MMP_KV.list({ prefix: PREFIX, cursor, limit: 1000 });
+    const page = await env.MMP_KV.list({ prefix, cursor, limit: 1000 });
     const vals = await Promise.all(page.keys.map((k) => env.MMP_KV.get(k.name)));
     page.keys.forEach((k, i) => {
-      try { if (vals[i]) checks[k.name.slice(PREFIX.length)] = JSON.parse(vals[i]); } catch (e) {}
+      try { if (vals[i]) out[k.name.slice(prefix.length)] = JSON.parse(vals[i]); } catch (e) {}
     });
     cursor = page.list_complete ? null : page.cursor;
   } while (cursor);
-  return json(200, { ok: true, checks });
+  return out;
+}
+
+export async function checksGet(env) {
+  const [checks, qfixes] = await Promise.all([readAll(env, PREFIX), readAll(env, QPREFIX)]);
+  return json(200, { ok: true, checks, qfixes });
+}
+
+export async function qfixPost(request, env) {
+  if (!env.TV_INBOX_KEY) return json(503, { ok: false, message: 'The inbox key is not set up yet.' });
+  if (!authorized(request, env)) return json(401, { ok: false, message: 'Wrong key.' });
+  let body;
+  try { body = await request.json(); } catch (e) { return json(400, { ok: false, message: 'Could not read that.' }); }
+  const source = String((body && body.source) || '');
+  const items = Array.isArray(body && body.items) ? body.items.slice(0, 300) : [];
+  if (!FIND_ID.test(source) || !items.length) return json(400, { ok: false, message: 'Nothing to change.' });
+  const at = new Date().toISOString();
+  let n = 0;
+  for (const it of items) {
+    const id = String((it && it.id) || '');
+    const label = line(it && it.label, 240), before = line(it && it.before, 240);
+    if (!FIND_ID.test(id) || !label || !before) continue;
+    await env.MMP_KV.put(QPREFIX + id, JSON.stringify({ label, before, source, at }));
+    n++;
+  }
+  return json(200, { ok: true, message: n + ' changed.', n });
 }
 
 export async function checkPost(request, env, id) {
@@ -197,7 +229,7 @@ export const CHECK_HTML = String.raw`<!DOCTYPE html>
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let key = '';
   try { key = localStorage.getItem(KEY_NAME) || ''; } catch (e) {}
-  let picks = [], trad = {}, tradList = [], verdicts = {}, i = 0, mode = 'view', busy = false;
+  let picks = [], trad = {}, tradList = [], verdicts = {}, qfixes = {}, i = 0, mode = 'view', busy = false, offer = null;
 
   const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   function parseAtlas(html) {
@@ -219,6 +251,34 @@ export const CHECK_HTML = String.raw`<!DOCTYPE html>
     if (f.platform === 'instagram' && (m = u.match(/instagram\.com\/(reel|p|tv)\/([\w-]+)/))) return 'https://www.instagram.com/' + (m[1] === 'tv' ? 'p' : m[1]) + '/' + m[2] + '/embed/';
     if (f.platform === 'tiktok' && (m = u.match(/video\/(\d+)/))) return 'https://www.tiktok.com/embed/v2/' + m[1];
     return '';
+  }
+  // Instant fixes: the phrase that changed between two labels, word by word.
+  function delta(a, b) {
+    const A = a.split(' '), B = b.split(' ');
+    let p = 0; while (p < A.length && p < B.length && A[p] === B[p]) p++;
+    let q = 0; while (q < A.length - p && q < B.length - p && A[A.length - 1 - q] === B[B.length - 1 - q]) q++;
+    const from = A.slice(p, A.length - q).join(' '), to = B.slice(p, B.length - q).join(' ');
+    const words = from.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').split(' ').filter((w) => w.length > 1 && !['a', 'an', 'the', 'and', 'of', 'in', 'on', 'at', 'to', 'its', 'their'].includes(w));
+    return from && words.length ? { from, to } : null;
+  }
+  const reEsc = (s) => s.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&');
+  function applyDelta(label, d) {
+    const re = new RegExp('(^|[^A-Za-z0-9])(' + reEsc(d.from) + ')(?![A-Za-z0-9])', 'i');
+    const m = label.match(re);
+    if (!m) return null;
+    const start = m.index + m[1].length;
+    let to = d.to;
+    if (to) to = start === 0 ? to.charAt(0).toUpperCase() + to.slice(1) : (m[2].charAt(0) === m[2].charAt(0).toLowerCase() ? to.charAt(0).toLowerCase() + to.slice(1) : to);
+    let out = label.slice(0, start) + to + label.slice(start + m[2].length);
+    out = out.replace(/\s+/g, ' ').replace(/\s+([,)])/g, '$1').replace(/\(\s+/g, '(').replace(/^[\s,]+|[\s,]+$/g, '');
+    if (start === 0 && !to) out = out.charAt(0).toUpperCase() + out.slice(1);
+    return out !== label ? out : null;
+  }
+  function buildOffer(f, oldLabel, newLabel) {
+    const d = delta(oldLabel, newLabel);
+    if (!d) return null;
+    const items = picks.filter((p) => p.id !== f.id && !verdicts[p.id]).map((p) => ({ id: p.id, before: p.label, label: applyDelta(p.label, d) })).filter((x) => x.label);
+    return items.length ? { d, items, source: f.id } : null;
   }
   const seenOf = (f) => ({ label: f.label || '', place: f.place || '', tradition: f.tradition || '', uses: f.uses || [], shows: f.shows || '' });
   const todo = () => picks.filter((f) => !verdicts[f.id]);
@@ -322,9 +382,30 @@ export const CHECK_HTML = String.raw`<!DOCTYPE html>
         if (body.verdict === 'clear') delete verdicts[f.id];
         else verdicts[f.id] = { verdict: body.verdict, fix: body.fix, why: body.why };
         mode = 'view';
+        offer = body.verdict === 'fix' && body.fix && body.fix.label ? buildOffer(f, body.seen.label, body.fix.label) : null;
+        if (offer) return showOffer();
         if (stay) render('Verdict cleared.'); else next();
       })
       .catch(() => { busy = false; render('Could not reach the server. Try again.'); });
+  }
+  function showOffer() {
+    const o = offer;
+    $('view').innerHTML = '<div class="card" style="display:block"><h2 style="font:600 19px/1.3 Georgia,serif;margin:0 0 6px">Fix the same thing in your queue?</h2>' +
+      '<p class="muted" style="margin:0 0 10px">You changed "' + esc(o.d.from) + '"' + (o.d.to ? ' to "' + esc(o.d.to) + '"' : ' (removed)') + '. These picks you have not checked have it too.</p>' +
+      o.items.map((x, k) => '<label class="row" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" checked data-k="' + k + '" style="margin-top:5px"><span><span class="muted" style="text-decoration:line-through">' + esc(x.before) + '</span><br>' + esc(x.label) + '</span></label>').join('') +
+      '<div class="acts"><button class="ok" id="b-qapply">Change the checked ones</button><button id="b-qskip">Skip</button></div><div class="msg" id="msg"></div></div>';
+    $('b-qskip').addEventListener('click', () => { offer = null; next(); });
+    $('b-qapply').addEventListener('click', () => {
+      const items = Array.from(document.querySelectorAll('[data-k]')).filter((c) => c.checked).map((c) => o.items[+c.dataset.k]);
+      if (!items.length) { offer = null; return next(); }
+      $('b-qapply').disabled = true;
+      fetch(API + '/qfix', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ source: o.source, items }) })
+        .then((r) => r.json()).then((j) => {
+          if (!j.ok) { $('b-qapply').disabled = false; $('msg').textContent = j.message || 'Could not save.'; return; }
+          items.forEach((x) => { qfixes[x.id] = { label: x.label, before: x.before }; const p = picks.find((q) => q.id === x.id); if (p) p.label = x.label; });
+          offer = null; next();
+        }).catch(() => { $('b-qapply').disabled = false; $('msg').textContent = 'Could not reach the server. Try again.'; });
+    });
   }
   function askKey(msg) {
     if (picks.length) progress();
@@ -358,7 +439,12 @@ export const CHECK_HTML = String.raw`<!DOCTYPE html>
       (doc.finds || []).forEach((f) => { fresh[f.id] = f; });
       const hidden = new Set((doc.hide || []).map((h) => h.id));
       const cur = picks[i] && picks[i].id;
-      picks = picks.filter((f) => !hidden.has(f.id) || verdicts[f.id]).map((f) => (f.id !== cur && !verdicts[f.id] && fresh[f.id]) ? fresh[f.id] : f);
+      picks = picks.filter((f) => !hidden.has(f.id) || verdicts[f.id]).map((f) => {
+        if (f.id === cur || verdicts[f.id] || !fresh[f.id]) return f;
+        const n = Object.assign({}, fresh[f.id]), q = qfixes[f.id];
+        if (q && n.label === q.before) n.label = q.label;
+        return n;
+      });
       i = Math.max(0, picks.findIndex((f) => f.id === cur));
       progress();
     }).catch(() => {});
@@ -371,8 +457,11 @@ export const CHECK_HTML = String.raw`<!DOCTYPE html>
   ]).then(([doc, atlas, ch]) => {
     parseAtlas(atlas);
     verdicts = (ch && ch.checks) || {};
+    qfixes = (ch && ch.qfixes) || {};
     const hidden = new Set((doc.hide || []).map((h) => h.id));
     picks = (doc.finds || []).filter((f) => !hidden.has(f.id) && ((f.check || []).length || verdicts[f.id]));
+    // An instant fix shows at once, until it is written into the picks.
+    picks.forEach((f) => { const q = qfixes[f.id]; if (q && !verdicts[f.id] && f.label === q.before) f.label = q.label; });
     // Picks tied to an Atlas tradition first: their card prints that tradition's line.
     picks.sort((a, b) => (a.tradition ? 0 : 1) - (b.tradition ? 0 : 1) || (a.tradition || '').localeCompare(b.tradition || '') || String(a.by || '').localeCompare(String(b.by || '')) || a.id.localeCompare(b.id));
     const first = picks.findIndex((f) => !verdicts[f.id]);
