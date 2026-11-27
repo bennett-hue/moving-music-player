@@ -28,3 +28,13 @@ Rules:
 - After a layout change, open the built page in a browser at desktop, mid-width, and phone sizes, with every menu open, and look at the screenshots before the pin. `python3 scripts/check_atlas_page.py --shots DIR` does this.
 - When a piece of the page moves to a new spot, check each of its states there (open, closed, each view), not only the default.
 - When a rewrite gives an array slot or a variable a second meaning, read every place that uses it.
+
+## 2026-11-26: the lists led with names in other languages
+
+What went wrong: List By Activity printed each tradition under its own name: "Hees hawleed", "Bushehr neymeh", "Kiyari and jizuki-uta". A reader who did not know the name could not tell what work the song goes with. Bennett: the list by activity should always have the English translation of the activity first, before any non-English words.
+
+Rules:
+
+- Lead with the work in plain English. Put the tradition's own name right after it. `e` and `o` in the Atlas data do this (README, "Names and tags").
+- Take the English lead from the tradition's own description. Do not add facts to make a name.
+- Before adding words to a chip that repeats on every row, measure the list at phone width with them.

@@ -8,8 +8,17 @@ object per tradition:
     c  category code        la/lo  coordinates         r  region slugs
     d  delivery slugs       u  use (activity) slugs    s  one-line description
     v  videos: [{t: label, u: url, d: delivery slug}]
+    e  English lead (optional)       o  the tradition's own name (optional, only with e)
 
 Delivery slugs: at-work, shared, concert, or "" (unknown).
+
+Names. Bennett, Nov 26, 2026: the lists always show the work in English first, before
+any words in another language. So a tradition whose name (n) starts in another language
+carries an English lead (e): a few plain words that name the work, taken from its
+description. The lists print the lead first and the tradition's own name after it:
+"Rice-pounding songs" then "Hò giã gạo". Where the name mixes the two ("Asare planting
+songs"), o holds the part that is the tradition's own ("Asare"), and it must be a piece
+of n. Leave n alone: links and the Scroll's picks find a tradition by it.
 
 Usage:
     python3 scripts/build_atlas_pages.py            # writes ghost/*.card.html
@@ -33,7 +42,13 @@ OUT = os.path.join(ROOT, 'ghost')
 SITE = 'https://movingmusic.works'
 MAP_WORKER_URL = 'https://mmp-sync.bennett-727.workers.dev/atlas-map.html'
 
-DELIVERY_LABEL = {'at-work': 'People at work', 'shared': 'People sharing songs', 'concert': 'People in Concert'}
+# What a video shows. Bennett set these names on Nov 26, 2026. The Scroll (scripts/build_tv.py)
+# reads them from here. The map page (atlas-map.html) repeats them by hand in three places.
+DELIVERY_LABEL = {'at-work': 'Working and singing', 'shared': 'Worksongs shared out of context',
+                  'concert': 'Worksongs shared in concert settings'}
+# The lists repeat a tag on every tradition, so their small chips carry a short form (Bennett's
+# choice, Nov 26, 2026). The full name stays in the legend, the filter line, and the chip's tooltip.
+DELIVERY_SHORT = {'at-work': 'Working and singing', 'shared': 'Out of context', 'concert': 'In concert'}
 DELIVERY_COLOR = {'at-work': '#2A8C82', 'shared': '#a67c52', 'concert': '#7b6d9a'}
 DELIVERY_HELP = {
     'at-work': 'the song is sung while the work happens, on camera',
@@ -109,20 +124,30 @@ def validate(entries):
                 vd.append(v['d'])
         if e.get('d') != vd:
             problems.append('%s: d=%s but videos say %s' % (e['n'], e.get('d'), vd))
-        dash = [k for k in ('n', 'p', 's') if '—' in str(e.get(k, '')) or '--' in str(e.get(k, ''))]
+        dash = [k for k in ('n', 'p', 's', 'e', 'o') if '—' in str(e.get(k, '')) or '--' in str(e.get(k, ''))]
         if dash:
             problems.append('%s: em dash or double hyphen in %s' % (e['n'], dash))
+        if 'e' in e and (not e['e'].strip() or e['e'] == e['n']):
+            problems.append('%s: the English lead (e) is empty or repeats the name' % e['n'])
+        if 'o' in e and ('e' not in e or not e['o'].strip() or e['o'] not in e['n']):
+            problems.append("%s: its own name (o) needs an English lead (e) and must be a piece of the name" % e['n'])
         for v in e.get('v', []):
             if '—' in v.get('t', '') or '--' in v.get('t', ''):
                 problems.append('%s: em dash in video label %s' % (e['n'], v['t']))
     return problems
 
 
+def own_name(e):
+    """The tradition's own name, shown after the English lead."""
+    return e.get('o') or e['n']
+
+
 def entries_json(entries):
     out = {}
     for e in entries:
         out[slugify(e['n'])] = {
-            'name': e['n'], 'place': e['p'], 'group': e.get('g', ''), 'summary': e.get('s', ''),
+            'name': e['n'], 'lead': e.get('e', ''), 'own': own_name(e) if e.get('e') else '',
+            'place': e['p'], 'group': e.get('g', ''), 'summary': e.get('s', ''),
             'delivery': e['d'], 'use': e['u'], 'region': e['r'],
             'videos': [{'label': v['t'], 'url': v['u'], 'delivery': v['d']} for v in e['v']],
         }
@@ -180,6 +205,8 @@ SHARED_CSS = """<style>
   .wm-popup-content .send-to-player button.playnow:hover { background: #1f6b63; border-color: #1f6b63; }
   .atlas-page .popup-trigger { background: none; border: 0; padding: 0; font: inherit; color: #1a1a1a; font-weight: 700; cursor: pointer; text-decoration: underline; text-decoration-color: #2A8C82; text-underline-offset: 2px; text-align: left; }
   .atlas-page .popup-trigger:hover { color: #2A8C82; }
+  .atlas-page .popup-trigger .own { font-weight: 400; font-style: italic; }
+  .wm-popup-content .wm-own { font-size: 15px; font-style: italic; color: #444; }
   .atlas-page .entry-place-link { color: #777; font-size: 12px; margin-left: 4px; text-decoration: none; border-bottom: 1px dotted #bbb; }
   .atlas-page .entry-place-link:hover { color: #2A8C82; border-bottom-color: #2A8C82; }
   .atlas-page .filter-pill { background: #f0ede4; color: #666; border: 0; padding: 1px 7px; margin-left: 4px; font-size: 11px; border-radius: 999px; cursor: pointer; font-family: inherit; transition: opacity 0.15s; }
@@ -233,9 +260,17 @@ def legend():
     return '<div class="legend">\n  ' + '\n  '.join(parts) + '\n</div>'
 
 
-def pill(tag_type, slug, label, extra_class=''):
+def pill(tag_type, slug, label, extra_class='', full=''):
     cls = 'filter-pill' + (' ' + extra_class if extra_class else '')
-    return '<button class="%s" data-tag-type="%s" data-tag-slug="%s">%s</button>' % (cls, tag_type, slug, esc(label))
+    more = ' title="%s" aria-label="%s"' % (esc(full), esc(full)) if full and full != label else ''
+    return '<button class="%s" data-tag-type="%s" data-tag-slug="%s"%s>%s</button>' % (cls, tag_type, slug, more, esc(label))
+
+
+def entry_title(e):
+    """The work in English first, then the tradition's own name. A name already in English stands alone."""
+    if e.get('e'):
+        return '<span class="lead">%s</span> <span class="own">%s</span>' % (esc(e['e']), esc(own_name(e)))
+    return esc(e['n'])
 
 
 def entry_row(e, pills):
@@ -243,7 +278,7 @@ def entry_row(e, pills):
     summary = ('<span class="entry-summary">%s</span>' % esc(e['s'])) if e.get('s') else ''
     return ('<div class="entry"><button class="popup-trigger" data-id="%s">%s</button>'
             '<a class="entry-place-link" href="%s/atlas/#tradition=%s" title="See on the map">(%s)</a>'
-            '<span class="entry-sep">·</span>%s%s</div>' % (slug, esc(e['n']), SITE, slug, esc(e['p']), ''.join(pills), summary))
+            '<span class="entry-sep">·</span>%s%s</div>' % (slug, entry_title(e), SITE, slug, esc(e['p']), ''.join(pills), summary))
 
 
 def group_header(cls, label, first):
@@ -267,7 +302,7 @@ def page_script(entries):
     # keep the JSON safe inside a <script> element
     data = data.replace('</', '<\\/')
     labels = json.dumps({
-        'DELIVERY_LABEL': DELIVERY_LABEL, 'DELIVERY_COLOR': DELIVERY_COLOR,
+        'DELIVERY_LABEL': DELIVERY_LABEL, 'DELIVERY_SHORT': DELIVERY_SHORT, 'DELIVERY_COLOR': DELIVERY_COLOR,
         'USE_LABEL': dict(USE_LABEL), 'REGION_LABEL': REGION_LABEL,
     }, ensure_ascii=False)
     return '<script>window.ATLAS_ENTRIES = %s;\nwindow.ATLAS_LABELS = %s;\n%s</script>' % (data, labels, PAGE_JS)
@@ -278,6 +313,7 @@ PAGE_JS = r"""
   var ENTRIES = window.ATLAS_ENTRIES || {};
   var L = window.ATLAS_LABELS || {};
   var DELIVERY_LABEL = L.DELIVERY_LABEL || {};
+  var DELIVERY_SHORT = L.DELIVERY_SHORT || DELIVERY_LABEL;
   var DELIVERY_COLOR = L.DELIVERY_COLOR || {};
   var USE_LABEL = L.USE_LABEL || {};
   var REGION_LABEL = L.REGION_LABEL || {};
@@ -319,7 +355,7 @@ PAGE_JS = r"""
     var PLAY = '<svg class="mm-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
     var vids = (e.videos||[]).map(function(x, i){
       var d0 = (typeof x.delivery === 'string') ? x.delivery : ((x.delivery && x.delivery.length) ? x.delivery[0] : '');
-      var badge = d0 ? '<span class="popup-badge" style="background:'+DELIVERY_COLOR[d0]+'">'+DELIVERY_LABEL[d0]+'</span>' : '';
+      var badge = d0 ? '<span class="popup-badge" style="background:'+DELIVERY_COLOR[d0]+'" title="'+esc(DELIVERY_LABEL[d0])+'">'+esc(DELIVERY_SHORT[d0] || DELIVERY_LABEL[d0])+'</span>' : '';
       var emb = yt(x.url);
       var vid = ytId(x.url);
       var vst = ytStartSec(x.url);
@@ -345,7 +381,8 @@ PAGE_JS = r"""
     var summary = e.summary ? '<div class="wm-summary">'+esc(e.summary)+'</div>' : '';
     var modal = getModal();
     if (!modal) return;
-    modal.querySelector('.wm-popup-content').innerHTML = '<button class="wm-close" aria-label="Close">×</button><strong>'+esc(e.name)+'</strong><br><span class="wm-place">'+esc(e.place)+'</span>'+summary+embedHtml+vids;
+    var title = e.lead ? '<strong>'+esc(e.lead)+'</strong> <span class="wm-own">'+esc(e.own)+'</span>' : '<strong>'+esc(e.name)+'</strong>';
+    modal.querySelector('.wm-popup-content').innerHTML = '<button class="wm-close" aria-label="Close">×</button>'+title+'<br><span class="wm-place">'+esc(e.place)+'</span>'+summary+embedHtml+vids;
     modal.classList.add('show');
     modal.scrollTop = 0;
     document.body.style.overflow = 'hidden';
@@ -391,7 +428,7 @@ PAGE_JS = r"""
       var e = trg ? ENTRIES[trg.dataset.id] : null;
       var match = !!e;
       if (match && q){
-        var hay = ((e.name||'') + ' ' + (e.place||'') + ' ' + (e.group||'') + ' ' + (e.summary||'')).toLowerCase();
+        var hay = ((e.lead||'') + ' ' + (e.name||'') + ' ' + (e.place||'') + ' ' + (e.group||'') + ' ' + (e.summary||'')).toLowerCase();
         if (hay.indexOf(q) < 0) match = false;
       }
       if (match){
@@ -578,7 +615,7 @@ def build_uses(entries):
         toc.append('<a href="#%s">%s</a>' % (slugify(label), esc(label)))
         for i, e in enumerate(members):
             rows.append(group_header('movement', label, i == 0))
-            pills = [pill('delivery', d, DELIVERY_LABEL[d], 'delivery-pill ' + d) for d in e['d'] if d]
+            pills = [pill('delivery', d, DELIVERY_SHORT[d], 'delivery-pill ' + d, DELIVERY_LABEL[d]) for d in e['d'] if d]
             pills += [pill('region', r, REGION_LABEL[r]) for r in e['r']]
             rows.append(entry_row(e, pills))
     intro = ('A living atlas of singing-while-working traditions around the world, grouped by the movement or coordinated labor the song accompanies. '
