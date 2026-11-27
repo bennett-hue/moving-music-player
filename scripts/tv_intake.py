@@ -23,6 +23,10 @@ Usage:
     python3 scripts/tv_intake.py suggestions
         How many viewer suggestions from the Atlas wait for Bennett's review, and
         the link to his review page. Only the count is public; Claude never sees them.
+    python3 scripts/tv_intake.py checks [--dry]
+        Apply Bennett's verdicts from his check page (worker /check.html): Correct
+        clears a pick's check list, Fix sets the fields he changed, Hide takes it off.
+        A pick whose fields changed after he saw them is skipped and reported.
 
 After add, lines, or hide: python3 scripts/build_tv.py --check, then commit and push to main.
 """
@@ -179,6 +183,65 @@ def cmd_suggestions(args):
     print(json.dumps({'pending': int(data.get('pending') or 0), 'review': data.get('review', '')}))
 
 
+CHECKED = ('label', 'place', 'tradition', 'uses', 'shows')
+
+
+def cmd_checks(args):
+    """Apply the verdicts Bennett saved on his check page (worker/check.js)."""
+    url = tv.TV_LIVE_URL.rsplit('/', 1)[0] + '/checks'
+    try:
+        verdicts = (get_json(url) or {}).get('checks') or {}
+    except RuntimeError as e:
+        sys.exit('Could not read the verdicts at %s: %s' % (url, e))
+    doc = load()
+    by_id = {f['id']: f for f in doc.get('finds', [])}
+    hide = doc.setdefault('hide', [])
+    hidden = {h.get('id') for h in hide}
+    done, skipped, regeo = [], [], []
+    for fid, rec in sorted(verdicts.items()):
+        f = by_id.get(fid)
+        verdict = rec.get('verdict')
+        if f is None:
+            skipped.append((fid, 'not in tv/finds.json'))
+            continue
+        if verdict == 'hide':
+            if fid not in hidden:
+                hide.append({'id': fid, 'why': 'Bennett: ' + clean_line(rec.get('why', '')), 'checked': datetime.date.today().isoformat()})
+                hidden.add(fid)
+                done.append((fid, 'hidden'))
+            continue
+        seen = rec.get('seen') or {}
+        now = {k: (f.get(k) if f.get(k) is not None else ([] if k == 'uses' else '')) for k in CHECKED}
+        fix = rec.get('fix') or {}
+        if all(now.get(k) == v for k, v in fix.items()) and (fix or not f.get('check')):
+            continue  # applied already (a fixed place keeps la and lo on the check list)
+        stale = [k for k in CHECKED if k in seen and seen[k] != now[k] and not (k in fix and fix[k] == now[k])]
+        if stale:
+            skipped.append((fid, 'changed after Bennett saw it: ' + ', '.join(stale)))
+            continue
+        if verdict not in ('ok', 'fix'):
+            skipped.append((fid, 'unknown verdict %r' % verdict))
+            continue
+        for k, v in fix.items():
+            if k in CHECKED:
+                f[k] = clean_line(v) if isinstance(v, str) else v
+        if 'place' in fix and fix['place'] != now['place']:
+            f['check'] = ['la', 'lo']  # Claude finds the new map spot
+            regeo.append(fid)
+        else:
+            f['check'] = []
+        done.append((fid, 'fixed ' + ', '.join(sorted(fix)) if verdict == 'fix' else 'confirmed'))
+    if done and not args.dry:
+        save(doc)
+    for fid, what in done:
+        print(('would be ' if args.dry else '') + what, fid)
+    for fid, why in skipped:
+        print('skipped', fid, '(%s)' % why)
+    for fid in regeo:
+        print('needs a new map spot', fid)
+    print('%d applied, %d skipped, %d need a new map spot%s' % (len(done), len(skipped), len(regeo), ' (dry run)' if args.dry else ''), file=sys.stderr)
+
+
 def cmd_hide(args):
     doc = load()
     hide = doc.setdefault('hide', [])
@@ -196,6 +259,8 @@ def main():
     sub.add_parser('pull')
     sub.add_parser('lines')
     sub.add_parser('suggestions')
+    c = sub.add_parser('checks')
+    c.add_argument('--dry', action='store_true', help='print what would change, change nothing')
     a = sub.add_parser('add')
     a.add_argument('--url', required=True)
     for name in ('label', 'by', 'place', 'tradition', 'uses', 'shows', 'note', 'added', 'from', 'check'):
@@ -209,7 +274,7 @@ def main():
     h.add_argument('--why', required=True)
     args = ap.parse_args()
     {'pull': cmd_pull, 'lines': cmd_lines, 'add': cmd_add, 'hide': cmd_hide,
-     'suggestions': cmd_suggestions}[args.cmd](args)
+     'suggestions': cmd_suggestions, 'checks': cmd_checks}[args.cmd](args)
 
 
 if __name__ == '__main__':

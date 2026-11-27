@@ -31,6 +31,7 @@
 
 import { tvFindsGet, tvInboxPost } from './tv.js';
 import { suggestConfigGet, suggestPost, suggestCountGet, suggestionsGet, suggestionAct, reviewPage } from './suggest.js';
+import { checksGet, checkPost, checkPage } from './check.js';
 
 const ALLOWED_ORIGIN = 'https://movingmusic.works';
 
@@ -613,6 +614,20 @@ export default {
       const rl = await rateLimit(env, 'tv-inbox', 'review:' + clientIp(request));
       if (!rl.ok) return new Response('rate limited', { status: 429, headers: { 'Retry-After': String(rl.retryAfter) } });
       return sm[1] ? suggestionAct(request, env, sm[1], sm[2]) : suggestionsGet(request, env);
+    }
+
+    // Bennett's check of his picks (worker/check.js): the page, the verdicts, one verdict.
+    if (url.pathname === '/check.html' && request.method === 'GET') {
+      return checkPage();
+    }
+    if (url.pathname === '/checks' && request.method === 'GET') {
+      return checksGet(env);
+    }
+    const cm = url.pathname.match(/^\/checks\/([^/]+)$/);
+    if (cm && request.method === 'POST') {
+      const rl = await rateLimit(env, 'tv-inbox', 'check:' + clientIp(request));
+      if (!rl.ok) return new Response(JSON.stringify({ ok: false, message: 'Too fast. Wait a minute.' }), { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfter) } });
+      return checkPost(request, env, decodeURIComponent(cm[1]));
     }
 
     // Route picker: writes "route-<slug>" label on a Ghost member.
