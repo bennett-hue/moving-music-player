@@ -1,0 +1,45 @@
+{
+  "_about": "Check-page verdicts the hourly learning pass has handled, and what it did. See docs/movingmusic-tv.md, Check your picks.",
+  "handled": {
+    "fb-1447468947361192": {
+      "lesson": "rule 10: no MC as a role word"
+    },
+    "fb-1746458333243731": {
+      "lesson": "rule 10: no MC as a role word"
+    },
+    "ig-De3TLgEsbQM": {
+      "lesson": "rule 10: no MC as a role word"
+    },
+    "fb-2195423304649679": {
+      "lesson": "rule 10: never call a person a singer"
+    },
+    "fb-2124818958104743": {
+      "lesson": "rule 11: no filler position words"
+    },
+    "fb-1885821329073178": {
+      "lesson": "rule 11: no filler position words"
+    },
+    "ig-C-VW2uNMBT1": {
+      "lesson": "one-off: names from Bennett, not a rule"
+    }
+  },
+  "rewrites": [
+    {
+      "at": "2026-11-27",
+      "rule": 10,
+      "ids": [
+        "ig-Des4GStMLJO",
+        "ig-DIRJEqoumu5",
+        "ig-DN_n1thEcR2",
+        "fb-1430539905675895"
+      ]
+    },
+    {
+      "at": "2026-11-27",
+      "rule": 11,
+      "ids": [
+        "ig-DaGnxDIj8XB"
+      ]
+    }
+  ]
+}
