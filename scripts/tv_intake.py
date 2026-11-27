@@ -27,7 +27,8 @@ Usage:
         Apply Bennett's verdicts from his check page (worker /check.html): Correct
         clears a pick's check list, Fix sets the fields he changed, Hide takes it off.
         A pick whose fields changed after he saw them is skipped and reported.
-        Each applied verdict is logged in tv/check-log.jsonl: what Claude guessed,
+        Instant fixes (the same word change carried to other queued picks from the
+        page) are written first. Each applied verdict is logged in tv/check-log.jsonl: what Claude guessed,
         what Bennett changed, and his reason. That log is how the label rules learn.
     python3 scripts/tv_intake.py lessons
         Summarize tv/check-log.jsonl: per field, how often Claude's guesses were
@@ -208,7 +209,8 @@ def cmd_checks(args):
     """Apply the verdicts Bennett saved on his check page (worker/check.js)."""
     url = tv.TV_LIVE_URL.rsplit('/', 1)[0] + '/checks'
     try:
-        verdicts = (get_json(url) or {}).get('checks') or {}
+        data = get_json(url) or {}
+        verdicts, qfixes = data.get('checks') or {}, data.get('qfixes') or {}
     except RuntimeError as e:
         sys.exit('Could not read the verdicts at %s: %s' % (url, e))
     doc = load()
@@ -217,6 +219,18 @@ def cmd_checks(args):
     hidden = {h.get('id') for h in hide}
     done, skipped, regeo, logs = [], [], [], []
     today = datetime.date.today().isoformat()
+    # Instant fixes first: the same word change Bennett made, carried to picks in his
+    # queue from the check page. Applied only where the label is still the one he saw.
+    # The check list stays: a carried fix is not a confirmation.
+    for fid, q in sorted(qfixes.items()):
+        f = by_id.get(fid)
+        if f is None or not q.get('label') or f.get('label') == q['label']:
+            continue
+        if f.get('label') != q.get('before'):
+            skipped.append((fid, 'instant fix: label changed since'))
+            continue
+        f['label'] = clean_line(q['label'])
+        done.append((fid, 'instant fix from %s' % q.get('source', '?')))
     for fid, rec in sorted(verdicts.items()):
         f = by_id.get(fid)
         verdict = rec.get('verdict')
