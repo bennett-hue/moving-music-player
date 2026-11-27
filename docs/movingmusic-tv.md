@@ -138,9 +138,11 @@ The rules:
 7. Say a thing once. When the name already says what the group is, open with the people: "Runners singing in step ..., featuring the Zone 2 Running Club", not "A running club running in step ..., featuring the Zone 2 Running Club".
 8. Add a detail only when it tells something about the work, the song, the site, or the occasion: "by hand", "beside a rice field", "on Chimpanzee Day". Leave out the rest, such as the color of a shirt, and all praise. Two videos that show the same thing can share a label.
 9. The post's title and caption are evidence, never the label. Captions sell, joke, or greet. Bennett's typed line is his note. Read it for the place and the work, and never copy it into the label.
-10. Write one line with no period at the end, no quote marks, and no em dashes or double hyphens. A song's title goes in plain, with no marks around it. `build_tv.py --check` rejects the dashes. List `label` in `--check` on every label you write. Bennett confirms it, then clears the list.
+10. Never call a person a "singer", and never use "MC" as a role word. Bennett does not want people to sort themselves into singers and non-singers, and readers do not know what an MC is. Describe what happens: "A youngster leads the song", "Joggers singing back to their song leader". MC stays when it is part of a name: "featuring MC Nacko Lao" (Bennett, Nov 27, 2026, from his check page).
+11. Leave out position words that are only filler, such as "in a line", unless the line is the point of the video (Bennett cut "in a line" from two Haiti work parties, Nov 27, 2026).
+12. Write one line with no period at the end, no quote marks, and no em dashes or double hyphens. A song's title goes in plain, with no marks around it. `build_tv.py --check` rejects the dashes. List `label` in `--check` on every label you write. Bennett confirms it, then clears the list.
 
-Labels written before Nov 27, 2026 may not meet rules 7 and 8 yet. Follow the rules, not the older labels.
+Rules 10 and up come from Bennett's corrections on his check page. The learning pass adds more as he works (see "Check your picks"). Labels written before Nov 27, 2026 may not meet rules 7 and 8 yet. Follow the rules, not the older labels.
 
 To read a caption without playing the video, fetch the post's public page from a browser tab on the same site and read its `og:description` (Facebook) or its `/embed/captioned/` page (Instagram).
 
@@ -160,7 +162,14 @@ How the label rules learn from the checks:
 - Fix has an optional reason box. Bennett can say why a guess was wrong, such as "a purse seine, not a beach seine".
 - `checks` logs every applied verdict in tv/check-log.jsonl: the fields Claude guessed, the card as Bennett saw it, what he changed, and his reason. Commit the log with tv/finds.json.
 - `python3 scripts/tv_intake.py lessons` reads the log. It shows, per field, how often Claude's guesses were right, and lists every correction with its reason.
-- Each time Claude applies checks, it runs lessons, groups the corrections by kind (wrong place, wrong tradition, extra detail, a name from the post), and proposes new or sharper rules for the Labels section. A rule changes only when Bennett says yes. The daily filing reads the Labels section, so approved rules shape every new label.
+- A learning pass runs every hour (the scheduled task "Learn from Bennett's checks"). Bennett set this on Nov 27, 2026: any correction he makes should correct every pick still in his queue, so he never sees the same issue twice. Each pass:
+  1. Reads GET /checks and takes the Fix and Hide verdicts not yet listed in tv/check-lessons.json.
+  2. Works out the lesson in each: from the reason when he gave one, from the change when he did not. A one-off fact about one video (a name, a place, a detail only he knows) is not a lesson.
+  3. Writes each lesson as a numbered rule in the Labels section, or sharpens the rule it belongs to.
+  4. Rewrites every pick still in his queue (no verdict yet, label on its check list) that breaks the rule, with `add --url --label` (or the field the rule is about). Those fields stay on the check list.
+  5. Records the verdicts it handled, and what it changed, in tv/check-lessons.json. It commits tv/finds.json, tv/check-lessons.json and docs/movingmusic-tv.md to main, and tells Bennett in a few lines.
+- The check page refetches the picks every two minutes, so a rewritten label reaches his screen without a reload. A pick on screen when its label changes is skipped by `checks` and reported, not overwritten.
+- The daily filing reads the Labels section, so every new label follows the lessons too.
 
 ## The @work_songs backlog
 

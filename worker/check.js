@@ -349,6 +349,21 @@ export const CHECK_HTML = String.raw`<!DOCTYPE html>
     else if (k === 'k' || e.key === 'ArrowLeft') go(-1);
   });
 
+  // The hourly learning pass rewrites labels still in the queue. Fetch the picks again
+  // every two minutes and take the new fields for picks with no verdict, except the one
+  // on screen, which only changes when Bennett moves on.
+  setInterval(() => {
+    fetch(RAW + 'tv/finds.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((doc) => {
+      const fresh = {};
+      (doc.finds || []).forEach((f) => { fresh[f.id] = f; });
+      const hidden = new Set((doc.hide || []).map((h) => h.id));
+      const cur = picks[i] && picks[i].id;
+      picks = picks.filter((f) => !hidden.has(f.id) || verdicts[f.id]).map((f) => (f.id !== cur && !verdicts[f.id] && fresh[f.id]) ? fresh[f.id] : f);
+      i = Math.max(0, picks.findIndex((f) => f.id === cur));
+      progress();
+    }).catch(() => {});
+  }, 120000);
+
   Promise.all([
     fetch(RAW + 'tv/finds.json', { cache: 'no-store' }).then((r) => r.json()),
     fetch(RAW + 'atlas-map.html', { cache: 'no-store' }).then((r) => r.text()),
