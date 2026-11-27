@@ -155,6 +155,13 @@ Every pick Claude files carries a check list: the fields Claude guessed. Bennett
 - Verdicts are stored in the worker's KV as check:<find id>. GET /checks lists them; anyone can read them, since they hold only what goes on the public card. Saving needs the key.
 - To apply them, run `python3 scripts/tv_intake.py checks` (add `--dry` to preview), then `python3 scripts/build_tv.py --check`, and commit tv/finds.json. Correct clears the check list. Fix sets the fields and clears the list, except that a new place leaves la and lo on it: give that pick its new coordinates with `add --la --lo`. A pick whose fields changed after Bennett saw them is skipped and reported, so check it with him.
 
+How the label rules learn from the checks:
+
+- Fix has an optional reason box. Bennett can say why a guess was wrong, such as "a purse seine, not a beach seine".
+- `checks` logs every applied verdict in tv/check-log.jsonl: the fields Claude guessed, the card as Bennett saw it, what he changed, and his reason. Commit the log with tv/finds.json.
+- `python3 scripts/tv_intake.py lessons` reads the log. It shows, per field, how often Claude's guesses were right, and lists every correction with its reason.
+- Each time Claude applies checks, it runs lessons, groups the corrections by kind (wrong place, wrong tradition, extra detail, a name from the post), and proposes new or sharper rules for the Labels section. A rule changes only when Bennett says yes. The daily filing reads the Labels section, so approved rules shape every new label.
+
 ## The @work_songs backlog
 
 Before the Send button, Bennett forwarded videos by direct message to The Worksong Project (@work_songs) on Instagram and to its Facebook page. Claude can pull them from his Instagram thread through the built-in browser while his Mac is on with the Claude app open. For Facebook, the built-in browser has to be signed in first.

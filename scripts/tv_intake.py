@@ -27,6 +27,11 @@ Usage:
         Apply Bennett's verdicts from his check page (worker /check.html): Correct
         clears a pick's check list, Fix sets the fields he changed, Hide takes it off.
         A pick whose fields changed after he saw them is skipped and reported.
+        Each applied verdict is logged in tv/check-log.jsonl: what Claude guessed,
+        what Bennett changed, and his reason. That log is how the label rules learn.
+    python3 scripts/tv_intake.py lessons
+        Summarize tv/check-log.jsonl: per field, how often Claude's guesses were
+        right, and every correction with its reason, grouped by field.
 
 After add, lines, or hide: python3 scripts/build_tv.py --check, then commit and push to main.
 """
@@ -184,6 +189,19 @@ def cmd_suggestions(args):
 
 
 CHECKED = ('label', 'place', 'tradition', 'uses', 'shows')
+CHECK_LOG = os.path.join(os.path.dirname(HERE), 'tv', 'check-log.jsonl')
+
+
+def log_check(entry):
+    with open(CHECK_LOG, 'a', encoding='utf-8') as fh:
+        fh.write(json.dumps(entry, ensure_ascii=False) + '\n')
+
+
+def read_check_log():
+    if not os.path.exists(CHECK_LOG):
+        return []
+    with open(CHECK_LOG, encoding='utf-8') as fh:
+        return [json.loads(ln) for ln in fh if ln.strip()]
 
 
 def cmd_checks(args):
@@ -197,7 +215,8 @@ def cmd_checks(args):
     by_id = {f['id']: f for f in doc.get('finds', [])}
     hide = doc.setdefault('hide', [])
     hidden = {h.get('id') for h in hide}
-    done, skipped, regeo = [], [], []
+    done, skipped, regeo, logs = [], [], [], []
+    today = datetime.date.today().isoformat()
     for fid, rec in sorted(verdicts.items()):
         f = by_id.get(fid)
         verdict = rec.get('verdict')
@@ -206,9 +225,11 @@ def cmd_checks(args):
             continue
         if verdict == 'hide':
             if fid not in hidden:
-                hide.append({'id': fid, 'why': 'Bennett: ' + clean_line(rec.get('why', '')), 'checked': datetime.date.today().isoformat()})
+                hide.append({'id': fid, 'why': 'Bennett: ' + clean_line(rec.get('why', '')), 'checked': today})
                 hidden.add(fid)
                 done.append((fid, 'hidden'))
+                logs.append({'id': fid, 'verdict': 'hide', 'why': rec.get('why', ''), 'guessed': list(f.get('check') or []),
+                             'label': f.get('label', ''), 'by': f.get('by', ''), 'at': rec.get('at', ''), 'applied': today})
             continue
         seen = rec.get('seen') or {}
         now = {k: (f.get(k) if f.get(k) is not None else ([] if k == 'uses' else '')) for k in CHECKED}
@@ -222,6 +243,9 @@ def cmd_checks(args):
         if verdict not in ('ok', 'fix'):
             skipped.append((fid, 'unknown verdict %r' % verdict))
             continue
+        logs.append({'id': fid, 'verdict': verdict, 'guessed': list(f.get('check') or []),
+                     'before': {k: now[k] for k in CHECKED}, 'fix': {k: v for k, v in fix.items() if k in CHECKED},
+                     'why': rec.get('why', ''), 'by': f.get('by', ''), 'at': rec.get('at', ''), 'applied': today})
         for k, v in fix.items():
             if k in CHECKED:
                 f[k] = clean_line(v) if isinstance(v, str) else v
@@ -233,6 +257,8 @@ def cmd_checks(args):
         done.append((fid, 'fixed ' + ', '.join(sorted(fix)) if verdict == 'fix' else 'confirmed'))
     if done and not args.dry:
         save(doc)
+        for entry in logs:
+            log_check(entry)
     for fid, what in done:
         print(('would be ' if args.dry else '') + what, fid)
     for fid, why in skipped:
@@ -240,6 +266,53 @@ def cmd_checks(args):
     for fid in regeo:
         print('needs a new map spot', fid)
     print('%d applied, %d skipped, %d need a new map spot%s' % (len(done), len(skipped), len(regeo), ' (dry run)' if args.dry else ''), file=sys.stderr)
+
+
+def cmd_lessons(args):
+    log = read_check_log()
+    if not log:
+        print('No checks applied yet.')
+        return
+    # A field counts when Claude guessed it: right if Bennett kept it, wrong if he changed it.
+    names = {'la': 'place', 'lo': 'place'}
+    right, wrong = {}, {}
+    fixes = {}
+    hides = []
+    for e in log:
+        if e['verdict'] == 'hide':
+            hides.append(e)
+            continue
+        guessed = {names.get(k, k) for k in e.get('guessed', [])}
+        changed = set(e.get('fix') or {})
+        for k in guessed | changed:
+            if k not in CHECKED:
+                continue
+            (wrong if k in changed else right)[k] = (wrong if k in changed else right).get(k, 0) + 1
+        for k, v in (e.get('fix') or {}).items():
+            fixes.setdefault(k, []).append((e['id'], e.get('before', {}).get(k), v, e.get('why', '')))
+    print('%d picks checked: %d confirmed, %d fixed, %d hidden' % (
+        len(log), sum(1 for e in log if e['verdict'] == 'ok'), sum(1 for e in log if e['verdict'] == 'fix'), len(hides)))
+    print()
+    print('How often Claude guessed right, by field:')
+    for k in CHECKED:
+        r, w = right.get(k, 0), wrong.get(k, 0)
+        if r + w:
+            print('  %-10s %3d of %3d right (%d%%)' % (k, r, r + w, round(100 * r / (r + w))))
+    for k in CHECKED:
+        if fixes.get(k):
+            print()
+            print('Corrections to %s:' % k)
+            for fid, old, new, why in fixes[k]:
+                print('  %s' % fid)
+                print('    was: %s' % json.dumps(old, ensure_ascii=False))
+                print('    now: %s' % json.dumps(new, ensure_ascii=False))
+                if why:
+                    print('    why: %s' % why)
+    if hides:
+        print()
+        print('Hidden:')
+        for e in hides:
+            print('  %s  %s  (%s)' % (e['id'], e.get('why', ''), e.get('label', '')))
 
 
 def cmd_hide(args):
@@ -261,6 +334,7 @@ def main():
     sub.add_parser('suggestions')
     c = sub.add_parser('checks')
     c.add_argument('--dry', action='store_true', help='print what would change, change nothing')
+    sub.add_parser('lessons')
     a = sub.add_parser('add')
     a.add_argument('--url', required=True)
     for name in ('label', 'by', 'place', 'tradition', 'uses', 'shows', 'note', 'added', 'from', 'check'):
@@ -274,7 +348,7 @@ def main():
     h.add_argument('--why', required=True)
     args = ap.parse_args()
     {'pull': cmd_pull, 'lines': cmd_lines, 'add': cmd_add, 'hide': cmd_hide,
-     'suggestions': cmd_suggestions, 'checks': cmd_checks}[args.cmd](args)
+     'suggestions': cmd_suggestions, 'checks': cmd_checks, 'lessons': cmd_lessons}[args.cmd](args)
 
 
 if __name__ == '__main__':
