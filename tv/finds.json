@@ -179,7 +179,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/reel/Byh-l2Ogl8Q/",
       "by": "thevillagecanoe",
-      "label": "People singing a sea shanty at Tinder Hearth in Brooksville, Maine, featuring Bennett Konesni and the Community Worksongs Chorus",
+      "label": "People singing a sea shanty at Tinder Hearth in Brooksville, Maine, featuring Bennett Konesni and the Mighty Worksong Community Chorus",
       "place": "Brooksville, Maine",
       "la": 44.35,
       "lo": -68.74,
@@ -195,8 +195,7 @@
       "check": [
         "uses",
         "shows",
-        "tradition",
-        "label"
+        "tradition"
       ],
       "wh": [
         500,
