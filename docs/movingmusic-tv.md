@@ -146,6 +146,15 @@ To read a caption without playing the video, fetch the post's public page from a
 
 To check the sound and the picture without playing the video aloud, use a browser tab on facebook.com while Bennett's Mac is on. Fetch the video's plugin page (`/plugins/video.php?href=` plus the video's link), take its `sd_src` file, and decode the file's audio with an `OfflineAudioContext`. A spectrogram shows sung voices as stacked lines and the step as an even row of clicks. For the picture, draw four frames from a muted video element. Claude cannot hear, so say when a label rests on a spectrogram.
 
+## Check your picks
+
+Every pick Claude files carries a check list: the fields Claude guessed. Bennett confirms them on his check page, https://mmp-sync.bennett-727.workers.dev/check.html (worker/check.js). It asks for the inbox key once.
+
+- The page shows one pick at a time, with its video playing in place and its guessed fields marked. Picks tied to an Atlas tradition come first, with the line that prints under the video.
+- Correct confirms the card. Fix changes any of label, place, tradition, uses, and what the video shows. Hide takes the video off the Atlas and the Scroll. Keys: Y, F, H, J for next, K for back.
+- Verdicts are stored in the worker's KV as check:<find id>. GET /checks lists them; anyone can read them, since they hold only what goes on the public card. Saving needs the key.
+- To apply them, run `python3 scripts/tv_intake.py checks` (add `--dry` to preview), then `python3 scripts/build_tv.py --check`, and commit tv/finds.json. Correct clears the check list. Fix sets the fields and clears the list, except that a new place leaves la and lo on it: give that pick its new coordinates with `add --la --lo`. A pick whose fields changed after Bennett saw them is skipped and reported, so check it with him.
+
 ## The @work_songs backlog
 
 Before the Send button, Bennett forwarded videos by direct message to The Worksong Project (@work_songs) on Instagram and to its Facebook page. Claude can pull them from his Instagram thread through the built-in browser while his Mac is on with the Claude app open. For Facebook, the built-in browser has to be signed in first.
