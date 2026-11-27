@@ -58,11 +58,8 @@ CHIP = {
     'walking': 'Walking', 'solo-pacing': 'Solo pacing', 'signaling': 'Signaling',
     'animal-directed': 'Animal calls', 'communal-work-party': 'Work parties', 'devotional': 'Devotional',
 }
-SHOWS = {
-    'at-work': ['People at work', atlas.DELIVERY_COLOR['at-work']],
-    'shared': ['People sharing songs', atlas.DELIVERY_COLOR['shared']],
-    'concert': ['People in concert', atlas.DELIVERY_COLOR['concert']],
-}
+# What a video shows: the name and color come from the Atlas, so the Scroll and the lists agree.
+SHOWS = {k: [atlas.DELIVERY_LABEL[k], atlas.DELIVERY_COLOR[k]] for k in ('at-work', 'shared', 'concert')}
 SHOWS_ORDER = {'at-work': 0, 'shared': 1, 'concert': 2, '': 3}
 PLATFORMS = ('instagram', 'facebook', 'tiktok', 'youtube', 'file')
 NO_CREDIT = {'release', 'n/a', ''}

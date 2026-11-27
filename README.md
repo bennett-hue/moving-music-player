@@ -59,6 +59,16 @@ cd worker && wrangler deploy
 
 Step 3 is only needed when the data or the list-page code changed. Step 2 is only needed when atlas-map.html changed. The map page in Ghost never needs touching once it points at the worker URL.
 
+### Names and tags
+
+Bennett set both on Nov 26, 2026.
+
+- The lists show the work in English first, before any words in another language. A tradition whose name starts in another language carries an English lead, field `e`: a few plain words that name the work, taken from its description. The lists print the lead, then the tradition's own name: "Rice-pounding songs", then "Hò giã gạo". Where the listed name mixes the two ("Asare planting songs"), field `o` holds the part that is the tradition's own ("Asare").
+- Give a new tradition a lead unless its name is already plain English. Do not change `n`: links and the Scroll's picks find a tradition by it.
+- The Map popups and the Scroll still print `n`.
+- The three video tags are "Working and singing", "Worksongs shared out of context", and "Worksongs shared in concert settings". `DELIVERY_LABEL` in `scripts/build_atlas_pages.py` holds them and the Scroll reads them from there. `atlas-map.html` repeats them by hand in three places.
+- The small chips on the two lists use the short forms in `DELIVERY_SHORT`: "Out of context" and "In concert". A long chip on every row made List By Activity 15% longer on a phone.
+
 ### The map picture
 
 Both maps draw one coastline in three tan colors: the full map in `atlas-map.html`, and the small maps on the Scroll page (`tv.html`). Bennett chose this look on Nov 26, 2026: the detailed coastline, in tan and darker tan. Keep both maps on it.
