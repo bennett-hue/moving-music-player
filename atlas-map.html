@@ -676,7 +676,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .wm-popup a.vid-swap { display: inline-flex; align-items: center; gap: 4px; }
 .wm-popup a.vid-swap svg.mm-play { width: 11px; height: 11px; fill: currentColor; opacity: 0.55; flex-shrink: 0; }
 .wm-popup a.vid-swap:hover svg.mm-play { opacity: 0.9; }
-.wm-popup a.vid-swap[data-current="1"] { color: #444; }
+/* The video in the player above: teal with a "now playing" mark, never grey, so it does
+   not read as disabled (Bennett, Nov 27, 2026: "I can't click on the second title"). */
+.wm-popup a.vid-swap[data-current="1"] { color: #2A8C82; }
+.wm-popup a.vid-swap[data-current="1"]::after { content: "now playing"; font-size: 10px; font-weight: normal; font-style: italic; color: #2A8C82; margin-left: 4px; white-space: nowrap; }
 .wm-popup a.vid-swap[data-current="1"] svg.mm-play { fill: #2A8C82; opacity: 1; }
 .wm-popup .send-to-player { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: baseline; }
 .wm-popup .send-to-player button { font: inherit; font-size: 10px; padding: 1px 6px; border: 1px solid #d0d0d0; background: #f8f6f0; color: #444; border-radius: 4px; cursor: pointer; line-height: 1.4; font-family: Georgia, serif; }
@@ -1173,6 +1176,12 @@ document.addEventListener('click', function (ev) {
   iframe.src = a.dataset.embed;
   popup.querySelectorAll('a.vid-swap').forEach(function (el) { el.removeAttribute('data-current'); });
   a.setAttribute('data-current', '1');
+  // Bring the player into view: scroll the popup to it, then pan the map if the
+  // popup's top sits above the map's edge. Otherwise the swap happens out of sight.
+  var box = popup.closest('.leaflet-popup-content');
+  if (box && box.scrollHeight > box.clientHeight) box.scrollTop += iframe.getBoundingClientRect().top - box.getBoundingClientRect().top - 8;
+  var mr = map.getContainer().getBoundingClientRect(), top = iframe.getBoundingClientRect().top;
+  if (top < mr.top + 90) map.panBy([0, top - mr.top - 90]);
 });
 
 // Bennett's picks from the Scroll, fetched live from the worker. A find tied to
