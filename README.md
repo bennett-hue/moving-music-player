@@ -59,6 +59,22 @@ cd worker && wrangler deploy
 
 Step 3 is only needed when the data or the list-page code changed. Step 2 is only needed when atlas-map.html changed. The map page in Ghost never needs touching once it points at the worker URL.
 
+Since Nov 13, 2026, GitHub runs the deploy when a merge to `main` changes `worker/`. Nobody runs `wrangler deploy` by hand.
+
+### Putting the two list pages live
+
+A merge does not change `/atlas-regions/` or `/atlas-uses/`. Each is one HTML card on a Ghost page, and the card is the whole built file. Claude can replace it. Bennett does not have to paste. Two sessions did it this way on Nov 27, 2026.
+
+1. Ask Bennett first. Replacing a card changes a public page, so it needs his word each time.
+2. Open Ghost Admin (`https://moving-music.ghost.io/ghost/`) in his signed-in browser. If it asks for a sign-in, stop and ask him to sign in.
+3. From that page, read the Ghost page: `GET /ghost/api/admin/pages/slug/atlas-uses/?formats=lexical`, with the header `Accept-Version: v5.0`. Its `lexical` holds one `html` node.
+4. Check that the node equals the card in the repo from before your change. If it does not, stop. Someone changed the page by hand.
+5. Set the node's `html` to the new file as the merged commit holds it. Read it from `raw.githubusercontent.com` and check its SHA-256 against your local file. Send the page back with `PUT /ghost/api/admin/pages/<id>/?formats=lexical` and its `updated_at`. Change nothing else.
+6. Read the public page with a fresh address (`?t=<time>`). The card between `<!--kg-card-begin: html-->` and `<!--kg-card-end: html-->` must equal the file.
+7. Do one page and check it, then the other. The slugs are `atlas-regions` and `atlas-uses`. Close the tab you opened.
+
+The card as it was stays in the repo at the commit before yours, so a restore is the same steps with the old file.
+
 ### Names and tags
 
 Bennett set both on Nov 26, 2026.
