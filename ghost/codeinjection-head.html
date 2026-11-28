@@ -1044,11 +1044,11 @@
 
 <!-- css moved to homepage.css (block 31, 109 chars) -->
 
-<!-- Site tagline, added Nov 28, 2026. Bennett chose the words that day: "Moving Music: music that
-     moves us to work, to dance, to laugh, to cry." The line sits under the site name on every page,
+<!-- Site tagline, added Nov 28, 2026. Bennett chose the words that day: "Moving Music: songs that
+     move us to work, to dance, to laugh, to cry." The line sits under the site name on every page,
      the Atlas header card included. It starts with "Moving Music", so the lockup's own "Moving Music"
      beside the name is hidden. The line appears once per page: headings under it don't reuse its
-     words (Bennett, Nov 28, 2026). Where the header is narrow, it breaks after "moves us". The script
+     words (Bennett, Nov 28, 2026). Where the header is narrow, it breaks after "move us". The script
      adds the line as soon as the header is read, before the page first paints, so nothing jumps.
      To undo, delete this block. Move it into the header partial and chrome.css the next time
      the theme ships. -->
@@ -1065,7 +1065,7 @@ body.tv-wide .mm-tagline{margin:0;font-size:13px;line-height:1.25}
     if (!brand || brand.querySelector('.mm-tagline')) return;
     var p = document.createElement('p');
     p.className = 'mm-tagline';
-    p.innerHTML = '<span>Moving Music: music that moves us</span> <span>to work, to dance, to laugh, to cry.</span>';
+    p.innerHTML = '<span>Moving Music: songs that move us</span> <span>to work, to dance, to laugh, to cry.</span>';
     brand.insertBefore(p, brand.querySelector('.mm-strap'));
   }
   var strap = document.querySelector('.mm-head .mm-brand .mm-strap');
