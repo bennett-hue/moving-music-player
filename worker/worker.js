@@ -66,9 +66,9 @@ const GHOST_ADMIN_HOST = 'https://moving-music.ghost.io';
 
 // Repo the atlas map is served from. Bumped by editing this constant.
 const ATLAS_MAP_REPO = 'bennett-hue/moving-music-player';
-const ATLAS_MAP_SHA = '450b40a';
+const ATLAS_MAP_SHA = 'f0bd571';
 // Commit movingmusicTV (tv.html) is served from. Bump after each TV rebuild.
-const TV_SHA = 'dd60cb2';
+const TV_SHA = 'f0bd571';
 
 function corsHeaders() {
   return {
