@@ -1,5 +1,5 @@
 {
-  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 244 answered 200 (public, embedding allowed) on 2026-11-28. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
+  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 295 answered 200 (public, embedding allowed) on 2026-11-28. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
   "_checked": "2026-11-28",
   "videos": {
     "QeSrkZfpAjc": [
@@ -1316,6 +1316,166 @@
       "Mario Godoy",
       200,
       150
+    ],
+    "lY-mQ6BHyUs": [
+      "BBC ALBA",
+      200,
+      113
+    ],
+    "0P0BMO1BEpg": [
+      "Baltic folk",
+      200,
+      113
+    ],
+    "W3TxFT80iis": [
+      "Villon Films",
+      200,
+      150
+    ],
+    "DG5ZlcUTD-o": [
+      "Villon Films",
+      200,
+      150
+    ],
+    "_PEn7APKThk": [
+      "Mbuti Men and Women - Topic",
+      200,
+      150
+    ],
+    "EEpolaWA5hU": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "ZWxw-g2znUg": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "zXYCqPXnmgM": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "DvhMmQQtP7E": [
+      "CHANNEL 4TAMIL",
+      200,
+      113
+    ],
+    "8dEBSz2MvTw": [
+      "NATTUPURA VENDHARKAL",
+      200,
+      113
+    ],
+    "Kk7bLIYCHwE": [
+      "柴田範房",
+      200,
+      113
+    ],
+    "6sagWeLEO50": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "wV9jy3NgiAA": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "jA5wDvnKT8s": [
+      "Ben Stevens",
+      200,
+      150
+    ],
+    "VCjHsCcxFpk": [
+      "Haitian Times",
+      200,
+      113
+    ],
+    "ptu3Ep1RVlE": [
+      "Dom Leese",
+      200,
+      150
+    ],
+    "BNeWA3RdAK0": [
+      "Dom Leese",
+      200,
+      150
+    ],
+    "Uq0ctmpZR_Q": [
+      "Dom Leese",
+      200,
+      150
+    ],
+    "CXJIGVqKE-U": [
+      "NGO Pasifika Renaissanceパシフィカ・ルネサンス",
+      200,
+      150
+    ],
+    "UpUtlOLM_LY": [
+      "NGO Pasifika Renaissanceパシフィカ・ルネサンス",
+      200,
+      150
+    ],
+    "XS01F6pPGh4": [
+      "thiraios",
+      200,
+      150
+    ],
+    "wMMMFrocMoE": [
+      "studio ikon",
+      200,
+      150
+    ],
+    "8mBSGdObyIQ": [
+      "NIKOS SDREGAS",
+      200,
+      150
+    ],
+    "NX8-xvJb2OY": [
+      "Dansk Folkemindesamling - Topic",
+      200,
+      150
+    ],
+    "eFDuLhHTiVs": [
+      "Penobscot Marine Museum",
+      200,
+      113
+    ],
+    "LM6lj6HwjB8": [
+      "James Cato",
+      200,
+      113
+    ],
+    "pbAHA5ifqFE": [
+      "Patriot Ledger",
+      200,
+      113
+    ],
+    "Yxg3-11uZu4": [
+      "Whaling Museum",
+      200,
+      113
+    ],
+    "TzZaz6n0eJI": [
+      "James Cato",
+      200,
+      113
+    ],
+    "3igXR7oL8FU": [
+      "Aboriginal NRM",
+      200,
+      113
+    ],
+    "pG6MC-eZ5Y0": [
+      "Various Artists - Topic",
+      200,
+      150
+    ],
+    "d9TdzQqJ2No": [
+      "Teglas Csaba",
+      200,
+      113
     ]
   }
 }
