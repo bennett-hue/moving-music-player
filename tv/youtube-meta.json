@@ -1,5 +1,5 @@
 {
-  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 295 answered 200 (public, embedding allowed) on 2026-11-28. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
+  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 298 answered 200 (public, embedding allowed) on 2026-11-28. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
   "_checked": "2026-11-28",
   "videos": {
     "QeSrkZfpAjc": [
@@ -1474,6 +1474,21 @@
     ],
     "d9TdzQqJ2No": [
       "Teglas Csaba",
+      200,
+      113
+    ],
+    "Z7SmPISSvtE": [
+      "さくらんぼテレビ公式チャンネル",
+      200,
+      113
+    ],
+    "_FPUeAZ4sWA": [
+      "Kenichi Miura",
+      200,
+      113
+    ],
+    "8NgsetV4UWA": [
+      "Bangor Daily News",
       200,
       113
     ]
