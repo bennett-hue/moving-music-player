@@ -1044,7 +1044,38 @@
 
 <!-- css moved to homepage.css (block 31, 109 chars) -->
 
-
-
-
-
+<!-- Site tagline, added Nov 28, 2026. Bennett chose the words that day: "Music that moves us."
+     then "To work, to dance, to laugh, to cry." The line sits under the site name on every page,
+     the Atlas header card included. Where the header is narrow, it breaks after "us.". The script
+     adds the line as soon as the header is read, before the page first paints, so nothing jumps.
+     To undo, delete this block. Move it into the header partial and chrome.css the next time
+     the theme ships. -->
+<style id="mm-tagline-style">
+.mm-tagline{margin:-2px 0 0;font-family:var(--mm-display-serif);font-style:italic;font-weight:500;font-size:16.5px;line-height:1.3;color:var(--mm-ink-2)}
+.mm-tagline span{white-space:nowrap}
+@media (max-width:600px){.mm-tagline{margin-top:-1px;font-size:15px}}
+body.tv-wide .mm-tagline{margin:0;font-size:13px;line-height:1.25}
+</style>
+<script>
+(function () {
+  function add(brand) {
+    if (!brand || brand.querySelector('.mm-tagline')) return;
+    var p = document.createElement('p');
+    p.className = 'mm-tagline';
+    p.innerHTML = '<span>Music that moves us.</span> <span>To work, to dance, to laugh, to cry.</span>';
+    brand.insertBefore(p, brand.querySelector('.mm-strap'));
+  }
+  var strap = document.querySelector('.mm-head .mm-brand .mm-strap');
+  if (strap) { add(strap.parentNode); return; }
+  var mo = new MutationObserver(function () {
+    var s = document.querySelector('.mm-head .mm-brand .mm-strap');
+    if (s) { mo.disconnect(); add(s.parentNode); }
+  });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', function () {
+    mo.disconnect();
+    var b = document.querySelector('.mm-head .mm-brand');
+    if (b) add(b);
+  });
+})();
+</script>
