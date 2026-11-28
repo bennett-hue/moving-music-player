@@ -130,7 +130,7 @@ def cmd_add(args):
         'label': args.label, 'by': args.by, 'place': args.place, 'la': args.la, 'lo': args.lo,
         'tradition': args.tradition, 'uses': args.uses.split(',') if args.uses else None,
         'shows': args.shows, 'orient': args.orient, 'note': note, 'added': args.added,
-        'from': getattr(args, 'from'),
+        'from': getattr(args, 'from'), 'ok': args.ok,
         'wh': [int(n) for n in args.wh.lower().split('x')] if args.wh else None,
         'check': [c for c in args.check.split(',') if c] if args.check is not None else None,
         'noted': stamp() if note is not None else None,
@@ -153,6 +153,8 @@ def cmd_add(args):
             f['noted'] = given['noted']
         if given['wh']:
             f['wh'] = given['wh']
+        if args.ok:
+            f['ok'] = args.ok
         if not f['label']:
             sys.exit('A new find needs --label (one line: who is doing what, and where; then ", featuring NAME" when the post names who is shown).')
         finds.append(f)
@@ -351,7 +353,7 @@ def main():
     sub.add_parser('lessons')
     a = sub.add_parser('add')
     a.add_argument('--url', required=True)
-    for name in ('label', 'by', 'place', 'tradition', 'uses', 'shows', 'note', 'added', 'from', 'check'):
+    for name in ('label', 'by', 'place', 'tradition', 'uses', 'shows', 'note', 'added', 'from', 'check', 'ok'):
         a.add_argument('--' + name)
     a.add_argument('--la', type=float)
     a.add_argument('--lo', type=float)

@@ -313,7 +313,7 @@ def validate_finds(finds, slugs):
             problems.append('%s: coordinates out of range' % fid)
         if not re.match(r'^\d{4}-\d{2}-\d{2}$', f.get('added', '')):
             problems.append('%s: added must be YYYY-MM-DD' % fid)
-        for k in ('label', 'place', 'note', 'by'):
+        for k in ('label', 'place', 'note', 'by', 'ok'):
             if has_dash(str(f.get(k, ''))):
                 problems.append('%s: em dash or double hyphen in %s' % (fid, k))
         if len(str(f.get('note', ''))) > LINE_MAX:
