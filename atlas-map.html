@@ -702,7 +702,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   html.in-scroll, html.in-scroll body { height: 100%; margin: 0; }
   html.in-scroll body { display: flex; flex-direction: column; }
   html.in-scroll .atlas-intro, html.in-scroll .atlas-controls > div[style] { display: none; }
-  html.in-scroll .atlas-topnav { max-width: none; margin: 0; padding: 8px 12px; }
+  /* The Scroll's own header carries the links to both lists (Nov 28, 2026), so the map's row of tabs would say them twice. */
+  html.in-scroll .atlas-topnav { display: none; }
   html.in-scroll .atlas-controls { max-width: none; margin: 6px 0 8px; }
   html.in-scroll .filter-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; margin: 4px 0; }
   html.in-scroll .filter-row::-webkit-scrollbar { display: none; }
