@@ -203,7 +203,7 @@ class Run:
 
     def say(self, fr):
         s = fr.evaluate(SAY)
-        self.ok(bool(s) and s['shown'] and s['whole'] and not s['over'] and s['text'] == 'Moving music from around the world',
+        self.ok(bool(s) and s['shown'] and s['whole'] and not s['over'] and s['text'] == 'Worksongs from around the world',
                 'the line by the title shows whole and covers nothing', s)
 
     def shot(self, page, name):
