@@ -44,15 +44,15 @@ MAP_WORKER_URL = 'https://mmp-sync.bennett-727.workers.dev/atlas-map.html'
 
 # What a video shows. Bennett set these names on Nov 26, 2026. The Scroll (scripts/build_tv.py)
 # reads them from here. The map page (atlas-map.html) repeats them by hand in three places.
-DELIVERY_LABEL = {'at-work': 'Working and singing', 'shared': 'Worksongs shared out of context',
+DELIVERY_LABEL = {'at-work': 'Working and singing', 'shared': 'Worksongs shared away from work',
                   'concert': 'Worksongs shared in concert settings'}
 # The lists repeat a tag on every tradition, so their small chips carry a short form (Bennett's
 # choice, Nov 26, 2026). The full name stays in the legend, the filter line, and the chip's tooltip.
-DELIVERY_SHORT = {'at-work': 'Working and singing', 'shared': 'Out of context', 'concert': 'In concert'}
+DELIVERY_SHORT = {'at-work': 'Working and singing', 'shared': 'Away from work', 'concert': 'In concert'}
 DELIVERY_COLOR = {'at-work': '#2A8C82', 'shared': '#a67c52', 'concert': '#7b6d9a'}
 DELIVERY_HELP = {
     'at-work': 'the song is sung while the work happens, on camera',
-    'shared': 'a field recording, demonstration, or documentary, away from the work itself',
+    'shared': 'a field recording, demonstration, or documentary',
     'concert': 'a staged performance for an audience',
 }
 DELIVERY_ORDER = ['at-work', 'shared', 'concert', '']
