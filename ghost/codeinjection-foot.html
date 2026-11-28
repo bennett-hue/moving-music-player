@@ -233,3 +233,169 @@ iframe[title="portal-notification"]{top:var(--mm-notice-top,0px)!important}
   else start();
 })();
 </script>
+
+
+<!-- Albums card at 901px and up, added Nov 12, 2026 (Bennett: the Albums tape is awkward at wider screens, weird space).
+     The card is one third of the row there, so the cover and text left empty space at the right.
+     Cover at the left, the words and the three other albums stacked beside it. Under 901px nothing changes. -->
+<style>
+@media (min-width:901px){
+body.home-template .side .acard{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:10px;align-content:center;container-type:inline-size}
+body.home-template .acard .cv,body.home-template .acard .crate{--cv:41cqw}
+body.home-template .acard .feat{display:contents}
+body.home-template .acard .cv{grid-column:1;grid-row:1/3;align-self:center;z-index:1}
+body.home-template .acard .feat>div{grid-column:2;grid-row:1;align-self:end;position:relative;z-index:1}
+body.home-template .acard .crate{grid-column:2;grid-row:2;align-self:start;padding:0;gap:7px}
+body.home-template .acard .crate a{flex:1 1 0;width:auto;max-width:60px;margin-right:0}
+}
+</style>
+
+
+<!-- "Teachers' Kit" pennant on the homepage, added Nov 14, 2026 for The Traditions That Make Maine
+     talk: a blue pennant with white letters and a notched tail at the far right of the "Chart your course" row (the blue matches the Walking & Jogging book), linking to
+     the Teachers' Kit page (/teachers/). On narrow screens it sits under the ribbon, at the right.
+     To remove the pennant, delete this block. -->
+<style>
+.mm-arc a.mm-pennant{position:absolute;right:0;left:auto;top:50%;transform:translateY(-50%) rotate(-2deg);filter:drop-shadow(0 1px 1.5px rgba(35,31,27,.18)) drop-shadow(0 2px 6px rgba(35,31,27,.12));text-decoration:none;font-size:1em;line-height:1;white-space:nowrap}
+.mm-arc a.mm-pennant span{display:block;font-size:.95em;padding:.55em 3em .55em 1.3em;background:#5a7490;color:#fff;font-family:"EB Garamond",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:.01em;clip-path:polygon(0 0,100% 0,calc(100% - .9em) 50%,100% 100%,0 100%)}
+.mm-arc a.mm-pennant:hover span,.mm-arc a.mm-pennant:focus-visible span{background:#4a6178}
+@media (max-width:760px){.mm-arc a.mm-pennant{position:static;display:table;margin:8px 0 0 auto;transform:rotate(-2deg)}}
+</style>
+<script>
+(function () {
+  function addPennant() {
+    var arc = document.querySelector('body.home-template .mm-arc');
+    if (!arc || arc.querySelector('.mm-pennant')) return;
+    var a = document.createElement('a');
+    a.className = 'mm-pennant';
+    a.href = '/teachers/';
+    a.setAttribute('aria-label', "Teachers' Kit: Work Songs from Maine");
+    a.innerHTML = "<span>Teachers' Kit</span>";
+    arc.appendChild(a);
+  }
+  addPennant();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addPennant);
+  window.addEventListener('load', addPennant);
+})();
+</script>
+
+<!-- Two doors on the homepage, added Nov 28, 2026 (Bennett: the front page has to bridge his
+     worksongs and his own songs). The six songbooks split into two panels: "Worksongs and dance
+     tunes" (the five songbooks for work and dancing, plus a Worksong Atlas tile) and "New songs by
+     Bennett Konesni" (his Original Worksongs songbook, plus the Albums box moved up from beside the
+     featured song). The "Chart your course" ribbon is hidden, and the Teachers' Kit pennant shows on
+     the first panel's heading. Under 901px the panels stack. This is part 2 of 2: part 1, in the
+     site header code, hides the page under the header while it loads, so nobody sees the cards
+     jump, and this block shows it again once the panels are built. To undo, delete both parts.
+     Move them into the theme the next time the theme ships. -->
+<style>
+body.home-template .mm2-doors{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:28px;align-items:stretch;margin-top:4px}
+body.home-template .mm2-door{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--card);padding:16px 18px 18px;border-top:6px solid var(--door);box-shadow:0 1px 2px rgba(35,31,27,.08),0 2px 8px rgba(35,31,27,.06)}
+body.home-template .mm2-door--work{--door:#5a7490}
+body.home-template .mm2-door--you{--door:#8a2f22}
+body.home-template .mm2-door-head{position:relative;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--rule)}
+body.home-template .mm2-title{margin:0;padding-right:150px;font-family:var(--serif);font-weight:500;font-size:clamp(1.35rem,2.1vw,1.8rem);line-height:1.15;color:var(--ink);text-wrap:balance}
+body.home-template .mm2-door--you .mm2-title{padding-right:0}
+body.home-template .mm2-door .cards{grid-template-columns:repeat(3,1fr)}
+body.home-template .mm2-door--you .cards{grid-template-columns:1fr}
+body.home-template .cards .card.card--atlas{--paint:#e7dbc2;--on:#231f1b}
+body.home-template .cards .card.card--atlas .art img{object-fit:contain}
+body.home-template .cards .card.card--atlas h3 .name{color:var(--red)}
+body.home-template .mm2-door--you .side{gap:0}
+body.home-template .mm2-door-head a.mm-pennant{position:absolute;right:-30px;top:-2px;transform:rotate(-2deg);filter:drop-shadow(0 1px 1.5px rgba(35,31,27,.18)) drop-shadow(0 2px 6px rgba(35,31,27,.12));text-decoration:none;line-height:1;white-space:nowrap}
+body.home-template .mm2-door-head a.mm-pennant span{display:block;font-size:1rem;padding:.55em 3em .55em 1.3em;background:#5a7490;color:#fff;font-family:"EB Garamond",Georgia,serif;font-style:italic;font-weight:400;clip-path:polygon(0 0,100% 0,calc(100% - .9em) 50%,100% 100%,0 100%)}
+body.home-template .mm2-door-head a.mm-pennant:hover span,body.home-template .mm2-door-head a.mm-pennant:focus-visible span{background:#4a6178}
+@media (max-width:900px){
+body.home-template .mm2-doors{grid-template-columns:1fr;gap:18px}
+body.home-template .mm2-door--you .cards{grid-template-columns:repeat(3,1fr)}
+body.home-template .mm2-door--you .side{grid-column:span 2}
+body.home-template .mm2-door--you .side .acard{height:100%}
+body.home-template .mm2-door-head a.mm-pennant{right:-22px}
+}
+@media (min-width:601px) and (max-width:900px){
+body.home-template .mm2-door--you .side .acard{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:18px;row-gap:12px;align-content:center;container-type:inline-size}
+body.home-template .mm2-door--you .acard .cv,body.home-template .mm2-door--you .acard .crate{--cv:34cqw}
+body.home-template .mm2-door--you .acard .feat{display:contents}
+body.home-template .mm2-door--you .acard .cv{grid-column:1;grid-row:1/3;align-self:center;z-index:1}
+body.home-template .mm2-door--you .acard .feat>div{grid-column:2;grid-row:1;align-self:end;position:relative;z-index:1}
+body.home-template .mm2-door--you .acard .crate{grid-column:2;grid-row:2;align-self:start;padding:0;gap:8px}
+body.home-template .mm2-door--you .acard .crate a{flex:1 1 0;width:auto;max-width:72px;margin-right:0}
+}
+@media (max-width:600px){
+body.home-template .mm2-door{padding:12px 12px 14px}
+body.home-template .mm2-door-head{margin-bottom:10px;padding-bottom:9px}
+body.home-template .mm2-title{padding-right:118px}
+body.home-template .mm2-door-head a.mm-pennant{right:-16px;top:-2px}
+body.home-template .mm2-door-head a.mm-pennant span{font-size:.85rem}
+/* The Albums box sits beside the songbook card here, so its covers shrink to leave the words room. */
+body.home-template .mm2-door--you .side .acard{container-type:inline-size}
+body.home-template .mm2-door--you .acard .cv,body.home-template .mm2-door--you .acard .crate{--cv:min(120px,calc(100cqw - 95px))}
+}
+</style>
+<script>
+(function () {
+  function build() {
+    var find = document.querySelector('body.home-template section.find');
+    if (!find || find.querySelector('.mm2-doors')) return;
+    var wrap = find.querySelector('.wrap');
+    var cards = wrap && wrap.querySelector('.cards');
+    if (!cards) return;
+    function get(k) { return cards.querySelector('.card--' + k); }
+    var work = ['walking', 'rowing', 'gathering', 'field-forest', 'dance-instrumentals'].map(get);
+    var mine = get('originals');
+    for (var i = 0; i < work.length; i++) if (!work[i]) return;
+    if (!mine) return;
+    function door(cls, title, items) {
+      var d = document.createElement('div');
+      d.className = 'mm2-door ' + cls;
+      var h = document.createElement('div');
+      h.className = 'mm2-door-head';
+      var t = document.createElement('h2');
+      t.className = 'mm2-title';
+      t.textContent = title;
+      h.appendChild(t);
+      d.appendChild(h);
+      var g = document.createElement('div');
+      g.className = 'cards';
+      for (var j = 0; j < items.length; j++) g.appendChild(items[j]);
+      d.appendChild(g);
+      return d;
+    }
+    var atlas = document.createElement('a');
+    atlas.className = 'card card--atlas';
+    atlas.href = '/atlas/';
+    atlas.innerHTML = '<div class="art"><img alt="" src="https://storage.ghost.io/c/3f/db/3fdb53a7-b2b0-42dc-89ea-effbdb85b449/content/images/2026/11/worksong-atlas-tile.jpg" width="882" height="534"></div>' +
+      '<h3><span class="name">Worksong Atlas</span> <span class="count">Map &amp; videos</span></h3>';
+    var d1 = door('mm2-door--work', 'Worksongs and dance tunes', work.concat([atlas]));
+    var mineItems = [mine];
+    var albums = document.querySelector('body.home-template .feature .acard');
+    if (albums) {
+      var side = document.createElement('div');
+      side.className = 'side';
+      side.appendChild(albums);
+      mineItems.push(side);
+    }
+    var d2 = door('mm2-door--you', 'New songs by Bennett Konesni', mineItems);
+    // The ribbon stays in the page, hidden, so its script and the pennant's script don't add them again.
+    var arc = wrap.querySelector('.mm-arc');
+    if (arc) {
+      var pennant = arc.querySelector('.mm-pennant');
+      if (pennant) d1.querySelector('.mm2-door-head').appendChild(pennant.cloneNode(true));
+      arc.hidden = true;
+    }
+    var doors = document.createElement('div');
+    doors.className = 'mm2-doors';
+    doors.appendChild(d1);
+    doors.appendChild(d2);
+    cards.parentNode.replaceChild(doors, cards);
+    // If the pennant arrives late, copy it onto the first panel then.
+    window.addEventListener('load', function () {
+      var head = d1.querySelector('.mm2-door-head');
+      var p = document.querySelector('body.home-template .mm-arc .mm-pennant');
+      if (p && !head.querySelector('.mm-pennant')) head.appendChild(p.cloneNode(true));
+    });
+  }
+  // Show the page again, whether or not the panels were built.
+  try { build(); } finally { document.documentElement.classList.remove('mm2-wait'); }
+})();
+</script>
