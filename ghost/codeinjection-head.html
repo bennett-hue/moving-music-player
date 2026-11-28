@@ -1053,8 +1053,10 @@
 (function () {
   var WORDS = 'Music that moves us';
   function swap() {
+    // Wait for the strap, which comes after the lockup, so the old words are fully read first.
+    if (!document.querySelector('.mm-head .mm-brand .mm-strap')) return false;
     var l2 = document.querySelector('.mm-head .mm-lockup .l2');
-    if (!l2) return false;
+    if (!l2) return true;
     if (l2.textContent !== WORDS) l2.textContent = WORDS;
     return true;
   }
