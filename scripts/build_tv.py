@@ -47,7 +47,9 @@ OUT_CARD = os.path.join(ROOT, 'ghost', 'tv.card.html')
 OUT_ATLAS_CARD = os.path.join(ROOT, 'ghost', 'atlas.card.html')
 
 SITE = 'https://movingmusic.works'
-TV_WORKER_URL = 'https://mmp-sync.bennett-727.workers.dev/tv.html'
+# The Ghost Atlas page loads the Scroll from the Cloudflare Pages project movingmusic-atlas
+# (Nov 28, 2026). scripts/build_pages.py builds what goes there.
+TV_PAGES_URL = 'https://movingmusic-atlas.pages.dev/tv'
 TV_LIVE_URL = 'https://mmp-sync.bennett-727.workers.dev/tv-finds.json'  # finds plus the Send button inbox
 HOME = (44.43, -69.01)  # Belfast, Maine: the journey starts here
 LINE_MAX = 280  # Bennett's line under a video; LINE_MAX in worker/tv.js matches
@@ -513,7 +515,7 @@ def build_card():
             'fit();addEventListener("resize",soon);addEventListener("orientationchange",soon);'
             'setTimeout(soon,600);setTimeout(soon,2000);'
             'if(window.MutationObserver)new MutationObserver(soon).observe(document.body,{childList:true});})();</script>'
-            ).replace('__TV_URL__', TV_WORKER_URL)
+            ).replace('__TV_URL__', TV_PAGES_URL)
 
 
 def build_forward_card():

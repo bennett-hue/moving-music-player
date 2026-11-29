@@ -36,8 +36,8 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE, WORKER, FONT_HOST = 'http://site.test', 'http://worker.test', 'http://fonts.test/'
-WORKER_PAGE = 'https://mmp-sync.bennett-727.workers.dev/tv.html'
+SITE, PAGES, FONT_HOST = 'http://site.test', 'http://pages.test', 'http://fonts.test/'
+PAGES_PAGE = 'https://movingmusic-atlas.pages.dev/tv'
 FONT_FILES = (
     ('eb-garamond', ('500.css', '600.css', '500-italic.css')),
     ('alegreya-sans', ('500.css', '700.css', '800.css')),
@@ -132,9 +132,9 @@ class Run:
         self.args, self.fails, self.passes = args, [], 0
         self.tv = open(os.path.join(ROOT, 'tv.html'), encoding='utf-8').read()
         card = open(os.path.join(ROOT, 'ghost', 'atlas.card.html'), encoding='utf-8').read()
-        if WORKER_PAGE not in card:
-            sys.exit('ghost/atlas.card.html no longer points at ' + WORKER_PAGE)
-        self.host = HOST_HEAD + card.replace(WORKER_PAGE, WORKER + '/tv.html') + HOST_FOOT
+        if PAGES_PAGE not in card:
+            sys.exit('ghost/atlas.card.html no longer points at ' + PAGES_PAGE)
+        self.host = HOST_HEAD + card.replace(PAGES_PAGE, PAGES + '/tv.html') + HOST_FOOT
         finds = json.load(open(os.path.join(ROOT, 'tv', 'finds.json'), encoding='utf-8'))
         self.live = json.dumps({'finds': finds['finds'], 'hide': finds['hide']})
         self.font_css = None
@@ -160,7 +160,7 @@ class Run:
         u = r.request.url
         if u.startswith(SITE + '/atlas/'):
             return r.fulfill(status=200, content_type='text/html; charset=utf-8', body=self.host)
-        if u.startswith(WORKER + '/tv.html'):
+        if u.startswith(PAGES + '/tv.html'):
             return r.fulfill(status=200, content_type='text/html; charset=utf-8', body=self.tv)
         if u.startswith(FONT_HOST):
             body = open(os.path.join(self.args.fonts, u[len(FONT_HOST):]), 'rb').read()
@@ -189,12 +189,12 @@ class Run:
             page.wait_for_selector('#tv-iframe[src]')
             frame = None
             for _ in range(100):
-                frame = next((f for f in page.frames if f.url.startswith(WORKER)), None)
+                frame = next((f for f in page.frames if f.url.startswith(PAGES)), None)
                 if frame:
                     break
                 page.wait_for_timeout(50)
         else:
-            page.goto(WORKER + '/tv.html' + ('?state=' + state if state else ''))
+            page.goto(PAGES + '/tv.html' + ('?state=' + state if state else ''))
             frame = page.main_frame
         frame.wait_for_selector('.card')
         frame.evaluate('document.fonts.ready')
