@@ -2,7 +2,7 @@
 
 These videos look right for their pin, but nothing in the title, the description, or the frames shows that anyone sings. Research agents cannot hear audio, so Bennett listens and decides. Research rounds do not propose them again.
 
-Started on Nov 29, 2026, after round 4. Round 5 added more on the same day.
+Started on Nov 29, 2026, after round 4. Rounds 5 and 6 added more on the same day.
 
 ## Held in round 4
 
@@ -54,9 +54,33 @@ Each line gives the pin, the video, what it shows, and what to listen for.
 - Nhimbe work party songs: https://www.youtube.com/watch?v=JCyiVDOTJt8. Earthlore: women winnow threshed millet in Bikita District. Do they sing?
 - Bamana and Senufo hoeing songs: https://www.facebook.com/Alexis.Sekongo.korhogo/videos/208564513044624/. A video about Senufo farming in M'pelasso, Sikasso region, Mali. Only its caption could be read.
 
-## A video that cannot embed
+## Held in round 6
 
-- https://www.youtube.com/watch?v=kiBlSI3lTh4. GalGael in Glasgow: a woman sings a spinning song to a spinner. Its owner blocks embedding. If GalGael allows embedding, it goes on Spinning songs.
+- Gandy dancer calls: https://www.youtube.com/watch?v=LayhICQ0Q3A. George Johnson, a retired gandy dancer, sings Casey Jones by the railroad outside Greenville, from the same 1978 Lomax shoot as the pin's clips. Does he sing it as a lining call?
+- Paddle songs, two Ahousaht clips filmed away from home. If they sing, they go on the Ahousaht pin.
+  - https://www.youtube.com/watch?v=5Z02b9NGrQg. Ahousaht paddlers land their canoe at Neah Bay, Washington, on the 2010 Canoe Journey.
+  - https://www.youtube.com/watch?v=grzURFiXdj0. Ahousaht dancers perform a paddle dance at the 2007 Canoe Journey in Lummi, Washington.
+- Boat-launching and whaling chanteys: https://www.youtube.com/watch?v=lPntemxNy-c. A visitor's clip of men hauling a harpooned humpback ashore on Bequia. Do they chant?
+- Hautū paddling chants (Waitangi), two RNZ Live News clips.
+  - https://www.youtube.com/watch?v=MSWpRhpqsyY. A 55-minute stream of waka taua landing at Te Tii Marae. A frame near 41:30 shows a waka under paddle.
+  - https://www.youtube.com/watch?v=eNtOFOe5HOI. Jacinda Ardern learns the stroke before her first waka outing.
+- Spinnstube songs (Styria): https://www.youtube.com/watch?v=PQCfmwSHbGU. Echtzeit-TV's own upload of the same Kapellen report as the pin's video. Keep whichever copy plays better.
+- Ergatika tragoudia (Greek work songs): https://www.youtube.com/watch?v=Y3O4PVdQRHk. Pyrgi women sing on the ERT series O Topos kai to Tragoudi tou. Are any of the songs work songs?
+- Tiwizi work songs: https://www.youtube.com/watch?v=LxxoCEy-4b0. The documentary Berbères des cimes. Villagers are called out to work together; nothing shows singing or the place.
+- Bushehr neymeh: https://www.youtube.com/watch?v=a5WHqwduoy4. Hele, a staged music video on a ship's deck from the Tar and History project.
+- Goyam kavi: https://www.youtube.com/watch?v=yQtpVoje1Nk. A folk troupe's produced music video in a paddy field. Is the singing live or dubbed?
+- Mbuti net-hunting songs: https://www.youtube.com/watch?v=54LFccWafp0&t=950. A net-hunting song from Echoes of the Forest. It may be the same recording as the Folkways track already on the pin.
+
+## Videos that cannot embed
+
+- https://www.youtube.com/watch?v=kiBlSI3lTh4 and https://www.youtube.com/watch?v=mQBBWgDI4QY. GalGael in Glasgow: spinning songs sung at the wheel. The owner blocks embedding. If GalGael allows embedding, both go on Spinning songs.
+
+## Second tracks in the same upload
+
+The Atlas lists each YouTube video once, so these tracks wait behind another track of the same upload that is already on the pin.
+
+- Nhimbe work party songs: Ndagado kufa, Ndau threshing song, https://www.youtube.com/watch?v=c6Z7J7vrlbs&t=1980.
+- Plowing and grinding songs: a second Gamo ox song, https://www.youtube.com/watch?v=SbRfyb_Hdu0&t=302.
 
 ## Leads for new traditions
 
@@ -70,5 +94,14 @@ These are traditions the Atlas does not have yet, so they need Bennett's call be
   - Ox-plowing songs in Guadeloupe.
 - https://www.youtube.com/watch?v=xSAD9fx9rMk
   - Ndebele hoeing songs in Zimbabwe.
-- https://www.youtube.com/watch?v=2qy_P3Y_bMY
-  - A grinding song on UNESCO's Ethiopia II album. The track is not read yet.
+- https://www.youtube.com/watch?v=ILrdj8lutq0
+  - A canoe-pulling chant from Tewatewa island, Milne Bay, Papua New Guinea.
+- https://www.youtube.com/watch?v=Y0SJ7YJ1LuY
+  - Crews hauling a waka ashore at Waitangi.
+- https://www.youtube.com/watch?v=l28AqG-P4yQ
+  - Haida canoes singing while they wait to land at Qatuwas 2014.
+- https://www.youtube.com/watch?v=ob1magcB5MQ
+  - Sukumuphendula, a Swazi song for the end of the work day.
+- https://www.youtube.com/watch?v=jZCetU1OB-8
+  - An Aboriginal stockmen's night herding song from Australia.
+- The Chakmay Faena of Pazos, Huancavelica, Peru: communal sod-turning with women singers and pinkullo flutes. No video found yet.

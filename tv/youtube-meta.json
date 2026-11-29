@@ -1,5 +1,5 @@
 {
-  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 449 answered 200 (public, embedding allowed) on 2026-11-29. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
+  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 467 answered 200 (public, embedding allowed) on 2026-11-29. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
   "_checked": "2026-11-29",
   "videos": {
     "QeSrkZfpAjc": [
@@ -2389,6 +2389,96 @@
     ],
     "j0QKw78MRiQ": [
       "Bennett Konesni",
+      200,
+      113
+    ],
+    "1mEx5Py8YDY": [
+      "bachofner.ch(Berge-Bilder-Spirit)",
+      200,
+      113
+    ],
+    "c6Z7J7vrlbs": [
+      "World Field Recordings",
+      200,
+      113
+    ],
+    "SbRfyb_Hdu0": [
+      "World Field Recordings",
+      200,
+      113
+    ],
+    "2qy_P3Y_bMY": [
+      "World Field Recordings",
+      200,
+      113
+    ],
+    "65_rDuy3ay8": [
+      "丹波篠山市視聴覚ライブラリー（篠山市視聴覚ライブラリー）",
+      200,
+      113
+    ],
+    "YGWFHDu2RRk": [
+      "shouzen100",
+      200,
+      150
+    ],
+    "K_lRDmLYVBM": [
+      "shouzen100",
+      200,
+      150
+    ],
+    "NevqQj3B4Ho": [
+      "shouzen100",
+      200,
+      150
+    ],
+    "qLh45A1TnpA": [
+      "Alan Mills - Topic",
+      200,
+      150
+    ],
+    "6WVRvSTJI6k": [
+      "Elizabeth Campbell",
+      200,
+      113
+    ],
+    "fny7MG-z8xg": [
+      "Rob Dennis Jr.",
+      200,
+      113
+    ],
+    "FBi-0KJ6G7E": [
+      "Jeff Rockwell",
+      200,
+      150
+    ],
+    "0nQsQYOGSU0": [
+      "Jeff Rockwell",
+      200,
+      113
+    ],
+    "UmLHuGru2Bw": [
+      "Beaton Institute",
+      200,
+      150
+    ],
+    "0P-SzSKlaZw": [
+      "Beaton Institute",
+      200,
+      150
+    ],
+    "FqhCp_0irFw": [
+      "Greek folk Music",
+      200,
+      113
+    ],
+    "GEXMOLsFTyo": [
+      "Fränkische Illustrierte",
+      200,
+      113
+    ],
+    "KAdPtPu2wCg": [
+      "Glück Auf TV - MEF",
       200,
       113
     ]
