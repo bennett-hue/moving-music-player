@@ -23,7 +23,7 @@ import { inboxAdd, safeEqual } from './tv.js';
 const PREFIX = 'sugg:';
 const TTL = 60 * 60 * 24 * 365;
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-const HOSTS = ['mmp-sync.bennett-727.workers.dev', 'movingmusic.works'];
+const HOSTS = ['mmp-sync.bennett-727.workers.dev', 'movingmusic.works', 'movingmusic-atlas.pages.dev'];
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FIND_ID = /^(?:yt|ig|fb|tt|file)-[\w-]{4,40}$/;
 const SUGG_ID = /^[a-z0-9]{6,12}-[a-f0-9]{8}$/;
