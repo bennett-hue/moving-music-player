@@ -1,13 +1,16 @@
 // Viewer suggestions for the Worksong Atlas, phase 1 (Nov 2026): a video for a
 // tradition that still has none (a grey dot), and a correction to any dot.
+// Takedown requests (Nov 29, 2026) come from the form on movingmusic.works/takedown/,
+// which the Scroll's "contact Bennett" link opens. They use the same store and review
+// page, as kind "takedown", and sort first on the review page.
 //
 //   GET  /suggest-config          { open, sitekey }. The Atlas shows its asks only
 //                                 when open: both Turnstile settings are in place.
-//   POST /suggest                 One suggestion. Checked by Cloudflare Turnstile,
-//                                 rate limited, stored privately in KV as sugg:<id>.
-//                                 Nothing about it is public.
-//   GET  /suggest-count           { pending }. Public, no content. The daily filing
-//                                 reads it.
+//   POST /suggest                 One suggestion or takedown request. Checked by
+//                                 Cloudflare Turnstile, rate limited, stored privately
+//                                 in KV as sugg:<id>. Nothing about it is public.
+//   GET  /suggest-count           { pending, takedowns }. Public, no content. The
+//                                 daily filing reads it.
 //   GET  /review.html             Bennett's review page. It asks for the inbox key once.
 //   GET  /suggestions             Every waiting suggestion. Needs the inbox key.
 //   POST /suggestions/<id>/add    A video joins the Send button inbox, tied to its
@@ -28,6 +31,10 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FIND_ID = /^(?:yt|ig|fb|tt|file)-[\w-]{4,40}$/;
 const SUGG_ID = /^[a-z0-9]{6,12}-[a-f0-9]{8}$/;
 const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,100}\.[^@\s]{2,24}$/;
+const KINDS = ['video', 'fix', 'takedown'];
+// A takedown request says what the person wants and how they are tied to the video.
+const WANTS = ['down', 'credit', 'other'];
+const ROLES = ['made', 'in', 'for', 'other'];
 
 function json(status, obj, cache) {
   return new Response(JSON.stringify(obj), {
@@ -88,7 +95,7 @@ export async function suggestPost(request, env, ip) {
   // Bots fill the hidden website field; people never see it. Say thanks, store nothing.
   if (body.website) return json(201, { ok: true });
 
-  const kind = body.kind === 'video' || body.kind === 'fix' ? body.kind : '';
+  const kind = KINDS.indexOf(body.kind) >= 0 ? body.kind : '';
   const tradition = clean(body.tradition, 100, true);
   const find = clean(body.find, 50, true);
   const rec = {
@@ -97,20 +104,32 @@ export async function suggestPost(request, env, ip) {
     find: FIND_ID.test(find) ? find : '',
     title: clean(body.title, 120, true),
     link: clean(body.link, 800, true),
-    text: clean(body.text, kind === 'fix' ? 1000 : 500),
+    text: clean(body.text, kind === 'takedown' ? 2000 : kind === 'fix' ? 1000 : 500),
     name: clean(body.name, 80, true),
     email: clean(body.email, 120, true),
   };
   if (!kind) return bad('Pick what you are sending.');
-  if (!rec.tradition && !rec.find) return bad('This suggestion is missing its place on the Atlas.');
-  if (kind === 'video') {
-    let u = null;
-    try { u = new URL(rec.link); } catch (e) {}
-    if (!rec.tradition) return bad('A video suggestion needs its tradition.');
-    if (!u || (u.protocol !== 'https:' && u.protocol !== 'http:')) return bad('Paste a link that starts with https://');
+  if (kind === 'takedown') {
+    // The video can be a link or a title, so any text will do.
+    rec.want = WANTS.indexOf(body.want) >= 0 ? body.want : '';
+    rec.role = ROLES.indexOf(body.role) >= 0 ? body.role : '';
+    if (!rec.link) return bad('Say which video.');
+    if (!rec.want) return bad('Say what you would like.');
+    if (!rec.role) return bad('Say how you are connected to the video.');
+    if (rec.want !== 'down' && !rec.text) return bad('Say what should change.');
+    if (!rec.name) return bad('Add your name.');
+    if (!rec.email) return bad('Add your email, so Bennett can write back.');
   } else {
-    rec.link = '';
-    if (!rec.text) return bad('Say what should change.');
+    if (!rec.tradition && !rec.find) return bad('This suggestion is missing its place on the Atlas.');
+    if (kind === 'video') {
+      let u = null;
+      try { u = new URL(rec.link); } catch (e) {}
+      if (!rec.tradition) return bad('A video suggestion needs its tradition.');
+      if (!u || (u.protocol !== 'https:' && u.protocol !== 'http:')) return bad('Paste a link that starts with https://');
+    } else {
+      rec.link = '';
+      if (!rec.text) return bad('Say what should change.');
+    }
   }
   if (rec.email && !EMAIL.test(rec.email)) return bad('That email address looks wrong.');
   if (!(await verifyTurnstile(env, body.token, ip))) {
@@ -121,7 +140,7 @@ export async function suggestPost(request, env, ip) {
   rec.at = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
   await env.MMP_KV.put(PREFIX + rec.id, JSON.stringify(rec), {
     expirationTtl: TTL,
-    metadata: { kind: rec.kind, tradition: rec.tradition, find: rec.find, at: rec.at },
+    metadata: { kind: rec.kind, tradition: rec.tradition, find: rec.find, at: rec.at, want: rec.want || '' },
   });
   return json(201, { ok: true });
 }
@@ -138,9 +157,13 @@ async function listKeys(env) {
 }
 
 export async function suggestCountGet(env) {
-  let pending = 0;
-  try { pending = (await listKeys(env)).length; } catch (e) {}
-  return json(200, { pending, review: 'https://mmp-sync.bennett-727.workers.dev/review.html' }, 'public, max-age=60');
+  let pending = 0, takedowns = 0;
+  try {
+    const keys = await listKeys(env);
+    pending = keys.length;
+    takedowns = keys.filter((k) => k.metadata && k.metadata.kind === 'takedown').length;
+  } catch (e) {}
+  return json(200, { pending, takedowns, review: 'https://mmp-sync.bennett-727.workers.dev/review.html' }, 'public, max-age=60');
 }
 
 function authorized(request, env) {
@@ -159,7 +182,8 @@ export async function suggestionsGet(request, env) {
     if (!v) continue;
     try { out.push(JSON.parse(v)); } catch (e) {}
   }
-  out.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+  // Takedown requests first, then the newest.
+  out.sort((a, b) => ((b.kind === 'takedown') - (a.kind === 'takedown')) || String(b.at || '').localeCompare(String(a.at || '')));
   return json(200, { ok: true, suggestions: out });
 }
 
@@ -212,6 +236,7 @@ export const REVIEW_HTML = `<!DOCTYPE html>
   .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin: 12px 0; }
   .card h2 { font: 600 19px/1.25 Georgia, serif; margin: 3px 0 6px; }
   .card h2 a { color: var(--ink); }
+  .card.td { border-left: 4px solid var(--brick); }
   .link { word-break: break-all; }
   .text { white-space: pre-wrap; margin: 8px 0; padding-left: 10px; border-left: 3px solid var(--line); }
   .who { color: var(--muted); font-size: 14px; }
@@ -227,7 +252,7 @@ export const REVIEW_HTML = `<!DOCTYPE html>
 <body>
 <main>
   <div class="lbl">Worksong Atlas</div>
-  <h1>Suggestions</h1>
+  <h1>Suggestions and requests</h1>
   <form id="unlock" hidden>
     <label class="lbl" for="key">Inbox key, the one in your Send button shortcut</label>
     <input id="key" type="password" autocomplete="current-password" required>
@@ -260,7 +285,25 @@ export const REVIEW_HTML = `<!DOCTYPE html>
     try { localStorage.setItem(KEY_NAME, key); } catch (err) {}
     load();
   });
+  var WANT = { down: 'A takedown request', credit: 'A request to fix a credit or label', other: 'A request about a video' };
+  var ROLE = { made: 'Made or posted the video', 'in': 'Appears in the video', 'for': 'Speaks for the people in it, or for whoever posted it', other: 'Connected another way' };
+  function isUrl(s) { return /^https?:\\/\\//i.test(String(s || '')); }
+  function takedownCard(s) {
+    var head = s.find
+      ? '<a href="https://movingmusic.works/atlas/#v=' + encodeURIComponent(s.find) + '" target="_blank" rel="noopener">' + esc(s.title || s.find) + '</a>'
+      : esc(s.title || (isUrl(s.link) ? 'A video' : s.link));
+    var link = isUrl(s.link) ? '<a href="' + esc(s.link) + '" target="_blank" rel="noopener noreferrer">' + esc(s.link) + '</a>' : esc(s.link);
+    var who = [s.name ? esc(s.name) : 'No name', s.email ? '<a href="mailto:' + esc(s.email) + '">' + esc(s.email) + '</a>' : 'no email'].join(', ');
+    return '<article class="card td" data-id="' + esc(s.id) + '">' +
+      '<div class="lbl">' + esc(WANT[s.want] || WANT.other) + ' &middot; ' + esc(String(s.at || '').slice(0, 10)) + '</div>' +
+      '<h2>' + head + '</h2>' +
+      (s.link ? '<div class="link">' + link + '</div>' : '') +
+      (s.text ? '<div class="text">' + esc(s.text) + '</div>' : '') +
+      '<div class="who">' + who + '. ' + esc(ROLE[s.role] || '') + '.</div>' +
+      '<div class="acts"><button data-a="copy">Copy</button><button class="primary" data-a="drop">Done</button></div><div class="msg"></div></article>';
+  }
   function card(s) {
+    if (s.kind === 'takedown') return takedownCard(s);
     var where = s.tradition
       ? '<a href="https://movingmusic.works/atlas/#tradition=' + encodeURIComponent(s.tradition) + '" target="_blank" rel="noopener">' + esc(s.title || words(s.tradition)) + '</a>'
       : '<a href="https://movingmusic.works/tv/#v=' + encodeURIComponent(s.find) + '" target="_blank" rel="noopener">' + esc(s.title || s.find) + '</a>';
@@ -294,7 +337,9 @@ export const REVIEW_HTML = `<!DOCTYPE html>
     if (!b) return;
     var c = b.closest('.card'), id = c.getAttribute('data-id'), s = items[id], a = b.getAttribute('data-a'), msg = c.querySelector('.msg');
     if (a === 'copy') {
-      var t = (s.title || words(s.tradition) || s.find) + ': ' + s.text;
+      var t = s.kind === 'takedown'
+        ? (WANT[s.want] || WANT.other) + ' for ' + (s.title || s.link) + (s.title && s.link ? ' (' + s.link + ')' : '') + '. ' + (ROLE[s.role] || '') + '.' + (s.text ? ' Note: ' + s.text : '')
+        : (s.title || words(s.tradition) || s.find) + ': ' + s.text;
       if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { msg.textContent = 'Copied. Paste it to Claude.'; });
       return;
     }

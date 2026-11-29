@@ -21,8 +21,9 @@ Usage:
     python3 scripts/tv_intake.py hide --id ID --why "reason"
         Take a video off the TV and the Atlas, Atlas videos included.
     python3 scripts/tv_intake.py suggestions
-        How many viewer suggestions from the Atlas wait for Bennett's review, and
-        the link to his review page. Only the count is public; Claude never sees them.
+        How many viewer suggestions from the Atlas wait for Bennett's review, how
+        many of them are takedown requests from movingmusic.works/takedown/, and
+        the link to his review page. Only the counts are public; Claude never sees them.
     python3 scripts/tv_intake.py checks [--dry]
         Apply Bennett's verdicts from his check page (worker /check.html): Correct
         clears a pick's check list, Fix sets the fields he changed, Hide takes it off.
@@ -188,7 +189,9 @@ def cmd_suggestions(args):
         data = get_json(url)
     except RuntimeError as e:
         sys.exit('Could not read the suggestion count at %s: %s' % (url, e))
-    print(json.dumps({'pending': int(data.get('pending') or 0), 'review': data.get('review', '')}))
+    print(json.dumps({'pending': int(data.get('pending') or 0),
+                      'takedowns': int(data.get('takedowns') or 0),
+                      'review': data.get('review', '')}))
 
 
 CHECKED = ('label', 'place', 'tradition', 'uses', 'shows')

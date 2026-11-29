@@ -36,15 +36,18 @@ import { checksGet, checkPost, checkPage, qfixPost } from './check.js';
 const ALLOWED_ORIGIN = 'https://movingmusic.works';
 
 // The Atlas map runs on the Cloudflare Pages host (Nov 28, 2026), another origin than
-// this worker, so its viewer-suggestion calls need CORS. Only the two public routes
-// the map uses are open to it.
+// this worker, so its viewer-suggestion calls need CORS. The takedown form on
+// movingmusic.works/takedown/ (Nov 29, 2026) posts to the same routes. Only the two
+// public routes are open to these origins, and without cookies.
 const ATLAS_PAGES_ORIGIN = 'https://movingmusic-atlas.pages.dev';
+const FORM_ORIGINS = [ATLAS_PAGES_ORIGIN, ALLOWED_ORIGIN];
 const ATLAS_PAGES_ROUTES = ['/suggest-config', '/suggest'];
 
 function atlasCors(request) {
-  if (request.headers.get('Origin') !== ATLAS_PAGES_ORIGIN) return null;
+  const origin = request.headers.get('Origin');
+  if (FORM_ORIGINS.indexOf(origin) < 0) return null;
   return {
-    'Access-Control-Allow-Origin': ATLAS_PAGES_ORIGIN,
+    'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400',

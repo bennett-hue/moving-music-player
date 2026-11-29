@@ -106,7 +106,7 @@ After an Atlas data change, run `scripts/build_tv.py` too, so the TV picks up th
 
 Before the pin, run the two checks: `python3 scripts/check_atlas_page.py` for the layout, and `node scripts/check_scroll_order.js` for the order of the Scroll.
 
-Finds need no deploy. The Send button on Bennett's phone posts to `/tv-inbox` (`worker/tv.js`) and the video is on the TV within a minute, with his line under it if he typed one. Filing it (`scripts/tv_intake.py add`, then `scripts/tv_intake.py lines` to copy his lines word for word) and committing `tv/finds.json` to `main` updates the TV and the Atlas within about five minutes. Visitors suggest videos and fixes from the Atlas info panel (`worker/suggest.js`); Bennett reviews them at `/review.html` on the worker, and nothing goes public until he adds it.
+Finds need no deploy. The Send button on Bennett's phone posts to `/tv-inbox` (`worker/tv.js`) and the video is on the TV within a minute, with his line under it if he typed one. Filing it (`scripts/tv_intake.py add`, then `scripts/tv_intake.py lines` to copy his lines word for word) and committing `tv/finds.json` to `main` updates the TV and the Atlas within about five minutes. Visitors suggest videos and fixes from the Atlas info panel (`worker/suggest.js`); Bennett reviews them at `/review.html` on the worker, and nothing goes public until he adds it. Takedown requests come from the form at movingmusic.works/takedown/ (`ghost/takedown.card.html`), which the Scroll's "contact Bennett" link opens, and land first on the same review page.
 
 ## Roadmap
 

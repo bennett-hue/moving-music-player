@@ -221,6 +221,18 @@ The asks stay hidden until Takt sets the two Turnstile secrets.
 
 Not yet: written write-ups of traditions, asks on the TV, and video asks on colored dots. Add them once you see what arrives.
 
+## Takedown requests
+
+The Scroll's footer says "To have a video taken down, contact Bennett." Since Nov 29, 2026, "contact Bennett" opens the form at `movingmusic.works/takedown/`, with the video in view filled in: its Scroll id, label, and link ride along as `?v=`, `&t=`, and `&u=`.
+
+- The form asks which video, what the person wants (take it off the Atlas, fix its credit or label, or something else), how they are connected to it, a note, their name, and their email. Name, email, and connection are required. A credit fix or "something else" needs a note.
+- It posts to the worker's `/suggest` as kind `takedown`, with the same Turnstile check, hidden bot field, rate limit, and private KV store as viewer suggestions. The worker answers the form's origin, `https://movingmusic.works`, with CORS headers.
+- The Ghost page `takedown` holds one HTML card with the contents of `ghost/takedown.card.html`.
+- On your review page, takedown requests come first, with a red edge. Each has Copy and Done. Done deletes it, email included.
+- `/suggest-count` reports `takedowns` beside `pending`, and `python3 scripts/tv_intake.py suggestions` prints both, so the daily filing can tell you when one waits.
+
+To take a video down, tell Claude which one. Claude runs `python3 scripts/tv_intake.py hide --id <id> --why "<reason>"`, which takes it off the Scroll and the Atlas, Atlas videos included, and commits `tv/finds.json`. Then write back to the person.
+
 ## Publish
 
 Takt runs these in `~/moving-music-player`.
@@ -252,7 +264,7 @@ Since Nov 28, 2026, a rebuild of `tv.html` or a change to `atlas-map.html` goes 
 4. When the lists changed, put each card into its Ghost page (atlas-uses and atlas-regions). In a Ghost Admin tab, fetch `https://movingmusic-atlas.pages.dev/cards/<name>.txt`, compare its check value with step 2, and replace the page's one HTML card through the Admin API: read the page with `?formats=lexical`, then PUT the new lexical with the page's `updated_at`.
 5. Check the live pages: the Scroll and the Map on `/atlas/`, and both list pages.
 
-Viewer suggestions from the Pages host (Nov 29, 2026): the map asks the worker from another origin, so the worker answers `/suggest-config` and `/suggest` with CORS headers for `https://movingmusic-atlas.pages.dev` only. The worker also accepts a Turnstile pass from that hostname (`HOSTS` in `worker/suggest.js`), and the Turnstile widget lists it among its hostnames.
+Viewer suggestions from the Pages host (Nov 29, 2026): the map asks the worker from another origin, so the worker answers `/suggest-config` and `/suggest` with CORS headers for `https://movingmusic-atlas.pages.dev`, and, for the takedown form, `https://movingmusic.works`. No other origin gets them. The worker also accepts a Turnstile pass from that hostname (`HOSTS` in `worker/suggest.js`), and the Turnstile widget lists it among its hostnames.
 
 ## Rights
 
