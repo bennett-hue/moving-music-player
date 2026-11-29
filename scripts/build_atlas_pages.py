@@ -82,6 +82,32 @@ REGION_LABEL = {
     'east-asia': 'East Asia', 'oceania': 'Oceania', 'americas': 'Americas',
 }
 
+# List By Place splits the United States into states (Bennett, Nov 29, 2026). A tradition's
+# state comes from its place (p). A place with no state name keeps its own words as the
+# heading ("Southern Appalachia"), and a place of "United States" reads "Across the country".
+# Those come after the states.
+US_GROUP = 'United States'
+US_STATES = [
+    'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware',
+    'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky',
+    'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi',
+    'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico',
+    'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania',
+    'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont',
+    'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming', 'District of Columbia',
+]
+
+
+def us_state(e):
+    """The state heading for a United States tradition, and whether it is a real state."""
+    p = e.get('p', '')
+    hits = [st for st in US_STATES if re.search(r'(?<![A-Za-z])' + re.escape(st) + r'(?![A-Za-z])', p)]
+    if hits:
+        return max(hits, key=len), True  # West Virginia, not Virginia
+    if p.strip() == US_GROUP:
+        return 'Across the country', False
+    return p.strip(), False
+
 
 # ---------- data ----------
 
@@ -182,6 +208,7 @@ SHARED_CSS = """<style>
   .atlas-page .atlas-list > .nation[data-was-first="1"]:not(:first-child), .atlas-page .atlas-list > .nation[data-was-first="1"]:not(:first-child) + .entry,
   .atlas-page .atlas-list > .movement[data-was-first="1"]:not(:first-child), .atlas-page .atlas-list > .movement[data-was-first="1"]:not(:first-child) + .entry { border-top: 1px solid #e2ded4; padding-top: 8px; margin-top: 4px; }
   .atlas-page .atlas-list .nation, .atlas-page .atlas-list .movement { font-weight: 700; color: #1a1a1a; }
+  .atlas-page .atlas-list .nation .sub { display: block; font-weight: 600; color: #555; font-size: 13px; }
   .atlas-page .atlas-list .entry-sep { color: #bbb; margin: 0 6px; }
   .atlas-page .atlas-list .entry-summary { display: block; color: #666; font-size: 12.5px; line-height: 1.4; margin-top: 1px; }
 
@@ -284,11 +311,19 @@ def entry_row(e, pills):
             '<span class="entry-sep">·</span>%s%s</div>' % (slug, entry_title(e), SITE, slug, esc(e['p']), ''.join(pills), summary))
 
 
-def group_header(cls, label, first):
+def group_header(cls, label, first, sub='', sub_first=False):
+    """The left-hand cell before each entry. Only the first entry of a group shows the label.
+    sub is a heading inside the group (a US state); only its first entry shows it."""
     gid = slugify(label)
+    attrs = ' data-group="%s" data-original-label="%s"' % (esc(label), esc(label))
+    if sub:
+        attrs += ' data-sub="%s"' % esc(sub)
+    inner = esc(label) if first else ''
+    if sub and sub_first:
+        inner += '<span class="sub" id="%s">%s</span>' % (slugify(label + '-' + sub), esc(sub))
     if first:
-        return '<div class="%s" id="%s" data-group="%s" data-original-label="%s" data-was-first="1">%s</div>' % (cls, gid, esc(label), esc(label), esc(label))
-    return '<div class="%s" data-group="%s" data-original-label="%s"></div>' % (cls, esc(label), esc(label))
+        return '<div class="%s" id="%s"%s data-was-first="1">%s</div>' % (cls, gid, attrs, inner)
+    return '<div class="%s"%s>%s</div>' % (cls, attrs, inner)
 
 
 def search_block():
@@ -461,19 +496,16 @@ PAGE_JS = r"""
   }
   function reflowGroupLabels(){
     var visible = Array.prototype.filter.call(document.querySelectorAll('.atlas-list > .entry'), function(el){ return el.style.display !== 'none'; });
-    var seen = null;
+    var seen = null, seenSub = null;
     visible.forEach(function(entryEl){
       var groupEl = entryEl.previousElementSibling;
       if (!groupEl) return;
-      var g = groupEl.dataset.group;
-      if (g !== seen){
-        groupEl.style.display = '';
-        groupEl.textContent = groupEl.dataset.originalLabel || g;
-        seen = g;
-      } else {
-        groupEl.style.display = '';
-        groupEl.textContent = '';
-      }
+      var g = groupEl.dataset.group, sub = groupEl.dataset.sub || '';
+      var html = '';
+      if (g !== seen){ html = esc(groupEl.dataset.originalLabel || g); seen = g; seenSub = null; }
+      if (sub && sub !== seenSub){ html += '<span class="sub">' + esc(sub) + '</span>'; seenSub = sub; }
+      groupEl.style.display = '';
+      groupEl.innerHTML = html;
     });
   }
   function renderFilterIndicator(visibleCount){
@@ -595,8 +627,15 @@ def build_regions(entries):
     toc = ' · '.join('<a href="#%s">%s</a>' % (slugify(g), esc(g)) for g in labels)
     rows = []
     for g in labels:
-        for i, e in enumerate(groups[g]):
-            rows.append(group_header('nation', g, i == 0))
+        ents = groups[g]
+        if g == US_GROUP:
+            # States in alphabetical order, then places with no state; D order inside each.
+            ents = sorted(ents, key=lambda e: (not us_state(e)[1], us_state(e)[0].lower()))
+        last_sub = None
+        for i, e in enumerate(ents):
+            sub = us_state(e)[0] if g == US_GROUP else ''
+            rows.append(group_header('nation', g, i == 0, sub, sub != last_sub))
+            last_sub = sub
             pills = [pill('use', u, USE_LABEL_D[u]) for u in e['u']]
             rows.append(entry_row(e, pills))
     intro = ('A living atlas of singing-while-working traditions around the world, grouped by place. '
