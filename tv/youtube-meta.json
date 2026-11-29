@@ -1,5 +1,5 @@
 {
-  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 498 answered 200 (public, embedding allowed) on 2026-11-29. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
+  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 538 answered 200 (public, embedding allowed) on 2026-11-29. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
   "_checked": "2026-11-29",
   "videos": {
     "QeSrkZfpAjc": [
@@ -2641,6 +2641,206 @@
       "ASCOR CLUJ",
       200,
       113
+    ],
+    "M6DIRSioXag": [
+      "Ricordi di Petru Pà",
+      200,
+      113
+    ],
+    "P0jg_gYy1f4": [
+      "Petru Guelfucci - Topic",
+      200,
+      150
+    ],
+    "iTeOwbvcERc": [
+      "PlanetCorsica",
+      200,
+      150
+    ],
+    "vaAdNoZ2rxs": [
+      "Sylvia MICAELLI",
+      200,
+      113
+    ],
+    "ZXPgcu0kdMI": [
+      "Qatar Digital Library",
+      200,
+      113
+    ],
+    "9mjSn0TRCwk": [
+      "Castle Oman",
+      200,
+      113
+    ],
+    "JQEAVqtGg9s": [
+      "NEBRASUNA | نبراسُنا",
+      200,
+      150
+    ],
+    "n-XOnRzox7Y": [
+      "NEBRASUNA | نبراسُنا",
+      200,
+      113
+    ],
+    "awiXmN13czc": [
+      "NEBRASUNA | نبراسُنا",
+      200,
+      150
+    ],
+    "1KoyIp3Y4SY": [
+      "الهجن و الشلات",
+      200,
+      150
+    ],
+    "cfcQH99dnC4": [
+      "الهجن و الشلات",
+      200,
+      150
+    ],
+    "4HAGpWlOC3s": [
+      "الهجن و الشلات",
+      200,
+      113
+    ],
+    "Cd3g3o2Wq0Y": [
+      "UNESCO",
+      200,
+      150
+    ],
+    "FLgLqTKeE9I": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "cnIeh4KLxtQ": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "9O-XjmttdU4": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "YYAgHXvMXTo": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "qzzLoXAPxiU": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "QUzkAzAozZY": [
+      "Elsie Gawler",
+      200,
+      113
+    ],
+    "nd7-Uk5pTnU": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "ztTaDw31yqY": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "N5mcN_Ofkpw": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "27kPUMvuA8I": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "IUHNPPSVyXg": [
+      "mikeydahurricane",
+      200,
+      150
+    ],
+    "ZP1AGVX9CW4": [
+      "Ojueee TV",
+      200,
+      113
+    ],
+    "65j6yIWEw7I": [
+      "Gabriel Vasquez",
+      200,
+      113
+    ],
+    "SzncX-okL9k": [
+      "CULTURA DEL TAMBOR",
+      200,
+      150
+    ],
+    "zPUvuo2rREQ": [
+      "Gabriel Vasquez",
+      200,
+      113
+    ],
+    "YsVK9u6Xpco": [
+      "Wabaruagun Ensemble - Topic",
+      200,
+      150
+    ],
+    "Oa5cceQFXMc": [
+      "Lourdes Cruz",
+      200,
+      113
+    ],
+    "8FnaadsIPLs": [
+      "Miguel Noa",
+      200,
+      150
+    ],
+    "XQkx5RYNF_8": [
+      "Cuballama TV",
+      200,
+      113
+    ],
+    "tQDocBT2yKQ": [
+      "Diario de Cuba",
+      200,
+      113
+    ],
+    "f7lDdWSW5sg": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "8a8BeL1gWy8": [
+      "Dad ́s a Soul Man",
+      200,
+      113
+    ],
+    "-KOurhm7TPQ": [
+      "Mystic Seaport Museum",
+      200,
+      113
+    ],
+    "fm4I1BmCIfk": [
+      "hultonclint",
+      200,
+      113
+    ],
+    "8jWPLtQngkU": [
+      "Revell Carr",
+      200,
+      150
+    ],
+    "xB0RhJaRnEk": [
+      "hultonclint",
+      200,
+      113
+    ],
+    "9pcKOHSg4DI": [
+      "hultonclint",
+      200,
+      150
     ]
   }
 }

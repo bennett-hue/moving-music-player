@@ -88,7 +88,7 @@ LANDS = {
         Turkey|Türkiye|Turkiye; Turkmenistan; United Arab Emirates|UAE; Uzbekistan; Vietnam|Viet Nam;
         Yemen''',
     'Europe': '''Albania; Andorra; Austria; Belarus; Belgium; Bosnia and Herzegovina|Bosnia; Bulgaria;
-        Croatia; Cyprus; Czechia|Czech Republic; Denmark; England; Estonia; Faroe Islands; Finland; France;
+        Croatia; Cyprus; Czechia|Czech Republic; Denmark; England; Estonia; Faroe Islands; Finland; France|Corsica;
         Germany; Greece; Hungary; Iceland; Ireland; Isle of Man; Italy; Kosovo; Latvia; Liechtenstein; Lithuania;
         Luxembourg; Malta; Moldova; Monaco; Montenegro; Netherlands|The Netherlands|Holland;
         North Macedonia|Macedonia; Northern Ireland; Norway; Poland; Portugal; Romania; Russia; San Marino;
@@ -101,7 +101,7 @@ LANDS = {
         St. Kitts and Nevis|Saint Kitts and Nevis; St. Lucia|Saint Lucia;
         St. Vincent and the Grenadines|Saint Vincent and the Grenadines; Trinidad and Tobago;
         United States|USA|US|U.S.|U.S.A.|United States of America|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|District of Columbia|Washington DC|Florida|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming;
-        Diné (Navajo Nation)|Navajo Nation; Ahousaht (Nuu-chah-nulth); Huu-ay-aht (Nuu-chah-nulth); Mowachaht/Muchalaht (Nuu-chah-nulth); Haida''',
+        Diné (Navajo Nation)|Navajo Nation; Ahousaht (Nuu-chah-nulth); Huu-ay-aht (Nuu-chah-nulth); Mowachaht/Muchalaht (Nuu-chah-nulth); Haida; Garifuna''',
     'South America': '''Argentina; Bolivia; Brazil|Brasil; Chile; Colombia; Ecuador; French Guiana; Guyana;
         Paraguay; Peru|Perú; Suriname; Uruguay; Venezuela''',
     'Oceania': '''American Samoa; Australia; Cook Islands; Fiji; French Polynesia|Tahiti; Guam; Hawai'i|Hawaii; Kiribati;
