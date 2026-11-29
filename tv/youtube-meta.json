@@ -1,5 +1,5 @@
 {
-  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 537 answered 200 (public, embedding allowed) on 2026-11-29. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
+  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 551 answered 200 (public, embedding allowed) on 2026-11-29. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
   "_checked": "2026-11-29",
   "videos": {
     "QeSrkZfpAjc": [
@@ -2841,6 +2841,76 @@
       "hultonclint",
       200,
       150
+    ],
+    "fq2zTPw3QNg": [
+      "cipisu",
+      200,
+      150
+    ],
+    "bxkujzhr-oA": [
+      "Francois Romei",
+      200,
+      113
+    ],
+    "TNHBq_WCA1A": [
+      "Francois Romei",
+      200,
+      113
+    ],
+    "QEOwhOu0d5I": [
+      "NEBRASUNA | نبراسُنا",
+      200,
+      150
+    ],
+    "Ze6gRvwQ_9Q": [
+      "الهجن و الشلات",
+      200,
+      113
+    ],
+    "PiaU_7am3Bg": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "L5sxq72Q63w": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "1ahy1crGE8Y": [
+      "CULTURA DEL TAMBOR",
+      200,
+      113
+    ],
+    "Sq3kWLVQP6s": [
+      "Telemetro",
+      200,
+      113
+    ],
+    "_QESAbsJJkU": [
+      "Arquitectura Bioclimática",
+      200,
+      150
+    ],
+    "BBQLJiBPFFc": [
+      "Panamá América",
+      200,
+      113
+    ],
+    "TtSuslmcH-g": [
+      "World Field Recordings",
+      200,
+      113
+    ],
+    "wvwZdzDuTbY": [
+      "hultonclint",
+      200,
+      113
+    ],
+    "syAn2xv5HSU": [
+      "hultonclint",
+      200,
+      113
     ]
   }
 }
