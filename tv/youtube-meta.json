@@ -1,5 +1,5 @@
 {
-  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 417 answered 200 (public, embedding allowed) on 2026-11-29. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
+  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 449 answered 200 (public, embedding allowed) on 2026-11-29. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
   "_checked": "2026-11-29",
   "videos": {
     "QeSrkZfpAjc": [
@@ -2224,6 +2224,171 @@
     ],
     "G6PpfARfUoA": [
       "Der Teckbote",
+      200,
+      113
+    ],
+    "L2B4B4DZOj0": [
+      "Frances M Dunlop",
+      200,
+      113
+    ],
+    "nEg-Ej1i_0Q": [
+      "woolcraftatgalgael",
+      200,
+      150
+    ],
+    "1EpAB_0Pyts": [
+      "Gralstänk",
+      200,
+      113
+    ],
+    "zBotyeSvoKI": [
+      "Gralstänk",
+      200,
+      150
+    ],
+    "Uz4dOEWKQPc": [
+      "Rósa Jóhannesdóttir",
+      200,
+      113
+    ],
+    "kh0-t0D44Cc": [
+      "Rósa Jóhannesdóttir",
+      200,
+      113
+    ],
+    "Qw35LZ4m0vY": [
+      "World Field Recordings",
+      200,
+      113
+    ],
+    "hWvAEbMClus": [
+      "成田讓",
+      200,
+      113
+    ],
+    "UzIv5N38i6k": [
+      "Mosaku Anchu",
+      200,
+      150
+    ],
+    "-fCE6x_YFXk": [
+      "e sasaki",
+      200,
+      113
+    ],
+    "qrFfikFC2Ps": [
+      "e sasaki",
+      200,
+      113
+    ],
+    "GnPDBCc-vsk": [
+      "e sasaki",
+      200,
+      113
+    ],
+    "H44wyghWANo": [
+      "丹波篠山市視聴覚ライブラリー（篠山市視聴覚ライブラリー）",
+      200,
+      113
+    ],
+    "bTtF39hOQ7Y": [
+      "一般社団法人和食文化国民会議",
+      200,
+      113
+    ],
+    "vBq7jTx6PoM": [
+      "Fuu Tube",
+      200,
+      113
+    ],
+    "9B8pZEuMPlE": [
+      "bolshoi1ken",
+      200,
+      113
+    ],
+    "9XLj_Kp9Z0o": [
+      "weplaygo",
+      200,
+      113
+    ],
+    "Iamn299nMDs": [
+      "若林宗男",
+      200,
+      113
+    ],
+    "rjNSVNw9OgM": [
+      "みってぃチャンネル",
+      200,
+      113
+    ],
+    "jp58bD_w0Pc": [
+      "丹波篠山市視聴覚ライブラリー（篠山市視聴覚ライブラリー）",
+      200,
+      113
+    ],
+    "P3u21gTdJPM": [
+      "丹波篠山市視聴覚ライブラリー（篠山市視聴覚ライブラリー）",
+      200,
+      113
+    ],
+    "eRtophV53XU": [
+      "丹波篠山市視聴覚ライブラリー（篠山市視聴覚ライブラリー）",
+      200,
+      113
+    ],
+    "ThJPmVTzAW8": [
+      "大関公式チャンネル",
+      200,
+      113
+    ],
+    "-CV_VrfPFZU": [
+      "YourCousinJill",
+      200,
+      150
+    ],
+    "uz8iviIqvEE": [
+      "YourCousinJill",
+      200,
+      150
+    ],
+    "74p9vP8hzek": [
+      "YourCousinJill",
+      200,
+      150
+    ],
+    "nIMBOEWOTMA": [
+      "Contemporary Arts Media",
+      200,
+      150
+    ],
+    "7ZaTHJSUXqs": [
+      "Sister R. Mildred Barker - Topic",
+      200,
+      150
+    ],
+    "Z8yXzjhQ0Zk": [
+      "Sister R. Mildred Barker - Topic",
+      200,
+      150
+    ],
+    "QAx49vyximo": [
+      "World Field Recordings",
+      200,
+      113
+    ],
+    "n_FaxDcd0GE": [
+      "World Field Recordings",
+      200,
+      113
+    ],
+    "UZ2hxNegR-U": [
+      "Dansk Folkemindesamling - Topic",
+      200,
+      150
+    ],
+    "j0QKw78MRiQ": [
+      "Bennett Konesni",
       200,
       113
     ]
