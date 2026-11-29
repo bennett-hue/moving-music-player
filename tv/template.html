@@ -1483,6 +1483,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     var nb = $('nextbtn');
     if (nb) nb.addEventListener('click', function () { go(state.cur + 1, state.engaged); });
     $('stripwhere').textContent = placeOf(it) || title;
+    updateTakedown();
     fillNowList();
     drawPanel();
     drawStrip();
@@ -1524,11 +1525,18 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     resizeTimer = setTimeout(function () { stripView = null; updatePanels(); var c = cardAt(state.cur); if (c) $('feed').scrollTo({ top: c.offsetTop }); }, 150);
   });
 
+  // The takedown form on movingmusic.works opens with the video in view filled in.
+  function takedownUrl() {
+    var it = state.cur >= 0 ? ITEMS[state.list[state.cur]] : null;
+    if (!it) return TV.site + '/takedown/';
+    return TV.site + '/takedown/?v=' + encodeURIComponent(it.id) + '&t=' + encodeURIComponent(it.t || '') + '&u=' + encodeURIComponent(it.u || '');
+  }
+  function updateTakedown() { var a = $('takedown'); if (a) a.href = takedownUrl(); }
   function updateFine() {
     var places = {};
     ITEMS.forEach(function (it) { var xy = xyOf(it); if (xy) places[Math.round(xy[0]) + ',' + Math.round(xy[1])] = 1; });
     $('fine').innerHTML = ITEMS.length + ' videos from ' + Object.keys(places).length + ' places. ' +
-      'To have a video taken down, <a target="_top" href="' + TV.site + '/about/">contact Bennett</a>.';
+      'To have a video taken down, <a target="_top" id="takedown" href="' + esc(takedownUrl()) + '">contact Bennett</a>.';
   }
 
   var want = readState();

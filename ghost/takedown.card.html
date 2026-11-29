@@ -1,0 +1,145 @@
+<style>
+  .mm-td{max-width:560px;margin:0 auto;color:#231f1b}
+  .mm-td .lede{margin:0 0 6px}
+  .mm-td .k,.mm-td label.q,.mm-td legend{font-family:'Alegreya Sans',system-ui,sans-serif;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+  .mm-td label.q{display:block;margin:22px 0 6px;padding:0}
+  .mm-td legend{display:block;margin:0 0 6px;padding:0}
+  .mm-td .k{color:#6b6157;margin-bottom:2px}
+  .mm-td .opt-note{font-family:inherit;font-weight:400;letter-spacing:0;text-transform:none;color:#6b6157}
+  .mm-td input[type=text],.mm-td input[type=email],.mm-td textarea{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:17px;line-height:1.4;padding:10px 12px;border:1px solid #cdbfa6;border-radius:6px;background:#fffdf8;color:inherit}
+  .mm-td input:focus,.mm-td textarea:focus{outline:2px solid #8a2f22;outline-offset:1px}
+  .mm-td fieldset{border:0;margin:22px 0 0;padding:0;min-width:0}
+  .mm-td .opt{display:flex;gap:10px;align-items:baseline;margin:7px 0;cursor:pointer}
+  .mm-td .opt input{flex:0 0 auto;accent-color:#8a2f22}
+  .mm-td .vid{margin:18px 0 0;padding:12px 14px;background:#f3ede1;border-left:3px solid #8a2f22;border-radius:4px}
+  .mm-td .vid a{word-break:break-all;font-size:15px}
+  .mm-td .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .mm-td .ts{margin:22px 0 0;min-height:65px}
+  .mm-td button{margin-top:16px;font-family:'Alegreya Sans',system-ui,sans-serif;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:15px;padding:13px 22px;border:0;border-radius:6px;background:#231f1b;color:#f3ede1;cursor:pointer}
+  .mm-td button:disabled{opacity:.5;cursor:default}
+  .mm-td .err{color:#8a2f22;min-height:1.4em;margin:10px 0 0}
+  .mm-td .fine{font-size:15px;color:#6b6157;margin-top:18px}
+</style>
+<div class="mm-td" id="mm-td">
+  <p class="lede">Use this form to ask Bennett to take a video off the Worksong Atlas, or to fix how a video is credited.</p>
+  <form id="td-form" novalidate>
+    <div class="vid" id="td-vid" hidden>
+      <div class="k">The video you were watching</div>
+      <div id="td-vtitle"></div>
+      <a id="td-vlink" href="#" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+    <label class="q" for="td-link">Which video?</label>
+    <input id="td-link" type="text" maxlength="800" placeholder="A link to the video, or its title on the Atlas" required>
+    <fieldset>
+      <legend>What would you like?</legend>
+      <label class="opt"><input type="radio" name="td-want" value="down" checked> Take the video off the Atlas</label>
+      <label class="opt"><input type="radio" name="td-want" value="credit"> Fix its credit or label</label>
+      <label class="opt"><input type="radio" name="td-want" value="other"> Something else</label>
+    </fieldset>
+    <fieldset>
+      <legend>How are you connected to the video?</legend>
+      <label class="opt"><input type="radio" name="td-role" value="made"> I made it or posted it</label>
+      <label class="opt"><input type="radio" name="td-role" value="in"> I appear in it</label>
+      <label class="opt"><input type="radio" name="td-role" value="for"> I speak for the people in it, or for whoever posted it</label>
+      <label class="opt"><input type="radio" name="td-role" value="other"> Another way</label>
+    </fieldset>
+    <label class="q" for="td-text"><span id="td-tlabel">Anything Bennett should know</span> <span class="opt-note" id="td-topt">(optional)</span></label>
+    <textarea id="td-text" rows="4" maxlength="2000"></textarea>
+    <label class="q" for="td-name">Your name</label>
+    <input id="td-name" type="text" autocomplete="name" maxlength="80" required>
+    <label class="q" for="td-email">Your email</label>
+    <input id="td-email" type="email" autocomplete="email" maxlength="120" required>
+    <div class="hp" aria-hidden="true"><label>Leave this empty <input id="td-website" type="text" tabindex="-1" autocomplete="off"></label></div>
+    <div class="ts" id="td-ts"></div>
+    <button type="submit" id="td-send">Send to Bennett</button>
+    <p class="err" id="td-err" role="alert"></p>
+    <p class="fine">Bennett reads every request himself. Your email is only for his reply, and it is deleted once he handles your request.</p>
+  </form>
+  <div id="td-done" hidden>
+    <h2>Thanks.</h2>
+    <p>Bennett has your request.</p>
+  </div>
+</div>
+<script data-mark="takedown-form">
+(function () {
+  var API = 'https://mmp-sync.bennett-727.workers.dev';
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('td-form'), err = $('td-err'), send = $('td-send');
+  var q = new URLSearchParams(location.search);
+  var find = q.get('v') || '', title = q.get('t') || '', link = q.get('u') || '';
+  if (link) {
+    $('td-vid').hidden = false;
+    $('td-vtitle').textContent = title;
+    var a = $('td-vlink');
+    if (/^https?:\/\//i.test(link)) { a.href = link; a.textContent = link; } else { a.remove(); }
+    $('td-link').value = link;
+  }
+  function picked(name) { var r = form.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ''; }
+  function wantChanged() {
+    var w = picked('td-want');
+    $('td-tlabel').textContent = w === 'down' ? 'Anything Bennett should know' : 'What should change?';
+    $('td-topt').hidden = w !== 'down';
+  }
+  form.addEventListener('change', wantChanged);
+  wantChanged();
+
+  var token = '', widget = null, open = false;
+  function closed() {
+    send.disabled = true;
+    err.textContent = 'The form cannot reach Bennett right now. Email bennett@worksongs.org instead.';
+  }
+  fetch(API + '/suggest-config').then(function (r) { return r.ok ? r.json() : null; }).then(function (cfg) {
+    if (!(cfg && cfg.open && cfg.sitekey)) return closed();
+    open = true;
+    window.mmTdReady = function () {
+      widget = window.turnstile.render('#td-ts', {
+        sitekey: cfg.sitekey, action: 'suggest', theme: 'light', size: 'flexible',
+        callback: function (t) { token = t; },
+        'expired-callback': function () { token = ''; },
+        'error-callback': function () { token = ''; }
+      });
+    };
+    var s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=mmTdReady';
+    s.async = true; s.defer = true;
+    document.head.appendChild(s);
+  }).catch(closed);
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!open) return closed();
+    var body = {
+      kind: 'takedown',
+      want: picked('td-want'),
+      role: picked('td-role'),
+      link: $('td-link').value.trim(),
+      text: $('td-text').value.trim(),
+      name: $('td-name').value.trim(),
+      email: $('td-email').value.trim(),
+      website: $('td-website').value,
+      token: token
+    };
+    // The video's Scroll id and title go along only while the link is the one the Scroll filled in.
+    if (find && body.link === link) { body.find = find; body.title = title; }
+    var miss = !body.link ? 'Say which video.' : !body.role ? 'Say how you are connected to the video.' :
+      (body.want !== 'down' && !body.text) ? 'Say what should change.' : !body.name ? 'Add your name.' :
+      !body.email ? 'Add your email, so Bennett can write back.' : !token ? 'Wait for the check above the button to finish, then send again.' : '';
+    if (miss) { err.textContent = miss; return; }
+    err.textContent = '';
+    send.disabled = true;
+    send.textContent = 'Sending';
+    fetch(API + '/suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); })
+      .then(function (j) {
+        if (j.ok) { form.hidden = true; $('td-done').hidden = false; $('mm-td').scrollIntoView({ block: 'start' }); return; }
+        err.textContent = j.message || 'That did not go through. Try again.';
+        if (window.turnstile && widget !== null) { token = ''; window.turnstile.reset(widget); }
+        send.disabled = false; send.textContent = 'Send to Bennett';
+      })
+      .catch(function () {
+        err.textContent = 'The form cannot reach Bennett right now. Try again, or email bennett@worksongs.org.';
+        send.disabled = false; send.textContent = 'Send to Bennett';
+      });
+  });
+})();
+</script>
