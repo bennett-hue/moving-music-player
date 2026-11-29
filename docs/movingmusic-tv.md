@@ -2,6 +2,8 @@
 
 > Nov 13, 2026: movingmusicTV is now part of the Worksong Atlas. The feed is called the Scroll. One Ghost page, `/atlas/`, holds both views: it opens in the Scroll, and the Map button loads the full map (`atlas-map.html?embed=scroll`) in place of the videos. A popup's "Watch in the Scroll" link plays that tradition. `/tv/` forwards to `/atlas/` with the same link. `/atlas/#tradition=slug` opens that tradition's first video, or the map when it has none. `/atlas/#tradition=slug&view=map` opens the map. File names, the worker routes, the Send shortcut, and the inbox keep their old "tv" names. `ghost/atlas.card.html` is now written by `scripts/build_tv.py`, and `ghost/tv.card.html` is the forwarder. Where this document says "the TV", read "the Scroll".
 
+> Nov 28, 2026: the Scroll and the Map are served from the Cloudflare Pages project movingmusic-atlas, in Bennett's Cloudflare account, at `https://movingmusic-atlas.pages.dev/tv`. The Ghost card on `/atlas/` loads them from there. The worker still serves the live picks (`/tv-finds.json`), the Send button inbox, viewer suggestions, and the check page. Its pinned `/tv.html` and `/atlas-map.html` are no longer loaded by the site. See "Publishing the Atlas".
+
 
 movingmusicTV is a scrolling feed of worksong videos at movingmusic.works/tv/. It plays every Atlas video that can play in place, plus the videos Bennett sends from Instagram, Facebook, TikTok, and YouTube with the Send button.
 
@@ -222,7 +224,7 @@ Takt runs these in `~/moving-music-player`.
 
 1. Merge `claude/movingmusic-tv-2026-11-12` into `main` and push. It is based on `claude/build-queue-2026-11-11`. The live finds read `tv/finds.json` from `main`, so this step turns them on.
 2. Set the inbox key: `cd worker && wrangler secret put TV_INBOX_KEY`, then paste the key.
-3. Turn on viewer suggestions. In the Cloudflare dashboard, open Turnstile and add a widget: name Atlas suggestions, mode Managed, hostnames `mmp-sync.bennett-727.workers.dev` and `movingmusic.works`. Then run `wrangler secret put TURNSTILE_SITEKEY` and paste the site key, and `wrangler secret put TURNSTILE_SECRET` and paste the secret key. Until both are set, the asks stay hidden.
+3. Turn on viewer suggestions. In the Cloudflare dashboard, open Turnstile and add a widget: name Atlas suggestions, mode Managed, hostnames `mmp-sync.bennett-727.workers.dev`, `movingmusic.works`, and `movingmusic-atlas.pages.dev` (added Nov 29, 2026, when the Atlas moved to Pages). Then run `wrangler secret put TURNSTILE_SITEKEY` and paste the site key, and `wrangler secret put TURNSTILE_SECRET` and paste the secret key. Until both are set, the asks stay hidden.
 4. Deploy: `wrangler deploy`. The new `TV_INBOX_LIMIT` and `SUGGEST_LIMIT` bindings need wrangler 4.36 or later. `TV_SHA` and `ATLAS_MAP_SHA` are already pinned to the TV commit. The live Atlas was byte-identical to this branch's Atlas before the TV changes, so the Atlas pin adds only the TV links, the live finds with Bennett's lines, the viewer asks, and one fix: opening a popup no longer throws "Maximum call stack size exceeded". The popups' keepInView setting fought the map's edge limits, so it is gone.
 5. In Ghost Admin, add a page titled movingmusicTV with the slug `tv`. Give it one HTML card holding the contents of `ghost/tv.card.html`. Publish.
 6. To list it in the site menu, add movingmusicTV, `/tv/`, in Ghost Admin, Settings, Navigation.
@@ -237,7 +239,17 @@ Takt runs these in `~/moving-music-player`.
 
 Before the pin, preview any pushed commit at `https://raw.githack.com/bennett-hue/moving-music-player/<commit>/tv.html`.
 
-After a later rebuild of `tv.html` or a change to `atlas-map.html`, bump the matching pin and deploy. Finds need no deploy.
+Since Nov 28, 2026, a rebuild of `tv.html` or a change to `atlas-map.html` goes live through Cloudflare Pages, not the worker pins. Finds still need no deploy: the pages read them live from the worker.
+
+### Publishing the Atlas
+
+1. Run `python3 scripts/build_atlas_pages.py` and `python3 scripts/build_tv.py`, then both checks: `python3 scripts/check_atlas_page.py` and `node scripts/check_scroll_order.js`.
+2. Run `python3 scripts/build_pages.py`. It writes `/tmp/atlas-pages` and `/tmp/atlas-pages.zip`, and prints the check value of each list card.
+3. In the Cloudflare dashboard, open Workers & Pages, then movingmusic-atlas, then Create deployment. Choose Production, upload the zip, and save. Do not run wrangler.
+4. When the lists changed, put each card into its Ghost page (atlas-uses and atlas-regions). In a Ghost Admin tab, fetch `https://movingmusic-atlas.pages.dev/cards/<name>.txt`, compare its check value with step 2, and replace the page's one HTML card through the Admin API: read the page with `?formats=lexical`, then PUT the new lexical with the page's `updated_at`.
+5. Check the live pages: the Scroll and the Map on `/atlas/`, and both list pages.
+
+Viewer suggestions from the Pages host (Nov 29, 2026): the map asks the worker from another origin, so the worker answers `/suggest-config` and `/suggest` with CORS headers for `https://movingmusic-atlas.pages.dev` only. The worker also accepts a Turnstile pass from that hostname (`HOSTS` in `worker/suggest.js`), and the Turnstile widget lists it among its hostnames.
 
 ## Rights
 

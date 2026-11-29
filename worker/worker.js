@@ -35,6 +35,33 @@ import { checksGet, checkPost, checkPage, qfixPost } from './check.js';
 
 const ALLOWED_ORIGIN = 'https://movingmusic.works';
 
+// The Atlas map runs on the Cloudflare Pages host (Nov 28, 2026), another origin than
+// this worker, so its viewer-suggestion calls need CORS. Only the two public routes
+// the map uses are open to it.
+const ATLAS_PAGES_ORIGIN = 'https://movingmusic-atlas.pages.dev';
+const ATLAS_PAGES_ROUTES = ['/suggest-config', '/suggest'];
+
+function atlasCors(request) {
+  if (request.headers.get('Origin') !== ATLAS_PAGES_ORIGIN) return null;
+  return {
+    'Access-Control-Allow-Origin': ATLAS_PAGES_ORIGIN,
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '86400',
+    'Vary': 'Origin',
+  };
+}
+
+// The response with the Atlas CORS headers when the map asked. Vary: Origin always,
+// so a copy cached for another origin is never reused for the map.
+function withAtlasCors(request, response) {
+  const r = new Response(response.body, response);
+  r.headers.set('Vary', 'Origin');
+  const h = atlasCors(request);
+  if (h) for (const k in h) r.headers.set(k, h[k]);
+  return r;
+}
+
 // Allowed route slugs. Must match Ghost tag slugs on movingmusic.works.
 // Keep in sync with picker.js ROUTES.
 const ALLOWED_ROUTES = [
@@ -566,6 +593,10 @@ async function servePinnedPage(path, sha) {
 export default {
   async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') {
+      const atlas = atlasCors(request);
+      if (atlas && ATLAS_PAGES_ROUTES.includes(new URL(request.url).pathname)) {
+        return new Response(null, { status: 204, headers: atlas });
+      }
       return new Response(null, { status: 204, headers: corsHeaders() });
     }
 
@@ -595,13 +626,13 @@ export default {
     // Viewer suggestions for the Atlas (worker/suggest.js). Public: the config,
     // the form post, and a bare count. Keyed: the review list and its actions.
     if (url.pathname === '/suggest-config' && request.method === 'GET') {
-      return suggestConfigGet(env);
+      return withAtlasCors(request, suggestConfigGet(env));
     }
     if (url.pathname === '/suggest' && request.method === 'POST') {
       const ip = clientIp(request);
       const rl = await rateLimit(env, 'suggest', ip);
-      if (!rl.ok) return new Response(JSON.stringify({ ok: false, message: 'Too many sends. Try again in a minute.' }), { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfter) } });
-      return suggestPost(request, env, ip);
+      if (!rl.ok) return withAtlasCors(request, new Response(JSON.stringify({ ok: false, message: 'Too many sends. Try again in a minute.' }), { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfter) } }));
+      return withAtlasCors(request, await suggestPost(request, env, ip));
     }
     if (url.pathname === '/suggest-count' && request.method === 'GET') {
       return suggestCountGet(env);
