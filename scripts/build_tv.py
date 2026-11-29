@@ -351,7 +351,9 @@ def build_data(entries, finds, ytmeta, src, hide=()):
         si = len(stops)
         x, y = project(e['la'], e['lo'])
         stops.append({'id': slug, 'n': e['n'], 'p': e['p'], 'g': html.unescape(e.get('g', '')), 'la': e['la'], 'lo': e['lo'],
-                      'x': round(x, 1), 'y': round(y, 1), 's': e.get('s', ''), 'u': e['u'], 'atlas': 1})
+                      'x': round(x, 1), 'y': round(y, 1), 's': e.get('s', ''), 'u': e['u'], 'atlas': 1,
+                      # what its first video shows: the color of its dot, as on the Atlas map
+                      'd': (e.get('d') or [''])[0]})
         for v in e['v']:
             pv = parse_video(v['u'])
             if not pv or item_id(pv) in hide:

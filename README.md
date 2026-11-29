@@ -65,7 +65,8 @@ Bennett set both on Nov 26, 2026.
 
 - The lists show the work in English first, before any words in another language. A tradition whose name starts in another language carries an English lead, field `e`: a few plain words that name the work, taken from its description. The lists print the lead, then the tradition's own name: "Rice-pounding songs", then "Hò giã gạo". Where the listed name mixes the two ("Asare planting songs"), field `o` holds the part that is the tradition's own ("Asare").
 - Give a new tradition a lead unless its name is already plain English. Do not change `n`: links and the Scroll's picks find a tradition by it.
-- The Map popups and the Scroll still print `n`.
+- The Map's info panel and the Scroll still print `n`.
+- On a wide window the Scroll's left column holds the Atlas map itself, small: one `atlas-map.html` frame in two sizes. See "How it ties to the Atlas" in `docs/movingmusic-tv.md`.
 - The three video tags are "Sung while working or moving", "Sung to show or teach", and "Sung in concert" (Bennett, Nov 28, 2026). `DELIVERY_LABEL` in `scripts/build_atlas_pages.py` holds them and the Scroll reads them from there. `atlas-map.html` repeats them by hand in three places.
 - The small chips on the two lists use the short forms in `DELIVERY_SHORT`: "While working", "Teaching", and "In concert". A long chip on every row made List By Activity 15% longer on a phone.
 
@@ -105,7 +106,7 @@ After an Atlas data change, run `scripts/build_tv.py` too, so the TV picks up th
 
 Before the pin, run the two checks: `python3 scripts/check_atlas_page.py` for the layout, and `node scripts/check_scroll_order.js` for the order of the Scroll.
 
-Finds need no deploy. The Send button on Bennett's phone posts to `/tv-inbox` (`worker/tv.js`) and the video is on the TV within a minute, with his line under it if he typed one. Filing it (`scripts/tv_intake.py add`, then `scripts/tv_intake.py lines` to copy his lines word for word) and committing `tv/finds.json` to `main` updates the TV and the Atlas within about five minutes. Visitors suggest videos and fixes from the Atlas popups (`worker/suggest.js`); Bennett reviews them at `/review.html` on the worker, and nothing goes public until he adds it.
+Finds need no deploy. The Send button on Bennett's phone posts to `/tv-inbox` (`worker/tv.js`) and the video is on the TV within a minute, with his line under it if he typed one. Filing it (`scripts/tv_intake.py add`, then `scripts/tv_intake.py lines` to copy his lines word for word) and committing `tv/finds.json` to `main` updates the TV and the Atlas within about five minutes. Visitors suggest videos and fixes from the Atlas info panel (`worker/suggest.js`); Bennett reviews them at `/review.html` on the worker, and nothing goes public until he adds it.
 
 ## Roadmap
 

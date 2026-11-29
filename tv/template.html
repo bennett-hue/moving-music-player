@@ -128,7 +128,8 @@ a { color: inherit; }
 
 .info { flex: 0 0 auto; padding: 10px 2px 0; }
 .meta { font-family: var(--label); font-weight: 700; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
-.sh::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c, #bbb); margin-right: 6px; vertical-align: 0; }
+/* span.sh, not .tv.sh (the page's "site header" flag): on the page itself the dot became a stray grid cell. */
+span.sh::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c, #bbb); margin-right: 6px; vertical-align: 0; }
 .ti { font-family: var(--serif); font-weight: 600; font-size: 21px; line-height: 1.2; margin: 4px 0 3px; }
 .sum { margin: 0; font-size: 14.5px; line-height: 1.45; color: #3b342d; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .note { margin: 4px 0 0; font-family: var(--serif); font-style: italic; font-size: 16px; line-height: 1.35; color: var(--brick); }
@@ -161,11 +162,66 @@ a { color: inherit; }
 .now .np { font-family: var(--label); font-weight: 700; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .now p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: #3b342d; }
 .now .act { display: inline-block; margin-top: 10px; }
+/* The playing video's caption, as the entry shows it beside a tall video on a wide window (below). */
+.now .cap { display: none; }
+.now .cap .ti { font-size: 24px; margin-top: 6px; }
+.now .cap .note { margin: 4px 0 0; font-size: 16px; line-height: 1.35; color: var(--brick); }
+.now .cap .sum { margin: 2px 0 0; font-size: 14.5px; line-height: 1.45; }
+.now .cap .act { margin-top: 0; }
 .next { border-top: 1px solid var(--line); padding-top: 12px; }
 .next .lbl { font-family: var(--label); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; }
 .next button { margin-top: 3px; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; font-family: var(--serif); font-size: 18px; line-height: 1.2; }
 .next button:hover { color: var(--brick); }
 .next button::after { content: " \2193"; color: var(--brick); }
+/* ---------- the map's chosen dot, in the left column ----------
+   In map view on a wide window, the dot a visitor clicks shows here, in place of the
+   video's entry: name, place, summary, the videos, Bennett's picks and the asks
+   (Bennett, Nov 29, 2026: "Why not put this info in a sidebar?"). A video title plays
+   in the Scroll, full size: the column has no player of its own. atlas-map.html
+   writes the markup (infoHtml) and sends it over; this page styles it and answers
+   its buttons (the "map info" script below). Narrower windows have no left column,
+   and the map shows the same markup in a panel of its own. */
+.mapinfo[hidden], .tv:not(.m) .mapinfo { display: none; }
+.tv.m.mi .now, .tv.m.mi .next { display: none; }
+.wm-info { position: relative; }
+.wm-info .wi-x { position: absolute; top: -6px; right: -8px; width: 34px; height: 34px; padding: 0; border: 0; background: none; font-size: 26px; line-height: 1; color: var(--muted); cursor: pointer; }
+.wm-info .wi-x:hover { color: var(--brick); }
+.wm-info .wi-n { font-family: var(--serif); font-weight: 600; font-size: 24px; line-height: 1.15; margin: 0 28px 2px 0; }
+.wm-info .wi-p { font-family: var(--label); font-weight: 700; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.wm-info .wi-s { margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: #3b342d; }
+.wm-info .tv-row { margin-top: 10px; }
+.wm-info .tv-row .tv-link { display: inline-block; font-family: var(--label); font-weight: 700; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); padding: 5px 10px 4px; border-radius: 4px; line-height: 1.1; }
+.wm-info .tv-row .tv-link:hover { background: var(--brick); border-color: var(--brick); }
+.wm-info .wi-vids { margin-top: 4px; }
+.wm-info .wi-v { margin-top: 8px; font-size: 14px; line-height: 1.35; }
+.wm-info .wi-v a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.wm-info .wi-v a:hover { color: var(--brick); text-decoration-color: var(--brick); }
+.wm-info a.vid-play svg.mm-play { width: 10px; height: 10px; fill: currentColor; opacity: .55; margin-right: 6px; vertical-align: 0; }
+.wm-info a.vid-play:hover svg.mm-play { opacity: 1; }
+.wm-info .wi-none { color: var(--muted); margin-top: 8px; font-size: 14px; }
+.wm-info .popup-badge { display: inline-block; margin: 0 0 0 6px; padding: 2px 6px 1px; border-radius: 999px; font-family: var(--label); font-weight: 700; font-size: 10.5px; letter-spacing: .04em; color: #fff; vertical-align: 1px; white-space: nowrap; }
+.wm-info .send-to-player { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: 1px; }
+.wm-info .send-to-player button { font-family: var(--label); font-weight: 700; font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px 1px; border: 1px solid var(--line); background: transparent; border-radius: 4px; cursor: pointer; line-height: 1.2; }
+.wm-info .send-to-player button:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.wm-info .find-head { margin-top: 16px; font-family: var(--label); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--brick); }
+.wm-info .find-row { margin-top: 6px; font-size: 14px; line-height: 1.35; }
+.wm-info .find-row .tv-link { color: var(--brick); font-weight: 600; text-decoration: none; }
+.wm-info .find-row .tv-link:hover { text-decoration: underline; }
+.wm-info .find-src { color: var(--muted); font-size: 12.5px; }
+.wm-info .find-line { margin-top: 2px; font-family: var(--serif); font-style: italic; font-size: 15.5px; line-height: 1.35; color: var(--brick); }
+.wm-info .sg-row { display: none; margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
+.mapinfo.sg .sg-row, .nowlist.sg .sg-row { display: block; }
+/* Under the entry beside the small map: the playing tradition's videos, picks and asks.
+   The name, place and summary are the entry's own, so the list leaves them out. */
+.nowlist:empty { display: none; }
+.nowlist .wi-x, .nowlist .wi-n, .nowlist .wi-p, .nowlist .wi-s, .nowlist .tv-row { display: none; }
+.nowlist { margin-top: 12px; }
+.nowlist .wi-v:first-child { margin-top: 0; }
+.nowlist a.is-now { color: var(--at-work); text-decoration-color: var(--at-work); }
+.nowlist a.is-now::after { content: "playing"; font-family: var(--serif); font-style: italic; font-size: 13.5px; margin-left: 6px; white-space: nowrap; }
+.wm-info .sg-link { color: var(--brick); margin-right: 12px; cursor: pointer; }
+.wm-info .sg-video { font-weight: 700; }
+
 .keys, .fine { font-size: 12.5px; line-height: 1.5; color: var(--muted); margin: 0; }
 .keys { display: none; }
 .tv:has(.top.open) .keys { display: block; }
@@ -217,7 +273,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
    the window on the right. Inside the site, the site's own header is laid over
    the top of the left column, and --site-h is its height. ---------- */
 @media (min-width: 980px) {
-  .tv { grid-template-rows: auto 1fr; grid-template-columns: 360px minmax(0, 1fr); }
+  .tv { grid-template-rows: auto auto 1fr; grid-template-columns: 360px minmax(0, 1fr); }
   .top { grid-column: 1; grid-row: 1; padding-top: calc(10px + var(--site-h, 0px)); grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "brand cur view more" "say say say say" "lists lists lists lists" "browse browse browse browse"; }
   /* Bennett's Songbook, the site's header, sits on a card of its own, so it reads
      apart from the Atlas header under it (Bennett, Nov 26, 2026). The site lays its
@@ -236,24 +292,32 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   .chan { flex-wrap: wrap; overflow: visible; mask-image: none; }
   .cur { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
   .main { display: contents; }
-  .side { grid-column: 1; grid-row: 2; min-height: 0; border-left: 0; }
-  .mapwrap { flex: 0 0 auto; }
-  .feed, .mapview { grid-column: 2; grid-row: 1 / 3; min-height: 0; border-left: 1px solid var(--line); }
-  .tv.m .mapwrap { display: none; }
+  .side { grid-column: 1; grid-row: 3; min-height: 0; border-left: 0; }
+  .feed { grid-column: 2; grid-row: 1 / 4; min-height: 0; border-left: 1px solid var(--line); }
+  /* One map, two sizes (Bennett, Nov 29, 2026). Small, it sits under the header in the
+     left column, where the drawn map of red dots used to be. The Map button moves it over
+     the videos. The frame stays the same element, so the map keeps its state. */
+  .mapwrap { display: none; }
+  .mapview { grid-column: 1; grid-row: 2; margin: 2px 18px 0; aspect-ratio: 3580 / 2160; max-height: 48dvh; border-radius: 6px; overflow: hidden; }
+  .tv.m .mapview { grid-column: 2; grid-row: 1 / 4; margin: 0; aspect-ratio: auto; max-height: none; border-radius: 0; border-left: 1px solid var(--line); }
   .card { padding-top: 8px; padding-bottom: 8px; }
   .card.ar-16x9 { max-width: min(100%, calc((100cqh - 150px) * 16 / 9 + 40px)); }
   .card.ar-4x3 { max-width: min(100%, calc((100cqh - 150px) * 4 / 3 + 40px)); }
   .card.p-ig.ar-4x3 { max-width: min(100%, calc((100cqh - 150px) / var(--r) + 40px)); }
-  /* A vertical video: one entry beside it (credit, title, Bennett's line, the
-     Atlas text), and the map takes the rest. */
-  .tv.v { grid-template-columns: minmax(340px, 1fr) min(66%, calc((100dvh - 16px) * 0.5625 + 362px)); }
-  .tv.v .now > :not(.pos) { display: none; }
-  .tv.v .card.ar-9x16 { flex-direction: row; justify-content: flex-start; gap: 22px; }
-  .tv.v .card.ar-9x16 .screen { flex: 0 1 auto; width: auto; height: 100%; aspect-ratio: 9 / 16; min-height: 0; max-width: calc(100% - 222px); }
-  .tv.v .card.ar-9x16 .info { flex: 1 1 200px; min-width: 200px; align-self: flex-start; padding: 6px 0 0; max-height: 100%; overflow-y: auto; }
-  .tv.v .card.ar-9x16 .plat { display: none; }
-  .tv.v .card.ar-9x16 .sum { display: block; -webkit-line-clamp: none; overflow: visible; }
-  .tv.v .card.ar-9x16 .ti { font-size: 24px; }
+  /* A vertical video stands alone on the right, as tall as the window. Its caption
+     (credit, title, Bennett's line, the Atlas text, the buttons) sits in the left
+     column under the map, and the map takes all the height the column has left
+     (Bennett, Nov 29, 2026: "Should go on left under the map. That way more space
+     can be for map or video"). The right column is the video's width and its margins. */
+  .tv.v { grid-template-columns: minmax(340px, 1fr) min(60%, calc((100dvh - 16px) * 0.5625 + 52px)); grid-template-rows: auto minmax(140px, 1fr) auto; }
+  .tv.v .mapview { aspect-ratio: auto; max-height: none; }
+  .tv.v .side { max-height: 60dvh; }
+  .tv.v .fine { margin-top: 0; }
+  .tv.v .now > :not(.pos):not(.cap) { display: none; }
+  .tv.v .now .cap { display: block; }
+  .tv.v .card.ar-9x16 { flex-direction: row; justify-content: center; }
+  .tv.v .card.ar-9x16 .screen { flex: 0 1 auto; width: auto; height: 100%; aspect-ratio: 9 / 16; min-height: 0; max-width: 100%; }
+  .tv.v .card.ar-9x16 .info, .tv.v .card.ar-9x16 .plat { display: none; }
 }
 /* ---------- phones: the video takes the whole screen, the way Instagram,
    TikTok and YouTube Shorts do. The stage is dark. The header floats over the
@@ -360,6 +424,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     <section class="mapview" id="mapview" aria-label="The full map" hidden><iframe id="atlasframe" title="Worksong Atlas map" allow="fullscreen"></iframe></section>
     <aside class="side" aria-label="Where this video comes from">
       <div class="mapwrap" id="mapwrap" title="Click a dot to go there"><canvas id="map" aria-hidden="true"></canvas><span class="pin" id="pin"></span></div>
+      <div class="mapinfo" id="mapinfo" hidden></div>
       <div class="now" id="now"></div>
       <div class="next" id="next"></div>
       <p class="keys"><kbd>&darr;</kbd> <kbd>&uarr;</kbd> next and back, <kbd>space</kbd> play or stop, <kbd>1</kbd> to <kbd>9</kbd> channels, <kbd>0</kbd> all.</p>
@@ -475,7 +540,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       var si = f.tradition && byId[f.tradition] != null ? byId[f.tradition] : -1;
       if (si < 0) {
         si = stops.length;
-        var st = { id: '', n: label, p: String(f.place || ''), la: hasXY ? f.la : null, lo: hasXY ? f.lo : null, s: '', u: Array.isArray(f.uses) ? f.uses : [], atlas: 0 };
+        var st = { id: '', n: label, p: String(f.place || ''), la: hasXY ? f.la : null, lo: hasXY ? f.lo : null, s: '', u: Array.isArray(f.uses) ? f.uses : [], atlas: 0, d: String(f.shows || '') };
         if (hasXY) { var xy = project(f.la, f.lo); st.x = xy[0]; st.y = xy[1]; }
         stops.push(st);
       }
@@ -730,7 +795,6 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       ar = it.r >= 1.5 ? 'ar-9x16' : 'ar-4x3';
       shape = ' style="--r:' + it.r.toFixed(4) + ';--k:' + Math.max(1, it.r / 1.25).toFixed(4) + '"';
     }
-    var shows = TV.shows[it.sh];
     var poster;
     if (it.p === 'yt') {
       poster = '<img class="poster" loading="lazy" decoding="async" alt="" src="https://i.ytimg.com/vi/' + esc(it.k) + '/hqdefault.jpg">';
@@ -738,11 +802,6 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       poster = '<canvas class="postmap" aria-hidden="true"></canvas><div class="posttext"><div class="via">' +
         esc(creditLine(it)) + '</div></div>';
     }
-    var acts = '';
-    if (st.atlas) acts += '<a class="act primary" data-a="map" data-s="Map" target="_top" href="' + esc(atlasUrl(st)) + '">On the map</a>';
-    if (FRAMED && it.p === 'yt') acts += '<button class="act" data-a="bar" data-s="Bar" title="Keep listening while you browse the site">Play in bar</button>';
-    acts += '<a class="act" data-s="Open" target="_blank" rel="noopener noreferrer" href="' + esc(it.u) + '">' + (it.p === 'file' ? 'Open video' : PLAT[it.p]) + ' &#8599;</a>';
-    acts += '<button class="act" data-a="copy" data-s="Link">Copy link</button>';
     var tapeTitle = st.atlas ? st.n : "Bennett's picks";
     var tapeSub = placeOf(it);
     return '<article class="card p-' + it.p + ' ' + ar + '"' + shape + ' data-n="' + n + '" id="v-' + esc(it.id) + '" aria-posinset="' + (n + 1) +
@@ -751,13 +810,23 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       '<button class="play" data-a="play" aria-label="Play: ' + esc(it.t) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button></div>' +
       '<div class="tape"><b>' + esc(tapeTitle) + '</b>' + (tapeSub ? '<span>' + esc(tapeSub) + '</span>' : '') + '</div>' +
       '<span class="plat">' + PLAT[it.p] + '</span></div>' +
-      '<div class="info"><div class="meta">' +
+      '<div class="info">' + captionHtml(it, ' id="t-' + n + '"') + '</div></article>';
+  }
+  // A video's caption: kind of work and credit, title, Bennett's line, the Atlas text, the
+  // buttons. Each card carries one, and the entry in the left column shows the playing one.
+  function captionHtml(it, tid) {
+    var st = STOPS[it.s], shows = TV.shows[it.sh], acts = '';
+    if (st.atlas) acts += '<a class="act primary" data-a="map" data-s="Map" target="_top" href="' + esc(atlasUrl(st)) + '">On the map</a>';
+    if (FRAMED && it.p === 'yt') acts += '<button class="act" data-a="bar" data-s="Bar" title="Keep listening while you browse the site">Play in bar</button>';
+    acts += '<a class="act" data-s="Open" target="_blank" rel="noopener noreferrer" href="' + esc(it.u) + '">' + (it.p === 'file' ? 'Open video' : PLAT[it.p]) + ' &#8599;</a>';
+    acts += '<button class="act" data-a="copy" data-s="Link">Copy link</button>';
+    return '<div class="meta">' +
       (shows ? '<span class="sh" style="--c:' + shows[1] + '">' + esc(shows[0]) + '</span>' : '') +
       '<span>' + esc(creditLine(it)) + '</span></div>' +
-      '<h2 class="ti" id="t-' + n + '">' + esc(it.t) + '</h2>' +
+      '<h2 class="ti"' + tid + '>' + esc(it.t) + '</h2>' +
       (it.n ? '<p class="note"><span class="who">Bennett</span> ' + esc(it.n) + '</p>' : '') +
       (st.s ? '<p class="sum">' + esc(st.s) + '</p>' : '') +
-      '<div class="acts">' + acts + '</div></div></article>';
+      '<div class="acts">' + acts + '</div>';
   }
 
   function rebuild(startAt) {
@@ -972,7 +1041,11 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     }
     var a = b.getAttribute('data-a');
     if (a === 'play') { state.engaged = true; setCur(n); mount(n); }
-    else if (a === 'copy') copyText(shareUrl(it));
+    else captionAct(a, it, e);
+  });
+  // The caption's buttons, under a video or in the entry beside a tall one.
+  function captionAct(a, it, e) {
+    if (a === 'copy') copyText(shareUrl(it));
     else if (a === 'map') { e.preventDefault(); openMap(STOPS[it.s].id); }
     else if (a === 'bar') {
       try {
@@ -981,6 +1054,10 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
         toast('Playing in the bar');
       } catch (err) { toast('The bar is not available here'); }
     }
+  }
+  $('now').addEventListener('click', function (e) {
+    var b = e.target.closest('.cap [data-a]');
+    if (b && state.cur >= 0) captionAct(b.getAttribute('data-a'), ITEMS[state.list[state.cur]], e);
   });
   function copyText(t) {
     function fallback() {
@@ -1065,17 +1142,21 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     });
   }
 
+  // A place's dot takes the Atlas map's color: what its first video shows (Bennett,
+  // Nov 29, 2026, preferred the map's colorful dots to the red ones drawn here before).
+  var SHOW_COLOR = { 'at-work': '#2A8C82', shared: '#a67c52', concert: '#7b6d9a' };
   function stopsInList() {
     var seen = {}, out = [];
-    state.list.forEach(function (i) { var it = ITEMS[i], xy = xyOf(it); if (!xy) return; var key = xy[0] + ',' + xy[1]; if (!seen[key]) { seen[key] = 1; out.push({ xy: xy, n: state.list.indexOf(i) }); } });
+    state.list.forEach(function (i) { var it = ITEMS[i], xy = xyOf(it); if (!xy) return; var key = xy[0] + ',' + xy[1]; if (!seen[key]) { seen[key] = 1; out.push({ xy: xy, n: state.list.indexOf(i), c: SHOW_COLOR[STOPS[it.s].d] || '#bbb' }); } });
     return out;
   }
   function drawOverlay(m) {
     if (!m) return;
     var g = m.g;
     stopsInList().forEach(function (p) {
-      g.beginPath(); g.arc(m.ox + p.xy[0] * m.s, m.oy + p.xy[1] * m.s, 2.3, 0, 6.2832);
-      g.fillStyle = 'rgba(138,47,34,.55)'; g.fill();
+      g.beginPath(); g.arc(m.ox + p.xy[0] * m.s, m.oy + p.xy[1] * m.s, 2.6, 0, 6.2832);
+      g.fillStyle = p.c; g.fill();
+      g.lineWidth = 0.8; g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke();
     });
     var pts = state.trail.map(function (si) { var st = STOPS[si]; return st.x != null ? [m.ox + st.x * m.s, m.oy + st.y * m.s] : null; }).filter(Boolean);
     for (var q = 1; q < pts.length; q++) {
@@ -1152,21 +1233,89 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   }
 
   // ---------- Map view ----------
-  // The full Atlas map (atlas-map.html) loads in place of the videos the first
-  // time it is asked for. After that the two pages talk by message.
+  // One map (atlas-map.html), two sizes (Bennett, Nov 29, 2026: "combine the best of
+  // both into a singular thing"). On a wide window it loads with the page and sits
+  // small in the left column, under the header, beside the video: it rings the playing
+  // video's place, the channel filters its dots, and a click on a dot plays that place.
+  // The Map button grows the same map over the videos, where a click shows a dot's info
+  // in the left column. The frame changes size, never its place in the page, so the map
+  // keeps its state. On narrower windows it loads the first time the Map button is
+  // pressed, full size. The two pages talk by message.
   var mapOpen = false, mapLoaded = false;
+  // On a wide window the left column shows the map's chosen dot (see "map info"), and
+  // the map keeps its own panel shut. hostOn is what the map was last told.
+  var WIDE = window.matchMedia('(min-width: 980px)'), hostOn = false;
+  function toMap(msg) {
+    msg.source = 'mm-scroll';
+    try { $('atlasframe').contentWindow.postMessage(msg, '*'); } catch (e) {}
+  }
+  function tellMap() {
+    if (!mapLoaded || WIDE.matches === hostOn) return;
+    hostOn = WIDE.matches;
+    if (!hostOn) showInfo('');  // the map shows it in its own panel now
+    if (mapReady) toMap({ action: 'host', on: hostOn });
+  }
+  // The Atlas videos this page can play, by link. A title in the map's info plays here
+  // when its link is in the list, and opens the original post when it is not.
+  function playable() {
+    var out = {};
+    ITEMS.forEach(function (it) { if (!it.f) out[it.u] = it.id; });
+    return out;
+  }
+  // miniOn: the size the map was last told, urlMini: the size it loaded at. Until the map
+  // has loaded (mapReady) messages to it are lost, so the load handler sends what it missed.
+  var mapReady = false, miniOn = null, urlMini = null, waitShow = null, sentNow = '', sentFilter = '';
+  function loadMap(slug) {
+    var mini = !mapOpen;
+    mapLoaded = true; mapReady = false; hostOn = WIDE.matches; miniOn = urlMini = mini; waitShow = null; sentNow = sentFilter = '';
+    $('mapview').hidden = false;
+    $('atlasframe').src = 'atlas-map.html?embed=scroll' + (hostOn ? '&host=1' : '') + (mini ? '&mini=1' : '') +
+      (slug && !mini ? '&state=' + encodeURIComponent('tradition=' + slug) : '');
+  }
+  // Show the map when it is wanted (full size, or small on a wide window) and tell it its size.
+  function syncMap() {
+    var want = mapOpen || WIDE.matches;
+    $('mapview').hidden = !want;
+    if (!want) return;
+    if (!mapLoaded) { loadMap(''); return; }
+    var mini = !mapOpen;
+    if (mini !== miniOn) { miniOn = mini; if (mapReady) toMap({ action: 'mode', full: !mini }); }
+  }
+  // Tell the map what plays now, the places on the way here, and the channel's filter.
+  function tellNow() {
+    if (!mapReady) return;
+    var ch = state.channel, use = TV.uses.some(function (u) { return u[0] === ch; }) ? ch : '';
+    var f = use + '|' + (state.atWork ? 1 : 0);
+    if (f !== sentFilter) { sentFilter = f; toMap({ action: 'filter', use: use, work: !!state.atWork }); }
+    var it = state.cur >= 0 ? ITEMS[state.list[state.cur]] : null, st = it ? STOPS[it.s] : null;
+    var key = (it ? it.id : '') + '|' + state.trail.join(',');
+    if (key === sentNow) return;
+    sentNow = key;
+    toMap({ action: 'now', tradition: st && st.atlas ? st.id : '', v: it ? it.id : '',
+      trail: state.trail.map(function (si) { var s = STOPS[si]; return s && s.la != null ? [s.la, s.lo] : null; }).filter(Boolean) });
+  }
+  function onWide() { tellMap(); syncMap(); }
+  if (WIDE.addEventListener) WIDE.addEventListener('change', onWide);
+  else if (WIDE.addListener) WIDE.addListener(onWide);
+  // A message sent while the map was still loading is lost: say it again once it is in.
+  $('atlasframe').addEventListener('load', function () {
+    if (!mapLoaded) return;
+    mapReady = true;
+    toMap({ action: 'host', on: hostOn, play: playable() });
+    if (miniOn !== urlMini) toMap({ action: 'mode', full: !miniOn });
+    if (waitShow !== null) { toMap({ action: 'show', tradition: waitShow }); waitShow = null; }
+    sentNow = sentFilter = '';
+    tellNow();
+  });
   function openMap(slug) {
     unmount();
-    var f = $('atlasframe');
     mapOpen = true;
     $('tv').classList.add('m');
-    $('mapview').hidden = false;
     $('o-view').textContent = 'Scroll';
-    if (!mapLoaded) {
-      mapLoaded = true;
-      f.src = 'atlas-map.html?embed=scroll' + (slug ? '&state=' + encodeURIComponent('tradition=' + slug) : '');
-    } else {
-      try { f.contentWindow.postMessage({ source: 'mm-scroll', action: 'show', tradition: slug || '' }, '*'); } catch (e) {}
+    if (!mapLoaded) loadMap(slug);
+    else {
+      syncMap();
+      if (mapReady) toMap({ action: 'show', tradition: slug || '' }); else waitShow = slug || '';
     }
     updatePanels();
   }
@@ -1174,7 +1323,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     if (!mapOpen) return;
     mapOpen = false;
     $('tv').classList.remove('m');
-    $('mapview').hidden = true;
+    syncMap();  // small again on a wide window, out of sight on a narrower one
     $('o-view').textContent = 'Map';
     updatePanels();
     var c = cardAt(state.cur);
@@ -1182,31 +1331,101 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     $('feed').focus({ preventScroll: true });
     if (state.cur >= 0) maybePlay(state.cur);
   }
-  $('o-view').addEventListener('click', function () {
-    if (mapOpen) { closeMap(); return; }
+  // The Map button, and the grow button on the small map: full size at the playing tradition.
+  function growMap() {
     var it = state.cur >= 0 ? ITEMS[state.list[state.cur]] : null;
     openMap(it && STOPS[it.s].atlas ? STOPS[it.s].id : '');
-  });
+  }
+  $('o-view').addEventListener('click', function () { if (mapOpen) closeMap(); else growMap(); });
   function itemFor(w) {
     var i;
     if (w.v) { for (i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === w.v) return i; }
     else if (w.tradition) { for (i = 0; i < ORDER.journey.length; i++) if (STOPS[ITEMS[ORDER.journey[i]].s].id === w.tradition) return ORDER.journey[i]; }
     return null;
   }
+  // "Watch in the Scroll", or a video's title: close the map and play that video, or
+  // the tradition's first when this page no longer has that one.
+  // A dot on the small map plays here too; one with no video yet opens the map full size at it.
+  function watch(w) {
+    var i = w.v ? itemFor({ v: String(w.v) }) : null;
+    if (i == null && w.tradition) i = itemFor({ tradition: String(w.tradition) });
+    if (i == null) { if (w.mini && w.tradition) openMap(String(w.tradition)); return; }
+    closeMap();
+    state.engaged = true;
+    var pos = state.list.indexOf(i);
+    if (pos < 0) { setChannel('all', i); pos = state.list.indexOf(i); }
+    if (pos >= 0) { pendingPlay = pos; jump(pos, false); }
+    // A click on the small map leaves the keys with the map: give them back to the videos.
+    if (w.mini) $('feed').focus({ preventScroll: true });
+  }
   window.addEventListener('message', function (ev) {
     var d = ev.data, f = $('atlasframe');
     if (!d || !f || ev.source !== f.contentWindow) return;
     // The map's "Play in bar" buttons are meant for the site's player: pass them up.
     if (d.source === 'mmp-atlas') { try { window.parent.postMessage(d, '*'); } catch (e) {} return; }
-    if (d.source !== 'mm-atlas-map' || d.action !== 'watch') return;
-    var i = itemFor({ v: String(d.v || ''), tradition: String(d.tradition || '') });
-    closeMap();
-    if (i == null) return;
-    state.engaged = true;
-    var pos = state.list.indexOf(i);
-    if (pos < 0) { setChannel('all', i); pos = state.list.indexOf(i); }
-    if (pos >= 0) { pendingPlay = pos; jump(pos, false); }
+    if (d.source !== 'mm-atlas-map') return;
+    if (d.action === 'watch') watch(d);
+    else if (d.action === 'info') showInfo(String(d.html || ''), !!d.sg);
+    else if (d.action === 'nowinfo') { nowInfo = { slug: String(d.tradition || ''), html: String(d.html || ''), sg: !!d.sg }; fillNowList(); }
+    else if (d.action === 'expand') { if (!mapOpen) growMap(); }
+    else if (d.action === 'sg') { $('mapinfo').classList.toggle('sg', !!d.on); nowInfo.sg = !!d.on; fillNowList(); }
   });
+
+  // ---------- map info ----------
+  // The map's chosen dot, in the left column. The markup comes from the map, which
+  // is this page's own atlas-map.html (only its frame can send it, checked above),
+  // so it goes in as it comes. Its buttons are answered here as the map answers them.
+  function showInfo(html, sg) {
+    var box = $('mapinfo');
+    box.innerHTML = html;
+    box.hidden = !html;
+    if (sg !== undefined) box.classList.toggle('sg', sg);
+    $('tv').classList.toggle('mi', !!html);
+    if (html) document.querySelector('.side').scrollTop = 0;
+  }
+  // The playing tradition's videos, under the entry beside the small map. The map writes
+  // the list with the info markup; this page shows its titles, picks and asks, and marks
+  // the one playing. nowInfo is the map's last answer; the entry is redrawn often.
+  var nowInfo = { slug: '', html: '', sg: false };
+  function fillNowList() {
+    var box = $('nowlist');
+    if (!box) return;
+    var it = state.cur >= 0 ? ITEMS[state.list[state.cur]] : null, st = it ? STOPS[it.s] : null;
+    var ok = !!(st && st.atlas && st.id === nowInfo.slug);
+    box.innerHTML = ok ? nowInfo.html : '';
+    box.classList.toggle('sg', nowInfo.sg);
+    if (!ok) return;
+    box.querySelectorAll('a[data-watch-v]').forEach(function (a) { if (a.getAttribute('data-watch-v') === it.id) a.classList.add('is-now'); });
+  }
+  // The buttons in the map's info, in the left column and in the entry's list.
+  function infoClick(e) {
+    var t = e.target, a;
+    if (!t.closest) return;
+    if (t.closest('.wi-x')) { toMap({ action: 'deselect' }); return; }
+    if ((a = t.closest('a[data-watch-t], a[data-watch-v]'))) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;  // a new tab gets the link itself
+      e.preventDefault();
+      watch({ v: a.getAttribute('data-watch-v') || '', tradition: a.getAttribute('data-watch-t') || '' });
+      return;
+    }
+    if ((a = t.closest('button.send-play, button.send-queue'))) {
+      e.preventDefault();
+      var play = a.classList.contains('send-play');
+      try {
+        window.parent.postMessage({ source: 'mmp-atlas', action: play ? 'play' : 'queue', videoId: a.dataset.vid, label: a.dataset.label,
+          startSec: parseInt(a.dataset.vst || '0', 10) || 0, sourceUrl: a.dataset.src }, '*');
+      } catch (err) {}
+      return;
+    }
+    if ((a = t.closest('a[data-sg]'))) {
+      e.preventDefault();
+      // The form lives in the map. From the entry, the map grows to full size first, so the form has room.
+      if (!mapOpen) openMap(a.getAttribute('data-t') || '');
+      toMap({ action: 'suggest', kind: a.getAttribute('data-sg'), tradition: a.getAttribute('data-t') || '', find: a.getAttribute('data-f') || '', title: a.getAttribute('data-title') || '' });
+    }
+  }
+  $('mapinfo').addEventListener('click', infoClick);
+  $('now').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#nowlist')) infoClick(e); });
 
   // ---------- side panel ----------
   // Inside the site, tell the page how wide the left column is, so it can lay
@@ -1251,9 +1470,11 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     var it = ITEMS[state.list[state.cur]], st = STOPS[it.s];
     var title = st.atlas ? st.n : (placeOf(it) || it.t);
     now.innerHTML = '<div class="pos">' + esc(channelName(state.channel)) + ' &middot; ' + (state.cur + 1) + ' of ' + state.list.length + '</div>' +
+      '<div class="cap">' + captionHtml(it, '') + '</div>' +
       '<h3>' + esc(title) + '</h3>' + (placeOf(it) && st.atlas ? '<div class="np">' + esc(placeOf(it)) + '</div>' : '') +
       (st.s ? '<p>' + esc(st.s) + '</p>' : '') +
-      (st.atlas ? '<a class="act" id="nowmap" target="_top" href="' + esc(atlasUrl(st)) + '">Open on the map</a>' : '');
+      (st.atlas ? '<a class="act" id="nowmap" target="_top" href="' + esc(atlasUrl(st)) + '">Open on the map</a>' : '') +
+      (st.atlas ? '<div class="nowlist" id="nowlist"></div>' : '');
     var nx = state.cur + 1 < state.list.length ? ITEMS[state.list[state.cur + 1]] : null;
     var nxText = !nx ? '' : nx.s === it.s ? nx.t : STOPS[nx.s].atlas ? STOPS[nx.s].n + ', ' + (placeOf(nx) || '') : (placeOf(nx) || nx.t);
     next.innerHTML = nx ? '<span class="lbl">Next</span><button type="button" id="nextbtn">' + esc(nxText.replace(/, $/, '')) + '</button>' : '<span class="lbl">End of this channel</span>';
@@ -1262,9 +1483,11 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     var nb = $('nextbtn');
     if (nb) nb.addEventListener('click', function () { go(state.cur + 1, state.engaged); });
     $('stripwhere').textContent = placeOf(it) || title;
+    fillNowList();
     drawPanel();
     drawStrip();
     tellHost();
+    tellNow();
   }
 
   // ---------- keyboard ----------
@@ -1279,7 +1502,8 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       e.preventDefault();
       if (live) unmount(); else if (state.cur >= 0) { state.engaged = true; mount(state.cur); }
     }
-    else if (k === 'Escape') { if (mapOpen) closeMap(); else unmount(); }
+    // On the map, Escape first lets go of the chosen dot, then puts the map away.
+    else if (k === 'Escape') { if (mapOpen && !$('mapinfo').hidden && WIDE.matches) toMap({ action: 'deselect' }); else if (mapOpen) closeMap(); else unmount(); }
     else if (/^[0-9]$/.test(k)) {
       var ch = k === '0' ? 'all' : (TV.uses[+k - 1] || [])[0];
       if (ch) setChannel(ch);
@@ -1320,6 +1544,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     rebuild(startAt);
   }
   start();
+  syncMap();
   $('feed').focus({ preventScroll: true });
   // A link to the map view, or to a tradition that has no video yet, opens the map.
   if (want.view === 'map' || (want.tradition && startTarget() == null)) openMap(want.tradition || '');
