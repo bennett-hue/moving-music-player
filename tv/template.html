@@ -566,8 +566,10 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   // Walk the wished-for order and settle who goes next. A video never follows one it is
   // barred from while another can take the place. Within `near` places it also steers
   // clear of the same country, kind of work, and continent, and of a tradition that
-  // showed less than half its even gap ago. The count check takes a large tradition in
-  // time, so its last videos are not left to follow each other at the end.
+  // showed less than half its even gap ago. A tradition away for twice its even gap gets
+  // a step ahead of a video that only differs from the last one by work or continent.
+  // The count check takes a large tradition in time, so its last videos are not left to
+  // follow each other at the end.
   function settle(queue, firm, last, near) {
     var left = queue.slice(), out = [], count = Object.create(null), gap = Object.create(null), seen = Object.create(null);
     left.forEach(function (i) { count[firm[i]] = (count[firm[i]] || 0) + 1; });
@@ -587,7 +589,8 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
         for (q = 0; q < R && (q < near || pick < 0); q++) {
           if (last >= 0 && barred(last, left[q])) continue;
           var f = firm[left[q]], soon = f in seen && out.length - seen[f] < gap[f];
-          var score = q + ((last < 0 ? 0 : clash(ITEMS[last], ITEMS[left[q]])) + (soon ? 8 : 0)) * near;
+          var late = f in seen && out.length - seen[f] >= 4 * gap[f];
+          var score = q + ((last < 0 ? 0 : clash(ITEMS[last], ITEMS[left[q]])) + (soon ? 8 : 0) - (late ? 1 : 0)) * near;
           if (score < best) { best = score; pick = q; }
         }
         for (q = 0; q < R && pick < 0; q++) if (firm[left[q]] !== lastKey) pick = q;

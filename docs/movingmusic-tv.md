@@ -40,6 +40,7 @@ Softer rules, in Mix only:
 - Not the same kind of work twice in a row. Bennett added this the same day, after three running clubs from three countries came up in a row. Two videos share a kind of work when they share a use, such as walking or hauling.
 - Not the same continent twice in a row, if possible.
 - A tradition waits at least half its even gap before it shows again, so the softer rules cannot bunch it up.
+- A tradition away for twice its even gap moves ahead of a video that differs from the last one only by kind of work or continent, so the softer rules cannot leave a long hole either. Added Nov 29, 2026, when Rowing reached 100 videos and Sari gan's second video fell 10 places below the first.
 - The page looks eight places ahead for a video that fits. In the default list the same country almost never follows itself, the same kind of work does in about 1 place in 200, and the same continent in about 1 in 300. A channel is one kind of work, so that rule does nothing there. A channel that is mostly one continent, such as Rowing, cannot avoid the continent.
 
 Journey:
