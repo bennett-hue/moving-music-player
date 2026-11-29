@@ -392,7 +392,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
 <div class="tv" id="tv">
   <header class="top">
     <div class="brand">Worksong Atlas</div>
-    <div class="say">Worksongs from around the world</div>
+    <div class="say">Moving music from around the world</div>
     <nav class="lists" aria-label="Every tradition in a list">
       <a class="pill small" target="_top" href="https://movingmusic.works/atlas-regions/">List By Place</a>
       <a class="pill small" target="_top" href="https://movingmusic.works/atlas-uses/">List By Activity</a>
@@ -1528,7 +1528,6 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     var places = {};
     ITEMS.forEach(function (it) { var xy = xyOf(it); if (xy) places[Math.round(xy[0]) + ',' + Math.round(xy[1])] = 1; });
     $('fine').innerHTML = ITEMS.length + ' videos from ' + Object.keys(places).length + ' places. ' +
-      'Each video plays from its original post, with credit to whoever posted it. ' +
       'To have a video taken down, <a target="_top" href="' + TV.site + '/about/">contact Bennett</a>.';
   }
 
