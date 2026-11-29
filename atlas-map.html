@@ -1094,6 +1094,10 @@ var TV_PLAYABLE = /^https:\/\//;
 function tvSlug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
 
 var PLAY_SVG = '<svg class="mm-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+// A sent video (a live find) joins its tradition's list unless the tradition has BIG or more
+// videos in all; then they stay under "More videos" (Bennett, Nov 29, 2026: skip the big ones,
+// such as Mchakamchaka). scripts/build_atlas_pages.py has the same number for the lists.
+var BIG = 10;
 var NAMES = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube', file: 'Video' };
 function ytIdOf(u){ var m = u && u.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/); return m ? m[1] : null; }
 function ytStartOf(u){ var t = u && u.match(/[?&](?:t|start)=(\d+)/); return t ? parseInt(t[1], 10) : 0; }
@@ -1142,8 +1146,18 @@ function infoHtml(d) {
   var tvHtml = d.v.some(function (x) { return TV_PLAYABLE.test(x.u); })
     ? '<div class="tv-row"><a class="tv-link" target="_top" data-watch-t="' + tvSlug(d.n) + '" href="https://movingmusic.works/atlas/#tradition=' + tvSlug(d.n) + '">Watch in the Scroll</a></div>' : '';
   // Videos sent for this tradition: the live finds, added below. On Nov 29, 2026, Bennett
-  // set aside the name "Bennett's picks" until he chooses his favorites.
-  var picksHtml = (d.picks || []).map(function (f) {
+  // set aside the name "Bennett's picks" until he chooses his favorites. They join the list
+  // above unless the tradition is big (BIG).
+  var picks = d.picks || [];
+  var joined = picks.length && d.v.length + picks.length < BIG;
+  if (joined) {
+    vidHtml = (d.v.length ? vidHtml : '') + picks.map(function (f) {
+      var lbl = esc(f.label || 'Video'), sh = DELIVERY_LABEL[f.shows] ? f.shows : '';
+      var badge = sh ? '<span class="popup-badge" title="'+DELIVERY_LABEL[sh]+'" style="background:'+DELIVERY_COLOR[sh]+'">'+DELIVERY_LABEL[sh]+'</span>' : '';
+      return '<div class="wi-v"><a class="vid-play" target="_top" data-watch-v="' + esc(f.id) + '" href="' + tvUrl(f) + '" title="' + lbl + '">' + PLAY_SVG + lbl + '</a>' + badge + '</div>';
+    }).join('');
+  }
+  var picksHtml = joined ? '' : picks.map(function (f) {
     var credit = /^Suggested by /.test(f.from || '') ? ', ' + esc(String(f.from).replace(/^Suggested/, 'suggested')) : '';
     return '<div class="find-row"><a class="tv-link" target="_top" data-watch-v="' + esc(f.id) + '" href="' + tvUrl(f) + '" title="' + esc(f.label || 'Video') + '">' +
       esc(f.label || 'Video') + '</a> <span class="find-src">' + esc(NAMES[f.platform] || '') + credit + '</span>' +

@@ -37,6 +37,12 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP = os.path.join(ROOT, 'atlas-map.html')
+FINDS = os.path.join(ROOT, 'tv', 'finds.json')
+# A sent video (a find in tv/finds.json) filed under a tradition joins that tradition's videos,
+# unless the tradition has BIG or more videos in all. Then its sent videos stay in the Scroll and
+# under "More videos" on the map (Bennett, Nov 29, 2026: skip the big ones, such as Mchakamchaka).
+# atlas-map.html has the same number.
+BIG = 10
 OUT = os.path.join(ROOT, 'ghost')
 
 SITE = 'https://movingmusic.works'
@@ -171,14 +177,40 @@ def own_name(e):
     return e.get('o') or e['n']
 
 
-def entries_json(entries):
+def sent_videos(entries):
+    """Sent videos that join their tradition, by slug: filed, not hidden, and under BIG in all."""
+    try:
+        doc = json.load(open(FINDS, encoding='utf-8'))
+    except OSError:
+        return {}
+    hidden = {(h.get('id') if isinstance(h, dict) else h) for h in doc.get('hide', [])}
+    atlas_urls = {v['u'] for e in entries for v in e['v']}
+    by = {}
+    for f in doc.get('finds', []):
+        if (f.get('id') in hidden or not f.get('tradition') or f.get('url') in atlas_urls
+                or not str(f.get('url', '')).startswith('https://')):
+            continue
+        by.setdefault(f['tradition'], []).append(f)
     out = {}
     for e in entries:
-        out[slugify(e['n'])] = {
+        fs = by.get(slugify(e['n']), [])
+        if fs and len(e['v']) + len(fs) < BIG:
+            out[slugify(e['n'])] = fs
+    return out
+
+
+def entries_json(entries):
+    sent = sent_videos(entries)
+    out = {}
+    for e in entries:
+        slug = slugify(e['n'])
+        out[slug] = {
             'name': e['n'], 'lead': e.get('e', ''), 'own': own_name(e) if e.get('e') else '',
             'place': e['p'], 'group': e.get('g', ''), 'summary': e.get('s', ''),
             'delivery': e['d'], 'use': e['u'], 'region': e['r'],
-            'videos': [{'label': v['t'], 'url': v['u'], 'delivery': v['d']} for v in e['v']],
+            'videos': [{'label': v['t'], 'url': v['u'], 'delivery': v['d']} for v in e['v']] +
+                      [{'label': f.get('label') or 'Video', 'url': f['url'], 'delivery': f.get('shows', '')}
+                       for f in sent.get(slug, [])],
         }
     return out
 
