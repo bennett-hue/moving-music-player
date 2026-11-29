@@ -14,16 +14,18 @@
 //   1. Every list holds the same videos as before it was ordered.
 //   2. No tradition plays twice in a row. Where one tradition is more than half of a
 //      list, its clubs take turns: never the same club or town twice in a row.
-//   3. The Mix opens on the newest pick.
-//   4. The Mix spreads each tradition evenly: in a list of 100 videos or more, the gaps
+//   3. The Mix spreads each tradition evenly: in a list of 100 videos or more, the gaps
 //      of a tradition with 5 or more videos stay within 25% to 250% of its even gap.
 //      The last 10 places are left out: they take whatever is left.
-//   5. The Mix is the same all day and different the next day: over a quarter of the places change.
-//   6. In the default list, the same country follows itself in under 1% of places, and
+//   4. The Mix is the same all day and different the next day: over a quarter of the places change.
+//   5. In the default list, the same country follows itself in under 1% of places, and
 //      the same kind of work and the same continent in under 3% each.
-//   7. Journey starts where the route starts, and its first lap plays one video from
+//   6. Journey starts where the route starts, and its first lap plays one video from
 //      each tradition, in route order. A list where one tradition holds many of the
 //      videos is skipped: there the tradition has to come around again early.
+//
+// Until Nov 29, 2026, the Mix opened on the newest of "Bennett's picks", which had a
+// channel of their own. Bennett set the picks aside until he chooses his favorites.
 //
 // Needs Node 14 or later. No packages.
 'use strict';
@@ -50,7 +52,7 @@ const page = new Function('TV', 'PLAT',
   'var ITEMS = [], STOPS = [], ORDER = { journey: [] }, pendingData = null; function updateFine() {}\n' + code +
   '\nreturn { assemble: assemble, commit: commit, mixOrder: mixOrder, journeyOrder: journeyOrder, townOf: townOf,' +
   ' items: function () { return ITEMS; }, stops: function () { return STOPS; }, order: function () { return ORDER; } };'
-)(TV, { yt: 'YouTube', ig: 'Instagram', fb: 'Facebook', tt: 'TikTok', file: 'Video' });
+)(TV, { yt: 'YouTube', ytl: 'YouTube', ig: 'Instagram', fb: 'Facebook', tt: 'TikTok', file: 'Video', link: 'Website' });
 
 if (findsFile) {
   const other = JSON.parse(fs.readFileSync(findsFile, 'utf8'));
@@ -66,7 +68,7 @@ function ok(cond, what, detail) {
   console.log('  FAIL ' + what + (detail === undefined ? '' : ' :: ' + String(detail).slice(0, 240)));
 }
 const usesOf = it => it.u2 || STOPS[it.s].u || [];
-const inChannel = (it, ch) => ch === 'all' || (ch === 'finds' ? !!it.f : usesOf(it).indexOf(ch) >= 0);
+const inChannel = (it, ch) => ch === 'all' || usesOf(it).indexOf(ch) >= 0;
 const dayOf = k => new Date(Date.UTC(2026, 10, 26 + k)).toISOString().slice(0, 10);
 const share = (n, of) => (of ? (100 * n / of).toFixed(1) : '0.0') + '%';
 const name = (i) => ITEMS[i].id + ' (' + ITEMS[i].gr + ')';
@@ -94,7 +96,7 @@ function checkList(label, pool, list) {
   return tally;
 }
 
-const channels = ['all', 'finds'].concat(TV.uses.map(u => u[0]));
+const channels = ['all'].concat(TV.uses.map(u => u[0]));
 let lists = 0;
 console.log('The Scroll: ' + ITEMS.length + ' videos' + (findsFile ? ', finds from ' + findsFile : ''));
 
@@ -109,14 +111,12 @@ for (const ch of channels) {
 
     // The Mix, day by day.
     const sum = { country: 0, continent: 0, work: 0, pairs: 0 };
-    let lowGap = Infinity, highGap = 0, before = null, changed = Infinity, newest = -1;
-    pool.forEach(i => { if (ITEMS[i].f && (newest < 0 || (ITEMS[i].a || '') > (ITEMS[newest].a || ''))) newest = i; });
+    let lowGap = Infinity, highGap = 0, before = null, changed = Infinity;
     for (let k = 0; k < DAYS; k++) {
       const list = page.mixOrder(pool, dayOf(k));
       lists++;
       const tally = checkList('Mix, ' + label + ', ' + dayOf(k), pool, list);
       sum.country += tally.country; sum.continent += tally.continent; sum.work += tally.work; sum.pairs += Math.max(0, list.length - 1);
-      if (newest >= 0) ok(list[0] === newest, 'Mix, ' + label + ', ' + dayOf(k) + ': opens on the newest pick', name(list[0]));
       const at = {};
       list.forEach((i, p) => { (at[ITEMS[i].gr] = at[ITEMS[i].gr] || []).push(p); });
       if (pool.length >= 100) {

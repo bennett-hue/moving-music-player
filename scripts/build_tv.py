@@ -135,6 +135,42 @@ def parse_video(url):
     return None
 
 
+# Atlas videos the Scroll cannot play in place get a card with a button that opens them
+# where they live (Bennett, Nov 29, 2026: every Atlas video belongs in the Scroll).
+# A YouTube playlist, such as an album, plays in place from its first track.
+OPENS_ELSEWHERE = {
+    # Facebook refuses to embed it: the content belongs to someone else. Checked 2026-11-12.
+    'fb-1393022591134185',
+}
+# What a card calls the site a recording plays on, by host.
+SITES = {
+    'tobarandualchais.co.uk': 'Tobar an Dualchais',
+    'laul.setomaa.ee': 'Seto singing heritage',
+    'facebook.com': 'Facebook',
+}
+
+
+def site_name(url):
+    host = (urllib.parse.urlsplit(url).hostname or '').lower()
+    host = re.sub(r'^(?:www|m)\.', '', host)
+    return SITES.get(host, host)
+
+
+def atlas_video(url):
+    """An Atlas video as the Scroll shows it: parse_video() for what plays in place, ytl for
+    a YouTube playlist, and link for a recording that opens on its own site."""
+    pv = parse_video(url)
+    if pv and item_id(pv) not in OPENS_ELSEWHERE:
+        return pv
+    u = (url or '').strip()
+    if not re.match(r'^https://', u):
+        return None
+    m = re.search(r'youtube\.com/playlist\?(?:[^#]*&)?list=([\w-]+)', u)
+    if m and not pv:
+        return {'p': 'ytl', 'k': m.group(1), 'st': 0, 'o': 'h'}
+    return {'p': 'link', 'k': u, 'st': 0, 'o': 'h', 'id': item_id(pv) if pv else None}
+
+
 def canonical(url, pv):
     """One URL per video, the same as canonical() in worker/tv.js: share-tracking
     parameters (igsh, si, mibextid, utm_*) go, so a video sent twice gets one id."""
@@ -163,6 +199,12 @@ def canonical(url, pv):
 
 
 def item_id(pv):
+    if pv.get('id'):
+        return pv['id']
+    if pv['p'] == 'ytl':
+        return 'ytl-' + pv['k']
+    if pv['p'] == 'link':
+        return 'link-' + hashlib.sha1(pv['k'].encode()).hexdigest()[:10]
     if pv['p'] == 'yt':
         return 'yt-' + pv['k'] + ('-' + str(pv['st']) if pv['st'] else '')
     if pv['p'] == 'ig':
@@ -326,8 +368,9 @@ def validate_finds(finds, slugs):
 
 
 def clean_label(t):
-    """Atlas labels say where a video opens; on the TV every video plays in place."""
-    return re.sub(r'\s*\((?:Facebook|Instagram|TikTok) video, opens elsewhere\)', '', t).strip()
+    """Atlas labels say where a video opens. In the Scroll a video plays in place, or its card
+    says where it plays."""
+    return re.sub(r'\s*\((?:(?:Facebook|Instagram|TikTok) video, )?opens elsewhere\)', '', t).strip()
 
 
 def slim_find(f):
@@ -355,22 +398,31 @@ def build_data(entries, finds, ytmeta, src, hide=()):
                       # what its first video shows: the color of its dot, as on the Atlas map
                       'd': (e.get('d') or [''])[0]})
         for v in e['v']:
-            pv = parse_video(v['u'])
-            if not pv or item_id(pv) in hide:
+            pv = atlas_video(v['u'])
+            if not pv:
+                notes.append('%s: the Scroll cannot show this Atlas video (not an https link)' % v['u'])
+                continue
+            if item_id(pv) in hide:
                 continue
             iid = item_id(pv)
             if iid in seen:
                 notes.append('video %s is on two traditions (%s, %s); TV shows it once' % (
                     iid, stops[seen[iid]['s']]['id'], slug))
                 continue
-            by, ar = '', '16:9'
-            if pv['p'] == 'yt':
+            by, ar, extra = '', '16:9', {}
+            if pv['p'] in ('yt', 'ytl'):
                 meta = ytmeta.get(pv['k'])
                 if not meta:
                     notes.append('%s: not in tv/youtube-meta.json; run --refresh-youtube' % iid)
                 else:
                     by = credit(meta[0])
                     ar = '4:3' if meta[2] and meta[1] and meta[2] / meta[1] > 0.66 else '16:9'
+                    if pv['p'] == 'ytl' and len(meta) > 3 and meta[3]:
+                        extra['th'] = meta[3]  # the first track's picture, for the card
+            elif pv['p'] == 'link':
+                extra['site'] = site_name(v['u'])
+                m = re.search(r'facebook\.com/([^/?#]+)/', v['u'])
+                by = m.group(1) if m and m.group(1) not in ('watch', 'reel', 'share', 'plugins') else ''
             elif pv['p'] == 'fb':
                 m = re.search(r'facebook\.com/([^/?#]+)/', v['u'])
                 by = m.group(1) if m and m.group(1) not in ('watch', 'reel', 'share', 'plugins') else ''
@@ -380,6 +432,7 @@ def build_data(entries, finds, ytmeta, src, hide=()):
                 ar = '9:16'
             it = {'id': iid, 'p': pv['p'], 'k': pv['k'], 'u': v['u'], 't': clean_label(v['t']), 'by': by,
                   'st': pv['st'], 'ar': ar, 'sh': v.get('d', ''), 's': si, 'f': 0}
+            it.update(extra)
             seen[iid] = it
             items.append(it)
 
@@ -422,7 +475,7 @@ def build_data(entries, finds, ytmeta, src, hide=()):
     used = {it['s'] for it in items}
     stats = {'stops': len(used), 'items': len(items) + len(kept), 'finds': len(kept),
              'unplaced': sum(1 for f in kept if f.get('la') is None), 'land': '%dx%d' % land_size,
-             'platforms': {p: sum(1 for it in items if it['p'] == p) for p in ('yt', 'ig', 'fb', 'tt', 'file')}}
+             'platforms': {p: sum(1 for it in items if it['p'] == p) for p in ('yt', 'ytl', 'ig', 'fb', 'tt', 'file', 'link')}}
     for f in kept:
         code = (parse_video(f['url']) or {}).get('p')
         if code:
@@ -531,17 +584,22 @@ def refresh_youtube(entries, meta):
     ids = []
     for e in entries:
         for v in e['v']:
-            pv = parse_video(v['u'])
-            if pv and pv['p'] == 'yt' and pv['k'] not in ids:
+            pv = atlas_video(v['u'])
+            if pv and pv['p'] in ('yt', 'ytl') and pv['k'] not in ids:
                 ids.append(pv['k'])
     bad = []
     for n, vid in enumerate(ids, 1):
-        url = 'https://www.youtube.com/oembed?format=json&url=' + urllib.parse.quote(
-            'https://www.youtube.com/watch?v=' + vid, safe='')
+        # An 11-character id is a video; a longer one is a playlist, such as an album.
+        page = ('https://www.youtube.com/watch?v=' if len(vid) == 11 else 'https://www.youtube.com/playlist?list=') + vid
+        url = 'https://www.youtube.com/oembed?format=json&url=' + urllib.parse.quote(page, safe='')
         try:
             with urllib.request.urlopen(url, timeout=15) as r:
                 j = json.load(r)
-                meta['videos'][vid] = [j.get('author_name', ''), j.get('width'), j.get('height')]
+                row = [j.get('author_name', ''), j.get('width'), j.get('height')]
+                th = re.search(r'/vi/([\w-]{11})/', j.get('thumbnail_url', ''))
+                if len(vid) != 11 and th:
+                    row.append(th.group(1))
+                meta['videos'][vid] = row
         except urllib.error.HTTPError as err:
             bad.append((vid, err.code))
         except Exception as err:  # network trouble: keep the cached entry
