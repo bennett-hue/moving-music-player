@@ -714,7 +714,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </style>
 </head>
 <body>
-<script>if (/[?&]embed=scroll(&|$)/.test(location.search)) document.documentElement.className += ' in-scroll';</script>
+<script>if (/[?&]embed=scroll(&|$)/.test(location.search)) document.documentElement.className += ' in-scroll' + (/[?&]mini=1(&|$)/.test(location.search) ? ' mini' : '');</script>
 <style>
   /* Inside the Scroll (the /atlas/ page): no intro text, one-line filters, and the map fills the rest. */
   html.in-scroll, html.in-scroll body { height: 100%; margin: 0; }
@@ -727,6 +727,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
   html.in-scroll .filter-row::-webkit-scrollbar { display: none; }
   html.in-scroll .filter-row > * { flex: 0 0 auto; }
   html.in-scroll #mapbox { flex: 1 1 auto; height: auto; min-height: 220px; }
+  /* Small, beside the video: no filter rows (the Scroll's channel filters the dots), no panel
+     (the Scroll's entry tells about the playing video), and smaller buttons. */
+  html.mini .atlas-controls, html.mini .info { display: none; }
+  html.mini #mapbox { min-height: 0; }
+  html.mini .leaflet-bar a, html.mini .leaflet-touch .leaflet-bar a { width: 24px; height: 24px; line-height: 24px; font-size: 16px; }
+  html.mini .leaflet-top .leaflet-control { margin-top: 6px; }
+  html.mini .leaflet-left .leaflet-control { margin-left: 6px; }
+  html.mini .leaflet-right .leaflet-control { margin-right: 6px; }
+  .grow { display: none; }
+  html.mini .grow { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 2px solid rgba(0,0,0,.2); border-radius: 4px; background: #fff; background-clip: padding-box; cursor: pointer; }
+  html.mini .grow:hover { background-color: #f4f2ec; }
+  html.mini .grow svg { width: 14px; height: 14px; fill: none; stroke: #231F1B; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .atlas-topnav { max-width: 1200px; margin: 12px auto 0; padding: 10px 12px; font-family: system-ui, -apple-system, sans-serif; font-size: 14px; border-bottom: 1px solid #e2ded4; }
   .atlas-topnav a { color: #2A8C82; margin-right: 24px; text-decoration: none; border-bottom: 1px solid transparent; }
   .atlas-topnav a:hover { border-bottom-color: #2A8C82; }
@@ -1113,7 +1125,7 @@ D.forEach(function (d) {
     fillColor: color, fillOpacity: 0.9
   }).bindTooltip(d.n + ', ' + d.p, {
     direction: 'top', offset: [0, -6], className: 'wm-tooltip', sticky: false
-  }).on('click', function () { select(m); });
+  }).on('click', function () { pick(m); });
   m._entry = d;
   m.addTo(map);
   markers.push(m);
@@ -1139,14 +1151,13 @@ function select(m, nopan, force) {
     return;
   }
   sel = m;
-  m.bringToFront();
-  halo.setLatLng(m.getLatLng()).addTo(map);
+  ring();
   render(nopan);
 }
 function deselect() {
   if (!sel) return;
   sel = null;
-  map.removeLayer(halo);
+  ring();
   render(true);
 }
 function render(nopan) {
@@ -1164,6 +1175,91 @@ function render(nopan) {
   if (own && !nopan) map.panInside(sel.getLatLng(), { padding: [36, 36] });
 }
 panel.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.wi-x')) deselect(); });
+
+// ---------- the small map beside the video ----------
+// On a wide window the Scroll shows this same map small, in its left column, beside the
+// video (Bennett, Nov 29, 2026: "combine the best of both into a singular thing"). Small,
+// it rings the playing video's place and follows along, the Scroll's channel filters its
+// dots, and a click plays that place in the Scroll. The Map button grows the same map to
+// full size, where a click shows the info instead. The Scroll says which with &mini=1 on
+// the address and "mode" messages.
+var MINI = IN_SCROLL && /[?&]mini=1(&|$)/.test(location.search);
+var nowM = null, lastNow = null;  // the dot of the video playing in the Scroll, and its message
+var trail = L.polyline([], { color: '#8A2F22', weight: 1.5, opacity: 0.6, dashArray: '3 4', interactive: false });
+// Small, every dot is a plain colored dot: at that size a pick's brick ring read as a red dot.
+function dotStyle(m) {
+  var find = !!m._entry.find;
+  m.setStyle(MINI ? { radius: 3.6, weight: 0.8, color: '#ffffff' }
+    : { radius: 7, weight: find ? 2.5 : 1.5, color: find ? '#8A2F22' : '#ffffff' });
+}
+// One ring: on the small map it marks the playing video, on the full map the chosen dot.
+function ring() {
+  var m = MINI ? nowM : sel;
+  if (m && map.hasLayer(m)) {
+    halo.setStyle(MINI ? { radius: 7, weight: 2, color: '#8A2F22' } : { radius: 12, weight: 2.5, color: '#231F1B' });
+    halo.setLatLng(m.getLatLng()).addTo(map);
+    m.bringToFront();
+  } else if (map.hasLayer(halo)) map.removeLayer(halo);
+}
+// The whole world, as the map first opens. Small, the map lets the view go wide enough to fit it.
+function fitWorld() {
+  map.invalidateSize({ pan: false });
+  var size = map.getSize();
+  if (!size.x || !size.y) return;
+  // A unit of the base map is 2^zoom pixels: the zoom at which the whole picture fits.
+  var z = Math.log(Math.min(size.x / IMGW, size.y / IMGH)) / Math.LN2;
+  map.setMinZoom(Math.min(-2.5, Math.floor(z * 4) / 4));
+  map.fitBounds(bounds, { animate: false });
+}
+function pick(m) {
+  if (!MINI) { select(m); return; }
+  m.closeTooltip();
+  var e = m._entry;
+  try { window.parent.postMessage({ source: 'mm-atlas-map', action: 'watch', mini: true, tradition: e.find ? '' : tvSlug(e.n), v: e.find ? e.find.id : '' }, '*'); } catch (err) {}
+}
+// The Scroll's playing video: { tradition, v, trail: [[lat, lon], ...] }.
+function showNow(d) {
+  lastNow = d;
+  var slug = String(d.tradition || ''), v = String(d.v || ''), m = null;
+  for (var i = 0; i < markers.length && !m; i++) {
+    var e = markers[i]._entry;
+    if (slug ? (!e.find && tvSlug(e.n) === slug) : (!!e.find && e.find.id === v)) m = markers[i];
+  }
+  nowM = m;
+  if (Array.isArray(d.trail)) trail.setLatLngs(d.trail.filter(function (q) {
+    return Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number';
+  }).map(function (q) { return project(q[0], q[1]); }));
+  ring();
+  if (MINI && m && map.hasLayer(m)) map.panInside(m.getLatLng(), { padding: [14, 14], animate: true });
+  // The entry under the small map lists the playing tradition's videos: the Scroll asks for them here.
+  if (HOSTED) try { window.parent.postMessage({ source: 'mm-atlas-map', action: 'nowinfo', tradition: slug, html: m && slug ? infoHtml(m._entry) : '', sg: SG_ON }, '*'); } catch (err) {}
+}
+// The Scroll's channel: one kind of work, or all of them; and At work only.
+function setFilter(use, work) {
+  activeFilters.u = new Set(); activeFilters.d = new Set();
+  document.querySelectorAll('.fpill').forEach(function (p) {
+    var fam = p.dataset.fam, slug = p.dataset.slug;
+    var on = fam === 'u' ? (!use || slug === use) : (!work || slug === 'at-work');
+    p.classList.toggle('is-active', on);
+    if (on) activeFilters[fam].add(slug);
+  });
+  applyFilters();
+  ring();
+}
+// A button on the small map that opens it full size.
+if (IN_SCROLL) map.addControl(new (L.Control.extend({
+  options: { position: 'topright' },
+  onAdd: function () {
+    var b = L.DomUtil.create('button', 'grow');
+    b.type = 'button';
+    b.title = 'Open the full map';
+    b.setAttribute('aria-label', 'Open the full map');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+    L.DomEvent.disableClickPropagation(b);
+    L.DomEvent.on(b, 'click', function () { try { window.parent.postMessage({ source: 'mm-atlas-map', action: 'expand' }, '*'); } catch (e) {} });
+    return b;
+  }
+}))());
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Escape' || !sel) return;
   var form = document.querySelector('.sg-back');
@@ -1286,13 +1382,16 @@ document.addEventListener('click', function (ev) {
       var color = DELIVERY_COLOR[entry.d[0] || ''] || DELIVERY_COLOR[''];
       var nm = L.circleMarker(project(f.la, f.lo), { radius: 7, color: '#8A2F22', weight: 2.5, fillColor: color, fillOpacity: 0.9 })
         .bindTooltip(entry.n + (entry.p ? ', ' + entry.p : ''), { direction: 'top', offset: [0, -6], className: 'wm-tooltip', sticky: false })
-        .on('click', function () { select(nm); });
+        .on('click', function () { pick(nm); });
       nm._entry = entry;
+      dotStyle(nm);
       markers.push(nm);
       if (anyMatch(entry.d, activeFilters.d) && anyMatch(entry.u, activeFilters.u)) nm.addTo(map);
     });
     // A dot chosen before the picks arrived (a link to a tradition) shows them now.
     if (chosenGotPicks) render(true);
+    // The playing video may be a pick with a dot of its own, which only now exists.
+    if (lastNow) showNow(lastNow);
   }).catch(function () {});
 })();
 
@@ -1445,7 +1544,27 @@ document.addEventListener('click', function (ev) {
     map.setView(target.getLatLng(), Math.max(map.getZoom(), 0), { animate: true });
   }
   var slug = parseState();
-  if (slug) setTimeout(function () { showTradition(slug); }, 150);
+  if (slug && !MINI) setTimeout(function () { showTradition(slug); }, 150);
+
+  // Small or full size. The frame changes size as the Scroll moves it, so the map waits a
+  // moment for the new size, then fits the world, or shows the tradition asked for meanwhile.
+  var modeTimer = 0, pendingShow = null;
+  function setMini(on) {
+    MINI = !!on;
+    document.documentElement.classList.toggle('mini', MINI);
+    markers.forEach(dotStyle);
+    if (MINI) trail.addTo(map); else map.removeLayer(trail);
+    ring();
+    clearTimeout(modeTimer);
+    modeTimer = setTimeout(function () {
+      modeTimer = 0;
+      fitWorld();
+      ring();
+      if (pendingShow !== null) { var t = pendingShow; pendingShow = null; if (t) showTradition(t); else deselect(); }
+      else if (MINI && nowM && map.hasLayer(nowM)) map.panInside(nowM.getLatLng(), { padding: [14, 14] });
+    }, 120);
+  }
+  if (MINI) setMini(true);
 
   // Inside the Scroll: it says which tradition to show, and whether its left column holds
   // the info and which videos it can play (host). "Watch in the Scroll" and a video's
@@ -1455,9 +1574,16 @@ document.addEventListener('click', function (ev) {
     var d = ev.data;
     if (ev.source !== window.parent || !d || d.source !== 'mm-scroll') return;
     if (d.action === 'show') {
+      if (modeTimer) { pendingShow = String(d.tradition || ''); return; }
       map.invalidateSize();
       if (d.tradition) showTradition(String(d.tradition));
       else deselect();
+    } else if (d.action === 'mode') {
+      setMini(!d.full);
+    } else if (d.action === 'now') {
+      showNow(d);
+    } else if (d.action === 'filter') {
+      setFilter(String(d.use || ''), !!d.work);
     } else if (d.action === 'host') {
       // Who shows the info, and which videos the Scroll can play.
       var moved = HOSTED !== !!d.on, got = !!(d.play && typeof d.play === 'object');

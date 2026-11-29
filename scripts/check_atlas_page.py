@@ -85,7 +85,9 @@ MEASURE = r"""() => {
   const q = s => document.querySelector(s);
   const box = el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom }; };
   const shown = el => !!el && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
-  const top = q('.top'), browse = q('#browse'), map = q('#mapwrap'), cur = q('#cur'), side = q('.side'), frame = q('.card .frame');
+  // The map in the left column: on a wide window the Atlas map itself, small (Nov 29, 2026).
+  const small = q('#mapview'), map = shown(small) && !q('#tv').classList.contains('m') ? small : q('#mapwrap');
+  const top = q('.top'), browse = q('#browse'), cur = q('#cur'), side = q('.side'), frame = q('.card .frame');
   const out = {
     open: top.classList.contains('open'), expanded: q('#o-more').getAttribute('aria-expanded'),
     inLine: getComputedStyle(browse).position === 'static', browse: shown(browse) ? box(browse) : null,
@@ -102,7 +104,7 @@ MEASURE = r"""() => {
   out.mapClear = !!out.map;
   if (out.map) for (const fx of [0.1, 0.5, 0.9]) for (const fy of [0.05, 0.5, 0.95]) {
     const e = document.elementFromPoint(out.map.x + out.map.w * fx, out.map.y + out.map.h * fy);
-    if (!e || !e.closest('#mapwrap')) out.mapClear = false;
+    if (!e || !e.closest('#mapwrap, #mapview')) out.mapClear = false;
   }
   return out;
 }"""
@@ -225,8 +227,9 @@ class Run:
         ok(not m0['open'] and m0['browse'] is None, 'Browse starts closed')
         self.say(fr)
         ok(m0['mapClear'], 'closed: the whole map shows')
-        land = fr.evaluate(LAND_SHARE, 'map')
-        ok(land > 0.15, 'the small map shows the land', round(land, 3))
+        sm = self.small_map(page)
+        ok(bool(sm) and sm['mini'] and sm['land'] and sm['dots'] > 100 and sm['world'],
+           'the small map is the Atlas map: the whole world, its land and its colored dots', sm)
         ok(m0['cur'] is None or m0['cur']['w'] <= 1.5, 'no clipped channel label beside the title', m0['cur'])
         ok(m0['curText'] != '', 'the channel label for screen readers has text')
         ok(bool(re.match(r'^All · \d+ of \d+$', m0['pos'])), 'the entry names the channel and the place in line', m0['pos'])
@@ -282,6 +285,17 @@ class Run:
         ok(not errors, 'no script errors', errors)
         ctx.close()
 
+    def small_map(self, page):
+        """The Atlas map in the left column of a wide window, measured inside its frame."""
+        mf = self.map_frame(page)
+        if mf is None:
+            return None
+        page.wait_for_timeout(300)
+        return mf.evaluate("""() => { const img = document.querySelector('.leaflet-image-layer');
+          return { mini: document.documentElement.classList.contains('mini'), land: !!img && img.complete && img.naturalWidth > 0,
+                   dots: markers.filter(m => map.hasLayer(m)).length,
+                   world: map.getBounds().contains(L.latLngBounds([[0, 0], [IMGH, IMGW]])) }; }""")
+
     def map_frame(self, page):
         for _ in range(100):
             mf = next((f for f in page.frames if '/atlas-map.html' in f.url), None)
@@ -299,6 +313,20 @@ class Run:
         slug = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
         wide = w >= 980
         ctx, page, fr, errors = self.open(browser, w, h, touch=touch, state='v=yt-tBuf2x6ZX60')
+        if wide:
+            # One map, two sizes: small beside the video, where a dot plays its place.
+            mf = self.map_frame(page)
+            page.wait_for_timeout(600)
+            mf.evaluate("name => markers.find(x => x._entry.n === name).fire('click')", 'Herding songs'); page.wait_for_timeout(900)
+            c = fr.evaluate("() => [document.getElementById('tv').classList.contains('m'), (document.querySelector('#now h3') || {}).textContent || '', [...document.querySelectorAll('#nowlist a[data-watch-v]')].map(a => a.classList.contains('is-now'))]")
+            s0 = mf.evaluate("() => [document.documentElement.classList.contains('mini'), nowM ? nowM._entry.n : '', map.hasLayer(halo)]")
+            ok(not c[0] and c[1] == 'Herding songs' and s0 == [True, 'Herding songs', True], 'small map: a dot plays its place beside it, and the ring moves there', (c, s0))
+            ok(len(c[2]) >= 2 and c[2].count(True) == 1, "the entry lists the place's videos and marks the one playing", c[2])
+            mf.click('.grow'); page.wait_for_timeout(900)
+            g = fr.evaluate("() => [document.getElementById('tv').classList.contains('m'), (document.querySelector('#mapinfo .wi-n') || {}).textContent || '']")
+            ok(g == [True, 'Herding songs'] and not mf.evaluate("() => document.documentElement.classList.contains('mini')"), 'the grow button opens the same map full size, at the playing place', g)
+            fr.click('#o-view'); page.wait_for_timeout(900)
+            ok(mf.evaluate("() => document.documentElement.classList.contains('mini')") and fr.evaluate("() => !document.getElementById('tv').classList.contains('m')"), 'Scroll puts the map back in the column, small')
         fr.click('#o-view')
         mf = self.map_frame(page)
         ok(mf is not None, 'the map loads in map view')
