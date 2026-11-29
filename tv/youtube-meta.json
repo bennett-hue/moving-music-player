@@ -1,5 +1,5 @@
 {
-  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 551 answered 200 (public, embedding allowed) on 2026-11-29. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
+  "_about": "YouTube oEmbed results for every YouTube video and playlist on the Atlas: channel name, frame shape (h: 113 = 16:9, 150 = 4:3), and for a playlist its first track, whose picture the card shows. All 551 videos answered 200 (public, embedding allowed) on 2026-11-29, and the one playlist the same day. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
   "_checked": "2026-11-29",
   "videos": {
     "QeSrkZfpAjc": [
@@ -2911,6 +2911,12 @@
       "hultonclint",
       200,
       113
+    ],
+    "OLAK5uy_n3KplKC9UOiB3gzH9OxWUBLFjP9wv07-U": [
+      "",
+      200,
+      113,
+      "JCv9Oue6cbE"
     ]
   }
 }

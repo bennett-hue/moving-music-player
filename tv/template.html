@@ -114,6 +114,11 @@ a { color: inherit; }
 .top.open .more::after { content: " \25b4"; }
 .host, .host iframe, .host video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: transparent; }
 .host video { background: #000; }
+.host .away { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 18px; text-align: center; background: rgba(27, 24, 20, .82); color: #f3ede1; }
+.host .away p { margin: 0; font-size: 17px; line-height: 1.4; }
+.host .away .act { font-size: 13px; padding: 8px 14px 7px; background: #f3ede1; border-color: #f3ede1; color: #1b1814; }
+.host .away .act:hover { background: var(--brick); border-color: var(--brick); color: #f3ede1; }
+.live.p-link .postmap { display: block; }
 .sound { position: absolute; z-index: 5; left: 50%; top: 14%; transform: translateX(-50%); font-family: var(--label); font-weight: 700; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: #1b1814; background: rgba(243,237,225,.95); border: 0; border-radius: 999px; padding: 9px 16px 8px; box-shadow: 0 2px 10px rgba(0,0,0,.4); cursor: pointer; }
 .play { position: absolute; z-index: 2; left: 50%; top: 50%; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; border: 0; background: rgba(243,237,225,.94); display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.35); transition: transform .15s; }
 .play:hover { transform: scale(1.06); }
@@ -175,7 +180,7 @@ span.sh::before { content: ""; display: inline-block; width: 9px; height: 9px; b
 .next button::after { content: " \2193"; color: var(--brick); }
 /* ---------- the map's chosen dot, in the left column ----------
    In map view on a wide window, the dot a visitor clicks shows here, in place of the
-   video's entry: name, place, summary, the videos, Bennett's picks and the asks
+   video's entry: name, place, summary, the videos, the videos sent for it, and the asks
    (Bennett, Nov 29, 2026: "Why not put this info in a sidebar?"). A video title plays
    in the Scroll, full size: the column has no player of its own. atlas-map.html
    writes the markup (infoHtml) and sends it over; this page styles it and answers
@@ -211,7 +216,7 @@ span.sh::before { content: ""; display: inline-block; width: 9px; height: 9px; b
 .wm-info .find-line { margin-top: 2px; font-family: var(--serif); font-style: italic; font-size: 15.5px; line-height: 1.35; color: var(--brick); }
 .wm-info .sg-row { display: none; margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
 .mapinfo.sg .sg-row, .nowlist.sg .sg-row { display: block; }
-/* Under the entry beside the small map: the playing tradition's videos, picks and asks.
+/* Under the entry beside the small map: the playing tradition's videos and asks.
    The name, place and summary are the entry's own, so the list leaves them out. */
 .nowlist:empty { display: none; }
 .nowlist .wi-x, .nowlist .wi-n, .nowlist .wi-p, .nowlist .wi-s, .nowlist .tv-row { display: none; }
@@ -402,7 +407,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     <button class="pill small more" id="o-more" aria-expanded="false" aria-controls="browse">Browse</button>
     <div class="browse" id="browse">
       <div class="ctrl" id="ctrl" role="group" aria-label="Viewing options">
-        <button class="pill small" id="o-mix" aria-pressed="true" title="The newest pick first, then a fresh mix of every tradition each day">Mix</button>
+        <button class="pill small" id="o-mix" aria-pressed="true" title="A fresh mix of every tradition each day">Mix</button>
         <button class="pill small" id="o-journey" aria-pressed="false" title="Start in Maine and travel to the nearest place each time, one video at each stop">Journey</button>
         <button class="pill small" id="o-work" aria-pressed="false" title="Only videos where the song is sung while the work happens">At work only</button>
         <button class="pill small" id="o-auto" aria-pressed="true" title="Start each video when it comes into view, and play the next one when it ends">Autoplay</button>
@@ -443,7 +448,9 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   var IMGW = TV.img[0], IMGH = TV.img[1];
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var FRAMED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
-  var PLAT = { yt: 'YouTube', ig: 'Instagram', fb: 'Facebook', tt: 'TikTok', file: 'Video' };
+  var PLAT = { yt: 'YouTube', ytl: 'YouTube', ig: 'Instagram', fb: 'Facebook', tt: 'TikTok', file: 'Video', link: 'Website' };
+  // A link card names the site the recording plays on.
+  function platName(it) { return it.p === 'link' ? (it.site || PLAT.link) : PLAT[it.p]; }
   var $ = function (id) { return document.getElementById(id); };
 
   // ---------- land ----------
@@ -556,7 +563,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       items.push(it);
     });
     // What the order needs to know about each video: its tradition, country, and continent.
-    // One tradition is an Atlas tradition, or picks that share a place and a kind of work.
+    // One tradition is an Atlas tradition, or sent videos that share a place and a kind of work.
     items.forEach(function (it) {
       var st = stops[it.s], place = it.pl || st.p || '', land = landOf(it.pl) || landOf(st.g) || landOf(st.p);
       it.co = land ? land[0] : ''; it.ct = land ? land[1] : '';
@@ -581,7 +588,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     function r(i) { var v = rank[items[i].sh]; return v == null ? 3 : v; }
     var journey = [];
     route.forEach(function (si) {
-      byStop[si].slice().sort(function (a, b) { return (items[b].f - items[a].f) || (r(a) - r(b)) || (a - b); })
+      byStop[si].slice().sort(function (a, b) { return (r(a) - r(b)) || (a - b); })
         .forEach(function (i) { journey.push(i); });
     });
     return { items: items, stops: stops, order: { journey: journey } };
@@ -592,9 +599,10 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
 
   // ---------- order ----------
   // Bennett set these rules on Nov 26, 2026. The Scroll's job is to show the range.
-  //   Mix, the main order: the newest pick opens. Below it, each tradition's videos are
-  //     spread evenly from top to bottom, picks and Atlas videos together, newest first
-  //     within a tradition. The mix is new each day and holds still within a day.
+  //   Mix, the main order: each tradition's videos are spread evenly from top to bottom.
+  //     The mix is new each day and holds still within a day. On Nov 29, 2026, Bennett set
+  //     aside "Bennett's picks" until he chooses his favorites: the videos he sent are
+  //     ordinary videos now, with no channel, no label, and no place at the top.
   //   Firm: never the same tradition twice in a row.
   //   Softer: not the same country twice in a row, nor the same kind of work, nor the
   //     same continent, when a different video is within NEAR places. A tradition also
@@ -683,8 +691,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   }
   // `pool` is a list of videos in route order. `day` is a date such as 2026-11-26.
   function mixOrder(pool, day) {
-    var first = -1;
-    pool.forEach(function (i) { if (ITEMS[i].f && (first < 0 || (ITEMS[i].a || '') > (ITEMS[first].a || ''))) first = i; });
+    var first = -1;  // no video is pinned to the top (Bennett's picks are set aside)
     var firm = firmKeys(pool, first), groups = Object.create(null), sizes = Object.create(null), queue = [];
     pool.forEach(function (i) { if (i !== first) (groups[firm[i]] = groups[firm[i]] || []).push(i); });
     Object.keys(groups).forEach(function (g) { (sizes[groups[g].length] = sizes[groups[g].length] || []).push(g); });
@@ -698,8 +705,8 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
         var list = groups[g], start = (r + shift) / same.length, len = list.length;
         // The tradition of the video at the top starts one full step down from it.
         if (first >= 0 && g === firm[first]) { start = 1; len += 1; }
-        // Within a tradition: picks before Atlas videos, and the newest pick first.
-        list.sort(function (a, b) { var x = ITEMS[a].a || '', y = ITEMS[b].a || ''; return (ITEMS[b].f - ITEMS[a].f) || (x < y ? 1 : x > y ? -1 : 0) || (a - b); });
+        // Within a tradition: the Atlas videos in the Atlas's order, then the videos sent for it.
+        list.sort(function (a, b) { return a - b; });
         list.forEach(function (i, j) { queue.push({ i: i, at: (j + start) / len, tie: hash01(day + '|' + ITEMS[i].id) }); });
       });
     });
@@ -722,7 +729,6 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
 
   function inChannel(it, ch) {
     if (ch === 'all') return true;
-    if (ch === 'finds') return !!it.f;
     return uses(it).indexOf(ch) >= 0;
   }
   function passes(it, ch) { return inChannel(it, ch) && (!state.atWork || it.sh === 'at-work'); }
@@ -747,20 +753,19 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     var who = it.by || '';
     if ((it.p === 'ig' || it.p === 'tt') && /^@?[\w.]+$/.test(who)) who = '@' + who.replace(/^@/, '');
     if (it.p === 'file') return who ? 'Video from ' + who : 'Video';
-    return who ? who + ' on ' + PLAT[it.p] : PLAT[it.p];
+    return who ? who + ' on ' + platName(it) : platName(it);
   }
 
   // ---------- channels ----------
   function channelName(ch) {
     if (ch === 'all') return 'All';
-    if (ch === 'finds') return "Bennett's picks";
     var use = TV.uses.filter(function (u) { return u[0] === ch; })[0];
     return use ? use[1] : '';
   }
   function renderChannels() {
     var cnt = function (id) { return ORDER.journey.filter(function (i) { return passes(ITEMS[i], id); }).length; };
     // Each channel: id, name, number key, and the fuller name shown on hover.
-    var chans = [['all', channelName('all'), '', ''], ['finds', channelName('finds'), '', '']];
+    var chans = [['all', channelName('all'), '', '']];
     TV.uses.forEach(function (u, n) { chans.push([u[0], u[1], String(n + 1), u[2]]); });
     var html = chans.map(function (c) {
       var count = cnt(c[0]);
@@ -796,20 +801,23 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       shape = ' style="--r:' + it.r.toFixed(4) + ';--k:' + Math.max(1, it.r / 1.25).toFixed(4) + '"';
     }
     var poster;
-    if (it.p === 'yt') {
-      poster = '<img class="poster" loading="lazy" decoding="async" alt="" src="https://i.ytimg.com/vi/' + esc(it.k) + '/hqdefault.jpg">';
+    if (it.p === 'yt' || (it.p === 'ytl' && it.th)) {  // a playlist shows its first track's picture
+      poster = '<img class="poster" loading="lazy" decoding="async" alt="" src="https://i.ytimg.com/vi/' + esc(it.p === 'yt' ? it.k : it.th) + '/hqdefault.jpg">';
     } else {
       poster = '<canvas class="postmap" aria-hidden="true"></canvas><div class="posttext"><div class="via">' +
         esc(creditLine(it)) + '</div></div>';
     }
-    var tapeTitle = st.atlas ? st.n : "Bennett's picks";
-    var tapeSub = placeOf(it);
+    // The tape: an Atlas tradition and its place. A sent video with no tradition carries
+    // its first kind of work and its place, as far as they are known.
+    var u0 = st.atlas ? '' : uses(it)[0], work = u0 ? TV.uses.filter(function (u) { return u[0] === u0; })[0] : null;
+    var tapeTitle = st.atlas ? st.n : work ? work[2] : placeOf(it);
+    var tapeSub = st.atlas || work ? placeOf(it) : '';
     return '<article class="card p-' + it.p + ' ' + ar + '"' + shape + ' data-n="' + n + '" id="v-' + esc(it.id) + '" aria-posinset="' + (n + 1) +
       '" aria-setsize="' + total + '" aria-labelledby="t-' + n + '">' +
       '<div class="screen"><div class="frame">' + poster +
       '<button class="play" data-a="play" aria-label="Play: ' + esc(it.t) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button></div>' +
-      '<div class="tape"><b>' + esc(tapeTitle) + '</b>' + (tapeSub ? '<span>' + esc(tapeSub) + '</span>' : '') + '</div>' +
-      '<span class="plat">' + PLAT[it.p] + '</span></div>' +
+      (tapeTitle ? '<div class="tape"><b>' + esc(tapeTitle) + '</b>' + (tapeSub ? '<span>' + esc(tapeSub) + '</span>' : '') + '</div>' : '') +
+      '<span class="plat">' + esc(platName(it)) + '</span></div>' +
       '<div class="info">' + captionHtml(it, ' id="t-' + n + '"') + '</div></article>';
   }
   // A video's caption: kind of work and credit, title, Bennett's line, the Atlas text, the
@@ -818,7 +826,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     var st = STOPS[it.s], shows = TV.shows[it.sh], acts = '';
     if (st.atlas) acts += '<a class="act primary" data-a="map" data-s="Map" target="_top" href="' + esc(atlasUrl(st)) + '">On the map</a>';
     if (FRAMED && it.p === 'yt') acts += '<button class="act" data-a="bar" data-s="Bar" title="Keep listening while you browse the site">Play in bar</button>';
-    acts += '<a class="act" data-s="Open" target="_blank" rel="noopener noreferrer" href="' + esc(it.u) + '">' + (it.p === 'file' ? 'Open video' : PLAT[it.p]) + ' &#8599;</a>';
+    acts += '<a class="act" data-s="Open" target="_blank" rel="noopener noreferrer" href="' + esc(it.u) + '">' + (it.p === 'file' ? 'Open video' : esc(platName(it))) + ' &#8599;</a>';
     acts += '<button class="act" data-a="copy" data-s="Link">Copy link</button>';
     return '<div class="meta">' +
       (shows ? '<span class="sh" style="--c:' + shows[1] + '">' + esc(shows[0]) + '</span>' : '') +
@@ -945,14 +953,17 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     frame.appendChild(host);
     card.classList.add('live');
     live = { n: n, it: it, card: card, host: host, yt: null, el: null };
-    if (it.p === 'yt') {
+    if (it.p === 'yt' || it.p === 'ytl') {
       var slot = document.createElement('div');
       host.appendChild(slot);
       loadYT().then(function () {
         if (!live || live.host !== host) return;
-        live.yt = new YT.Player(slot, {
-          host: 'https://www.youtube-nocookie.com', videoId: it.k, width: '100%', height: '100%',
-          playerVars: { autoplay: 1, playsinline: 1, rel: 0, start: it.st || 0, origin: location.origin },
+        // ytl is a YouTube playlist, such as an album: it plays from its first track.
+        var opts = { host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%',
+          playerVars: { autoplay: 1, playsinline: 1, rel: 0, origin: location.origin } };
+        if (it.p === 'ytl') { opts.playerVars.listType = 'playlist'; opts.playerVars.list = it.k; }
+        else { opts.videoId = it.k; opts.playerVars.start = it.st || 0; }
+        live.yt = new YT.Player(slot, Object.assign(opts, {
           events: {
             onStateChange: function (e) { if (e.data === 0) ended(host); },
             // A browser may refuse to start a video with sound before the visitor has
@@ -968,12 +979,17 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
               }, 1600);
             }
           }
-        });
+        }));
       });
     } else if (it.p === 'tt') {
       live.el = host.appendChild(frameEl('https://www.tiktok.com/player/v1/' + it.k + '?autoplay=1&rel=0&music_info=1&description=0&closed_caption=1'));
     } else if (it.p === 'ig') {
       live.el = host.appendChild(frameEl('https://www.instagram.com/' + it.k + '/embed/', { scrolling: 'no' }));
+    } else if (it.p === 'link') {
+      // A recording that plays only on its own site: a video whose owner will not let other
+      // sites show it, or an archive's recording. The card offers the way there.
+      host.innerHTML = '<div class="away"><p>This one plays on ' + esc(platName(it)) + '.</p>' +
+        '<a class="act primary" target="_blank" rel="noopener noreferrer" href="' + esc(it.u) + '">Open on ' + esc(platName(it)) + ' &#8599;</a></div>';
     } else if (it.p === 'fb') {
       var w = Math.round(frame.clientWidth), h = Math.round(frame.clientHeight);
       live.el = host.appendChild(frameEl('https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(it.u) +
@@ -1020,7 +1036,11 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   }
   function ended(host) {
     if (!live || live.host !== host) return;
-    if (state.autoplay && state.cur + 1 < state.list.length) go(state.cur + 1, true);
+    if (!state.autoplay) return;
+    // Autoplay passes over a card whose recording plays only on its own site.
+    var n = state.cur + 1;
+    while (n < state.list.length && ITEMS[state.list[n]].p === 'link') n++;
+    if (n < state.list.length) go(n, true);
   }
   window.addEventListener('message', function (ev) {
     var d = ev.data;
@@ -1384,7 +1404,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     if (html) document.querySelector('.side').scrollTop = 0;
   }
   // The playing tradition's videos, under the entry beside the small map. The map writes
-  // the list with the info markup; this page shows its titles, picks and asks, and marks
+  // the list with the info markup; this page shows its titles and asks, and marks
   // the one playing. nowInfo is the map's last answer; the entry is redrawn often.
   var nowInfo = { slug: '', html: '', sg: false };
   function fillNowList() {
@@ -1543,7 +1563,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   function startTarget() { return itemFor(want); }
   function start() {
     var startAt = startTarget(), ch = 'all';
-    if (want.channel && (want.channel === 'finds' || TV.uses.some(function (u) { return u[0] === want.channel; }))) ch = want.channel;
+    if (want.channel && TV.uses.some(function (u) { return u[0] === want.channel; })) ch = want.channel;
     if (startAt != null && !passes(ITEMS[startAt], ch)) ch = 'all';
     state.channel = ch;
     updateFine();
@@ -1571,7 +1591,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
         var sig = function (o) { return o.order.journey.map(function (i) { var it = o.items[i]; return it.id + '|' + it.t + '|' + it.s + '|' + it.n; }).join(','); };
         if (sig(fresh) === sig({ items: ITEMS, order: ORDER })) return;
         if (state.engaged || live) { pendingData = fresh; return; }
-        // Still on the first video: open on the new list's first, the newest pick. Further down: stay on this video.
+        // Still on the first video: open on the new list's first. Further down: stay on this video.
         var curId = state.cur > 0 ? ITEMS[state.list[state.cur]].id : null;
         commit(fresh);
         var target = startTarget();

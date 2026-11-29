@@ -10,7 +10,7 @@ movingmusic-atlas (https://movingmusic-atlas.pages.dev/tv), and the Scroll loads
 Map from the same place. This script copies the built pages into OUT and writes
 OUT.zip for the dashboard upload (Workers & Pages, movingmusic-atlas, Create
 deployment, Production). The pages are the repository's own files, unchanged: both
-read Bennett's picks live from the worker's /tv-finds.json.
+read the sent videos (finds) live from the worker's /tv-finds.json.
 
 The list pages (/atlas-regions/, /atlas-uses/) are Ghost pages. Their cards ride
 along as cards/*.txt, so they can be fetched from Pages and put into Ghost. The

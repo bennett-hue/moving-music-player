@@ -262,9 +262,9 @@ class Run:
         ok(m1['map'] is not None and m1['map']['y'] >= 0 and m1['map']['b'] <= m1['view'][1] + 0.5, 'open: the whole map is in the window', (m1['map'], m1['view']))
         ok(m1['video'] == m0['video'], 'open: the video keeps its size', (m0['video'], m1['video']))
         ok(all(p['x'] >= m1['browse']['x'] - 0.5 and p['r'] <= m1['browse']['r'] + 0.5 for p in m1['pills']), 'open: every channel pill fits in the column')
-        ok(len(m1['pills']) == 12, 'twelve channels', len(m1['pills']))
+        ok(len(m1['pills']) == 11, 'eleven channels: All and the ten kinds of work', len(m1['pills']))
         ok(all(re.match(r'^\d+$', p['cnt']) for p in m1['pills']), 'every pill ends in a count', [p['cnt'] for p in m1['pills']])
-        ok(all(p['title'] for p in m1['pills'][2:]) and not any(p['title'] for p in m1['pills'][:2]), 'the ten work channels carry their fuller name as a hover title')
+        ok(all(p['title'] for p in m1['pills'][1:]) and not m1['pills'][0]['title'], 'the ten work channels carry their fuller name as a hover title')
         ok(m1['keys'], 'open: the keyboard hints show')
 
         bad = []
@@ -427,7 +427,7 @@ class Run:
         ctx.close()
         ctx, page, fr, errors = self.open(browser, 1512, 772, state='day=2026-12-02')
         other = fr.evaluate(ids)
-        ok(sorted(other) == sorted(mix) and other[0] == mix[0] and other != mix, 'the next day gives a new Mix under the same first video')
+        ok(sorted(other) == sorted(mix) and other != mix, 'the next day gives a new Mix of the same videos')
         ok(not errors, 'no script errors', errors)
         ctx.close()
 
