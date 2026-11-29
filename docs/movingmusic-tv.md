@@ -101,6 +101,20 @@ Your line shows under the video, marked Bennett, on the TV and in the video's At
 
 The key lives in the shortcut and in the worker secret `TV_INBOX_KEY`, never in this repo. If it leaks, set a new one in both places.
 
+### Tagged posts
+
+Bennett pins this invitation on his channels (Nov 28, 2026):
+
+> Do you sing while you work? Post a clip and tag me. In the caption, say who's singing, where you are, and what job you're doing. If you filmed it, tell me whether I can feature it on Worksongs and in the Atlas.
+
+He chose public posts over private messages because the Atlas plays public posts, credited to whoever posted them, and Claude cannot read his messages. When someone tags him, he sends the post with the Send button, like any find. The daily filing then:
+
+- Reads the caption the way the Labels section says. Who is singing, where, and what job, as the poster gives them, count as what the post states (rule 2), and a name they give counts for ", featuring NAME" (rule 6).
+- Matches the video to an Atlas tradition like any other find.
+- Records the poster's permission in `ok`, in their words and where they gave it: `--ok "yes, in the caption"`. When the post says nothing about it, `ok` stays out.
+
+A video without `ok` can still play on the TV, since it plays from the public post. Ask before featuring it in an email or a social post (see Rights).
+
 ## How a sent video moves
 
 1. The worker checks the key, finds the video id in the link, strips share-tracking parameters, and follows short links (vm.tiktok.com, fb.watch, facebook.com/share) to the real video. Facebook links come out as plain www.facebook.com links.
