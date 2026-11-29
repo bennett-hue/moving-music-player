@@ -1,216 +1,1981 @@
 {
-  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 210 answered 200 (public, embedding allowed) on 2026-11-12. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
-  "_checked": "2026-11-12",
+  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 395 answered 200 (public, embedding allowed) on 2026-11-28. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
+  "_checked": "2026-11-29",
   "videos": {
-    "QeSrkZfpAjc": ["glamourdaze", 200, 113],
-    "ZEHnDALwDsE": ["Divingmary", 200, 113],
-    "QZQNe4GJz1c": ["Joe Stead", 200, 150],
-    "RAtH-a9ekmY": ["The Folk Revival Project", 200, 113],
-    "KvtT3UyhibQ": ["Jonna Jinton", 200, 113],
-    "_EpOR0Nzd-s": ["Braemar Media", 200, 113],
-    "kjXpoQQpSrE": ["Alltandubh", 200, 150],
-    "nHTrxmyJHBY": ["Stacy Thomas", 200, 150],
-    "X8m9oVhECLo": ["Laurita Peleniute - Lithuanian folk magic", 200, 113],
-    "hyfdkvvzyzQ": ["manwithemeraldeyes", 200, 150],
-    "yFXZtGzfAeY": ["vidarfreyr", 200, 113],
-    "yT4r4_Dcow0": ["valgehunt1", 200, 113],
-    "46xcMLblJ2c": ["Diogène Baril", 200, 113],
-    "IdTo_7-L26g": ["Yodel Day", 200, 113],
-    "7OmkEk2bf4U": ["Katholische Kirche im Kanton Luzern", 200, 113],
-    "dNwkeZdCQsE": ["Udiana אודיאנה", 200, 113],
-    "PvDcXrBGaCg": ["slimuzic", 200, 150],
-    "rw3oQPZC2Gs": ["You've Probably Never Heard Of It", 200, 113],
-    "7suCcMga1Ls": ["ilSicilia", 200, 113],
-    "8kliz98CA1c": ["Cultura del Riso", 200, 113],
-    "RgsLx2d3inM": ["MemorANDA", 200, 113],
-    "KqCQ7Kxof00": ["The Kennedy Center", 200, 113],
-    "iyK9MBOXRGo": ["Sandro Natadze", 200, 113],
-    "uaDw6yACMD8": ["Zambra", 200, 113],
-    "_Ua4HNw17a0": ["Le Mystère Des Voix Bulgares - Topic", 200, 150],
-    "GJV5HKwvkgM": ["Release - Topic", 200, 150],
-    "tFeVZgcOkXQ": ["Tamar Schumann", 200, 113],
-    "UlmO12I281A": ["Red Army Choir Alexandrov", 200, 150],
-    "IfN6M_WqKmk": ["Levan Veshapidze", 200, 113],
-    "Y4csjUVesdw": ["Ensemble RUSTAVI", 200, 113],
-    "EHbjw4QKB1I": ["viviencello", 200, 150],
-    "nNpFDrXvyXQ": ["georgianborat", 200, 150],
-    "p9m6blsUzmI": ["OrangeAni", 200, 150],
-    "CBLvk_MUNx8": ["Noric Dilanchian", 200, 113],
-    "JSAHGv4igsQ": ["UNESCO", 200, 113],
-    "RvxJZkBMB7A": ["Bennett Konesni", 200, 113],
-    "iqpKYp0vQf4": ["Dalal Abu Amneh - دلال أبو آمنة", 200, 113],
-    "btH8jqVSWeY": ["Bennett Konesni", 200, 113],
-    "U0Q51WVrR40": ["mycompasstv", 200, 150],
-    "OJ15mdiVmzk": ["Utamaduni Archive", 200, 113],
-    "ZhjW8UCw4OY": ["Bennett Konesni", 200, 113],
-    "nwIqvEI47bs": ["Jairam Parameswaran", 200, 113],
-    "j-il82fa_Qw": ["salam irini Awad", 200, 150],
-    "YpH_boNTAfA": ["Debarya Banerjee", 200, 113],
-    "2MWN0kSm0AA": ["People's Archive of Rural India", 200, 150],
-    "xk9x65vYBxM": ["Piumee Priyanka", 200, 113],
-    "ufnzBGbz_fs": ["Vision Good News", 200, 150],
-    "fr6VPaxXSyw": ["Firante A Traveller #फिरन्ते ", 200, 113],
-    "JIVdO24TuV4": ["Go China", 200, 113],
-    "6Ly7XElVM5c": ["dbadagna", 200, 150],
-    "C41rJMB6SvU": ["CGTN", 200, 113],
-    "qOozesgrplQ": ["BestOfAsiaOverland", 200, 150],
-    "AMlkwgFb0CE": ["UNESCO", 200, 150],
-    "TxLyZAGLLr0": ["zero2hero", 200, 113],
-    "d2H-TjzOwZA": ["Forager Japan", 200, 113],
-    "A3mn20Ov8-g": ["wowasis", 200, 150],
-    "ddCD78_mE8k": ["kjkj927", 200, 113],
-    "KPinnRRXcoo": ["Soo Lee", 200, 113],
-    "WRK49jVDisU": ["kculturechannel", 200, 150],
-    "2gaRjAUrsAY": ["Let'sKorea렛츠코리아", 200, 113],
-    "43VcAz_MD7I": ["Release - Topic", 200, 150],
-    "sRu0F_LGP9I": ["igorotna", 200, 150],
-    "agk6casYja8": ["Marcelaine Lewis", 200, 150],
-    "e0kJ_6Ga8q4": ["Pernik Unik Budaya", 200, 113],
-    "ZK2hxBjh3Fc": ["alviesan", 200, 113],
-    "tBuf2x6ZX60": ["skycastles808", 200, 150],
-    "83wewSq2j9c": ["Lomax Film Collection", 200, 150],
-    "862wmc2ttiw": ["MUDWAYUSHKA", 200, 150],
-    "ZPrZ-YsD6sc": ["MG Team 8 The Team", 200, 150],
-    "IsSBXUyGxmU": ["Bakir", 200, 150],
-    "ND5cZZsYgBg": ["Lomax Film Collection", 200, 150],
-    "I1q0R1lNrmQ": ["Lomax Film Collection", 200, 150],
-    "9Bk8C1tI7Mc": ["Lomax Film Collection", 200, 113],
-    "m8o_Y2rhifo": ["vafolklife", 200, 113],
-    "geAJI6he75I": ["Bob Garner", 200, 113],
-    "Oms6o8m4axg": ["folkstreamer", 200, 150],
-    "4MpFGD8Sdxs": ["Pedro Nóbrega", 200, 113],
-    "Q2cFji4CmHE": ["george corneliussen", 200, 150],
-    "lBXuczkbLEY": ["Fort Vancouver", 200, 113],
-    "ntRDtmXhCXA": ["Navajo Grandma", 200, 113],
-    "o2S7QKiaudU": ["Release - Topic", 200, 150],
-    "kTESgUXObAY": ["Library of Congress", 200, 113],
-    "bQUqM_3N_qU": ["Wally Samuel", 200, 150],
-    "9MA80MZ6G7c": ["Boukman Eksperyans - Topic", 200, 150],
-    "Hw70nBAjxj8": ["Release - Topic", 200, 150],
-    "tTQ5v9-HcVI": ["O Caboclo Do Sertão", 200, 113],
-    "bfhQVF-qaTM": ["Lomax Film Collection", 200, 113],
-    "mEWB1b_K7cI": ["Domingo Espetacular", 200, 113],
-    "z_-wbeW1T04": ["Paulo César", 200, 150],
-    "dr0osSlX1S0": ["gustavo Gallardo", 200, 150],
-    "-8Wwb3FZ0fU": ["Rede TVT", 200, 113],
-    "B3A8Lxidkow": ["Armed Fitness USA", 200, 113],
-    "-Ix8YBwx1UU": ["culture man", 200, 113],
-    "OAJY7OATGDc": ["World Concern", 200, 113],
-    "vDnAJjuZitE": ["Samirah Jees", 200, 113],
-    "lt-tTVoj_D8": ["National Geographic", 200, 113],
-    "gKtmFle6vKk": ["MAWUT JOK", 200, 113],
-    "0Oyb2rnbWrY": ["Taca Boy", 200, 113],
-    "LuSmEWiM_aI": ["DINKA NATION TV ", 200, 113],
-    "sw4tuaEAyK4": ["UNESCO", 200, 150],
-    "8DeqGnIOqFs": ["NullaCruising", 200, 113],
-    "lLgdge7feCs": ["Uganda Stock Footage Hub", 200, 113],
-    "F4B6-n0YrUU": ["Mwoto Africa", 200, 113],
-    "eUB_s2H_MkY": ["Mwoto Africa", 200, 113],
-    "AQdO6AHZnv0": ["Tim Williams", 200, 113],
-    "yKLxFmnYO_I": ["UNESCO", 200, 150],
-    "KccdOG7q_IM": ["N/A - Topic", 200, 150],
-    "Yd2b__IK3eA": ["Camaldoli Primary School", 200, 113],
-    "r9VNravIbf0": ["Camaldoli Primary School", 200, 113],
-    "IpIuqFLC0aE": ["gadaf lugaya", 200, 113],
-    "1lIJTUw6elE": ["Sauti ya jamii tv", 200, 150],
-    "jCzupxvGak8": ["wocomoWILDLIFE", 200, 113],
-    "83ZDx4ANbmE": ["CHENJA ZA PANYA MSELA", 200, 113],
-    "bneagYJanqE": ["Каныбек Сатаров", 200, 113],
-    "mI1GicxMOJc": ["MohammadReza Beladi ", 200, 150],
-    "kHhseWLhKhY": ["UNESCO", 200, 150],
-    "yHtZcyjc6fM": ["World Field Recordings", 200, 150],
-    "yRTgZY2JLXk": ["Rastak Music", 200, 113],
-    "4ZUXB0M7_8w": ["Basiani Ensemble - Topic", 200, 150],
-    "84tn2TvOjMA": ["Rustavi Folk Choir - Topic", 200, 150],
-    "CxMZzKdsdI4": ["Rustavi Folk Choir - Topic", 200, 150],
-    "pmcMJGZh4RY": ["Levan Veshapidze", 200, 150],
-    "9h7O0gW6IpA": ["Miriam Lyon", 200, 113],
-    "sER1Z0UHjEY": ["Georgian Mountain Folklore", 200, 113],
-    "ycyQF2Ceplk": ["Ankita Pandit { Lok Melody }", 200, 113],
-    "7mbcVRgOcmI": ["Awara Musafir", 200, 113],
-    "QrkFEmNiPtQ": ["Prasar Bharati Archives", 200, 150],
-    "r0Xa1pruPoU": ["Arun S Nair", 200, 113],
-    "Euwaz8UIig4": ["MAGIK INDIA", 200, 113],
-    "FL47-GnVBLY": ["Ginus passion", 200, 113],
-    "44GjCZe7Ivs": ["WildFilmsIndia", 200, 150],
-    "yvkLvrxocu8": ["Jeevanthi Medawatta", 200, 113],
-    "XE_IEwBK1Gw": ["Neth Seya ", 200, 113],
-    "3ymQTDPBvYo": ["APEපැරණිURUMA", 200, 113],
-    "uA5Df0QOG48": ["MIYASI ARANA", 200, 113],
-    "eZoJa1gHSCI": ["Jeewan Koswaththa", 200, 113],
-    "yHTrZ8ltAtE": ["Piumee Priyanka", 200, 113],
-    "UPIJvy-4BsY": ["კოტე დარჯანია", 200, 150],
-    "clQCg3trk3s": ["Sri Nimal Padmakumara", 200, 113],
-    "hFVd6EoPCBI": ["dbadagna", 200, 150],
-    "RGtdhLb7m6g": ["Discover Zhejiang", 200, 113],
-    "qKX7rY1tZBE": ["Musical Map of China 中国音乐地图.瑞鸣音乐 Rhymoi Music", 200, 113],
-    "dCUgf_KFVzw": ["Vox Nativa Taiwan", 200, 113],
-    "_ks6mciHgmI": ["Yu Ching Chiu", 200, 113],
-    "tbDaZVJcTr4": ["Release - Topic", 200, 150],
-    "8ggweiEVd8U": ["王國慶", 200, 150],
-    "BfVUJBIYJao": ["キャプテン&ダイバー&ライダー", 200, 113],
-    "env3OwTszJo": ["Far Side Music", 200, 150],
-    "sZ-PnsVLbr0": ["VOGUE JAPAN", 200, 113],
-    "eLmFs9kVY7I": ["國學院大學博物館 Online Museum", 200, 113],
-    "ek__S_20ogs": ["CondeFombrilac", 200, 150],
-    "Qn3T2sIWOfs": ["ADKOHKEN Inc.", 200, 113],
-    "N6SS2eVt15o": ["machihito", 200, 113],
-    "T2SYVUja6yM": ["MITSUKOSHI 三越 公式チャンネル", 200, 113],
-    "IrVDHWJ9UIo": ["KTV 국민방송", 200, 113],
-    "9MtMkggd0CM": ["Lawrence Lee", 200, 113],
-    "LAjFaHHYxXc": ["UNESCO", 200, 150],
-    "kpK1C1vLdxI": ["Dân ca Ví Giặm Nghệ Tĩnh - Folk songs of Nghệ Tĩnh", 200, 113],
-    "eIzuGBzlu30": ["กินเที่ยว 360", 200, 113],
-    "j-cPJ2pbqOY": ["kculturechannel", 200, 150],
-    "lbYP1iRBK0A": ["ThaiPBS Kids", 200, 113],
-    "kEjg-xA7AgQ": ["sarin chintanaseri", 200, 113],
-    "5tXTZC4OVHM": ["WorkpointOfficial", 200, 113],
-    "-h2qh13U2pg": ["ชุมชนบ้านแหลมสุพรรณ", 200, 113],
-    "UtQf2_zU4sE": ["หออัครศิลปิน กรมส่งเสริมวัฒนธรรม", 200, 113],
-    "fQ5fGp12Eo0": ["Kunmu Dao", 200, 113],
-    "f_8_dusLp1E": ["Center for Labor Education And Research (CLEAR)", 200, 113],
-    "LEBaW9Y6Hi4": ["UH West O‘ahu", 200, 113],
-    "GdiFCc6BtHk": ["DiscoverNikkei", 200, 113],
-    "DZYDKHKBKOg": ["Agnes Kimura", 200, 113],
-    "JZ09soxU-Do": ["Hawaii Youth Opera Chorus", 200, 113],
-    "HmUM6I2haG4": ["Emily Zahasky", 200, 113],
-    "3BCvwoScPuM": ["Marit Jensen Lillebuen - Topic", 200, 150],
-    "A_rvmHj2eL0": ["Morten Haugseggen", 200, 113],
-    "qMfreMAOuxY": ["Colaisde na Gàidhlig | Gaelic College", 200, 113],
-    "tuKPXnn-hCo": ["Lomax Film Collection", 200, 150],
-    "5i27f2DFh6o": ["Celtic Colours International Festival", 200, 113],
-    "EFdsF-c9Xf0": ["Univers Patxot", 200, 113],
-    "OdjI1uqohn0": ["bàrbara duran bordoy", 200, 113],
-    "v1gx7I09quk": ["Picap", 200, 150],
-    "lK8QEH4dozE": ["gdbvideo", 200, 150],
-    "MBwV41e209E": ["Les Thiaulins de Lignières - Topic", 200, 150],
-    "zyjRGmb9o9M": ["Gualtiero Bertelli - Topic", 200, 150],
-    "hxseP0Kz2ww": ["Les Musiciens de Saint-Julien - Topic", 200, 150],
-    "jnVsxOlUW5c": ["TerritorioeGoverno", 200, 113],
-    "iiZUunL5Cbg": ["Patrizia Laquidara", 200, 150],
-    "dCBhi5A5ocs": ["VictoryMediaMusic", 200, 113],
-    "EL55z5lZCQM": ["Simon Paag", 200, 113],
-    "F2oVoXIqnog": ["bendigedig", 200, 113],
-    "IUEELeqkA00": ["Trac Cymru", 200, 113],
-    "TosdEunVh6g": ["UNESCO", 200, 150],
-    "3V18oMI3dRs": ["Library of Congress", 200, 113],
-    "zu5WCiTxqak": ["Mario Godoy", 200, 150],
-    "i6HFRtoYrgU": ["KAYMI PRODUCCIONES", 200, 113],
-    "mHx98t1Eq_o": ["Pure Grenada", 200, 113],
-    "9bbjl6AVGn4": ["Release - Topic", 200, 150],
-    "nJKBsvWkyC4": ["SmithsonianNMAI", 200, 113],
-    "T3KqWq_ZwEg": ["Rain Cloud Society", 200, 113],
-    "FD8Va6YT1SU": ["Frank Jishie, Jr. - Topic", 200, 150],
-    "zR7Z4vGIHbs": ["New World Records / CRi", 200, 113],
-    "Z1U8SJ-B_fw": ["Marimbaguy7", 200, 113],
-    "QpfPDKDNQ3Q": ["꒑ꌈꃔ꒐ꊿꌅ", 200, 113],
-    "DrwhbPPHacI": ["Ranch Radio", 200, 150],
-    "NqpP6zNuAXE": ["Wouter Klein", 200, 150],
-    "DWLI7Muhsjo": ["Uncle Dave Macon - Topic", 200, 150],
-    "vfBbLuGmWhc": ["mokmok8080", 200, 113],
-    "uiz_bLVsisg": ["Bangor Daily News", 200, 150],
-    "oqrHMewaDUs": ["Anstruther Improvements Association", 200, 113],
-    "HsvZM5UXFlg": ["Fabr1s", 200, 113],
-    "eYfl2l0haKo": ["Karl Sternau", 200, 113]
+    "QeSrkZfpAjc": [
+      "glamourdaze",
+      200,
+      113
+    ],
+    "ZEHnDALwDsE": [
+      "Divingmary",
+      200,
+      113
+    ],
+    "QZQNe4GJz1c": [
+      "Joe Stead",
+      200,
+      150
+    ],
+    "RAtH-a9ekmY": [
+      "The Folk Revival Project",
+      200,
+      113
+    ],
+    "KvtT3UyhibQ": [
+      "Jonna Jinton",
+      200,
+      113
+    ],
+    "_EpOR0Nzd-s": [
+      "Braemar Media",
+      200,
+      113
+    ],
+    "kjXpoQQpSrE": [
+      "Alltandubh",
+      200,
+      150
+    ],
+    "nHTrxmyJHBY": [
+      "Stacy Thomas",
+      200,
+      150
+    ],
+    "X8m9oVhECLo": [
+      "Laurita Peleniute - Lithuanian folk magic",
+      200,
+      113
+    ],
+    "hyfdkvvzyzQ": [
+      "manwithemeraldeyes",
+      200,
+      150
+    ],
+    "yFXZtGzfAeY": [
+      "vidarfreyr",
+      200,
+      113
+    ],
+    "yT4r4_Dcow0": [
+      "valgehunt1",
+      200,
+      113
+    ],
+    "46xcMLblJ2c": [
+      "Diogène Baril",
+      200,
+      113
+    ],
+    "IdTo_7-L26g": [
+      "Yodel Day",
+      200,
+      113
+    ],
+    "7OmkEk2bf4U": [
+      "Katholische Kirche im Kanton Luzern",
+      200,
+      113
+    ],
+    "dNwkeZdCQsE": [
+      "Udiana אודיאנה",
+      200,
+      113
+    ],
+    "PvDcXrBGaCg": [
+      "slimuzic",
+      200,
+      150
+    ],
+    "rw3oQPZC2Gs": [
+      "You've Probably Never Heard Of It",
+      200,
+      113
+    ],
+    "7suCcMga1Ls": [
+      "ilSicilia",
+      200,
+      113
+    ],
+    "8kliz98CA1c": [
+      "Cultura del Riso",
+      200,
+      113
+    ],
+    "RgsLx2d3inM": [
+      "MemorANDA",
+      200,
+      113
+    ],
+    "KqCQ7Kxof00": [
+      "The Kennedy Center",
+      200,
+      113
+    ],
+    "iyK9MBOXRGo": [
+      "Sandro Natadze",
+      200,
+      113
+    ],
+    "uaDw6yACMD8": [
+      "Zambra",
+      200,
+      113
+    ],
+    "_Ua4HNw17a0": [
+      "Le Mystère Des Voix Bulgares - Topic",
+      200,
+      150
+    ],
+    "GJV5HKwvkgM": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "tFeVZgcOkXQ": [
+      "Tamar Schumann",
+      200,
+      113
+    ],
+    "UlmO12I281A": [
+      "Red Army Choir Alexandrov",
+      200,
+      150
+    ],
+    "IfN6M_WqKmk": [
+      "Levan Veshapidze",
+      200,
+      113
+    ],
+    "Y4csjUVesdw": [
+      "Ensemble RUSTAVI",
+      200,
+      113
+    ],
+    "EHbjw4QKB1I": [
+      "viviencello",
+      200,
+      150
+    ],
+    "nNpFDrXvyXQ": [
+      "georgianborat",
+      200,
+      150
+    ],
+    "p9m6blsUzmI": [
+      "OrangeAni",
+      200,
+      150
+    ],
+    "CBLvk_MUNx8": [
+      "Noric Dilanchian",
+      200,
+      113
+    ],
+    "JSAHGv4igsQ": [
+      "UNESCO",
+      200,
+      113
+    ],
+    "RvxJZkBMB7A": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "iqpKYp0vQf4": [
+      "Dalal Abu Amneh - دلال أبو آمنة",
+      200,
+      113
+    ],
+    "btH8jqVSWeY": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "U0Q51WVrR40": [
+      "mycompasstv",
+      200,
+      150
+    ],
+    "OJ15mdiVmzk": [
+      "Utamaduni Archive",
+      200,
+      113
+    ],
+    "ZhjW8UCw4OY": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "nwIqvEI47bs": [
+      "Jairam Parameswaran",
+      200,
+      113
+    ],
+    "j-il82fa_Qw": [
+      "salam irini Awad",
+      200,
+      150
+    ],
+    "YpH_boNTAfA": [
+      "Debarya Banerjee",
+      200,
+      113
+    ],
+    "2MWN0kSm0AA": [
+      "People's Archive of Rural India",
+      200,
+      150
+    ],
+    "xk9x65vYBxM": [
+      "Piumee Priyanka",
+      200,
+      113
+    ],
+    "ufnzBGbz_fs": [
+      "Vision Good News",
+      200,
+      150
+    ],
+    "fr6VPaxXSyw": [
+      "Firante A Traveller #फिरन्ते ",
+      200,
+      113
+    ],
+    "JIVdO24TuV4": [
+      "Go China",
+      200,
+      113
+    ],
+    "6Ly7XElVM5c": [
+      "dbadagna",
+      200,
+      150
+    ],
+    "C41rJMB6SvU": [
+      "CGTN",
+      200,
+      113
+    ],
+    "qOozesgrplQ": [
+      "BestOfAsiaOverland",
+      200,
+      150
+    ],
+    "AMlkwgFb0CE": [
+      "UNESCO",
+      200,
+      150
+    ],
+    "TxLyZAGLLr0": [
+      "zero2hero",
+      200,
+      113
+    ],
+    "d2H-TjzOwZA": [
+      "Forager Japan",
+      200,
+      113
+    ],
+    "A3mn20Ov8-g": [
+      "wowasis",
+      200,
+      150
+    ],
+    "ddCD78_mE8k": [
+      "kjkj927",
+      200,
+      113
+    ],
+    "KPinnRRXcoo": [
+      "Soo Lee",
+      200,
+      113
+    ],
+    "WRK49jVDisU": [
+      "kculturechannel",
+      200,
+      150
+    ],
+    "2gaRjAUrsAY": [
+      "Let'sKorea렛츠코리아",
+      200,
+      113
+    ],
+    "43VcAz_MD7I": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "sRu0F_LGP9I": [
+      "igorotna",
+      200,
+      150
+    ],
+    "agk6casYja8": [
+      "Marcelaine Lewis",
+      200,
+      150
+    ],
+    "e0kJ_6Ga8q4": [
+      "Pernik Unik Budaya",
+      200,
+      113
+    ],
+    "ZK2hxBjh3Fc": [
+      "alviesan",
+      200,
+      113
+    ],
+    "tBuf2x6ZX60": [
+      "skycastles808",
+      200,
+      150
+    ],
+    "83wewSq2j9c": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "862wmc2ttiw": [
+      "MUDWAYUSHKA",
+      200,
+      150
+    ],
+    "ZPrZ-YsD6sc": [
+      "MG Team 8 The Team",
+      200,
+      150
+    ],
+    "IsSBXUyGxmU": [
+      "Bakir",
+      200,
+      150
+    ],
+    "ND5cZZsYgBg": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "I1q0R1lNrmQ": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "9Bk8C1tI7Mc": [
+      "Lomax Film Collection",
+      200,
+      113
+    ],
+    "m8o_Y2rhifo": [
+      "vafolklife",
+      200,
+      113
+    ],
+    "geAJI6he75I": [
+      "Bob Garner",
+      200,
+      113
+    ],
+    "Oms6o8m4axg": [
+      "folkstreamer",
+      200,
+      150
+    ],
+    "4MpFGD8Sdxs": [
+      "Pedro Nóbrega",
+      200,
+      113
+    ],
+    "Q2cFji4CmHE": [
+      "george corneliussen",
+      200,
+      150
+    ],
+    "lBXuczkbLEY": [
+      "Fort Vancouver",
+      200,
+      113
+    ],
+    "ntRDtmXhCXA": [
+      "Navajo Grandma",
+      200,
+      113
+    ],
+    "o2S7QKiaudU": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "kTESgUXObAY": [
+      "Library of Congress",
+      200,
+      113
+    ],
+    "bQUqM_3N_qU": [
+      "Wally Samuel",
+      200,
+      150
+    ],
+    "9MA80MZ6G7c": [
+      "Boukman Eksperyans - Topic",
+      200,
+      150
+    ],
+    "Hw70nBAjxj8": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "tTQ5v9-HcVI": [
+      "O Caboclo Do Sertão",
+      200,
+      113
+    ],
+    "bfhQVF-qaTM": [
+      "Lomax Film Collection",
+      200,
+      113
+    ],
+    "mEWB1b_K7cI": [
+      "Domingo Espetacular",
+      200,
+      113
+    ],
+    "z_-wbeW1T04": [
+      "Paulo César",
+      200,
+      150
+    ],
+    "dr0osSlX1S0": [
+      "gustavo Gallardo",
+      200,
+      150
+    ],
+    "-8Wwb3FZ0fU": [
+      "Rede TVT",
+      200,
+      113
+    ],
+    "B3A8Lxidkow": [
+      "Armed Fitness USA",
+      200,
+      113
+    ],
+    "-Ix8YBwx1UU": [
+      "culture man",
+      200,
+      113
+    ],
+    "OAJY7OATGDc": [
+      "World Concern",
+      200,
+      113
+    ],
+    "vDnAJjuZitE": [
+      "Samirah Jees",
+      200,
+      113
+    ],
+    "lt-tTVoj_D8": [
+      "National Geographic",
+      200,
+      113
+    ],
+    "gKtmFle6vKk": [
+      "MAWUT JOK",
+      200,
+      113
+    ],
+    "0Oyb2rnbWrY": [
+      "Taca Boy",
+      200,
+      113
+    ],
+    "LuSmEWiM_aI": [
+      "DINKA NATION TV ",
+      200,
+      113
+    ],
+    "sw4tuaEAyK4": [
+      "UNESCO",
+      200,
+      150
+    ],
+    "8DeqGnIOqFs": [
+      "NullaCruising",
+      200,
+      113
+    ],
+    "lLgdge7feCs": [
+      "Uganda Stock Footage Hub",
+      200,
+      113
+    ],
+    "F4B6-n0YrUU": [
+      "Mwoto Africa",
+      200,
+      113
+    ],
+    "eUB_s2H_MkY": [
+      "Mwoto Africa",
+      200,
+      113
+    ],
+    "AQdO6AHZnv0": [
+      "Tim Williams",
+      200,
+      113
+    ],
+    "yKLxFmnYO_I": [
+      "UNESCO",
+      200,
+      150
+    ],
+    "KccdOG7q_IM": [
+      "Nà - Topic",
+      200,
+      150
+    ],
+    "Yd2b__IK3eA": [
+      "Camaldoli Primary School",
+      200,
+      113
+    ],
+    "r9VNravIbf0": [
+      "Camaldoli Primary School",
+      200,
+      113
+    ],
+    "IpIuqFLC0aE": [
+      "gadaf lugaya",
+      200,
+      113
+    ],
+    "1lIJTUw6elE": [
+      "Sauti ya jamii tv",
+      200,
+      150
+    ],
+    "jCzupxvGak8": [
+      "wocomoWILDLIFE",
+      200,
+      113
+    ],
+    "83ZDx4ANbmE": [
+      "CHENJA ZA PANYA MSELA",
+      200,
+      113
+    ],
+    "bneagYJanqE": [
+      "Каныбек Сатаров",
+      200,
+      113
+    ],
+    "mI1GicxMOJc": [
+      "MohammadReza Beladi ",
+      200,
+      150
+    ],
+    "kHhseWLhKhY": [
+      "UNESCO",
+      200,
+      150
+    ],
+    "yHtZcyjc6fM": [
+      "World Field Recordings",
+      200,
+      150
+    ],
+    "yRTgZY2JLXk": [
+      "Rastak Music",
+      200,
+      113
+    ],
+    "4ZUXB0M7_8w": [
+      "Basiani Ensemble - Topic",
+      200,
+      150
+    ],
+    "84tn2TvOjMA": [
+      "Rustavi Folk Choir - Topic",
+      200,
+      150
+    ],
+    "CxMZzKdsdI4": [
+      "Rustavi Folk Choir - Topic",
+      200,
+      150
+    ],
+    "pmcMJGZh4RY": [
+      "Levan Veshapidze",
+      200,
+      150
+    ],
+    "9h7O0gW6IpA": [
+      "Miriam Lyon",
+      200,
+      113
+    ],
+    "sER1Z0UHjEY": [
+      "Georgian Mountain Folklore",
+      200,
+      113
+    ],
+    "ycyQF2Ceplk": [
+      "Ankita Pandit { Lok Melody }",
+      200,
+      113
+    ],
+    "7mbcVRgOcmI": [
+      "Awara Musafir",
+      200,
+      113
+    ],
+    "QrkFEmNiPtQ": [
+      "Prasar Bharati Archives",
+      200,
+      150
+    ],
+    "r0Xa1pruPoU": [
+      "Arun S Nair",
+      200,
+      113
+    ],
+    "Euwaz8UIig4": [
+      "MAGIK INDIA",
+      200,
+      113
+    ],
+    "FL47-GnVBLY": [
+      "Ginus passion",
+      200,
+      113
+    ],
+    "44GjCZe7Ivs": [
+      "WildFilmsIndia",
+      200,
+      150
+    ],
+    "yvkLvrxocu8": [
+      "Jeevanthi Medawatta",
+      200,
+      113
+    ],
+    "XE_IEwBK1Gw": [
+      "Neth Seya ",
+      200,
+      113
+    ],
+    "3ymQTDPBvYo": [
+      "APEපැරණිURUMA",
+      200,
+      113
+    ],
+    "uA5Df0QOG48": [
+      "MIYASI ARANA",
+      200,
+      113
+    ],
+    "eZoJa1gHSCI": [
+      "Jeewan Koswaththa",
+      200,
+      113
+    ],
+    "yHTrZ8ltAtE": [
+      "Piumee Priyanka",
+      200,
+      113
+    ],
+    "UPIJvy-4BsY": [
+      "კოტე დარჯანია",
+      200,
+      150
+    ],
+    "clQCg3trk3s": [
+      "Sri Nimal Padmakumara",
+      200,
+      113
+    ],
+    "hFVd6EoPCBI": [
+      "dbadagna",
+      200,
+      150
+    ],
+    "RGtdhLb7m6g": [
+      "Discover Zhejiang",
+      200,
+      113
+    ],
+    "qKX7rY1tZBE": [
+      "Musical Map of China 中国音乐地图.瑞鸣音乐 Rhymoi Music",
+      200,
+      113
+    ],
+    "dCUgf_KFVzw": [
+      "Vox Nativa Taiwan",
+      200,
+      113
+    ],
+    "_ks6mciHgmI": [
+      "Yu Ching Chiu",
+      200,
+      113
+    ],
+    "tbDaZVJcTr4": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "8ggweiEVd8U": [
+      "王國慶",
+      200,
+      150
+    ],
+    "BfVUJBIYJao": [
+      "キャプテン&ダイバー&ライダー",
+      200,
+      113
+    ],
+    "env3OwTszJo": [
+      "Far Side Music",
+      200,
+      150
+    ],
+    "sZ-PnsVLbr0": [
+      "VOGUE JAPAN",
+      200,
+      113
+    ],
+    "eLmFs9kVY7I": [
+      "國學院大學博物館 Online Museum",
+      200,
+      113
+    ],
+    "ek__S_20ogs": [
+      "CondeFombrilac",
+      200,
+      150
+    ],
+    "Qn3T2sIWOfs": [
+      "ADKOHKEN Inc.",
+      200,
+      113
+    ],
+    "N6SS2eVt15o": [
+      "machihito",
+      200,
+      113
+    ],
+    "T2SYVUja6yM": [
+      "MITSUKOSHI 三越 公式チャンネル",
+      200,
+      113
+    ],
+    "IrVDHWJ9UIo": [
+      "KTV 국민방송",
+      200,
+      113
+    ],
+    "9MtMkggd0CM": [
+      "Lawrence Lee",
+      200,
+      113
+    ],
+    "LAjFaHHYxXc": [
+      "UNESCO",
+      200,
+      150
+    ],
+    "kpK1C1vLdxI": [
+      "Dân ca Ví Giặm Nghệ Tĩnh - Folk songs of Nghệ Tĩnh",
+      200,
+      113
+    ],
+    "eIzuGBzlu30": [
+      "กินเที่ยว 360",
+      200,
+      113
+    ],
+    "j-cPJ2pbqOY": [
+      "kculturechannel",
+      200,
+      150
+    ],
+    "lbYP1iRBK0A": [
+      "ThaiPBS Kids",
+      200,
+      113
+    ],
+    "kEjg-xA7AgQ": [
+      "sarin chintanaseri",
+      200,
+      113
+    ],
+    "5tXTZC4OVHM": [
+      "WorkpointOfficial",
+      200,
+      113
+    ],
+    "-h2qh13U2pg": [
+      "ชุมชนบ้านแหลมสุพรรณ",
+      200,
+      113
+    ],
+    "UtQf2_zU4sE": [
+      "หออัครศิลปิน กรมส่งเสริมวัฒนธรรม",
+      200,
+      113
+    ],
+    "fQ5fGp12Eo0": [
+      "Kunmu Dao",
+      200,
+      113
+    ],
+    "f_8_dusLp1E": [
+      "Center for Labor Education And Research (CLEAR)",
+      200,
+      113
+    ],
+    "LEBaW9Y6Hi4": [
+      "UH West O‘ahu",
+      200,
+      113
+    ],
+    "GdiFCc6BtHk": [
+      "DiscoverNikkei",
+      200,
+      113
+    ],
+    "DZYDKHKBKOg": [
+      "Agnes Kimura",
+      200,
+      113
+    ],
+    "JZ09soxU-Do": [
+      "Hawaii Youth Opera Chorus",
+      200,
+      113
+    ],
+    "HmUM6I2haG4": [
+      "Emily Zahasky",
+      200,
+      113
+    ],
+    "3BCvwoScPuM": [
+      "Marit Jensen Lillebuen - Topic",
+      200,
+      150
+    ],
+    "A_rvmHj2eL0": [
+      "Morten Haugseggen",
+      200,
+      113
+    ],
+    "qMfreMAOuxY": [
+      "Colaisde na Gàidhlig | Gaelic College",
+      200,
+      113
+    ],
+    "tuKPXnn-hCo": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "5i27f2DFh6o": [
+      "Celtic Colours International Festival",
+      200,
+      113
+    ],
+    "EFdsF-c9Xf0": [
+      "Univers Patxot",
+      200,
+      113
+    ],
+    "OdjI1uqohn0": [
+      "bàrbara duran bordoy",
+      200,
+      113
+    ],
+    "v1gx7I09quk": [
+      "Picap",
+      200,
+      150
+    ],
+    "lK8QEH4dozE": [
+      "gdbvideo",
+      200,
+      150
+    ],
+    "MBwV41e209E": [
+      "Les Thiaulins de Lignières - Topic",
+      200,
+      150
+    ],
+    "zyjRGmb9o9M": [
+      "Gualtiero Bertelli - Topic",
+      200,
+      150
+    ],
+    "hxseP0Kz2ww": [
+      "Les Musiciens de Saint-Julien - Topic",
+      200,
+      150
+    ],
+    "jnVsxOlUW5c": [
+      "TerritorioeGoverno",
+      200,
+      113
+    ],
+    "iiZUunL5Cbg": [
+      "Patrizia Laquidara",
+      200,
+      150
+    ],
+    "dCBhi5A5ocs": [
+      "VictoryMediaMusic",
+      200,
+      113
+    ],
+    "EL55z5lZCQM": [
+      "Simon Paag",
+      200,
+      113
+    ],
+    "F2oVoXIqnog": [
+      "bendigedig",
+      200,
+      113
+    ],
+    "IUEELeqkA00": [
+      "Trac Cymru",
+      200,
+      113
+    ],
+    "TosdEunVh6g": [
+      "UNESCO",
+      200,
+      150
+    ],
+    "3V18oMI3dRs": [
+      "Library of Congress",
+      200,
+      113
+    ],
+    "zu5WCiTxqak": [
+      "Mario Godoy",
+      200,
+      150
+    ],
+    "i6HFRtoYrgU": [
+      "KAYMI PRODUCCIONES",
+      200,
+      113
+    ],
+    "mHx98t1Eq_o": [
+      "Pure Grenada",
+      200,
+      113
+    ],
+    "9bbjl6AVGn4": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "nJKBsvWkyC4": [
+      "SmithsonianNMAI",
+      200,
+      113
+    ],
+    "T3KqWq_ZwEg": [
+      "Rain Cloud Society",
+      200,
+      113
+    ],
+    "FD8Va6YT1SU": [
+      "Frank Jishie, Jr. - Topic",
+      200,
+      150
+    ],
+    "zR7Z4vGIHbs": [
+      "New World Records / CRi",
+      200,
+      113
+    ],
+    "Z1U8SJ-B_fw": [
+      "Marimbaguy7",
+      200,
+      113
+    ],
+    "QpfPDKDNQ3Q": [
+      "꒑ꌈꃔ꒐ꊿꌅ",
+      200,
+      113
+    ],
+    "DrwhbPPHacI": [
+      "Ranch Radio",
+      200,
+      150
+    ],
+    "NqpP6zNuAXE": [
+      "Wouter Klein",
+      200,
+      150
+    ],
+    "DWLI7Muhsjo": [
+      "Uncle Dave Macon - Topic",
+      200,
+      150
+    ],
+    "vfBbLuGmWhc": [
+      "mokmok8080",
+      200,
+      113
+    ],
+    "uiz_bLVsisg": [
+      "Bangor Daily News",
+      200,
+      150
+    ],
+    "oqrHMewaDUs": [
+      "Anstruther Improvements Association",
+      200,
+      113
+    ],
+    "HsvZM5UXFlg": [
+      "Fabr1s",
+      200,
+      113
+    ],
+    "eYfl2l0haKo": [
+      "Karl Sternau",
+      200,
+      113
+    ],
+    "RQu7YHAYEfk": [
+      "erikvanderkooij",
+      200,
+      150
+    ],
+    "uCPqQjNh6D4": [
+      "Caitlin Vitale-sullivan",
+      200,
+      113
+    ],
+    "5c6WBOBUN5c": [
+      "Holmen",
+      200,
+      150
+    ],
+    "1LC_2gBh-uk": [
+      "John Mitchell & Sofie Jonsson",
+      200,
+      150
+    ],
+    "h-pg4NpOxhA": [
+      "Gralstänk",
+      200,
+      150
+    ],
+    "hFBTXkASGHY": [
+      "Les Bordées de Cancale",
+      200,
+      113
+    ],
+    "F4PL9CsUATM": [
+      "Thibault Colin",
+      200,
+      150
+    ],
+    "aC0fxs5k2gk": [
+      "Nelson Patriarca",
+      200,
+      113
+    ],
+    "69VpHHMjq3k": [
+      "memoriamedia",
+      200,
+      113
+    ],
+    "_Pn53uSYwOM": [
+      "UNESCO",
+      200,
+      113
+    ],
+    "Lujv9rU5q5I": [
+      "Agencia LUSA",
+      200,
+      113
+    ],
+    "8py5fD69W70": [
+      "Яна Radogray",
+      200,
+      113
+    ],
+    "rt52r_z5rW8": [
+      "TVRivne1 / Рівне 1",
+      200,
+      113
+    ],
+    "GJCKZBexf88": [
+      "Le Mystère Des Voix Bulgares - Topic",
+      200,
+      150
+    ],
+    "U2Of3XK_Ndg": [
+      "UNESCO",
+      200,
+      113
+    ],
+    "rx_2Ye00-kA": [
+      "Neil van der Linden",
+      200,
+      150
+    ],
+    "bPBNfJiLAHQ": [
+      "Bahrain TV Zaman",
+      200,
+      113
+    ],
+    "0hsr4avaH80": [
+      "weinsteinextras",
+      200,
+      150
+    ],
+    "owmc0ke21O8": [
+      "Eric Debrah Otchere",
+      200,
+      113
+    ],
+    "aVdpj5mAsZE": [
+      "Culture Quest with Ian Grant",
+      200,
+      113
+    ],
+    "38gPX0XpzrU": [
+      "Abdul Halim Chowdhury - Topic",
+      200,
+      150
+    ],
+    "JKv6lUe7CNk": [
+      "Abdul Alim - Topic",
+      200,
+      150
+    ],
+    "9OvyrDvf1Ms": [
+      "Kobir Documentary",
+      200,
+      113
+    ],
+    "vgwBNTygfW0": [
+      "Village life with Me",
+      200,
+      113
+    ],
+    "zxUoPnIbRgQ": [
+      "Independent Television",
+      200,
+      113
+    ],
+    "PbzaE5JjtRQ": [
+      "Ghuri Firi",
+      200,
+      113
+    ],
+    "g6u5MpqAGTA": [
+      "People's Archive of Rural India",
+      200,
+      113
+    ],
+    "x58EflRFHxQ": [
+      "Torque Verdict ",
+      200,
+      113
+    ],
+    "McQmlosL954": [
+      "People's Archive of Rural India",
+      200,
+      113
+    ],
+    "oPh3lM_oMLA": [
+      "Rajendra Bhosale",
+      200,
+      113
+    ],
+    "JH1BOMzllhw": [
+      "People's Archive of Rural India",
+      200,
+      113
+    ],
+    "3MrPoQm1-Ag": [
+      "People's Archive of Rural India",
+      200,
+      113
+    ],
+    "PPly0bxomR4": [
+      "Amazing China",
+      200,
+      113
+    ],
+    "m9syVLr3nB8": [
+      "CCTV中国中央电视台",
+      200,
+      113
+    ],
+    "HkQEGILFiEo": [
+      "中国新闻社",
+      200,
+      113
+    ],
+    "KydVJfdWh9o": [
+      "CGTN",
+      200,
+      113
+    ],
+    "NC0FWd9kapo": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "2_-xWX-Ew0k": [
+      "포항시ᆞPOHANG CITY",
+      200,
+      113
+    ],
+    "FVosN3xaGbc": [
+      "kculturechannel",
+      200,
+      113
+    ],
+    "8jqG0nKVop0": [
+      "kculturechannel",
+      200,
+      150
+    ],
+    "SSSlq0cgnNI": [
+      "국가유산청 Korea Heritage Service",
+      200,
+      113
+    ],
+    "qDImhwTKMOk": [
+      "UNESCO",
+      200,
+      150
+    ],
+    "mx6NgbkGmIE": [
+      "Marcelaine Lewis",
+      200,
+      150
+    ],
+    "P7Ld6HTcuLo": [
+      "Marcelaine Lewis",
+      200,
+      150
+    ],
+    "1CPJwt14d5E": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "YYEE5KeqEg4": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "Ma66e-r8SYQ": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "GsIbWbv2qtM": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "aeV4S8-7HJc": [
+      "Alan Mills - Topic",
+      200,
+      150
+    ],
+    "xMc4acQ4jDE": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "4z_pdeuuUNA": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "PndBVLgouCM": [
+      "日刊建設通信新聞社",
+      200,
+      113
+    ],
+    "VF0PtTEbIm8": [
+      "Mario Godoy",
+      200,
+      150
+    ],
+    "lY-mQ6BHyUs": [
+      "BBC ALBA",
+      200,
+      113
+    ],
+    "0P0BMO1BEpg": [
+      "Baltic folk",
+      200,
+      113
+    ],
+    "W3TxFT80iis": [
+      "Villon Films",
+      200,
+      150
+    ],
+    "DG5ZlcUTD-o": [
+      "Villon Films",
+      200,
+      150
+    ],
+    "_PEn7APKThk": [
+      "Mbuti Men and Women - Topic",
+      200,
+      150
+    ],
+    "EEpolaWA5hU": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "ZWxw-g2znUg": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "zXYCqPXnmgM": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "DvhMmQQtP7E": [
+      "CHANNEL 4TAMIL",
+      200,
+      113
+    ],
+    "8dEBSz2MvTw": [
+      "NATTUPURA VENDHARKAL",
+      200,
+      113
+    ],
+    "Kk7bLIYCHwE": [
+      "柴田範房",
+      200,
+      113
+    ],
+    "6sagWeLEO50": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "wV9jy3NgiAA": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "jA5wDvnKT8s": [
+      "Ben Stevens",
+      200,
+      150
+    ],
+    "VCjHsCcxFpk": [
+      "Haitian Times",
+      200,
+      113
+    ],
+    "ptu3Ep1RVlE": [
+      "Dom Leese",
+      200,
+      150
+    ],
+    "BNeWA3RdAK0": [
+      "Dom Leese",
+      200,
+      150
+    ],
+    "Uq0ctmpZR_Q": [
+      "Dom Leese",
+      200,
+      150
+    ],
+    "CXJIGVqKE-U": [
+      "NGO Pasifika Renaissanceパシフィカ・ルネサンス",
+      200,
+      150
+    ],
+    "UpUtlOLM_LY": [
+      "NGO Pasifika Renaissanceパシフィカ・ルネサンス",
+      200,
+      150
+    ],
+    "XS01F6pPGh4": [
+      "thiraios",
+      200,
+      150
+    ],
+    "wMMMFrocMoE": [
+      "studio ikon",
+      200,
+      150
+    ],
+    "8mBSGdObyIQ": [
+      "NIKOS SDREGAS",
+      200,
+      150
+    ],
+    "NX8-xvJb2OY": [
+      "Dansk Folkemindesamling - Topic",
+      200,
+      150
+    ],
+    "eFDuLhHTiVs": [
+      "Penobscot Marine Museum",
+      200,
+      113
+    ],
+    "LM6lj6HwjB8": [
+      "James Cato",
+      200,
+      113
+    ],
+    "pbAHA5ifqFE": [
+      "Patriot Ledger",
+      200,
+      113
+    ],
+    "Yxg3-11uZu4": [
+      "Whaling Museum",
+      200,
+      113
+    ],
+    "TzZaz6n0eJI": [
+      "James Cato",
+      200,
+      113
+    ],
+    "3igXR7oL8FU": [
+      "Aboriginal NRM",
+      200,
+      113
+    ],
+    "pG6MC-eZ5Y0": [
+      "Various Artists - Topic",
+      200,
+      150
+    ],
+    "d9TdzQqJ2No": [
+      "Teglas Csaba",
+      200,
+      113
+    ],
+    "Z7SmPISSvtE": [
+      "さくらんぼテレビ公式チャンネル",
+      200,
+      113
+    ],
+    "_FPUeAZ4sWA": [
+      "Kenichi Miura",
+      200,
+      113
+    ],
+    "8NgsetV4UWA": [
+      "Bangor Daily News",
+      200,
+      113
+    ],
+    "znW01dlU0n0": [
+      "Joe Stead",
+      200,
+      150
+    ],
+    "eXll_d8hum4": [
+      "Dominique Dodge",
+      200,
+      113
+    ],
+    "z0QCRptnxkw": [
+      "Kristján Hrannar Pálsson",
+      200,
+      113
+    ],
+    "rvYraklyuDs": [
+      "MusiqueMonAmour",
+      200,
+      113
+    ],
+    "iGPO1kcTTIc": [
+      "Kamilė Milašiūtė",
+      200,
+      113
+    ],
+    "S_nipcN5czg": [
+      "Moonika Siimets",
+      200,
+      113
+    ],
+    "mSXcYph-ODc": [
+      "UNESCO",
+      200,
+      150
+    ],
+    "YTp3i1XJFF8": [
+      "Entlebucher Alpabfahrt Schüpfheim",
+      200,
+      113
+    ],
+    "x2G2XhXVlqU": [
+      "Andreas Staeger",
+      200,
+      113
+    ],
+    "CM4GPicn7Ac": [
+      "SQWISS!",
+      200,
+      113
+    ],
+    "VN6OBN9NG6w": [
+      "Giovanna Daffini - Topic",
+      200,
+      150
+    ],
+    "LSj209_UKm4": [
+      "avirili",
+      200,
+      150
+    ],
+    "2G0AXIWTb-Q": [
+      "Archivio Luce Cinecittà",
+      200,
+      113
+    ],
+    "LZy6Stzjzok": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "eHYbkHl0nD8": [
+      "trallalerogenova",
+      200,
+      113
+    ],
+    "wOlLd4yly7k": [
+      "trallalerogenova",
+      200,
+      113
+    ],
+    "-qiJyej13cc": [
+      "MemorANDA",
+      200,
+      113
+    ],
+    "ssqmd9mlMgs": [
+      "Canal Andalucia Flamenco",
+      200,
+      113
+    ],
+    "nUskv-n2lL8": [
+      "Mykola Tsymbal",
+      200,
+      150
+    ],
+    "l8GYMj_N1OQ": [
+      "KARIN Folk Dance and Song Group",
+      200,
+      113
+    ],
+    "LwUfZ1wahAw": [
+      "MediainsightSA",
+      200,
+      113
+    ],
+    "BZMVBarX2Sc": [
+      "euronews (عــربي)",
+      200,
+      113
+    ],
+    "Xb6_2VdR4EI": [
+      "Соёлын Өвийн Үндэсний Төв",
+      200,
+      113
+    ],
+    "zDyjEiQWr08": [
+      "Amjad Alhaji",
+      200,
+      113
+    ],
+    "zuI37SrUzVk": [
+      "Various Artists - Topic",
+      200,
+      150
+    ],
+    "Ln2WpWiqSys": [
+      "claude vittiglio",
+      200,
+      150
+    ],
+    "p9wdLRd2dhY": [
+      "Utamaduni Archive",
+      200,
+      113
+    ],
+    "UjTJVFcC2So": [
+      "e-Content Development",
+      200,
+      113
+    ],
+    "2yth3GoVFL0": [
+      "Chandi Senanayake",
+      200,
+      113
+    ],
+    "IohzqlZ7obY": [
+      "Lok Thapa Magar",
+      200,
+      113
+    ],
+    "5e3rCU_EwV8": [
+      "hawapani nepal",
+      200,
+      113
+    ],
+    "0Sh6prfAog4": [
+      "CCTV中国中央电视台",
+      200,
+      113
+    ],
+    "N75kdXXSCwg": [
+      "dbadagna",
+      200,
+      150
+    ],
+    "-WzrfRd3uWI": [
+      "朝日新聞",
+      200,
+      113
+    ],
+    "tiIhDHG8E_w": [
+      "朝日新聞",
+      200,
+      113
+    ],
+    "be4eu_9FD_M": [
+      "北海道の民踊",
+      200,
+      150
+    ],
+    "jajRmgxNhaI": [
+      "いちりっかチャンネル",
+      200,
+      113
+    ],
+    "jL95_8IvemE": [
+      "亀山市公式You Tube",
+      200,
+      113
+    ],
+    "ni57lVKcjac": [
+      "Mosaku Anchu",
+      200,
+      150
+    ],
+    "DAxzjHGO-Zc": [
+      "久留米市城島町イベント情報",
+      200,
+      113
+    ],
+    "guJzDtr2eO8": [
+      "賀茂鶴公式チャンネル",
+      200,
+      113
+    ],
+    "v2vwFB_qH18": [
+      "syara999n",
+      200,
+      113
+    ],
+    "a1aMCdxvuVw": [
+      "여수MBCPrime",
+      200,
+      113
+    ],
+    "CmqLCS69v2w": [
+      "얼씨구TV",
+      200,
+      113
+    ],
+    "uX3LIL-q4lg": [
+      " YTN",
+      200,
+      113
+    ],
+    "-ZtKSiMhKbk": [
+      "얼씨구TV",
+      200,
+      113
+    ],
+    "dxTX6DBrZCw": [
+      "얼씨구TV",
+      200,
+      113
+    ],
+    "cnYM0s9MYi0": [
+      "얼씨구TV",
+      200,
+      113
+    ],
+    "aYPprX3Ao3U": [
+      "Saigon Sunny",
+      200,
+      113
+    ],
+    "tzPra6hsMA8": [
+      "Báo và Phát thanh, Truyền hình Huế",
+      200,
+      113
+    ],
+    "dxxZCdUkBKc": [
+      "TERRYfic TV",
+      200,
+      113
+    ],
+    "H_INh21NMpU": [
+      "Ivan Henares",
+      200,
+      113
+    ],
+    "JnsHHKk53LU": [
+      "Dinas Kebudayaan Kabupaten Bantul",
+      200,
+      113
+    ],
+    "rV7bIiFSCTY": [
+      "sulistyonugroho1978",
+      200,
+      150
+    ],
+    "LEcNuF16RIk": [
+      "RNZ",
+      200,
+      113
+    ],
+    "ZYfFWkpvKCg": [
+      "warren fahey",
+      200,
+      113
+    ],
+    "T8LylNpCFRg": [
+      "Southern Sydney Folk",
+      200,
+      113
+    ],
+    "YFugnaMnJEI": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "ciF2sNR6FDo": [
+      "Lomax Film Collection",
+      200,
+      113
+    ],
+    "JOfPJASs-Is": [
+      "John Melville Bishop",
+      200,
+      150
+    ],
+    "2wC_ErzBcTo": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "lRy5MoWPyS0": [
+      "John Melville Bishop",
+      200,
+      150
+    ],
+    "SYwAHzHKTXg": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "nNmWA_zrvis": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "-_Mga3_qr0I": [
+      "Release - Topic",
+      200,
+      150
+    ],
+    "3O3vEOwFuOo": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "U7y1FQlmKwQ": [
+      "Radmilla Cody - Topic",
+      200,
+      150
+    ],
+    "vWseWKLIsh8": [
+      "Library of Congress",
+      200,
+      113
+    ],
+    "kXlc0E0McDE": [
+      "Art Rawding",
+      200,
+      150
+    ],
+    "2PYVieNDMYo": [
+      "AJ Bowen",
+      200,
+      150
+    ],
+    "LwcGyvhuMQg": [
+      "Monkey D. Sound",
+      200,
+      113
+    ],
+    "kNTZLi1mUJA": [
+      "Zazo Mcz",
+      200,
+      150
+    ],
+    "WM9bn4ygEno": [
+      "Rudrigo Rafael Souza e Silva",
+      200,
+      150
+    ],
+    "XbzibiaukR0": [
+      "CTAv Centro Técnico Audiovisual",
+      200,
+      113
+    ],
+    "9L7n2w5MRUs": [
+      "7th Mission Support Command (Army Reserve)",
+      200,
+      113
+    ],
+    "jqzZIj7-aZ8": [
+      "The U.S. Army",
+      200,
+      113
+    ],
+    "IdUEQb06fyQ": [
+      "Steven and Frances",
+      200,
+      113
+    ],
+    "iuhN9_p_JZ8": [
+      "УТРК Маданият",
+      200,
+      113
+    ],
+    "zwYrlXpguU8": [
+      "KAMBARKAN ethno-folk ensemble",
+      200,
+      113
+    ],
+    "iwNqmm282F8": [
+      "САНАТ ТВ",
+      200,
+      113
+    ],
+    "kby3VfkjOz0": [
+      "Соёлын Өвийн Үндэсний Төв",
+      200,
+      113
+    ],
+    "mlOIarFVTvc": [
+      "UNESCO",
+      200,
+      113
+    ],
+    "3eHwQQSurmE": [
+      "Mongolian Grand Theatre of National Art",
+      200,
+      150
+    ],
+    "Oc0vH7b4ULU": [
+      "Kafal Tree",
+      200,
+      113
+    ],
+    "4MqV7i4FLss": [
+      "Vinod Gariya",
+      200,
+      150
+    ],
+    "W80hlacQ6RU": [
+      "ETV Bharat Uttarakhand",
+      200,
+      113
+    ],
+    "gj1oNTTMTuk": [
+      "Musical Map of China 中国音乐地图.瑞鸣音乐 Rhymoi Music",
+      200,
+      113
+    ],
+    "L42iWgAJx2M": [
+      "한복이 아름다워",
+      200,
+      113
+    ],
+    "0m0trT1u2Mw": [
+      "Truyền hình Nghệ An",
+      200,
+      113
+    ],
+    "clkJ-o7Ijy0": [
+      "alice borolin",
+      200,
+      113
+    ],
+    "Zv2mBzgknig": [
+      "Ministerio de las Culturas las Artes y los Saberes",
+      200,
+      113
+    ],
+    "LAiGgGyP3-w": [
+      "Gobernación del Meta",
+      200,
+      113
+    ],
+    "tzyX3eMDvJU": [
+      "Patrimonio, Cultura y Memoria",
+      200,
+      113
+    ],
+    "oNA0LX1Eo-4": [
+      "Cultural Equity in the E. Caribbean",
+      200,
+      150
+    ],
+    "sgBlGxN4Cdg": [
+      "Gabriel Avramovici",
+      200,
+      150
+    ],
+    "mwlG-h9YFZs": [
+      "guntergall kult-tv",
+      200,
+      113
+    ],
+    "OR3m4ie7KCc": [
+      "Bennett Konesni",
+      200,
+      113
+    ]
   }
 }
