@@ -1,5 +1,5 @@
 {
-  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 467 answered 200 (public, embedding allowed) on 2026-11-29. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
+  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 498 answered 200 (public, embedding allowed) on 2026-11-29. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
   "_checked": "2026-11-29",
   "videos": {
     "QeSrkZfpAjc": [
@@ -2479,6 +2479,166 @@
     ],
     "KAdPtPu2wCg": [
       "Glück Auf TV - MEF",
+      200,
+      113
+    ],
+    "PQCfmwSHbGU": [
+      "Echtzeit-TV",
+      200,
+      113
+    ],
+    "Umiy_TKsd5U": [
+      " life in Tilmirat الحياة في تيلميرات ",
+      200,
+      113
+    ],
+    "ob1magcB5MQ": [
+      "World Field Recordings",
+      200,
+      113
+    ],
+    "Pc0FZAMsWKQ": [
+      "Earthlore",
+      200,
+      113
+    ],
+    "KKfu2dbh_pU": [
+      "Earthlore",
+      200,
+      113
+    ],
+    "xSAD9fx9rMk": [
+      "World Field Recordings",
+      200,
+      113
+    ],
+    "54LFccWafp0": [
+      "World Field Recordings",
+      200,
+      113
+    ],
+    "xjtxGYlXngg": [
+      "île du monde",
+      200,
+      113
+    ],
+    "4_6T3l44mcE": [
+      "Te Karere TVNZ",
+      200,
+      113
+    ],
+    "XctzQkD2XJ0": [
+      "RNZ",
+      200,
+      150
+    ],
+    "0nLEHoPYPQI": [
+      "Taiamai Waka",
+      200,
+      150
+    ],
+    "AnnPFGYWmhY": [
+      "The Hui",
+      200,
+      113
+    ],
+    "KIL_R8BgS48": [
+      "Te Mātāwai",
+      200,
+      113
+    ],
+    "__KMWuXJSdc": [
+      "RNZ",
+      200,
+      113
+    ],
+    "MSWpRhpqsyY": [
+      "RNZ Live News",
+      200,
+      113
+    ],
+    "Y0SJ7YJ1LuY": [
+      "matt east",
+      200,
+      113
+    ],
+    "0W5ADZDfQpQ": [
+      "Bob Emes",
+      200,
+      150
+    ],
+    "LayhICQ0Q3A": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "jZCetU1OB-8": [
+      "Paul Taylor",
+      200,
+      113
+    ],
+    "5Z02b9NGrQg": [
+      "frostyndn",
+      200,
+      150
+    ],
+    "grzURFiXdj0": [
+      "WestCoastNative82",
+      200,
+      150
+    ],
+    "l28AqG-P4yQ": [
+      "Jeff Rockwell",
+      200,
+      113
+    ],
+    "1pETj7in9b0": [
+      "Michael Graham Shaker Village",
+      200,
+      113
+    ],
+    "L4fQ3Rhw0GQ": [
+      "World Field Recordings",
+      200,
+      113
+    ],
+    "Zx8JeX22hEM": [
+      "Gobir TV",
+      200,
+      150
+    ],
+    "a5WHqwduoy4": [
+      "Tar and History",
+      200,
+      113
+    ],
+    "b5JFbFK51YE": [
+      "MohammadReza Beladi ",
+      200,
+      113
+    ],
+    "xUh7GoOqXkI": [
+      "Melody Candelario",
+      200,
+      113
+    ],
+    "ILrdj8lutq0": [
+      "Andrew Kula Binama",
+      200,
+      113
+    ],
+    "nMex7zEM0OE": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "NPJYJcznOgw": [
+      "anca boldor",
+      200,
+      113
+    ],
+    "s5MHI8kjFXY": [
+      "ASCOR CLUJ",
       200,
       113
     ]

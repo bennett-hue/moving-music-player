@@ -50,3 +50,12 @@ Rules:
 - If not, add a new pin at the video's own place, named for the tradition and that place, with the same uses unless the evidence says otherwise.
 - The video's own place is where it was filmed, when that is inside the tradition's own area. For a performance away from home, or a video with no filming place, use the performers' home place. When neither is known, the video stays on the main pin.
 - The rule covers older videos too: Bennett had the 9 far-away videos from rounds 1 to 3 split into their own pins.
+
+## 2026-11-29: an invented limit kept album tracks off the Atlas
+
+What went wrong: in round 6, Claude left two album tracks off their pins and told Bennett that the Atlas lists each YouTube video once. The duplicate check it had seen in build_tv.py covers only his picks in tv/finds.json. The Scroll keys an Atlas video by its id and start time, so one album upload can feed several pins.
+
+Rules:
+
+- Before you tell Bennett that the site cannot do something, find the code that enforces it, and check it with a build.
+- An album upload can supply several videos, each at its own track with &t=.
