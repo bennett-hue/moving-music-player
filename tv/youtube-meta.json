@@ -1,5 +1,5 @@
 {
-  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 395 answered 200 (public, embedding allowed) on 2026-11-28. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
+  "_about": "YouTube oEmbed results for every YouTube video on the Atlas: channel name and frame shape (h: 113 = 16:9, 150 = 4:3). All 417 answered 200 (public, embedding allowed) on 2026-11-29. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
   "_checked": "2026-11-29",
   "videos": {
     "QeSrkZfpAjc": [
@@ -1974,6 +1974,256 @@
     ],
     "OR3m4ie7KCc": [
       "Bennett Konesni",
+      200,
+      113
+    ],
+    "35W0vp3e-t0": [
+      "FèisTV",
+      200,
+      113
+    ],
+    "nXmQZ3KK8ao": [
+      "FèisTV",
+      200,
+      113
+    ],
+    "FMv5Fh0YV54": [
+      "FèisTV",
+      200,
+      113
+    ],
+    "Hn2ytniCHW4": [
+      "FèisTV",
+      200,
+      113
+    ],
+    "evhNk6xbZDU": [
+      "Mary Jane Lamond - Topic",
+      200,
+      150
+    ],
+    "eOW7vHhQ8n4": [
+      "True Grit: Appalachian Ways",
+      200,
+      113
+    ],
+    "taXw1_VJRoo": [
+      "Gralstänk",
+      200,
+      150
+    ],
+    "3PW0HDGU8Ew": [
+      "Gralstänk",
+      200,
+      150
+    ],
+    "C-h83l17XLA": [
+      "Gralstänk",
+      200,
+      150
+    ],
+    "fcccPvj_M8Q": [
+      "Gralstänk",
+      200,
+      150
+    ],
+    "VTcuIwPQ00w": [
+      "The New York Times",
+      200,
+      113
+    ],
+    "PMredF5I6Lc": [
+      "vidarfreyr",
+      200,
+      113
+    ],
+    "UsUoFXJYTCs": [
+      "Sveinbjörn Beinteinsson - Topic",
+      200,
+      150
+    ],
+    "SPjjjpdXefI": [
+      "Saucējas",
+      200,
+      113
+    ],
+    "AKtpF6zslUE": [
+      "Saucējas",
+      200,
+      113
+    ],
+    "LWCndXnc_1I": [
+      "Saucējas",
+      200,
+      113
+    ],
+    "nWhmVa698Og": [
+      "Medien Verein",
+      200,
+      113
+    ],
+    "alys8-MSCGg": [
+      "Հայրիկ Մուրադյան",
+      200,
+      150
+    ],
+    "wv99xiP-DG0": [
+      "Exploring Cultures with Prof. David Harrison",
+      200,
+      150
+    ],
+    "Zbr9XAkQ0VI": [
+      "Exploring Cultures with Prof. David Harrison",
+      200,
+      150
+    ],
+    "Ig7tddW4tOU": [
+      "الأرشيف المصرى للحياة والمأثورات الشعبية",
+      200,
+      150
+    ],
+    "iOEGqzAtKoM": [
+      "AlJazeera Arabic  قناة الجزيرة",
+      200,
+      113
+    ],
+    "VIqs_9t99-Y": [
+      "Fatima zahrae el messari",
+      200,
+      113
+    ],
+    "5rK69NRCivE": [
+      "suzukatougeMIE",
+      200,
+      150
+    ],
+    "025QQwTwzdU": [
+      "folkstreamer",
+      200,
+      150
+    ],
+    "IkryLp87QSM": [
+      "vafolklife",
+      200,
+      113
+    ],
+    "1TlsBDDmZJA": [
+      "vafolklife",
+      200,
+      113
+    ],
+    "0BZ88-H4e3E": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "J5gAEbBFdSs": [
+      "FloridaMemory",
+      200,
+      150
+    ],
+    "lMmjgrodEQk": [
+      "Miss Museum Lover",
+      200,
+      150
+    ],
+    "e6K8rdbiB1g": [
+      "Foggy Melson's Breakdown",
+      200,
+      113
+    ],
+    "kY68gi2VYrg": [
+      "World Field Recordings",
+      200,
+      113
+    ],
+    "Y65jU4zvFys": [
+      "J R",
+      200,
+      113
+    ],
+    "ZNtlHYf-8i8": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "oryWy5VSzhA": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "YcNNx3PNAWM": [
+      "Bennett Konesni",
+      200,
+      113
+    ],
+    "Qk2AX8gUBKs": [
+      "World Field Recordings",
+      200,
+      113
+    ],
+    "_6rrzgwwZMU": [
+      "hultonclint",
+      200,
+      113
+    ],
+    "2XdY0fTl_U0": [
+      "hultonclint",
+      200,
+      113
+    ],
+    "rmyJvHy2_9w": [
+      "hultonclint",
+      200,
+      113
+    ],
+    "g04H5v3sp_8": [
+      "Documentary Educational Resources",
+      200,
+      150
+    ],
+    "FUL1vyTnB5A": [
+      "News18 Bihar Jharkhand",
+      200,
+      113
+    ],
+    "oaU5GVPKMO4": [
+      "Lomax Film Collection",
+      200,
+      150
+    ],
+    "MlWjHA9UYvs": [
+      "Lomax Film Collection",
+      200,
+      113
+    ],
+    "qcioPw7GBZM": [
+      "Dansk Folkemindesamling - Topic",
+      200,
+      150
+    ],
+    "spyE1t2ioGI": [
+      "World Field Recordings",
+      200,
+      113
+    ],
+    "uJ8VfzzznHc": [
+      "NT Writers' Centre",
+      200,
+      113
+    ],
+    "tQR11cQI8q4": [
+      "Sorin Bogdan",
+      200,
+      150
+    ],
+    "0260RBOsCOY": [
+      "unescoFrench",
+      200,
+      150
+    ],
+    "G6PpfARfUoA": [
+      "Der Teckbote",
       200,
       113
     ]

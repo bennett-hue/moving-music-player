@@ -38,3 +38,15 @@ Rules:
 - Lead with the work in plain English. Put the tradition's own name right after it. `e` and `o` in the Atlas data do this (README, "Names and tags").
 - Take the English lead from the tradition's own description. Do not add facts to make a name.
 - Before adding words to a chip that repeats on every row, measure the list at phone width with them.
+
+## 2026-11-29: genuine videos skipped because they were filmed away from the pin
+
+What went wrong: research rounds 2 to 4 left out genuine videos of a tradition because they were filmed somewhere other than the pin's place, such as a spinning bee in Austria for the central German Spinnstube pin, and a Jbala twiza harvest for the High Atlas Tiwizi pin. Other times the video went onto the old pin with a wider description, so the map showed it in the wrong place. Bennett: the default is a new pin when the place is not close by.
+
+Rules:
+
+- Never skip a genuine video for its place alone.
+- If the video was filmed inside the place the pin names, it goes on the pin, labeled with its own place.
+- If not, add a new pin at the video's own place, named for the tradition and that place, with the same uses unless the evidence says otherwise.
+- The video's own place is where it was filmed, when that is inside the tradition's own area. For a performance away from home, or a video with no filming place, use the performers' home place. When neither is known, the video stays on the main pin.
+- The rule covers older videos too: Bennett had the 9 far-away videos from rounds 1 to 3 split into their own pins.
