@@ -29,6 +29,12 @@ Round 7 searched the places Bennett named: Corsica and Sardinia, Basque herders 
 
 Places with no pin after round 7: Sardinia (no video shows singing at the work), Basque herders in the American West (the irrintzi and sung verse belong to festivals, not to herding), and Costa Rica (oxherding sources record festive gritos only).
 
+## Removed by Bennett
+
+Research rounds do not propose these again.
+
+- https://www.youtube.com/watch?v=qzzLoXAPxiU, a crew learning Bring A Little Water Sylvie while rowing in Belfast Harbor. Added in round 7, removed Nov 29, 2026.
+
 ## Videos that cannot embed
 
 - https://www.youtube.com/watch?v=kiBlSI3lTh4 and https://www.youtube.com/watch?v=mQBBWgDI4QY. GalGael in Glasgow: spinning songs sung at the wheel. The owner blocks embedding. If GalGael allows embedding, both go on Spinning songs.
