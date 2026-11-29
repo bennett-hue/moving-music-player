@@ -11,7 +11,7 @@ At launch it holds 220 videos from 114 places: 210 YouTube, 8 Instagram, 1 Faceb
 
 - Channels are the Atlas uses, numbered 1 to 10: hauling, rowing, pounding, carrying, walking, solo pacing, signaling, animal calls, work parties, devotional. Two more channels sit in front: All, and Bennett's picks.
 - Two orders: Mix, the default, and Journey. See "The order" below.
-- The name is "Worksong Atlas", with the line "Moving music from around the world" beside or under it. Bennett weighed "Moving Music Atlas" on Nov 26, 2026 and kept the name, because "worksong" tells a stranger what the map holds. The line is his wording.
+- The name is "Worksong Atlas", with the line "Worksongs from around the world" beside or under it. Bennett weighed "Moving Music Atlas" on Nov 26, 2026 and kept the name, because "worksong" tells a stranger what the map holds. On Nov 28, 2026 he changed the line from "Moving music from around the world", because the new line in the site header card above it already plays on "moving music", so the page said it twice. The line is his wording.
 - The map follows along. It is drawn from the Atlas base map in the same projection, so a dot on the TV sits where the pin sits on the Atlas. It has the same coastline and the same tan colors as the full map.
 - Every card from an Atlas tradition links to its pin: `/atlas/#tradition=slug`.
 - Every Atlas popup with a playable video links back: "Watch on movingmusicTV" opens `/tv/#tradition=slug`.

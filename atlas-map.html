@@ -774,13 +774,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </style>
 <div class="atlas-controls">
   <h1 style="display:none">The Worksong Atlas</h1>
-  <p class="atlas-intro">A living map of singing-while-working traditions around the world. Each colored dot marks a tradition; click it for a short description and video citations. The color says what the first video shows: <span style="color:#2A8C82;font-weight:600">Working and singing</span> (the song sung while the work happens), <span style="color:#a67c52;font-weight:600">Worksongs shared out of context</span> (a field recording, demonstration, or documentary, away from the work), or <span style="color:#7b6d9a;font-weight:600">Worksongs shared in concert settings</span> (a staged performance for an audience). Grey dots are traditions still seeking a video or recording.</p>
+  <p class="atlas-intro">A living map of singing-while-working traditions around the world. Each colored dot marks a tradition; click it for a short description and video citations. The color says what the first video shows: <span style="color:#2A8C82;font-weight:600">Sung while working or moving</span> (people sing while they work or move), <span style="color:#a67c52;font-weight:600">Sung to show or teach</span> (an interview, workshop, or demonstration, away from the work), or <span style="color:#7b6d9a;font-weight:600">Sung in concert</span> (a staged performance for an audience). Grey dots are traditions still seeking a video or recording.</p>
 <div style="font-size:11px;color:#888;margin-top:6px;margin-bottom:14px;font-style:italic">Click a pill to solo it (see just that group). Click again to restore all. Shift-click or long-press to add to selection.</div>
   <div class="filter-row">
     <span class="filter-label">video shows</span>
-    <button class="fpill is-active" data-fam="d" data-slug="at-work">Working and singing</button>
-    <button class="fpill is-active" data-fam="d" data-slug="shared">Worksongs shared out of context</button>
-    <button class="fpill is-active" data-fam="d" data-slug="concert">Worksongs shared in concert settings</button>
+    <button class="fpill is-active" data-fam="d" data-slug="at-work">Sung while working or moving</button>
+    <button class="fpill is-active" data-fam="d" data-slug="shared">Sung to show or teach</button>
+    <button class="fpill is-active" data-fam="d" data-slug="concert">Sung in concert</button>
     <button class="fpill is-active" data-fam="d" data-slug="">Seeking video or recording</button>
   </div>
   <div class="filter-row">
@@ -993,7 +993,7 @@ map.fitBounds(bounds);
 
 
 var DELIVERY_COLOR = { 'at-work': '#2A8C82', 'shared': '#a67c52', 'concert': '#7b6d9a', '': '#bbb' };
-var DELIVERY_LABEL = { 'at-work': 'Working and singing', 'shared': 'Worksongs shared out of context', 'concert': 'Worksongs shared in concert settings' };
+var DELIVERY_LABEL = { 'at-work': 'Sung while working or moving', 'shared': 'Sung to show or teach', 'concert': 'Sung in concert' };
 
 // The Scroll plays YouTube, Facebook, and video-file links; a popup with one of these links to it.
 // Inside the Scroll (?embed=scroll) the link asks the Scroll to play it instead of leaving the page.
