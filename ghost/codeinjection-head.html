@@ -1066,3 +1066,24 @@
   document.addEventListener('DOMContentLoaded', function () { mo.disconnect(); swap(); });
 })();
 </script>
+
+<!-- Two doors on the homepage, part 1 of 2, added Nov 28, 2026. On the homepage this hides
+     everything under the header while the page loads, so nobody sees the cards jump into the two
+     panels. Part 2, at the end of the site footer code, builds the panels and shows the page again.
+     If part 2 is missing or fails, the page shows anyway when it finishes loading, or after
+     3 seconds at most. To undo, delete both parts. -->
+<style>
+html.mm2-wait body.home-template main.mm-home > section.find,
+html.mm2-wait body.home-template main.mm-home > section.find ~ *,
+html.mm2-wait body.home-template main.mm-home ~ .mm-foot{visibility:hidden}
+</style>
+<script>
+(function () {
+  if (location.pathname !== '/') return;
+  var root = document.documentElement;
+  root.classList.add('mm2-wait');
+  function show() { root.classList.remove('mm2-wait'); }
+  document.addEventListener('DOMContentLoaded', show);
+  setTimeout(show, 3000);
+})();
+</script>
