@@ -223,7 +223,17 @@ span.sh::before { content: ""; display: inline-block; width: 9px; height: 9px; b
 .nowlist { margin-top: 12px; }
 .nowlist .wi-v:first-child { margin-top: 0; }
 .nowlist a.is-now { color: var(--at-work); text-decoration-color: var(--at-work); }
-.nowlist a.is-now::after { content: "playing"; font-family: var(--serif); font-style: italic; font-size: 13.5px; margin-left: 6px; white-space: nowrap; }
+/* One line per video (Bennett, Nov 29, 2026: "Simplify to a single line"). A long title ends
+   in an ellipsis: the whole title shows on hover, and under the video while it plays. What a
+   video shows becomes a colored dot, and Play in bar and Queue appear on hover. */
+.wm-info .wi-v, .wm-info .find-row { display: flex; align-items: center; gap: 7px; margin-top: 7px; }
+.wm-info .wi-v > a, .wm-info .find-row > .tv-link { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wm-info .wi-v .popup-badge { flex: none; width: 9px; height: 9px; margin: 0; padding: 0; font-size: 0; overflow: hidden; }
+.wm-info .wi-v .send-to-player { display: none; flex: none; margin-left: auto; }
+.wm-info .wi-v:hover .send-to-player, .wm-info .wi-v:focus-within .send-to-player { display: inline-flex; }
+.wm-info .find-row .find-src { flex: none; }
+.wm-info .find-row .find-line { display: none; }
+.nowlist .wi-v.is-now::after, .nowlist .find-row.is-now::after { content: "playing"; flex: none; font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--at-work); white-space: nowrap; }
 .wm-info .sg-link { color: var(--brick); margin-right: 12px; cursor: pointer; }
 .wm-info .sg-video { font-weight: 700; }
 
@@ -1415,7 +1425,11 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     box.innerHTML = ok ? nowInfo.html : '';
     box.classList.toggle('sg', nowInfo.sg);
     if (!ok) return;
-    box.querySelectorAll('a[data-watch-v]').forEach(function (a) { if (a.getAttribute('data-watch-v') === it.id) a.classList.add('is-now'); });
+    box.querySelectorAll('a[data-watch-v]').forEach(function (a) {
+      if (a.getAttribute('data-watch-v') !== it.id) return;
+      a.classList.add('is-now');
+      a.parentNode.classList.add('is-now');  // the row says "playing", after the title's ellipsis
+    });
   }
   // The buttons in the map's info, in the left column and in the entry's list.
   function infoClick(e) {
