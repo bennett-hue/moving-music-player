@@ -131,6 +131,7 @@ class Run:
     def __init__(self, args):
         self.args, self.fails, self.passes = args, [], 0
         self.tv = open(os.path.join(ROOT, 'tv.html'), encoding='utf-8').read()
+        self.atlas = open(os.path.join(ROOT, 'atlas-map.html'), encoding='utf-8').read()
         card = open(os.path.join(ROOT, 'ghost', 'atlas.card.html'), encoding='utf-8').read()
         if PAGES_PAGE not in card:
             sys.exit('ghost/atlas.card.html no longer points at ' + PAGES_PAGE)
@@ -162,6 +163,8 @@ class Run:
             return r.fulfill(status=200, content_type='text/html; charset=utf-8', body=self.host)
         if u.startswith(PAGES + '/tv.html'):
             return r.fulfill(status=200, content_type='text/html; charset=utf-8', body=self.tv)
+        if u.startswith(PAGES + '/atlas-map.html'):
+            return r.fulfill(status=200, content_type='text/html; charset=utf-8', body=self.atlas)
         if u.startswith(FONT_HOST):
             body = open(os.path.join(self.args.fonts, u[len(FONT_HOST):]), 'rb').read()
             return r.fulfill(status=200, content_type='font/woff2', body=body, headers={'Access-Control-Allow-Origin': '*'})
@@ -279,6 +282,67 @@ class Run:
         ok(not errors, 'no script errors', errors)
         ctx.close()
 
+    def map_frame(self, page):
+        for _ in range(100):
+            mf = next((f for f in page.frames if '/atlas-map.html' in f.url), None)
+            if mf:
+                mf.wait_for_function('typeof markers !== "undefined" && markers.length > 100')
+                return mf
+            page.wait_for_timeout(50)
+        return None
+
+    def mapinfo(self, browser, w, h, label, touch=False):
+        """Map view: a clicked dot's info shows in a sidebar, never in a popup (Nov 29, 2026).
+        Wide windows show it in the left column. Narrower ones show it in the map's own panel."""
+        print('map view, %s: %dx%d' % (label, w, h))
+        ok = self.ok
+        slug = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
+        wide = w >= 980
+        ctx, page, fr, errors = self.open(browser, w, h, touch=touch, state='v=yt-tBuf2x6ZX60')
+        fr.click('#o-view')
+        mf = self.map_frame(page)
+        ok(mf is not None, 'the map loads in map view')
+        if mf is None:
+            ctx.close()
+            return
+        page.wait_for_timeout(900)
+        pick = """name => { const m = markers.find(x => x._entry.n === name); m.fire('click'); }"""
+        state = r"""() => {
+          const q = s => document.querySelector(s), shown = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none';
+          const p = q('#info'), r = p.getBoundingClientRect();
+          return { own: shown(p), title: (q('#info .wi-n') || {}).textContent || '', popups: document.querySelectorAll('.leaflet-popup').length,
+                   halo: map.hasLayer(halo), inView: r.top >= -0.5 && r.left >= -0.5 && r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5 };
+        }"""
+        side = r"""() => {
+          const q = s => document.querySelector(s), shown = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none';
+          return { info: shown(q('#mapinfo')), title: (q('#mapinfo .wi-n') || {}).textContent || '', now: shown(q('#now')), map: q('#tv').classList.contains('m') };
+        }"""
+        for name in ('Herding songs', 'Kulning, lockrop', 'Sea shanties'):
+            mf.evaluate(pick, name); page.wait_for_timeout(500)
+            s, c = mf.evaluate(state), fr.evaluate(side)
+            ok(s['popups'] == 0 and s['halo'], '%s: no popup, and the dot wears its ring' % name, s)
+            if wide:
+                ok(c['info'] and c['title'] == name and not c['now'], '%s: the left column shows it, in place of the entry' % name, c)
+                ok(not s['own'], '%s: the map keeps its own panel shut' % name, s)
+            else:
+                ok(s['own'] and s['title'] == name and s['inView'], '%s: the map\'s panel shows it, all in view' % name, s)
+        self.shot(page, slug + '-chosen')
+        if wide:
+            fr.click('#mapinfo .wi-x'); page.wait_for_timeout(400)
+            c = fr.evaluate(side)
+            ok(not c['info'] and c['now'] and not mf.evaluate(state)['halo'], 'the close button brings the entry back and drops the ring', c)
+            mf.evaluate(pick, 'Herding songs'); page.wait_for_timeout(500)
+            fr.click('#mapinfo .tv-row .tv-link'); page.wait_for_timeout(700)
+            c = fr.evaluate(side)
+            ok(not c['map'] and not c['info'] and c['now'], 'Watch in the Scroll closes the map and goes back to the videos', c)
+            ok('Herding songs' in fr.evaluate("() => document.querySelector('#now h3').textContent"), 'and the entry is the tradition chosen on the map')
+        else:
+            mf.click('#info .wi-x'); page.wait_for_timeout(400)
+            s = mf.evaluate(state)
+            ok(not s['own'] and not s['halo'], 'the close button shuts the panel and drops the ring', s)
+        ok(not errors, 'no script errors', errors)
+        ctx.close()
+
     def order(self, browser):
         """The Mix and Journey buttons, and the day links that fix which day's Mix shows."""
         print('the order buttons and day links')
@@ -358,6 +422,9 @@ def main():
         run.wide(browser, 1512, 772, 'page by itself', framed=False, state=video)
         run.narrow(browser, 900, 700, 'mid-width window')
         run.narrow(browser, 390, 844, 'phone', touch=True)
+        run.mapinfo(browser, 1512, 772, 'laptop')
+        run.mapinfo(browser, 900, 700, 'mid-width window')
+        run.mapinfo(browser, 390, 844, 'phone', touch=True)
         run.order(browser)
         browser.close()
     print('%d checks passed, %d failed' % (run.passes, len(run.fails)))
