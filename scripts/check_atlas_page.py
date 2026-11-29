@@ -327,6 +327,9 @@ class Run:
             else:
                 ok(s['own'] and s['title'] == name and s['inView'], '%s: the map\'s panel shows it, all in view' % name, s)
         self.shot(page, slug + '-chosen')
+        box = '#mapinfo' if wide else '#info'
+        where = fr if wide else mf
+        ok(where.evaluate("b => !document.querySelector(b + ' iframe')", box), 'the info has no video player of its own: videos play in the Scroll')
         if wide:
             fr.click('#mapinfo .wi-x'); page.wait_for_timeout(400)
             c = fr.evaluate(side)
@@ -336,10 +339,20 @@ class Run:
             c = fr.evaluate(side)
             ok(not c['map'] and not c['info'] and c['now'], 'Watch in the Scroll closes the map and goes back to the videos', c)
             ok('Herding songs' in fr.evaluate("() => document.querySelector('#now h3').textContent"), 'and the entry is the tradition chosen on the map')
+            fr.click('#o-view'); page.wait_for_timeout(700)
+            mf.evaluate(pick, 'Herding songs'); page.wait_for_timeout(500)
         else:
             mf.click('#info .wi-x'); page.wait_for_timeout(400)
             s = mf.evaluate(state)
             ok(not s['own'] and not s['halo'], 'the close button shuts the panel and drops the ring', s)
+            mf.evaluate(pick, 'Herding songs'); page.wait_for_timeout(500)
+        # A video's title plays that video in the Scroll.
+        titles = where.evaluate("b => [...document.querySelectorAll(b + ' a.vid-play')].map(a => a.dataset.watchV)", box)
+        ok(len(titles) >= 2, 'the titles the Scroll can play carry its video ids', titles)
+        if len(titles) >= 2:
+            where.click(box + ' a.vid-play >> nth=1'); page.wait_for_timeout(900)
+            on = fr.evaluate("() => { const f = document.getElementById('feed'); const c = [...f.children].find(c => Math.abs(c.offsetTop - f.scrollTop) < 4); return [document.getElementById('tv').classList.contains('m'), c ? c.id : '']; }")
+            ok(not on[0] and on[1] == 'v-' + titles[1], 'a title closes the map and plays that video in the Scroll', (on, titles[1]))
         ok(not errors, 'no script errors', errors)
         ctx.close()
 

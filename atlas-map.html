@@ -691,19 +691,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .wm-info .wi-n { font-family: Georgia, serif; font-weight: 600; font-size: 19px; line-height: 1.2; margin: 0 26px 2px 0; }
 .wm-info .wi-p { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6e6359; }
 .wm-info .wi-s { margin: 7px 0 0; color: #3b342d; }
-.wm-info iframe.wm-embed { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; margin-top: 8px; border-radius: 4px; background: #1b1814; }
-.wm-info iframe.wm-embed[hidden] { display: none; }
 .wm-info .wi-v { margin-top: 5px; }
 .wm-info .wi-none { color: #999; margin-top: 6px; }
 .wm-info .wi-v a { font-weight: bold; }
-.wm-info a.vid-swap { display: inline-flex; align-items: center; gap: 4px; }
-.wm-info a.vid-swap svg.mm-play { width: 11px; height: 11px; fill: currentColor; opacity: 0.55; flex-shrink: 0; }
-.wm-info a.vid-swap:hover svg.mm-play { opacity: 0.9; }
-/* The video in the player above: teal with a "now playing" mark, never grey, so it does
-   not read as disabled (Bennett, Nov 27, 2026: "I can't click on the second title"). */
-.wm-info a.vid-swap[data-current="1"] { color: #2A8C82; }
-.wm-info a.vid-swap[data-current="1"]::after { content: "now playing"; font-size: 10px; font-weight: normal; font-style: italic; color: #2A8C82; margin-left: 4px; white-space: nowrap; }
-.wm-info a.vid-swap[data-current="1"] svg.mm-play { fill: #2A8C82; opacity: 1; }
+/* A title the Scroll can play carries a play mark. The panel has no player of its own:
+   the Scroll is where videos play, full size (Bennett, Nov 29, 2026). */
+.wm-info a.vid-play { display: inline-flex; align-items: center; gap: 4px; }
+.wm-info a.vid-play svg.mm-play { width: 11px; height: 11px; fill: currentColor; opacity: 0.55; flex-shrink: 0; }
+.wm-info a.vid-play:hover svg.mm-play { opacity: 0.9; }
 .wm-info .send-to-player { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: baseline; }
 .wm-info .send-to-player button { font: inherit; font-size: 10px; padding: 1px 6px; border: 1px solid #d0d0d0; background: #f8f6f0; color: #444; border-radius: 4px; cursor: pointer; line-height: 1.4; font-family: Georgia, serif; }
 .wm-info .send-to-player button:hover { background: #2A8C82; color: #fff; border-color: #2A8C82; }
@@ -1024,13 +1019,6 @@ var IN_SCROLL = /[?&]embed=scroll(&|$)/.test(location.search);
 var TV_PLAYABLE = /youtu\.?be|facebook\.com|fb\.watch|\.(mp4|webm|m4v)(\?|$)/i;
 function tvSlug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
 
-function yt(u){
-  var m = u.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/);
-  if (!m) return null;
-  var t = u.match(/[?&](?:t|start)=(\d+)/);
-  return 'https://www.youtube-nocookie.com/embed/' + m[1] + (t ? '?start=' + t[1] : '');
-}
-
 var PLAY_SVG = '<svg class="mm-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 var NAMES = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube', file: 'Video' };
 function ytIdOf(u){ var m = u && u.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/); return m ? m[1] : null; }
@@ -1054,15 +1042,16 @@ function infoHtml(d) {
       '<div class="sg-row"><a href="#" class="sg-link" data-sg="fix" data-f="' + esc(f.id) + '" data-title="' + esc(d.n) + '">Suggest an improvement</a></div></div>';
   }
   var primary = d.d && d.d.length ? d.d[0] : '';
-  var vidHtml = d.v.map(function (x, i) {
+  var vidHtml = d.v.map(function (x) {
     var badge = x.d ? '<span class="popup-badge" style="background:'+DELIVERY_COLOR[x.d]+'">'+DELIVERY_LABEL[x.d]+'</span>' : '';
-    var emb = yt(x.u);
     var vid = ytIdOf(x.u);
     var vst = ytStartOf(x.u);
-    var cls = emb ? 'vid-swap' : '';
-    var cur = (i === 0 && emb) ? ' data-current="1"' : '';
-    var dataAttr = emb ? ' data-embed="'+emb+'"' : '';
-    var icon = emb ? PLAY_SVG : '';
+    // Inside the Scroll, a title it can play plays there, full size. Any other title
+    // opens the original post in a new tab, as it does on the map by itself.
+    var sid = IN_SCROLL && PLAY ? PLAY[x.u] : '';
+    var cls = sid ? 'vid-play' : '';
+    var dataAttr = sid ? ' data-watch-v="'+esc(sid)+'" data-watch-t="'+tvSlug(d.n)+'"' : '';
+    var icon = sid ? PLAY_SVG : '';
     var transport = '';
     if (vid) {
       var lbl = x.t.replace(/"/g, '&quot;');
@@ -1071,14 +1060,9 @@ function infoHtml(d) {
         + '<button class="send-queue" data-vid="'+vid+'" data-vst="'+vst+'" data-label="'+lbl+'" data-src="'+x.u+'" title="Add to queue">+ Queue</button>'
         + '</span>';
     }
-    return '<div class="wi-v"><a href="'+x.u+'" target="_blank" rel="noopener noreferrer" class="'+cls+'"'+dataAttr+cur+'>'+icon+x.t+'</a>'+badge+transport+'</div>';
+    return '<div class="wi-v"><a href="'+x.u+'" target="_blank" rel="noopener noreferrer" class="'+cls+'"'+dataAttr+'>'+icon+x.t+'</a>'+badge+transport+'</div>';
   }).join('');
   if (!vidHtml) vidHtml = '<div class="wi-none">(no video yet)</div>';
-  var embedHtml = '';
-  if (d.v && d.v.length) {
-    var e = yt(d.v[0].u);
-    if (e) embedHtml = '<iframe class="wm-embed" src="'+e+'" title="'+esc(d.v[0].t)+'" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>';
-  }
   var summaryHtml = d.s ? '<p class="wi-s">'+d.s+'</p>' : '';
   var tvHtml = d.v.some(function (x) { return TV_PLAYABLE.test(x.u); })
     ? '<div class="tv-row"><a class="tv-link" target="_top" data-watch-t="' + tvSlug(d.n) + '" href="https://movingmusic.works/atlas/#tradition=' + tvSlug(d.n) + '">Watch in the Scroll</a></div>' : '';
@@ -1094,7 +1078,7 @@ function infoHtml(d) {
   var sgAttr = ' data-t="' + tvSlug(d.n) + '" data-title="' + d.n.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"';
   var askHtml = '<div class="sg-row">' + (!primary || !d.v.length ? '<a href="#" class="sg-link sg-video" data-sg="video"' + sgAttr + '>Know a video of this? Send it</a>' : '') +
     '<a href="#" class="sg-link" data-sg="fix"' + sgAttr + '>Suggest an improvement</a></div>';
-  return '<div class="wm-info">' + close + '<h2 class="wi-n">'+d.n+'</h2><div class="wi-p">'+d.p+'</div>'+summaryHtml+tvHtml+embedHtml+'<div class="wi-vids">'+vidHtml+'</div>'+picksHtml+askHtml+'</div>';
+  return '<div class="wm-info">' + close + '<h2 class="wi-n">'+d.n+'</h2><div class="wi-p">'+d.p+'</div>'+summaryHtml+tvHtml+'<div class="wi-vids">'+vidHtml+'</div>'+picksHtml+askHtml+'</div>';
 }
 
 var markers = [];
@@ -1120,6 +1104,7 @@ D.forEach(function (d) {
 var panel = document.getElementById('info');
 var HOSTED = IN_SCROLL && /[?&]host=1(&|$)/.test(location.search);
 var SG_ON = false;  // viewer suggestions are open; the suggestions code below sets it
+var PLAY = null;     // inside the Scroll: the videos it can play, { link: id }, sent with "host"
 var sel = null;
 var halo = L.circleMarker([0, 0], { radius: 12, color: '#231F1B', weight: 2.5, opacity: 0.9, fill: false, interactive: false });
 function select(m, nopan, force) {
@@ -1154,12 +1139,6 @@ function render(nopan) {
   // the chosen dot moves back into view if the panel now covers the spot it was in.
   if (was !== own) map.invalidateSize({ pan: false });
   if (own && !nopan) map.panInside(sel.getLatLng(), { padding: [36, 36] });
-}
-// Stop the panel's video and keep the panel open: the bar plays it now, or the map was put away.
-function stopEmbed(box) {
-  var iframe = box && box.querySelector('iframe.wm-embed');
-  if (iframe) { iframe.src = 'about:blank'; iframe.hidden = true; }
-  if (box) box.querySelectorAll('a.vid-swap').forEach(function (el) { el.removeAttribute('data-current'); });
 }
 panel.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.wi-x')) deselect(); });
 document.addEventListener('keydown', function (e) {
@@ -1238,8 +1217,7 @@ function applyFilters() {
   if (sel && !map.hasLayer(sel)) deselect();  // the chosen dot was filtered out
 }
 
-// Swap the panel's embed iframe when a video link is clicked;
-// also route the transport buttons to the parent player via postMessage.
+// Route the transport buttons to the parent player via postMessage.
 function sendAtlasToPlayer(btn, action) {
   var msg = {
     source: 'mmp-atlas',
@@ -1250,30 +1228,12 @@ function sendAtlasToPlayer(btn, action) {
     sourceUrl: btn.dataset.src,
   };
   try { window.parent.postMessage(msg, '*'); } catch (e) {}  // inside the Scroll, the Scroll passes it up to the site
-  // Stop the panel's player so it does not compete with the transport bar.
-  if (action === 'play') stopEmbed(btn.closest('.wm-info'));
 }
 document.addEventListener('click', function (ev) {
   var sendPlay = ev.target.closest && ev.target.closest('button.send-play');
   if (sendPlay) { ev.preventDefault(); sendAtlasToPlayer(sendPlay, 'play'); return; }
   var sendQ = ev.target.closest && ev.target.closest('button.send-queue');
-  if (sendQ) { ev.preventDefault(); sendAtlasToPlayer(sendQ, 'queue'); return; }
-  var a = ev.target.closest && ev.target.closest('a.vid-swap');
-  if (!a) return;
-  if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
-  var box = a.closest('.wm-info');
-  if (!box) return;
-  var iframe = box.querySelector('iframe.wm-embed');
-  if (!iframe) return;
-  ev.preventDefault();
-  iframe.src = a.dataset.embed;
-  iframe.hidden = false;
-  box.querySelectorAll('a.vid-swap').forEach(function (el) { el.removeAttribute('data-current'); });
-  a.setAttribute('data-current', '1');
-  // The player sits above the list. Scroll the panel up to it if it is out of sight,
-  // or the swap happens where no one sees it.
-  var up = iframe.getBoundingClientRect().top - panel.getBoundingClientRect().top - 8;
-  if (up < 0) panel.scrollTop += up;
+  if (sendQ) { ev.preventDefault(); sendAtlasToPlayer(sendQ, 'queue'); }
 });
 
 // Bennett's picks from the Scroll, fetched live from the worker. A find tied to
@@ -1464,9 +1424,9 @@ document.addEventListener('click', function (ev) {
   var slug = parseState();
   if (slug) setTimeout(function () { showTradition(slug); }, 150);
 
-  // Inside the Scroll: it says which tradition to show, whether its left column holds
-  // the info (host), and when the map is put away (hide). A "Watch in the Scroll" link
-  // tells it what to play.
+  // Inside the Scroll: it says which tradition to show, and whether its left column holds
+  // the info and which videos it can play (host). "Watch in the Scroll" and a video's
+  // title tell it what to play.
   if (!IN_SCROLL) return;
   window.addEventListener('message', function (ev) {
     var d = ev.data;
@@ -1476,9 +1436,11 @@ document.addEventListener('click', function (ev) {
       if (d.tradition) showTradition(String(d.tradition));
       else deselect();
     } else if (d.action === 'host') {
-      if (HOSTED !== !!d.on) { HOSTED = !!d.on; render(); }
-    } else if (d.action === 'hide') {
-      stopEmbed(panel.querySelector('.wm-info'));
+      // Who shows the info, and which videos the Scroll can play.
+      var moved = HOSTED !== !!d.on, got = !!(d.play && typeof d.play === 'object');
+      if (got) PLAY = d.play;
+      HOSTED = !!d.on;
+      if (moved || got) render(!moved);
     } else if (d.action === 'deselect') {
       deselect();
     } else if (d.action === 'suggest' && window.mmSuggest) {
@@ -1488,6 +1450,7 @@ document.addEventListener('click', function (ev) {
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-watch-t], a[data-watch-v]');
     if (!a) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;  // a new tab gets the link itself
     e.preventDefault();
     try { window.parent.postMessage({ source: 'mm-atlas-map', action: 'watch', tradition: a.getAttribute('data-watch-t') || '', v: a.getAttribute('data-watch-v') || '' }, '*'); } catch (err) {}
   });

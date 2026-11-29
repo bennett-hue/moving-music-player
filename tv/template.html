@@ -169,7 +169,8 @@ a { color: inherit; }
 /* ---------- the map's chosen dot, in the left column ----------
    In map view on a wide window, the dot a visitor clicks shows here, in place of the
    video's entry: name, place, summary, the videos, Bennett's picks and the asks
-   (Bennett, Nov 29, 2026: "Why not put this info in a sidebar?"). atlas-map.html
+   (Bennett, Nov 29, 2026: "Why not put this info in a sidebar?"). A video title plays
+   in the Scroll, full size: the column has no player of its own. atlas-map.html
    writes the markup (infoHtml) and sends it over; this page styles it and answers
    its buttons (the "map info" script below). Narrower windows have no left column,
    and the map shows the same markup in a panel of its own. */
@@ -184,16 +185,12 @@ a { color: inherit; }
 .wm-info .tv-row { margin-top: 10px; }
 .wm-info .tv-row .tv-link { display: inline-block; font-family: var(--label); font-weight: 700; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); padding: 5px 10px 4px; border-radius: 4px; line-height: 1.1; }
 .wm-info .tv-row .tv-link:hover { background: var(--brick); border-color: var(--brick); }
-.wm-info iframe.wm-embed { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 4px; margin-top: 12px; background: var(--screen); }
-.wm-info iframe.wm-embed[hidden] { display: none; }
 .wm-info .wi-vids { margin-top: 4px; }
 .wm-info .wi-v { margin-top: 8px; font-size: 14px; line-height: 1.35; }
 .wm-info .wi-v a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .wm-info .wi-v a:hover { color: var(--brick); text-decoration-color: var(--brick); }
-.wm-info a.vid-swap svg.mm-play { width: 10px; height: 10px; fill: currentColor; opacity: .55; margin-right: 6px; vertical-align: 0; }
-.wm-info a.vid-swap[data-current="1"] { color: var(--at-work); }
-.wm-info a.vid-swap[data-current="1"] svg.mm-play { opacity: 1; }
-.wm-info a.vid-swap[data-current="1"]::after { content: "now playing"; font-family: var(--serif); font-style: italic; font-size: 13.5px; margin-left: 6px; white-space: nowrap; }
+.wm-info a.vid-play svg.mm-play { width: 10px; height: 10px; fill: currentColor; opacity: .55; margin-right: 6px; vertical-align: 0; }
+.wm-info a.vid-play:hover svg.mm-play { opacity: 1; }
 .wm-info .wi-none { color: var(--muted); margin-top: 8px; font-size: 14px; }
 .wm-info .popup-badge { display: inline-block; margin: 0 0 0 6px; padding: 2px 6px 1px; border-radius: 999px; font-family: var(--label); font-weight: 700; font-size: 10.5px; letter-spacing: .04em; color: #fff; vertical-align: 1px; white-space: nowrap; }
 .wm-info .send-to-player { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: 1px; }
@@ -1213,10 +1210,17 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     if (!hostOn) showInfo('');  // the map shows it in its own panel now
     toMap({ action: 'host', on: hostOn });
   }
+  // The Atlas videos this page can play, by link. A title in the map's info plays here
+  // when its link is in the list, and opens the original post when it is not.
+  function playable() {
+    var out = {};
+    ITEMS.forEach(function (it) { if (!it.f) out[it.u] = it.id; });
+    return out;
+  }
   if (WIDE.addEventListener) WIDE.addEventListener('change', tellMap);
   else if (WIDE.addListener) WIDE.addListener(tellMap);
   // A message sent while the map was still loading is lost: say it again once it is in.
-  $('atlasframe').addEventListener('load', function () { if (mapLoaded) toMap({ action: 'host', on: hostOn }); });
+  $('atlasframe').addEventListener('load', function () { if (mapLoaded) toMap({ action: 'host', on: hostOn, play: playable() }); });
   function openMap(slug) {
     unmount();
     var f = $('atlasframe');
@@ -1239,9 +1243,6 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     $('tv').classList.remove('m');
     $('mapview').hidden = true;
     $('o-view').textContent = 'Map';
-    // A hidden player keeps playing: stop the map's video and the left column's.
-    toMap({ action: 'hide' });
-    stopInfoVideo();
     updatePanels();
     var c = cardAt(state.cur);
     if (c) $('feed').scrollTo({ top: c.offsetTop });
@@ -1259,9 +1260,11 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     else if (w.tradition) { for (i = 0; i < ORDER.journey.length; i++) if (STOPS[ITEMS[ORDER.journey[i]].s].id === w.tradition) return ORDER.journey[i]; }
     return null;
   }
-  // "Watch in the Scroll": close the map and play that video, or the tradition's first.
+  // "Watch in the Scroll", or a video's title: close the map and play that video, or
+  // the tradition's first when this page no longer has that one.
   function watch(w) {
-    var i = itemFor({ v: String(w.v || ''), tradition: String(w.tradition || '') });
+    var i = w.v ? itemFor({ v: String(w.v) }) : null;
+    if (i == null && w.tradition) i = itemFor({ tradition: String(w.tradition) });
     closeMap();
     if (i == null) return;
     state.engaged = true;
@@ -1292,16 +1295,12 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     $('tv').classList.toggle('mi', !!html);
     if (html) document.querySelector('.side').scrollTop = 0;
   }
-  function stopInfoVideo() {
-    var box = $('mapinfo'), fr = box.querySelector('iframe.wm-embed');
-    if (fr) { fr.src = 'about:blank'; fr.hidden = true; }
-    box.querySelectorAll('a.vid-swap').forEach(function (el) { el.removeAttribute('data-current'); });
-  }
   $('mapinfo').addEventListener('click', function (e) {
-    var t = e.target, a, box = $('mapinfo');
+    var t = e.target, a;
     if (!t.closest) return;
     if (t.closest('.wi-x')) { toMap({ action: 'deselect' }); return; }
     if ((a = t.closest('a[data-watch-t], a[data-watch-v]'))) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;  // a new tab gets the link itself
       e.preventDefault();
       watch({ v: a.getAttribute('data-watch-v') || '', tradition: a.getAttribute('data-watch-t') || '' });
       return;
@@ -1313,25 +1312,11 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
         window.parent.postMessage({ source: 'mmp-atlas', action: play ? 'play' : 'queue', videoId: a.dataset.vid, label: a.dataset.label,
           startSec: parseInt(a.dataset.vst || '0', 10) || 0, sourceUrl: a.dataset.src }, '*');
       } catch (err) {}
-      if (play) stopInfoVideo();  // the bar plays it now
       return;
     }
     if ((a = t.closest('a[data-sg]'))) {
       e.preventDefault();  // the form lives in the map
       toMap({ action: 'suggest', kind: a.getAttribute('data-sg'), tradition: a.getAttribute('data-t') || '', find: a.getAttribute('data-f') || '', title: a.getAttribute('data-title') || '' });
-      return;
-    }
-    if ((a = t.closest('a.vid-swap'))) {
-      var fr = box.querySelector('iframe.wm-embed');
-      if (!fr || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-      e.preventDefault();
-      fr.src = a.dataset.embed;
-      fr.hidden = false;
-      box.querySelectorAll('a.vid-swap').forEach(function (el) { el.removeAttribute('data-current'); });
-      a.setAttribute('data-current', '1');
-      // The player sits above the list: scroll up to it if it is out of sight.
-      var side = document.querySelector('.side'), up = fr.getBoundingClientRect().top - side.getBoundingClientRect().top - 12;
-      if (up < 0) side.scrollTop += up;
     }
   });
 
