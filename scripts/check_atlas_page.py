@@ -109,6 +109,16 @@ MEASURE = r"""() => {
   return out;
 }"""
 
+# The playing video's caption: under the map in the left column, or under the video.
+CAPTION = r"""() => {
+  const q = s => document.querySelector(s), feed = q('#feed');
+  const box = el => { if (!el) return null; const r = el.getBoundingClientRect(); return r.width ? { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom } : null; };
+  const top = feed.getBoundingClientRect().top, cur = [...document.querySelectorAll('.card')].find(c => Math.abs(c.getBoundingClientRect().top - top) < 3);
+  return { cap: box(q('.now .cap')), title: (q('.now .cap .ti') || {}).textContent || '', feed: box(feed),
+    info: cur ? box(cur.querySelector('.info')) : null, cardTitle: cur ? cur.querySelector('.ti').textContent : '',
+    video: cur ? Math.round(cur.querySelector('.frame').getBoundingClientRect().width) : 0 };
+}"""
+
 # The line that says what the Atlas holds, beside or under the title.
 SAY = r"""() => {
   const s = document.querySelector('.say');
@@ -230,9 +240,17 @@ class Run:
         sm = self.small_map(page)
         ok(bool(sm) and sm['mini'] and sm['land'] and sm['dots'] > 100 and sm['world'],
            'the small map is the Atlas map: the whole world, its land and its colored dots', sm)
+        ok(bool(sm) and sm['fill'] >= 0.97, 'the world fills the small map, edge to edge one way', sm)
         ok(m0['cur'] is None or m0['cur']['w'] <= 1.5, 'no clipped channel label beside the title', m0['cur'])
         ok(m0['curText'] != '', 'the channel label for screen readers has text')
         ok(bool(re.match(r'^All · \d+ of \d+$', m0['pos'])), 'the entry names the channel and the place in line', m0['pos'])
+        if 'v' in m0['cls']:
+            # A tall video stands alone on the right. Its caption sits under the map (Nov 29, 2026).
+            c = fr.evaluate(CAPTION)
+            ok(bool(c['cap']) and c['cap']['y'] >= m0['map']['b'] - 0.5 and c['cap']['r'] <= c['feed']['x'] + 0.5,
+               'tall video: its caption sits in the left column, under the map', c)
+            ok(c['title'] != '' and c['title'] == c['cardTitle'], "tall video: the caption under the map is the playing video's", c)
+            ok(not c['info'] and c['feed']['w'] - c['video'] <= 64, 'tall video: the right column holds the video alone', c)
 
         fr.click('#o-more'); page.wait_for_timeout(400)
         m1 = fr.evaluate(MEASURE)
@@ -292,9 +310,11 @@ class Run:
             return None
         page.wait_for_timeout(300)
         return mf.evaluate("""() => { const img = document.querySelector('.leaflet-image-layer');
+          const a = map.latLngToContainerPoint([0, 0]), b = map.latLngToContainerPoint([IMGH, IMGW]), s = map.getSize();
           return { mini: document.documentElement.classList.contains('mini'), land: !!img && img.complete && img.naturalWidth > 0,
                    dots: markers.filter(m => map.hasLayer(m)).length,
-                   world: map.getBounds().contains(L.latLngBounds([[0, 0], [IMGH, IMGW]])) }; }""")
+                   world: map.getBounds().contains(L.latLngBounds([[0, 0], [IMGH, IMGW]])),
+                   fill: Math.round(100 * Math.max(Math.abs(b.x - a.x) / s.x, Math.abs(b.y - a.y) / s.y)) / 100 }; }""")
 
     def map_frame(self, page):
         for _ in range(100):

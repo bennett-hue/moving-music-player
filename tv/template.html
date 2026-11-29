@@ -162,6 +162,12 @@ span.sh::before { content: ""; display: inline-block; width: 9px; height: 9px; b
 .now .np { font-family: var(--label); font-weight: 700; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .now p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: #3b342d; }
 .now .act { display: inline-block; margin-top: 10px; }
+/* The playing video's caption, as the entry shows it beside a tall video on a wide window (below). */
+.now .cap { display: none; }
+.now .cap .ti { font-size: 24px; margin-top: 6px; }
+.now .cap .note { margin: 4px 0 0; font-size: 16px; line-height: 1.35; color: var(--brick); }
+.now .cap .sum { margin: 2px 0 0; font-size: 14.5px; line-height: 1.45; }
+.now .cap .act { margin-top: 0; }
 .next { border-top: 1px solid var(--line); padding-top: 12px; }
 .next .lbl { font-family: var(--label); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; }
 .next button { margin-top: 3px; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; font-family: var(--serif); font-size: 18px; line-height: 1.2; }
@@ -298,16 +304,20 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   .card.ar-16x9 { max-width: min(100%, calc((100cqh - 150px) * 16 / 9 + 40px)); }
   .card.ar-4x3 { max-width: min(100%, calc((100cqh - 150px) * 4 / 3 + 40px)); }
   .card.p-ig.ar-4x3 { max-width: min(100%, calc((100cqh - 150px) / var(--r) + 40px)); }
-  /* A vertical video: one entry beside it (credit, title, Bennett's line, the
-     Atlas text), and the map takes the rest. */
-  .tv.v { grid-template-columns: minmax(340px, 1fr) min(66%, calc((100dvh - 16px) * 0.5625 + 362px)); }
-  .tv.v .now > :not(.pos) { display: none; }
-  .tv.v .card.ar-9x16 { flex-direction: row; justify-content: flex-start; gap: 22px; }
-  .tv.v .card.ar-9x16 .screen { flex: 0 1 auto; width: auto; height: 100%; aspect-ratio: 9 / 16; min-height: 0; max-width: calc(100% - 222px); }
-  .tv.v .card.ar-9x16 .info { flex: 1 1 200px; min-width: 200px; align-self: flex-start; padding: 6px 0 0; max-height: 100%; overflow-y: auto; }
-  .tv.v .card.ar-9x16 .plat { display: none; }
-  .tv.v .card.ar-9x16 .sum { display: block; -webkit-line-clamp: none; overflow: visible; }
-  .tv.v .card.ar-9x16 .ti { font-size: 24px; }
+  /* A vertical video stands alone on the right, as tall as the window. Its caption
+     (credit, title, Bennett's line, the Atlas text, the buttons) sits in the left
+     column under the map, and the map takes all the height the column has left
+     (Bennett, Nov 29, 2026: "Should go on left under the map. That way more space
+     can be for map or video"). The right column is the video's width and its margins. */
+  .tv.v { grid-template-columns: minmax(340px, 1fr) min(60%, calc((100dvh - 16px) * 0.5625 + 52px)); grid-template-rows: auto minmax(140px, 1fr) auto; }
+  .tv.v .mapview { aspect-ratio: auto; max-height: none; }
+  .tv.v .side { max-height: 60dvh; }
+  .tv.v .fine { margin-top: 0; }
+  .tv.v .now > :not(.pos):not(.cap) { display: none; }
+  .tv.v .now .cap { display: block; }
+  .tv.v .card.ar-9x16 { flex-direction: row; justify-content: center; }
+  .tv.v .card.ar-9x16 .screen { flex: 0 1 auto; width: auto; height: 100%; aspect-ratio: 9 / 16; min-height: 0; max-width: 100%; }
+  .tv.v .card.ar-9x16 .info, .tv.v .card.ar-9x16 .plat { display: none; }
 }
 /* ---------- phones: the video takes the whole screen, the way Instagram,
    TikTok and YouTube Shorts do. The stage is dark. The header floats over the
@@ -785,7 +795,6 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       ar = it.r >= 1.5 ? 'ar-9x16' : 'ar-4x3';
       shape = ' style="--r:' + it.r.toFixed(4) + ';--k:' + Math.max(1, it.r / 1.25).toFixed(4) + '"';
     }
-    var shows = TV.shows[it.sh];
     var poster;
     if (it.p === 'yt') {
       poster = '<img class="poster" loading="lazy" decoding="async" alt="" src="https://i.ytimg.com/vi/' + esc(it.k) + '/hqdefault.jpg">';
@@ -793,11 +802,6 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       poster = '<canvas class="postmap" aria-hidden="true"></canvas><div class="posttext"><div class="via">' +
         esc(creditLine(it)) + '</div></div>';
     }
-    var acts = '';
-    if (st.atlas) acts += '<a class="act primary" data-a="map" data-s="Map" target="_top" href="' + esc(atlasUrl(st)) + '">On the map</a>';
-    if (FRAMED && it.p === 'yt') acts += '<button class="act" data-a="bar" data-s="Bar" title="Keep listening while you browse the site">Play in bar</button>';
-    acts += '<a class="act" data-s="Open" target="_blank" rel="noopener noreferrer" href="' + esc(it.u) + '">' + (it.p === 'file' ? 'Open video' : PLAT[it.p]) + ' &#8599;</a>';
-    acts += '<button class="act" data-a="copy" data-s="Link">Copy link</button>';
     var tapeTitle = st.atlas ? st.n : "Bennett's picks";
     var tapeSub = placeOf(it);
     return '<article class="card p-' + it.p + ' ' + ar + '"' + shape + ' data-n="' + n + '" id="v-' + esc(it.id) + '" aria-posinset="' + (n + 1) +
@@ -806,13 +810,23 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       '<button class="play" data-a="play" aria-label="Play: ' + esc(it.t) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button></div>' +
       '<div class="tape"><b>' + esc(tapeTitle) + '</b>' + (tapeSub ? '<span>' + esc(tapeSub) + '</span>' : '') + '</div>' +
       '<span class="plat">' + PLAT[it.p] + '</span></div>' +
-      '<div class="info"><div class="meta">' +
+      '<div class="info">' + captionHtml(it, ' id="t-' + n + '"') + '</div></article>';
+  }
+  // A video's caption: kind of work and credit, title, Bennett's line, the Atlas text, the
+  // buttons. Each card carries one, and the entry in the left column shows the playing one.
+  function captionHtml(it, tid) {
+    var st = STOPS[it.s], shows = TV.shows[it.sh], acts = '';
+    if (st.atlas) acts += '<a class="act primary" data-a="map" data-s="Map" target="_top" href="' + esc(atlasUrl(st)) + '">On the map</a>';
+    if (FRAMED && it.p === 'yt') acts += '<button class="act" data-a="bar" data-s="Bar" title="Keep listening while you browse the site">Play in bar</button>';
+    acts += '<a class="act" data-s="Open" target="_blank" rel="noopener noreferrer" href="' + esc(it.u) + '">' + (it.p === 'file' ? 'Open video' : PLAT[it.p]) + ' &#8599;</a>';
+    acts += '<button class="act" data-a="copy" data-s="Link">Copy link</button>';
+    return '<div class="meta">' +
       (shows ? '<span class="sh" style="--c:' + shows[1] + '">' + esc(shows[0]) + '</span>' : '') +
       '<span>' + esc(creditLine(it)) + '</span></div>' +
-      '<h2 class="ti" id="t-' + n + '">' + esc(it.t) + '</h2>' +
+      '<h2 class="ti"' + tid + '>' + esc(it.t) + '</h2>' +
       (it.n ? '<p class="note"><span class="who">Bennett</span> ' + esc(it.n) + '</p>' : '') +
       (st.s ? '<p class="sum">' + esc(st.s) + '</p>' : '') +
-      '<div class="acts">' + acts + '</div></div></article>';
+      '<div class="acts">' + acts + '</div>';
   }
 
   function rebuild(startAt) {
@@ -1027,7 +1041,11 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     }
     var a = b.getAttribute('data-a');
     if (a === 'play') { state.engaged = true; setCur(n); mount(n); }
-    else if (a === 'copy') copyText(shareUrl(it));
+    else captionAct(a, it, e);
+  });
+  // The caption's buttons, under a video or in the entry beside a tall one.
+  function captionAct(a, it, e) {
+    if (a === 'copy') copyText(shareUrl(it));
     else if (a === 'map') { e.preventDefault(); openMap(STOPS[it.s].id); }
     else if (a === 'bar') {
       try {
@@ -1036,6 +1054,10 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
         toast('Playing in the bar');
       } catch (err) { toast('The bar is not available here'); }
     }
+  }
+  $('now').addEventListener('click', function (e) {
+    var b = e.target.closest('.cap [data-a]');
+    if (b && state.cur >= 0) captionAct(b.getAttribute('data-a'), ITEMS[state.list[state.cur]], e);
   });
   function copyText(t) {
     function fallback() {
@@ -1448,6 +1470,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     var it = ITEMS[state.list[state.cur]], st = STOPS[it.s];
     var title = st.atlas ? st.n : (placeOf(it) || it.t);
     now.innerHTML = '<div class="pos">' + esc(channelName(state.channel)) + ' &middot; ' + (state.cur + 1) + ' of ' + state.list.length + '</div>' +
+      '<div class="cap">' + captionHtml(it, '') + '</div>' +
       '<h3>' + esc(title) + '</h3>' + (placeOf(it) && st.atlas ? '<div class="np">' + esc(placeOf(it)) + '</div>' : '') +
       (st.s ? '<p>' + esc(st.s) + '</p>' : '') +
       (st.atlas ? '<a class="act" id="nowmap" target="_top" href="' + esc(atlasUrl(st)) + '">Open on the map</a>' : '') +

@@ -1208,6 +1208,17 @@ function fitWorld() {
   if (!size.x || !size.y) return;
   // A unit of the base map is 2^zoom pixels: the zoom at which the whole picture fits.
   var z = Math.log(Math.min(size.x / IMGW, size.y / IMGH)) / Math.LN2;
+  if (MINI) {
+    // Small, the world fills its frame but for a 2px edge: zoom steps of a quarter
+    // would leave it up to a sixth smaller than the frame.
+    var snap = map.options.zoomSnap, pad = 2;
+    z = Math.log(Math.min((size.x - 2 * pad) / IMGW, (size.y - 2 * pad) / IMGH)) / Math.LN2;
+    map.options.zoomSnap = 0;
+    map.setMinZoom(z);
+    map.fitBounds(bounds, { animate: false, padding: [pad, pad] });
+    map.options.zoomSnap = snap;
+    return;
+  }
   map.setMinZoom(Math.min(-2.5, Math.floor(z * 4) / 4));
   map.fitBounds(bounds, { animate: false });
 }
@@ -1564,6 +1575,17 @@ document.addEventListener('click', function (ev) {
       else if (MINI && nowM && map.hasLayer(nowM)) map.panInside(nowM.getLatLng(), { padding: [14, 14] });
     }, 120);
   }
+  // The frame changes size with the Scroll's columns (a tall video widens the left column,
+  // a wide one narrows it). Small, the map fits the world to each new size.
+  var sizeTimer = 0;
+  map.on('resize', function () {
+    if (!MINI || modeTimer) return;
+    clearTimeout(sizeTimer);
+    sizeTimer = setTimeout(function () {
+      sizeTimer = 0;
+      if (MINI && !modeTimer) { fitWorld(); ring(); }
+    }, 120);
+  });
   if (MINI) setMini(true);
 
   // Inside the Scroll: it says which tradition to show, and whether its left column holds
