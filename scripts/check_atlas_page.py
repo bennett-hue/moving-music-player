@@ -144,21 +144,20 @@ NUDGE = r"""() => {
 HTAPE = r"""() => {
   const h = document.getElementById('htape'), r = h.getBoundingClientRect(), cs = getComputedStyle(h);
   const f = document.getElementById('feed'), cur = [...f.children].find(c => Math.abs(c.offsetTop - f.scrollTop) < 4);
-  const ct = cur && cur.querySelector('.tape'), g = document.createRange();
-  g.selectNodeContents(document.querySelector('.top .say'));
-  const over = [g.getBoundingClientRect(), ...[...document.querySelectorAll('.top .lists .pill, #o-view, #o-more, .brand')].map(e => e.getBoundingClientRect())]
+  const ct = cur && cur.querySelector('.tape');
+  const over = [...document.querySelectorAll('.top .lists .pill, #o-view, #o-more, .brand')].map(e => e.getBoundingClientRect())
     .filter(q => q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1).length;
   const pills = Math.max(document.getElementById('o-view').getBoundingClientRect().bottom, document.getElementById('o-more').getBoundingClientRect().bottom);
   return { shown: !h.hidden && cs.display !== 'none' && r.width > 0, text: h.textContent, card: ct ? ct.textContent : '',
            cardShown: !!ct && getComputedStyle(ct).display !== 'none', over, under: r.top >= pills - 2, tilt: new DOMMatrix(cs.transform).b };
 }"""
 
+# The title on its own: no line under it (Nov 30, 2026), whole, and clear of the buttons.
 SAY = r"""() => {
-  const s = document.querySelector('.say');
-  if (!s) return null;
-  const r = s.getBoundingClientRect();
-  const hits = sel => { const e = document.querySelector(sel); if (!e) return false; const b = e.getBoundingClientRect(); return !(r.right <= b.left || b.right <= r.left || r.bottom <= b.top || b.bottom <= r.top); };
-  return { text: s.textContent, shown: r.width > 0 && r.height > 0, whole: s.scrollWidth <= s.clientWidth + 1, over: hits('.brand') || hits('#o-view') || hits('#o-more') };
+  const b = document.querySelector('.brand'), r = b.getBoundingClientRect();
+  const hits = sel => { const e = document.querySelector(sel); if (!e) return false; const q = e.getBoundingClientRect(); return !(r.right <= q.left || q.right <= r.left || r.bottom <= q.top || q.bottom <= r.top); };
+  return { alone: !document.querySelector('.say') && !/from around the world/i.test(document.querySelector('.top').textContent),
+           whole: r.width > 0 && b.scrollWidth <= b.clientWidth + 1, over: hits('#o-view') || hits('#o-more') };
 }"""
 
 # How much of a map its second most common color covers: the land, after the sea.
@@ -250,9 +249,9 @@ class Run:
         return ctx, page, frame, errors
 
     def say(self, fr):
+        """Bennett dropped the line under the title on Nov 30, 2026 ("Maybe we simplify")."""
         s = fr.evaluate(SAY)
-        self.ok(bool(s) and s['shown'] and s['whole'] and not s['over'] and s['text'] == 'Moving music from around the world',
-                'the line by the title shows whole and covers nothing', s)
+        self.ok(s['alone'] and s['whole'] and not s['over'], 'the title stands alone, whole, clear of the buttons', s)
 
     def shot(self, page, name):
         if self.args.shots:
@@ -454,7 +453,7 @@ class Run:
         if w <= 700:
             t = fr.evaluate(HTAPE)
             ok(t['shown'] and t['text'] == t['card'] and not t['cardShown'], "the header's tape names the video in view, in place of the video's own", t)
-            ok(t['under'] and not t['over'], 'the tape sits under Map and Browse and covers no words or buttons', t)
+            ok(t['under'] and not t['over'], 'the tape sits under Map and Browse and covers no button or the title', t)
             ok(t['tilt'] > 0, 'the tape leans with its left side higher', t['tilt'])
         self.shot(page, 'nudge-' + re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-'))
         fr.evaluate("() => { const f = document.getElementById('feed'); f.scrollTo({ top: f.children[1].offsetTop }); }")
