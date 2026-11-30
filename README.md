@@ -67,7 +67,7 @@ Bennett set both on Nov 26, 2026.
 - Give a new tradition a lead unless its name is already plain English. Do not change `n`: links and the Scroll's picks find a tradition by it.
 - The Map's info panel and the Scroll still print `n`.
 - On a wide window the Scroll's left column holds the Atlas map itself, small: one `atlas-map.html` frame in two sizes. See "How it ties to the Atlas" in `docs/movingmusic-tv.md`.
-- The three video tags are "Sung while working or moving", "Sung to show or teach", and "Sung in concert" (Bennett, Nov 28, 2026). `DELIVERY_LABEL` in `scripts/build_atlas_pages.py` holds them and the Scroll reads them from there. `atlas-map.html` repeats them by hand in three places.
+- The three video tags are "Working and moving", "Showing and teaching", and "In concert" (Bennett, Nov 30, 2026; before that, "Sung while working or moving", "Sung to show or teach", and "Sung in concert"). `DELIVERY_LABEL` in `scripts/build_atlas_pages.py` holds them and the Scroll reads them from there. `atlas-map.html` repeats them by hand in three places.
 - The small chips on the two lists use the short forms in `DELIVERY_SHORT`: "While working", "Teaching", and "In concert". A long chip on every row made List By Activity 15% longer on a phone.
 
 ### The map picture

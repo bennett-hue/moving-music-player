@@ -223,7 +223,7 @@ export const CHECK_HTML = String.raw`<!DOCTYPE html>
   const RAW = 'https://raw.githubusercontent.com/bennett-hue/moving-music-player/main/';
   const KEY_NAME = 'mmp-inbox-key';
   const USES = ['hauling', 'rowing', 'pounding', 'carrying', 'walking', 'solo-pacing', 'signaling', 'animal-directed', 'communal-work-party', 'devotional'];
-  const SHOWS = { 'at-work': 'Sung while working or moving', 'shared': 'Sung to show or teach', 'concert': 'Sung in concert', '': 'Not set' };
+  const SHOWS = { 'at-work': 'Working and moving', 'shared': 'Showing and teaching', 'concert': 'In concert', '': 'Not set' };
   const PLAT = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube', file: 'Video' };
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
