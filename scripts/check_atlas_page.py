@@ -479,6 +479,18 @@ class Run:
            'the title opens the map, with the Atlas described in the %s' % ('left column' if wide else "map's panel"), (a, o))
         ok('sample of what can be found on the internet' in text and 'Not every tradition or song is here' in text and not o['ring'],
            'the words say the Atlas is a sample, and no dot is chosen', text[:160])
+        where = fr if wide else mf
+        lead = where.evaluate(r"""sel => {
+          const b = document.querySelector(sel + ' .wi-about'), big = b && b.querySelector('.wi-big'), p = big && big.parentNode;
+          if (!b || !big) return null;
+          const bs = getComputedStyle(big), ps = getComputedStyle(p);
+          return { title: !!b.querySelector('.wi-n'), first: p === b.querySelector('p'), text: big.textContent,
+                   weight: +bs.fontWeight, bigger: parseFloat(bs.fontSize) > parseFloat(ps.fontSize) * 1.3,
+                   suggest: (b.querySelector('.wi-sg') || {}).textContent || '' };
+        }""", '#mapinfo' if wide else '#info')
+        ok(bool(lead) and not lead['title'] and lead['first'] and lead['text'] == 'The Atlas' and lead['weight'] >= 700 and lead['bigger'],
+           'no title: "The Atlas" starts the first line, bold and large', lead)
+        ok(bool(lead) and 'Suggest an improvement' in lead['suggest'], 'a line says how to suggest, by the form on each dot', lead)
         mf.evaluate("name => select(markers.find(x => x._entry.n === name))", 'Herding songs')
         page.wait_for_timeout(600)
         b, p = fr.evaluate(st), mf.evaluate(own)

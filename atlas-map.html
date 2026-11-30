@@ -691,6 +691,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .wm-info .wi-n { font-family: Georgia, serif; font-weight: 600; font-size: 19px; line-height: 1.2; margin: 0 26px 2px 0; }
 .wm-info .wi-p { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6e6359; }
 .wm-info .wi-s { margin: 7px 0 0; color: #3b342d; }
+.wm-info .wi-lead { margin: 0 26px 0 0; }
+.wm-info .wi-big { font-family: Georgia, serif; font-weight: 700; font-size: 1.6em; line-height: 1; color: #231F1B; }
 .wm-info .wi-v { margin-top: 5px; }
 .wm-info .wi-none { color: #999; margin-top: 6px; }
 .wm-info .wi-v a { font-weight: bold; }
@@ -1252,13 +1254,16 @@ function deselect() {
 }
 // What the Atlas is, for a visitor who clicks the Scroll's title (Bennett, Nov 30, 2026: "not
 // all traditions or songs are represented here, this is a sample of what can be found on the
-// internet"). It shows where a dot's info would, until a dot is picked or it is closed.
+// internet"). It shows where a dot's info would, until a dot is picked or it is closed. No title:
+// "The Atlas" starts the first line, bold and large (Bennett, Nov 30, 2026).
 function aboutHtml() {
   return '<div class="wm-info wi-about"><button type="button" class="wi-x" aria-label="Close" title="Close">&times;</button>' +
-    '<h2 class="wi-n">About the Atlas</h2>' +
-    '<p class="wi-s">The Atlas maps songs people sing as they work and move, from around the world: hauling, rowing, pounding, herding, walking and more.</p>' +
+    '<p class="wi-s wi-lead"><b class="wi-big">The Atlas</b> maps songs people sing as they work and move, from around the world: hauling, rowing, pounding, herding, walking and more.</p>' +
     '<p class="wi-s">It is a sample of what can be found on the internet. Not every tradition or song is here.</p>' +
-    '<p class="wi-s">Pick a dot to see a tradition and its videos. A grey dot is still waiting for a video or recording.</p></div>';
+    '<p class="wi-s">Pick a dot to see a tradition and its videos. A grey dot is still waiting for a video or recording.</p>' +
+    // How to suggest, under a rule like a dot's own Suggest an improvement, and shown only while
+    // suggestions are open (Bennett, Nov 30, 2026: a line on suggestions, pointing to the map's own form).
+    '<p class="sg-row wi-sg">To suggest a video or a fix, pick a dot and select Suggest an improvement.</p></div>';
 }
 function showAbout() {
   foldFan();
