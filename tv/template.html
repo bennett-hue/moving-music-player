@@ -147,11 +147,15 @@ a { color: inherit; }
 .play svg { width: 30px; height: 30px; fill: var(--brick); margin-left: 5px; }
 .live .play, .live .poster, .live .postmap, .live .posttext { display: none; }
 /* The tradition's tape: its name and place, leaning down to the right, its left side higher
-   (Bennett, Nov 30, 2026: "I love the little box that explains the tradition"). It sits in the
-   header, under Map and Browse, on phones and mid-width windows, and stays while the video
-   plays; a wide window names the tradition in its left column. It never lies on a video: there
-   it hid YouTube's own title ("The general tradition box covers the youtube-native title and
-   that's clunky", Nov 30, 2026). placeHtape() fits it to the gap. */
+   (Bennett, Nov 30, 2026: "I love the little box that explains the tradition"). Every video
+   carries it at its top right, and it stays while the video plays. On the top left it hid
+   YouTube's own title ("The general tradition box covers the youtube-native title and that's
+   clunky"; "it should keep them on all videos, just put them on the top right", Nov 30, 2026).
+   Clicks pass through it to the player. On a phone it moves into the header (.htape), in the
+   gap under Map and Browse; placeHtape() fits it there. */
+.tape { position: absolute; z-index: 3; top: 12px; right: 12px; max-width: min(60%, 440px); background: var(--paper); color: var(--ink); padding: 5px 11px 4px; transform: rotate(1.2deg); box-shadow: 0 1px 3px rgba(0,0,0,.3); pointer-events: none; }
+.tape b { display: block; font-family: var(--serif); font-weight: 600; font-size: 18px; line-height: 1.12; }
+.tape span { display: block; font-family: var(--label); font-weight: 700; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 1px; }
 .htape { display: none; }
 .plat { position: absolute; z-index: 2; right: 10px; bottom: 9px; font-family: var(--label); font-weight: 700; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #e9dfcc; background: rgba(27,24,20,.7); padding: 3px 7px 2px; border-radius: 3px; pointer-events: none; }
 .live .plat { display: none; }
@@ -303,10 +307,11 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   .sum { -webkit-line-clamp: 1; }
 }
 
-/* ---------- the tradition's tape, in the header under Map and Browse ---------- */
-@media (max-width: 979px) {
-  .htape { display: block; position: absolute; right: 16px; top: 37px; max-width: 46%; background: #fffdf8; color: var(--ink);
-    padding: 4px 10px 4px; transform: rotate(1.2deg); box-shadow: 0 1px 3px rgba(35,31,27,.28), 0 0 0 1px rgba(35,31,27,.07); }
+/* ---------- a phone's tape, in the header under Map and Browse ---------- */
+@media (max-width: 700px) {
+  .card .tape { display: none; }
+  .htape { display: block; position: absolute; right: 10px; top: 37px; max-width: 46%; background: #fffdf8; color: var(--ink);
+    padding: 4px 10px 4px; transform: rotate(1.2deg); box-shadow: 0 1px 4px rgba(0,0,0,.45); }
   .top > .htape { pointer-events: none; }
   .htape b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--serif); font-weight: 600; font-size: 15.5px; line-height: 1.12; }
   .htape span { display: block; margin-top: 1px; font-family: var(--label); font-weight: 700; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -379,8 +384,13 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   .tv.v .mapview { aspect-ratio: auto; max-height: none; }
   .tv.v .side { max-height: 60dvh; }
   .tv.v .fine { margin-top: 0; }
-  .tv.v .now > :not(.pos):not(.cap) { display: none; }
+  .tv.v .now > :not(.pos):not(.cap):not(.nowlist) { display: none; }
   .tv.v .now .cap { display: block; }
+  /* Beside a tall video the tradition's other videos stay in view under the caption, with the
+     tradition's name over them, so a visitor can go on clicking through them (Bennett, Nov 30,
+     2026: "We need to find a way to keep the options visible as you click through"). */
+  .tv.v .now .nowlist { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .tv.v .nowlist .wi-n { display: block; font-size: 19px; margin: 0 0 2px; }
   .tv.v .card.ar-9x16 { flex-direction: row; justify-content: center; }
   .tv.v .card.ar-9x16 .screen { flex: 0 1 auto; width: auto; height: 100%; aspect-ratio: 9 / 16; min-height: 0; max-width: 100%; }
   .tv.v .card.ar-9x16 .info, .tv.v .card.ar-9x16 .plat { display: none; }
@@ -417,7 +427,9 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   .card, .card.ar-16x9, .card.ar-4x3, .card.p-ig.ar-4x3 { position: relative; max-width: none; padding: 0; justify-content: center; color: #f3ede1; }
   .frame { border-radius: 0; }
   .plat { display: none; }
-  .htape { right: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
+  /* A phone too narrow for the header's gap keeps each video's own tape, under the header. */
+  .tv.tight .card .tape { display: block; top: 8px; right: 8px; }
+  .tv.tight .card.ar-9x16 .tape { top: calc(var(--th) + 8px); }
   .meta { color: #c9bda9; font-size: 11.5px; }
   .ti { color: #f3ede1; font-size: 19px; }
   .sum { color: #d8cdbb; font-size: 13.5px; }
@@ -884,7 +896,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       '" aria-setsize="' + total + '" aria-labelledby="t-' + n + '">' +
       '<div class="screen"><div class="frame">' + poster +
       '<button class="play" data-a="play" aria-label="Play: ' + esc(it.t) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button></div>' +
-
+      (tp.t ? '<div class="tape"><b>' + esc(tp.t) + '</b>' + (tp.s ? '<span>' + esc(tp.s) + '</span>' : '') + '</div>' : '') +
       '<span class="plat">' + esc(platName(it)) + '</span></div>' +
       '<div class="info">' + captionHtml(it, ' id="t-' + n + '"') + '</div></article>';
   }
@@ -1586,11 +1598,11 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     h.classList.add('fresh');
     placeHtape();
   }
-  // Under Map and Browse, beside the list buttons, as wide as they allow, on phones and
-  // mid-width windows. A phone too narrow for that (.tight, under about 357px) goes without.
+  // Under Map and Browse, beside the list buttons, as wide as they allow, on a phone. A phone
+  // too narrow for that (.tight, under about 357px) keeps each video's own tape instead.
   function placeHtape() {
     var h = $('htape'), top = h.parentNode, tv = $('tv');
-    if (!window.matchMedia || !matchMedia('(max-width: 979px)').matches) { tv.classList.remove('tight'); return; }
+    if (!window.matchMedia || !matchMedia('(max-width: 700px)').matches) { tv.classList.remove('tight'); return; }
     var tr = top.getBoundingClientRect(), pills = top.querySelectorAll('.lists .pill');
     var row = Math.max($('o-view').getBoundingClientRect().bottom, $('o-more').getBoundingClientRect().bottom);
     var used = pills.length ? pills[pills.length - 1].getBoundingClientRect().right : tr.left;

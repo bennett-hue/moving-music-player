@@ -12,8 +12,8 @@ picks every channel, and checks that nothing covers the map, that the map shows
 the land, that every channel pill fits and shows a count, and that the video
 keeps its size. It also presses Mix and Journey and opens two day links. The
 rules of the order itself have their own check: scripts/check_scroll_order.js.
-It checks the scroll nudge and, on phones and mid-width windows, the tradition's tape
-in the header; no tape lies on a video.
+It checks the scroll nudge and the tradition's tape: in the header on a phone, at the
+top right of each video on wider windows.
 On the map it taps a stack of dots that share a spot, picks dots from the fan,
 and double taps to zoom.
 
@@ -141,7 +141,8 @@ NUDGE = r"""() => {
            bob: nb ? getComputedStyle(nb, '::after').animationName : '', stored };
 }"""
 
-# The header's tape (phones and mid-width windows): its words against the card in view's, what it overlaps, its lean.
+# The tradition's tape: on a phone, the header's, against the card in view's words, what it overlaps, its lean;
+# wider, the card's own, where it sits on the video and whether it stays.
 HTAPE = r"""() => {
   const h = document.getElementById('htape'), r = h.getBoundingClientRect(), cs = getComputedStyle(h);
   const f = document.getElementById('feed'), cur = [...f.children].find(c => Math.abs(c.offsetTop - f.scrollTop) < 4);
@@ -149,9 +150,32 @@ HTAPE = r"""() => {
   const over = [...document.querySelectorAll('.top .lists .pill, #o-view, #o-more, .brand')].map(e => e.getBoundingClientRect())
     .filter(q => q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1).length;
   const pills = Math.max(document.getElementById('o-view').getBoundingClientRect().bottom, document.getElementById('o-more').getBoundingClientRect().bottom);
-  // Nothing lies on a video: the cards carry no tape of their own (Nov 30, 2026).
+  const ct = cur && cur.querySelector('.tape'), sc = cur && cur.querySelector('.screen');
+  let video = null;
+  if (ct && sc) {
+    const q = ct.getBoundingClientRect(), v = sc.getBoundingClientRect(), cc = getComputedStyle(ct);
+    video = { shown: cc.display !== 'none' && q.width > 0, opacity: cc.opacity, live: cur.classList.contains('live'),
+              text: ct.querySelector('b').textContent + (ct.querySelector('span') ? ' / ' + ct.querySelector('span').textContent : ''),
+              rightGap: Math.round(v.right - q.right), topGap: Math.round(q.top - v.top), leftShare: +((q.left - v.left) / v.width).toFixed(2) };
+  }
   return { shown: !h.hidden && cs.display !== 'none' && r.width > 0, text: s ? b + ' / ' + s : b, card: cur ? cur.getAttribute('data-tape') : '',
-           onVideo: document.querySelectorAll('.card .tape').length, over, under: r.top >= pills - 2, tilt: new DOMMatrix(cs.transform).b };
+           video, over, under: r.top >= pills - 2, tilt: new DOMMatrix(cs.transform).b };
+}"""
+
+# Beside a tall video: the tradition's list under the caption, its rows in view, the one playing marked.
+NOWLIST = r"""() => {
+  const side = document.querySelector('.side'), box = document.getElementById('nowlist'), cap = document.querySelector('.now .cap');
+  const f = document.getElementById('feed'), cur = [...f.children].find(c => Math.abs(c.offsetTop - f.scrollTop) < 4);
+  const sr = side.getBoundingClientRect(), bottom = Math.min(sr.bottom, innerHeight);
+  const rows = box ? [...box.querySelectorAll('a[data-watch-v]')] : [];
+  const seen = rows.filter(a => { const r = a.getBoundingClientRect(); return r.height > 0 && r.top >= sr.top - 0.5 && r.bottom <= bottom + 0.5; });
+  const head = box && box.querySelector('.wi-n'), now = box && box.querySelector('a.is-now');
+  const cr = cap && cap.getBoundingClientRect(), br = box && box.getBoundingClientRect();
+  return { v: document.getElementById('tv').classList.contains('v'), rows: rows.length, seen: seen.length,
+           ids: rows.map(a => a.getAttribute('data-watch-v')), now: now ? now.getAttribute('data-watch-v') : '',
+           head: head && getComputedStyle(head).display !== 'none' ? head.textContent.trim() : '',
+           stop: cur ? (cur.getAttribute('data-tape') || '').split(' / ')[0] : '',
+           under: !!(cr && br && cr.height && br.top >= cr.bottom - 0.5) };
 }"""
 
 # The title on its own: no line under it (Nov 30, 2026), whole, and clear of the buttons.
@@ -172,6 +196,9 @@ LAND_SHARE = r"""id => {
   return (top[1] || 0) / (cv.width * cv.height);
 }"""
 
+
+# A royal barge reel of He ruea (Chao Phraya, Bangkok), a tradition with three YouTube videos and two reels.
+TALL_IN_TRADITION = 'fb-4621759294817803'
 
 class Run:
     def __init__(self, args):
@@ -337,6 +364,35 @@ class Run:
         ok(not errors, 'no script errors', errors)
         ctx.close()
 
+    def tall_list(self, browser, w, h, label):
+        """Beside a tall video the tradition's other videos stay in view, so a visitor can go on
+        clicking through them (Bennett, Nov 30, 2026: "We need to find a way to keep the options
+        visible as you click through"). TALL_IN_TRADITION is a royal barge reel of He ruea."""
+        print('%s, tall video in a tradition: %dx%d' % (label, w, h))
+        ok = self.ok
+        ctx, page, fr, errors = self.open(browser, w, h, state='v=' + TALL_IN_TRADITION)
+        try:
+            fr.wait_for_function("document.querySelectorAll('#nowlist a[data-watch-v]').length > 1", timeout=8000)
+        except Exception:
+            pass
+        a = fr.evaluate(NOWLIST)
+        self.shot(page, re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-') + '-tall-list')
+        ok(a['v'] and a['now'] == TALL_IN_TRADITION, 'tall video in a tradition: the tall layout, playing the reel', a)
+        ok(a['rows'] >= 3 and a['under'], "tall video: the tradition's videos are listed under the caption", a)
+        ok(a['head'] != '' and a['head'] == a['stop'], "tall video: the list carries the tradition's name", a)
+        ok(a['seen'] >= min(a['rows'], 5), 'tall video: the first rows of the list are in view without scrolling', a)
+        nxt = next((i for i in a['ids'] if i != TALL_IN_TRADITION and i.startswith('fb-')), '')
+        if nxt:
+            fr.click('#nowlist a[data-watch-v="%s"]' % nxt)
+            page.wait_for_timeout(1500)
+            b = fr.evaluate(NOWLIST)
+            ok(b['v'] and b['now'] == nxt and b['rows'] == a['rows'] and b['seen'] >= min(b['rows'], 5),
+               'tall video: after a click to the next reel the list stays in view and marks it playing', b)
+        else:
+            ok(False, 'tall video: the tradition has a second reel to click to', a)
+        ok(not errors, 'no page errors', errors)
+        ctx.close()
+
     def small_map(self, page):
         """The Atlas map in the left column of a wide window, measured inside its frame."""
         mf = self.map_frame(page)
@@ -440,9 +496,9 @@ class Run:
 
     def nudge(self, browser, w, h, label, touch=False):
         """The scroll nudge (Nov 30, 2026): a tape names the next video until the visitor moves on
-        once. A wide window bobs the left column's Next instead. On phones and mid-width windows the
-        tradition's tape sits in the header, under Map and Browse, and changes with the video; no
-        tape lies on a video."""
+        once. A wide window bobs the left column's Next instead. Every video carries the tradition's
+        tape at its top right, and it stays; on a phone it sits in the header, under Map and Browse,
+        and changes with the video."""
         print('nudge and tape, %s: %dx%d' % (label, w, h))
         ok = self.ok
         ctx, page, fr, errors = self.open(browser, w, h, touch=touch)
@@ -459,21 +515,27 @@ class Run:
         ok(len(c['acts']) <= 3 and not any(a.endswith('\u2197') for a in c['acts']) and c['href'].startswith('http') and c['credit'].endswith('\u2197'),
            "a card has three buttons at most, and its credit is the link to the post", c)
         t = fr.evaluate(HTAPE)
-        ok(not t['onVideo'], 'no tape lies on a video', t['onVideo'])
-        if w >= 980:
-            ok(not t['shown'], "wide: no tape in the header; the left column names the tradition", t)
-        else:
+        if w <= 700:
+            ok(not t['video']['shown'], "on a phone the video's tape moves into the header", t['video'])
             ok(t['shown'] and t['text'] == t['card'], "the header's tape names the video in view", t)
             ok(t['under'] and not t['over'], 'the tape sits under Map and Browse and covers no button or the title', t)
             ok(t['tilt'] > 0, 'the tape leans with its left side higher', t['tilt'])
+        else:
+            v = t['video']
+            ok(not t['shown'], 'no tape in the header', t)
+            ok(v and v['shown'] and v['text'] == t['card'] and v['rightGap'] < 30 and v['topGap'] < 30 and v['leftShare'] > 0.3,
+               "the video's tape sits at its top right, clear of YouTube's title (Nov 30, 2026)", v)
+            ok(v and v['opacity'] == '1', 'the tape stays while the video plays', v)
         self.shot(page, 'nudge-' + re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-'))
         fr.evaluate("() => { const f = document.getElementById('feed'); f.scrollTo({ top: f.children[1].offsetTop }); }")
         page.wait_for_timeout(1500)
         n = fr.evaluate(NUDGE)
         ok(not n['on'] and not n['nudging'] and n['stored'] == '1', 'one move on, and the nudge goes for good', n)
-        if w < 980:
-            t = fr.evaluate(HTAPE)
+        t = fr.evaluate(HTAPE)
+        if w <= 700:
             ok(t['shown'] and t['text'] == t['card'], "the header's tape follows to the next video", t)
+        else:
+            ok(t['video'] and t['video']['shown'] and t['video']['text'] == t['card'], 'the next video carries its own tape', t['video'])
         page.reload()
         fr = next((f for f in page.frames if f.url.startswith(PAGES)), page.main_frame)
         fr.wait_for_selector('.card')
@@ -646,6 +708,8 @@ def main():
         browser = launch(p)
         run.wide(browser, 1512, 772, 'laptop', state=video)
         run.wide(browser, 1512, 772, 'laptop, tall video')
+        run.tall_list(browser, 1512, 772, 'laptop')
+        run.tall_list(browser, 1024, 700, 'small laptop')
         run.wide(browser, 1000, 700, 'narrowest wide window', state=video)
         run.wide(browser, 1920, 1080, 'large monitor', state=video)
         run.wide(browser, 1512, 772, 'page by itself', framed=False, state=video)
