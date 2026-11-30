@@ -1228,6 +1228,7 @@ var HOSTED = IN_SCROLL && /[?&]host=1(&|$)/.test(location.search);
 var SG_ON = false;  // viewer suggestions are open; the suggestions code below sets it
 var PLAY = null;     // inside the Scroll: the videos it can play, { link: id }, sent with "host"
 var sel = null;
+var about = false;  // the Atlas in a few words, in place of a dot's info (the Scroll's title asks for it)
 var halo = L.circleMarker([0, 0], { radius: 12, color: '#231F1B', weight: 2.5, opacity: 0.9, fill: false, interactive: false });
 function select(m, nopan, force) {
   // A click opens the dot's name label too. The panel names it, and on a touch screen
@@ -1238,17 +1239,36 @@ function select(m, nopan, force) {
     return;
   }
   sel = m;
+  about = false;
   ring();
   render(nopan);
 }
 function deselect() {
-  if (!sel) return;
+  if (!sel && !about) return;
   sel = null;
+  about = false;
+  ring();
+  render(true);
+}
+// What the Atlas is, for a visitor who clicks the Scroll's title (Bennett, Nov 30, 2026: "not
+// all traditions or songs are represented here, this is a sample of what can be found on the
+// internet"). It shows where a dot's info would, until a dot is picked or it is closed.
+function aboutHtml() {
+  return '<div class="wm-info wi-about"><button type="button" class="wi-x" aria-label="Close" title="Close">&times;</button>' +
+    '<h2 class="wi-n">About the Atlas</h2>' +
+    '<p class="wi-s">The Atlas maps songs people sing as they work and move, from around the world: hauling, rowing, pounding, herding, walking and more.</p>' +
+    '<p class="wi-s">It is a sample of what can be found on the internet. Not every tradition or song is here.</p>' +
+    '<p class="wi-s">Pick a dot to see a tradition and its videos. A grey dot is still waiting for a video or recording.</p></div>';
+}
+function showAbout() {
+  foldFan();
+  sel = null;
+  about = true;
   ring();
   render(true);
 }
 function render(nopan) {
-  var html = sel ? infoHtml(sel._entry) : '';
+  var html = sel ? infoHtml(sel._entry) : about ? aboutHtml() : '';
   if (HOSTED) {
     try { window.parent.postMessage({ source: 'mm-atlas-map', action: 'info', html: html, sg: SG_ON }, '*'); } catch (e) {}
   }
@@ -1259,7 +1279,7 @@ function render(nopan) {
   // The panel takes its room from the map. The map's top left corner stays put, and
   // the chosen dot moves back into view if the panel now covers the spot it was in.
   if (was !== own) map.invalidateSize({ pan: false });
-  if (own && !nopan) map.panInside(sel.getLatLng(), { padding: [36, 36] });
+  if (own && !nopan && sel) map.panInside(sel.getLatLng(), { padding: [36, 36] });
 }
 panel.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.wi-x')) deselect(); });
 
@@ -1805,7 +1825,7 @@ document.addEventListener('click', function (ev) {
 
   // Small or full size. The frame changes size as the Scroll moves it, so the map waits a
   // moment for the new size, then fits the world, or shows the tradition asked for meanwhile.
-  var modeTimer = 0, pendingShow = null;
+  var modeTimer = 0, pendingShow = null, pendingAbout = false;
   function setMini(on) {
     foldFan();
     MINI = !!on;
@@ -1818,7 +1838,11 @@ document.addEventListener('click', function (ev) {
       modeTimer = 0;
       fitWorld();
       ring();
-      if (pendingShow !== null) { var t = pendingShow; pendingShow = null; if (t) showTradition(t); else deselect(); }
+      if (pendingShow !== null) {
+        var t = pendingShow, ab = pendingAbout;
+        pendingShow = null; pendingAbout = false;
+        if (t) showTradition(t); else if (ab) showAbout(); else deselect();
+      }
       else if (MINI && nowM && map.hasLayer(nowM)) map.panInside(nowM.getLatLng(), { padding: [14, 14] });
     }, 120);
   }
@@ -1843,9 +1867,11 @@ document.addEventListener('click', function (ev) {
     var d = ev.data;
     if (ev.source !== window.parent || !d || d.source !== 'mm-scroll') return;
     if (d.action === 'show') {
-      if (modeTimer) { pendingShow = String(d.tradition || ''); return; }
+      // about: the Scroll's title opened the map, so the panel says what the Atlas is.
+      if (modeTimer) { pendingShow = String(d.tradition || ''); pendingAbout = !!d.about; return; }
       map.invalidateSize();
       if (d.tradition) showTradition(String(d.tradition));
+      else if (d.about) showAbout();
       else deselect();
     } else if (d.action === 'mode') {
       setMini(!d.full);
