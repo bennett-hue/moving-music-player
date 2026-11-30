@@ -209,7 +209,18 @@ span.sh::before { content: ""; display: inline-block; width: 9px; height: 9px; b
 .next .lbl { font-family: var(--label); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; }
 .next button { margin-top: 3px; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; font-family: var(--serif); font-size: 18px; line-height: 1.2; }
 .next button:hover { color: var(--brick); }
-.next button::after { content: " \2193"; color: var(--brick); }
+/* A no-break space keeps each arrow with the last word, so it never sits alone on a line. */
+.next button::after { content: "\00a0\2193"; color: var(--brick); }
+/* Previous, over Next and in its style, with an up arrow (Bennett, Nov 30, 2026: "Can we get a
+   'previous' section to match the 'next'?"). The pair shares the rule above it. The first video of
+   a channel has none. */
+.prev { border-top: 1px solid var(--line); padding-top: 12px; }
+.prev[hidden] { display: none; }
+.prev .lbl { font-family: var(--label); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; }
+.prev button { margin-top: 3px; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; font-family: var(--serif); font-size: 18px; line-height: 1.2; }
+.prev button:hover { color: var(--brick); }
+.prev button::after { content: "\00a0\2191"; color: var(--brick); }
+.prev:not([hidden]) + .next { border-top: 0; padding-top: 0; }
 /* ---------- the map's chosen dot, in the left column ----------
    In map view on a wide window, the dot a visitor clicks shows here, in place of the
    video's entry: name, place, summary, the videos, the videos sent for it, and the asks
@@ -219,7 +230,7 @@ span.sh::before { content: ""; display: inline-block; width: 9px; height: 9px; b
    its buttons (the "map info" script below). Narrower windows have no left column,
    and the map shows the same markup in a panel of its own. */
 .mapinfo[hidden], .tv:not(.m) .mapinfo { display: none; }
-.tv.m.mi .now, .tv.m.mi .next { display: none; }
+.tv.m.mi .now, .tv.m.mi .prev, .tv.m.mi .next { display: none; }
 .wm-info { position: relative; }
 .wm-info .wi-x { position: absolute; top: -6px; right: -8px; width: 34px; height: 34px; padding: 0; border: 0; background: none; font-size: 26px; line-height: 1; color: var(--muted); cursor: pointer; }
 .wm-info .wi-x:hover { color: var(--brick); }
@@ -503,6 +514,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       <div class="mapwrap" id="mapwrap" title="Click a dot to go there"><canvas id="map" aria-hidden="true"></canvas><span class="pin" id="pin"></span></div>
       <div class="mapinfo" id="mapinfo" hidden></div>
       <div class="now" id="now"></div>
+      <div class="prev" id="prev" hidden></div>
       <div class="next" id="next"></div>
       <p class="keys"><kbd>&darr;</kbd> <kbd>&uarr;</kbd> next and back, <kbd>space</kbd> play or stop, <kbd>1</kbd> to <kbd>9</kbd> channels, <kbd>0</kbd> all.</p>
       <p class="fine" id="fine"></p>
@@ -1691,7 +1703,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     // The columns just changed width. Land on the current card at once, or the
     // feed snaps back to the card it was leaving.
     if (tv.className !== wasV && ci) { var cc = cardAt(state.cur); if (cc) $('feed').scrollTo({ top: cc.offsetTop }); }
-    if (state.cur < 0) { now.innerHTML = ''; next.innerHTML = ''; $('htape').hidden = true; drawPanel(); drawStrip(); return; }
+    if (state.cur < 0) { now.innerHTML = ''; next.innerHTML = ''; $('prev').hidden = true; $('htape').hidden = true; drawPanel(); drawStrip(); return; }
     var it = ITEMS[state.list[state.cur]], st = STOPS[it.s];
     setHtape(it);
     var title = st.atlas ? st.n : (placeOf(it) || it.t);
@@ -1701,14 +1713,23 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       (st.s ? '<p>' + esc(st.s) + '</p>' : '') +
       (st.atlas ? '<a class="act" id="nowmap" target="_top" href="' + esc(atlasUrl(st)) + '">Open on the map</a>' : '') +
       (st.atlas ? '<div class="nowlist" id="nowlist"></div>' : '');
+    // The video a step away: its title in the same tradition, else the tradition and its place.
+    var stepText = function (o) {
+      return (o.s === it.s ? o.t : STOPS[o.s].atlas ? STOPS[o.s].n + ', ' + (placeOf(o) || '') : (placeOf(o) || o.t)).replace(/, $/, '');
+    };
     var nx = state.cur + 1 < state.list.length ? ITEMS[state.list[state.cur + 1]] : null;
-    var nxText = !nx ? '' : nx.s === it.s ? nx.t : STOPS[nx.s].atlas ? STOPS[nx.s].n + ', ' + (placeOf(nx) || '') : (placeOf(nx) || nx.t);
-    next.innerHTML = nx ? '<span class="lbl">Next</span><button type="button" id="nextbtn">' + esc(nxText.replace(/, $/, '')) + '</button>' : '<span class="lbl">End of this channel</span>';
-    updateNudge(it, nx ? nxText.replace(/, $/, '') : '');
+    var pv = state.cur > 0 ? ITEMS[state.list[state.cur - 1]] : null, prev = $('prev');
+    var nxText = nx ? stepText(nx) : '';
+    next.innerHTML = nx ? '<span class="lbl">Next</span><button type="button" id="nextbtn">' + esc(nxText) + '</button>' : '<span class="lbl">End of this channel</span>';
+    prev.innerHTML = pv ? '<span class="lbl">Previous</span><button type="button" id="prevbtn">' + esc(stepText(pv)) + '</button>' : '';
+    prev.hidden = !pv;
+    updateNudge(it, nxText);
     var nm = $('nowmap');
     if (nm) nm.addEventListener('click', function (e) { e.preventDefault(); openMap(st.id); });
     var nb = $('nextbtn');
     if (nb) nb.addEventListener('click', function () { go(state.cur + 1, state.engaged); });
+    var pb = $('prevbtn');
+    if (pb) pb.addEventListener('click', function () { go(state.cur - 1, state.engaged); });
     $('stripwhere').textContent = placeOf(it) || title;
     updateTakedown();
     fillNowList();
