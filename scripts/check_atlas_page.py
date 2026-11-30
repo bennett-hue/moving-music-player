@@ -124,6 +124,15 @@ CAPTION = r"""() => {
     video: cur ? Math.round(cur.querySelector('.frame').getBoundingClientRect().width) : 0 };
 }"""
 
+# The tradition's sentence: in the entry, beside its name, and in no video's caption (Nov 30, 2026).
+NOSUM = r"""() => {
+  const f = document.getElementById('feed'), cur = [...f.children].find(c => Math.abs(c.offsetTop - f.scrollTop) < 4);
+  const p = document.querySelector('.now > p'), sentence = p ? p.textContent.trim() : '';
+  const caps = [...document.querySelectorAll('.card .info, .now .cap')].map(e => e.textContent);
+  return { sentence, atlas: !!document.querySelector('#nowmap'), card: !!cur,
+           inCaption: !!sentence && caps.some(t => t.includes(sentence)), sums: document.querySelectorAll('.sum').length };
+}"""
+
 # The line that says what the Atlas holds, beside or under the title.
 # The scroll nudge: shown or not, its words, any button it covers, and the wide window's bobbing Next.
 NUDGE = r"""() => {
@@ -169,11 +178,13 @@ NOWLIST = r"""() => {
   const sr = side.getBoundingClientRect(), bottom = Math.min(sr.bottom, innerHeight);
   const rows = box ? [...box.querySelectorAll('a[data-watch-v]')] : [];
   const seen = rows.filter(a => { const r = a.getBoundingClientRect(); return r.height > 0 && r.top >= sr.top - 0.5 && r.bottom <= bottom + 0.5; });
-  const head = box && box.querySelector('.wi-n'), now = box && box.querySelector('a.is-now');
+  const head = box && box.querySelector('.wi-n'), sent = box && box.querySelector('.wi-s'), now = box && box.querySelector('a.is-now');
   const cr = cap && cap.getBoundingClientRect(), br = box && box.getBoundingClientRect();
   return { v: document.getElementById('tv').classList.contains('v'), rows: rows.length, seen: seen.length,
            ids: rows.map(a => a.getAttribute('data-watch-v')), now: now ? now.getAttribute('data-watch-v') : '',
            head: head && getComputedStyle(head).display !== 'none' ? head.textContent.trim() : '',
+           sent: sent && getComputedStyle(sent).display !== 'none' ? sent.textContent.trim() : '',
+           sentInCap: !!(sent && cap && cap.textContent.includes(sent.textContent.trim())),
            stop: cur ? (cur.getAttribute('data-tape') || '').split(' / ')[0] : '',
            under: !!(cr && br && cr.height && br.top >= cr.bottom - 0.5) };
 }"""
@@ -305,6 +316,9 @@ class Run:
         ok(m0['cur'] is None or m0['cur']['w'] <= 1.5, 'no clipped channel label beside the title', m0['cur'])
         ok(m0['curText'] != '', 'the channel label for screen readers has text')
         ok(bool(re.match(r'^All · \d+ of \d+$', m0['pos'])), 'the entry names the channel and the place in line', m0['pos'])
+        ns = fr.evaluate(NOSUM)
+        ok(ns['card'] and not ns['inCaption'] and ns['sums'] == 0 and (ns['sentence'] != '' or not ns['atlas']),
+           "the tradition's sentence sits beside its name, under no video's title", ns)
         if 'v' in m0['cls']:
             # A tall video stands alone on the right. Its caption sits under the map (Nov 29, 2026).
             c = fr.evaluate(CAPTION)
@@ -380,6 +394,7 @@ class Run:
         ok(a['v'] and a['now'] == TALL_IN_TRADITION, 'tall video in a tradition: the tall layout, playing the reel', a)
         ok(a['rows'] >= 3 and a['under'], "tall video: the tradition's videos are listed under the caption", a)
         ok(a['head'] != '' and a['head'] == a['stop'], "tall video: the list carries the tradition's name", a)
+        ok(a['sent'] != '' and not a['sentInCap'], "tall video: the tradition's sentence sits under its name, not in the caption", a)
         ok(a['seen'] >= min(a['rows'], 5), 'tall video: the first rows of the list are in view without scrolling', a)
         nxt = next((i for i in a['ids'] if i != TALL_IN_TRADITION and i.startswith('fb-')), '')
         if nxt:
@@ -523,8 +538,8 @@ class Run:
         else:
             v = t['video']
             ok(not t['shown'], 'no tape in the header', t)
-            ok(v and v['shown'] and v['text'] == t['card'] and v['rightGap'] < 30 and v['topGap'] < 30 and v['leftShare'] > 0.3,
-               "the video's tape sits at its top right, clear of YouTube's title (Nov 30, 2026)", v)
+            ok(v and v['shown'] and v['text'] == t['card'] and v['rightGap'] < 30 and 40 <= v['topGap'] <= 70 and v['leftShare'] > 0.3,
+               "the video's tape sits at its top right, under the player's sound, captions and settings buttons (Nov 30, 2026)", v)
             ok(v and v['opacity'] == '1', 'the tape stays while the video plays', v)
         self.shot(page, 'nudge-' + re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-'))
         fr.evaluate("() => { const f = document.getElementById('feed'); f.scrollTo({ top: f.children[1].offsetTop }); }")

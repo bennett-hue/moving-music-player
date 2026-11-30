@@ -59,3 +59,12 @@ Rules:
 
 - Before you tell Bennett that the site cannot do something, find the code that enforces it, and check it with a build.
 - An album upload can supply several videos, each at its own track with &t=.
+
+## 2026-11-30: one clip listed twice, from two channels
+
+What went wrong: Gig rowing calls (Winter Harbor) listed the same rowing clip twice, once from Bennett's YouTube channel and once from Elsie Gawler's, under two different titles. Bennett: "These are the same clip." The build compares video ids, so two uploads of one clip pass every check.
+
+Rules:
+
+- Before you add a video to a pin, open the pin's other videos and compare length, place, and people. A performer and a friend often post the same footage.
+- Keep one upload: Bennett's own channel first, then the performers' channel, then the earliest upload. Fold any facts the other title had, such as the singers' names, into the kept title.
