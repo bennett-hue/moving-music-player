@@ -179,7 +179,8 @@ def own_name(e):
 
 
 def sent_videos(entries):
-    """Sent videos that join their tradition, by slug: filed, not hidden, and under BIG in all."""
+    """Sent videos that join their tradition, by slug: filed, not hidden, and under BIG in all.
+    A pin whose only videos are sent ones (from Nov 30, 2026) takes them all, however many."""
     try:
         doc = json.load(open(FINDS, encoding='utf-8'))
     except OSError:
@@ -195,7 +196,7 @@ def sent_videos(entries):
     out = {}
     for e in entries:
         fs = by.get(slugify(e['n']), [])
-        if fs and len(e['v']) + len(fs) < BIG:
+        if fs and (not e['v'] or len(e['v']) + len(fs) < BIG):
             out[slugify(e['n'])] = fs
     return out
 
@@ -760,6 +761,16 @@ def main():
     if '--check' in sys.argv:
         print('OK: %d entries, %d videos' % (len(entries), sum(len(e['v']) for e in entries)))
         return
+    # A pin whose only videos are sent ones takes its tags from them, in the order they came,
+    # so its row carries the same chips and color as the map gives it.
+    sent = sent_videos(entries)
+    for e in entries:
+        fs = sent.get(slugify(e['n']), [])
+        if not e['v'] and fs:
+            e['d'] = []
+            for f in fs:
+                if f.get('shows') in DELIVERY_COLOR and f['shows'] not in e['d']:
+                    e['d'].append(f['shows'])
     os.makedirs(OUT, exist_ok=True)
     outputs = {
         'atlas-regions.card.html': build_regions(entries),
@@ -771,8 +782,10 @@ def main():
         path = os.path.join(OUT, name)
         open(path, 'w', encoding='utf-8').write(body + '\n')
         print('wrote %s (%d bytes)' % (os.path.relpath(path, ROOT), len(body.encode('utf-8'))))
-    print('%d entries, %d videos, %d with no video' % (
-        len(entries), sum(len(e['v']) for e in entries), sum(1 for e in entries if not e['v'])))
+    print('%d entries, %d videos, %d with no video, %d with sent videos only' % (
+        len(entries), sum(len(e['v']) for e in entries),
+        sum(1 for e in entries if not e['v'] and not sent.get(slugify(e['n']))),
+        sum(1 for e in entries if not e['v'] and sent.get(slugify(e['n'])))))
 
 
 if __name__ == '__main__':
