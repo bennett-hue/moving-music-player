@@ -12,6 +12,9 @@ picks every channel, and checks that nothing covers the map, that the map shows
 the land, that every channel pill fits and shows a count, and that the video
 keeps its size. It also presses Mix and Journey and opens two day links. The
 rules of the order itself have their own check: scripts/check_scroll_order.js.
+It checks the scroll nudge and, on a phone, the tradition's tape in the header.
+On the map it taps a stack of dots that share a spot, picks dots from the fan,
+and double taps to zoom.
 
 The page runs inside a stand-in for the Ghost page: the real HTML card
 (ghost/atlas.card.html) under a look-alike of the site header, on a second
@@ -38,6 +41,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE, PAGES, FONT_HOST = 'http://site.test', 'http://pages.test', 'http://fonts.test/'
 PAGES_PAGE = 'https://movingmusic-atlas.pages.dev/tv'
+FAN_CHECK = 12  # FAN_MAX in atlas-map.html: a bigger stack zooms in before it fans out
 FONT_FILES = (
     ('eb-garamond', ('500.css', '600.css', '500-italic.css')),
     ('alegreya-sans', ('500.css', '700.css', '800.css')),
@@ -120,6 +124,35 @@ CAPTION = r"""() => {
 }"""
 
 # The line that says what the Atlas holds, beside or under the title.
+# The scroll nudge: shown or not, its words, any button it covers, and the wide window's bobbing Next.
+NUDGE = r"""() => {
+  const b = document.getElementById('nudge'), r = b.getBoundingClientRect(), tv = document.getElementById('tv');
+  const shown = !b.hidden && getComputedStyle(b).display !== 'none' && r.width > 0;
+  const covers = [];
+  if (shown) document.querySelectorAll('.card .act, .card button, .card a, .top .pill').forEach(el => {
+    const q = el.getBoundingClientRect();
+    if (q.width && q.height && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) covers.push(el.textContent.trim().slice(0, 20));
+  });
+  const nb = document.querySelector('#next button');
+  let stored = null;
+  try { stored = localStorage.getItem('mm-scroll-nudged'); } catch (e) {}
+  return { shown, on: b.classList.contains('on'), text: b.textContent, covers, nudging: tv.classList.contains('nudging'),
+           bob: nb ? getComputedStyle(nb, '::after').animationName : '', stored };
+}"""
+
+# A phone's header tape: its words against the video in view's own tape, what it overlaps, its lean.
+HTAPE = r"""() => {
+  const h = document.getElementById('htape'), r = h.getBoundingClientRect(), cs = getComputedStyle(h);
+  const f = document.getElementById('feed'), cur = [...f.children].find(c => Math.abs(c.offsetTop - f.scrollTop) < 4);
+  const ct = cur && cur.querySelector('.tape'), g = document.createRange();
+  g.selectNodeContents(document.querySelector('.top .say'));
+  const over = [g.getBoundingClientRect(), ...[...document.querySelectorAll('.top .lists .pill, #o-view, #o-more, .brand')].map(e => e.getBoundingClientRect())]
+    .filter(q => q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1).length;
+  const pills = Math.max(document.getElementById('o-view').getBoundingClientRect().bottom, document.getElementById('o-more').getBoundingClientRect().bottom);
+  return { shown: !h.hidden && cs.display !== 'none' && r.width > 0, text: h.textContent, card: ct ? ct.textContent : '',
+           cardShown: !!ct && getComputedStyle(ct).display !== 'none', over, under: r.top >= pills - 2, tilt: new DOMMatrix(cs.transform).b };
+}"""
+
 SAY = r"""() => {
   const s = document.querySelector('.say');
   if (!s) return null;
@@ -404,6 +437,106 @@ class Run:
         ok(not errors, 'no script errors', errors)
         ctx.close()
 
+    def nudge(self, browser, w, h, label, touch=False):
+        """The scroll nudge (Nov 30, 2026): a tape names the next video until the visitor moves on
+        once. A wide window bobs the left column's Next instead. On a phone the tradition's tape
+        sits in the header, under Map and Browse, and changes with the video."""
+        print('nudge and tape, %s: %dx%d' % (label, w, h))
+        ok = self.ok
+        ctx, page, fr, errors = self.open(browser, w, h, touch=touch)
+        page.wait_for_timeout(3400)  # the nudge comes 3.5 s after the first video
+        n = fr.evaluate(NUDGE)
+        if w >= 980:
+            ok(not n['shown'] and n['nudging'] and n['bob'] == 'nudge-bob', 'wide: no tape over the video, and the Next arrow bobs', n)
+        else:
+            ok(n['shown'] and n['on'] and n['text'].startswith('Scroll for the next one'), 'the nudge shows and names the next video', n)
+            ok(not n['covers'], 'the nudge covers no button', n['covers'])
+        if w <= 700:
+            t = fr.evaluate(HTAPE)
+            ok(t['shown'] and t['text'] == t['card'] and not t['cardShown'], "the header's tape names the video in view, in place of the video's own", t)
+            ok(t['under'] and not t['over'], 'the tape sits under Map and Browse and covers no words or buttons', t)
+            ok(t['tilt'] > 0, 'the tape leans with its left side higher', t['tilt'])
+        self.shot(page, 'nudge-' + re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-'))
+        fr.evaluate("() => { const f = document.getElementById('feed'); f.scrollTo({ top: f.children[1].offsetTop }); }")
+        page.wait_for_timeout(1500)
+        n = fr.evaluate(NUDGE)
+        ok(not n['on'] and not n['nudging'] and n['stored'] == '1', 'one move on, and the nudge goes for good', n)
+        if w <= 700:
+            t = fr.evaluate(HTAPE)
+            ok(t['shown'] and t['text'] == t['card'], "the header's tape follows to the next video", t)
+        page.reload()
+        fr = next((f for f in page.frames if f.url.startswith(PAGES)), page.main_frame)
+        fr.wait_for_selector('.card')
+        page.wait_for_timeout(4600)
+        n = fr.evaluate(NUDGE)
+        ok(not n['on'] and not n['nudging'], 'a later visit shows no nudge', n)
+        ok(not errors, 'no script errors', errors)
+        ctx.close()
+
+    def map_touch(self, browser):
+        """On a phone, dots that share a spot fan out when tapped, and a double tap zooms in
+        (Bennett, Nov 30, 2026)."""
+        print('map on a phone: stacked dots, double tap')
+        ok = self.ok
+        ctx = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+        page = ctx.new_page()
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.route('**/*', self.route)
+        page.goto(PAGES + '/atlas-map.html?embed=scroll')
+        page.wait_for_function('typeof markers !== "undefined" && markers.length > 250')
+        page.wait_for_timeout(600)
+        spot = """id => { const m = markers.find(x => (x._entry.find ? x._entry.find.id : x._entry.n) === id), p = map.latLngToContainerPoint(m.getLatLng()), r = map.getContainer().getBoundingClientRect(); return [r.left + p.x, r.top + p.y]; }"""
+        fanned = """() => {
+          const pts = (fan || []).map(m => map.latLngToContainerPoint(m.getLatLng()));
+          let near = Infinity;
+          pts.forEach((p, i) => pts.forEach((q, j) => { if (i < j) near = Math.min(near, p.distanceTo(q)); }));
+          return { n: pts.length, near: Math.round(near), lines: fanLines.getLayers().length, zoom: map.getZoom(), top: map.getMaxZoom(),
+                   sel: sel ? (sel._entry.find ? sel._entry.find.id : sel._entry.n) : null, panel: (document.querySelector('#info .wi-n') || {}).textContent || '',
+                   ids: (fan || []).map(m => m._entry.find ? m._entry.find.id : m._entry.n) };
+        }"""
+        run = 'fb-1016123041241993'  # a Zone 2 run in Bangkok: 22 dots on one spot
+        stuck = page.evaluate("id => { const m = markers.find(x => x._entry.find && x._entry.find.id === id); return stackAt(m, map.getMaxZoom()).length; }", run)
+        ok(stuck > FAN_CHECK, 'Bangkok still stacks %d dots at full zoom' % stuck, stuck)
+        page.touchscreen.tap(*page.evaluate(spot, run))
+        page.wait_for_timeout(1500)
+        f = page.evaluate(fanned)
+        ok(f['zoom'] == f['top'] and f['n'] == stuck and f['near'] >= 24 and f['lines'] == stuck + 1,
+           'from the whole world, one tap on the stack zooms in and fans out every dot, apart, each with its line', {k: f[k] for k in ('n', 'near', 'lines', 'zoom')})
+        self.shot(page, 'map-fan')
+        for pick in (f['ids'][3], f['ids'][12]):
+            page.touchscreen.tap(*page.evaluate(spot, pick))
+            page.wait_for_timeout(700)
+            g = page.evaluate(fanned)
+            ok(g['sel'] == pick and g['n'] == stuck and g['panel'], 'a tap on a fanned dot opens it, and the fan stays', {k: g[k] for k in ('sel', 'n', 'panel')})
+        open_spot = """() => {
+          const r = map.getContainer().getBoundingClientRect();
+          for (let y = 70; y < r.height - 30; y += 9) for (let x = 70; x < r.width - 30; x += 9) {
+            const p = L.point(x, y);
+            if (markers.every(m => !map.hasLayer(m) || map.latLngToContainerPoint(m.getLatLng()).distanceTo(p) > 48)) return [r.left + x, r.top + y];
+          }
+        }"""
+        page.touchscreen.tap(*page.evaluate(open_spot))
+        page.wait_for_timeout(700)
+        g = page.evaluate("() => [fan, markers.filter(m => m._home).length, map.hasLayer(fanLines)]")
+        ok(g == [None, 0, False], 'a tap on open map folds the dots back to their places', g)
+        page.evaluate('() => { deselect(); map.setZoom(-1, { animate: false }); }')
+        page.wait_for_timeout(300)
+        for gap, kind in ((260, 'slow'), (90, 'quick')):
+            z = page.evaluate('() => map.getZoom()')
+            at = page.evaluate(open_spot)
+            page.touchscreen.tap(*at)
+            page.wait_for_timeout(gap)
+            page.touchscreen.tap(*at)
+            page.wait_for_timeout(900)
+            ok(page.evaluate('() => map.getZoom()') == z + 1, 'a %s double tap on open map zooms in one step' % kind, (z, page.evaluate('() => map.getZoom()')))
+        z = page.evaluate('() => map.getZoom()')
+        page.touchscreen.tap(*page.evaluate(open_spot))
+        page.wait_for_timeout(900)
+        ok(page.evaluate('() => map.getZoom()') == z, 'a single tap does not zoom')
+        ok(not errors, 'no script errors', errors)
+        ctx.close()
+
     def order(self, browser):
         """The Mix and Journey buttons, and the day links that fix which day's Mix shows."""
         print('the order buttons and day links')
@@ -486,6 +619,10 @@ def main():
         run.mapinfo(browser, 1512, 772, 'laptop')
         run.mapinfo(browser, 900, 700, 'mid-width window')
         run.mapinfo(browser, 390, 844, 'phone', touch=True)
+        run.map_touch(browser)
+        run.nudge(browser, 1512, 772, 'laptop')
+        run.nudge(browser, 900, 700, 'mid-width window')
+        run.nudge(browser, 390, 844, 'phone', touch=True)
         run.order(browser)
         browser.close()
     print('%d checks passed, %d failed' % (run.passes, len(run.fails)))

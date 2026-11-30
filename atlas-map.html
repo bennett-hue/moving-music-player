@@ -803,13 +803,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </style>
 <div class="atlas-controls">
   <h1 style="display:none">The Worksong Atlas</h1>
-  <p class="atlas-intro">A living map of singing-while-working traditions around the world. Each colored dot marks a tradition; click it for a short description and video citations. The color says what the first video shows: <span style="color:#2A8C82;font-weight:600">Sung while working or moving</span> (people sing while they work or move), <span style="color:#a67c52;font-weight:600">Sung to show or teach</span> (an interview, workshop, or demonstration, away from the work), or <span style="color:#7b6d9a;font-weight:600">Sung in concert</span> (a staged performance for an audience). Grey dots are traditions still seeking a video or recording.</p>
+  <p class="atlas-intro">A living map of singing-while-working traditions around the world. Each colored dot marks a tradition; click it for a short description and video citations. The color says what the first video shows: <span style="color:#2A8C82;font-weight:600">Working and moving</span> (people sing while they work or move), <span style="color:#a67c52;font-weight:600">Showing and teaching</span> (an interview, workshop, or demonstration, away from the work), or <span style="color:#7b6d9a;font-weight:600">In concert</span> (a staged performance for an audience). Grey dots are traditions still seeking a video or recording.</p>
 <div style="font-size:11px;color:#888;margin-top:6px;margin-bottom:14px;font-style:italic">Click a pill to solo it (see just that group). Click again to restore all. Shift-click or long-press to add to selection.</div>
   <div class="filter-row">
     <span class="filter-label">video shows</span>
-    <button class="fpill is-active" data-fam="d" data-slug="at-work">Sung while working or moving</button>
-    <button class="fpill is-active" data-fam="d" data-slug="shared">Sung to show or teach</button>
-    <button class="fpill is-active" data-fam="d" data-slug="concert">Sung in concert</button>
+    <button class="fpill is-active" data-fam="d" data-slug="at-work">Working and moving</button>
+    <button class="fpill is-active" data-fam="d" data-slug="shared">Showing and teaching</button>
+    <button class="fpill is-active" data-fam="d" data-slug="concert">In concert</button>
     <button class="fpill is-active" data-fam="d" data-slug="">Seeking video or recording</button>
   </div>
   <div class="filter-row">
@@ -1084,7 +1084,7 @@ map.fitBounds(bounds);
 
 
 var DELIVERY_COLOR = { 'at-work': '#2A8C82', 'shared': '#a67c52', 'concert': '#7b6d9a', '': '#bbb' };
-var DELIVERY_LABEL = { 'at-work': 'Sung while working or moving', 'shared': 'Sung to show or teach', 'concert': 'Sung in concert' };
+var DELIVERY_LABEL = { 'at-work': 'Working and moving', 'shared': 'Showing and teaching', 'concert': 'In concert' };
 
 // Every Atlas video is in the Scroll (Bennett, Nov 29, 2026). One it cannot play in place,
 // such as an archive's recording, is a card there with a button that opens it on its own site.
@@ -1177,7 +1177,7 @@ D.forEach(function (d) {
   var color = DELIVERY_COLOR[primary] || DELIVERY_COLOR[''];
   var m = L.circleMarker(project(d.la, d.lo), {
     radius: 7, color: '#ffffff', weight: 1.5,
-    fillColor: color, fillOpacity: 0.9
+    fillColor: color, fillOpacity: 0.9, bubblingMouseEvents: false
   }).bindTooltip(d.n + ', ' + d.p, {
     direction: 'top', offset: [0, -6], className: 'wm-tooltip', sticky: false
   }).on('click', function () { pick(m); });
@@ -1277,8 +1277,141 @@ function fitWorld() {
   map.setMinZoom(Math.min(-2.5, Math.floor(z * 4) / 4));
   map.fitBounds(bounds, { animate: false });
 }
+// ---------- stacked dots ----------
+// Dots that share a spot stay stacked even at full zoom: Bangkok held 22 (Bennett, Nov 30,
+// 2026: "Fully zoomed in you still can't click on the different dots. Probably an issue
+// elsewhere in the world"). A tap on a stack fans its dots out in a ring around the spot,
+// a thin line from each back to its place, so each one can be tapped. A stack of more than
+// FAN_MAX zooms in on itself first, all the way when its dots share one spot, then fans out.
+// A tap on the map, a zoom, a filter, or Escape folds the dots back.
+var NEAR = 14, FAN_MAX = 12, FAN_GAP = 30;
+var fan = null, fanLines = L.layerGroup();
+function homeOf(m) { return m._home || m.getLatLng(); }
+// The shown dots within NEAR pixels of this one's place, at this zoom or another.
+function stackAt(m, zoom) {
+  var z = zoom == null ? map.getZoom() : zoom, p = map.project(homeOf(m), z);
+  return markers.filter(function (o) {
+    return map.hasLayer(o) && map.project(homeOf(o), z).distanceTo(p) < NEAR;
+  });
+}
+// Where n dots go, in pixels from the spot: one ring, or rings that grow outward.
+function fanSpots(n) {
+  var spots = [], r = Math.max(26, n * FAN_GAP / (2 * Math.PI)), left = n;
+  if (n > 9) r = 26;
+  while (left > 0) {
+    var k = n > 9 ? Math.min(left, Math.floor(2 * Math.PI * r / FAN_GAP)) : n;
+    var a0 = k === 2 ? 0 : -Math.PI / 2;
+    for (var i = 0; i < k; i++) {
+      var a = a0 + i * 2 * Math.PI / k;
+      spots.push(L.point(r * Math.cos(a), r * Math.sin(a)));
+    }
+    left -= k;
+    r += FAN_GAP;
+  }
+  return spots;
+}
+function foldFan() {
+  if (!fan) return;
+  fan.forEach(function (m) { if (m._home) { m.setLatLng(m._home); m._home = null; } });
+  fan = null;
+  fanLines.clearLayers();
+  map.removeLayer(fanLines);
+  ring();
+}
+function openFan(stack) {
+  foldFan();
+  var c = L.point(0, 0);
+  stack.forEach(function (m) { c = c.add(map.latLngToLayerPoint(m.getLatLng())); });
+  c = c.divideBy(stack.length);
+  // Around the ring in the order the places lie around the spot, so the lines don't cross.
+  var a0 = -Math.PI / 2;
+  function turn(m) {
+    var d = map.latLngToLayerPoint(m.getLatLng()).subtract(c);
+    return d.x || d.y ? ((Math.atan2(d.y, d.x) - a0) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) : 0;
+  }
+  stack = stack.slice().sort(function (a, b) { return turn(a) - turn(b); });
+  var spots = fanSpots(stack.length);
+  stack.forEach(function (m, i) {
+    m.closeTooltip();
+    m._home = m.getLatLng();
+    var to = map.layerPointToLatLng(c.add(spots[i]));
+    fanLines.addLayer(L.polyline([m._home, to], { color: '#231F1B', weight: 1.2, opacity: 0.55, interactive: false }));
+    m.setLatLng(to);
+  });
+  fanLines.addLayer(L.circleMarker(map.layerPointToLatLng(c), { radius: 3, stroke: false, fillColor: '#231F1B', fillOpacity: 0.8, interactive: false }));
+  fanLines.addTo(map);
+  stack.forEach(function (m) { m.bringToFront(); });
+  fan = stack;
+  ring();
+  // Bring the whole fan into view.
+  var size = map.getSize(), pad = 14, lo = L.point(Infinity, Infinity), hi = L.point(-Infinity, -Infinity);
+  stack.forEach(function (m) {
+    var p = map.latLngToContainerPoint(m.getLatLng());
+    lo = L.point(Math.min(lo.x, p.x), Math.min(lo.y, p.y));
+    hi = L.point(Math.max(hi.x, p.x), Math.max(hi.y, p.y));
+  });
+  var dx = lo.x < pad ? lo.x - pad : hi.x > size.x - pad ? hi.x - size.x + pad : 0;
+  var dy = lo.y < pad ? lo.y - pad : hi.y > size.y - pad ? hi.y - size.y + pad : 0;
+  if (dx || dy) map.panBy([dx, dy]);
+}
+// A tap on a stack: fan it out, or zoom in on a big one first. False for a dot on its own.
+function spread(m) {
+  var stack = stackAt(m);
+  if (stack.length < 2) return false;
+  var z = map.getZoom(), top = map.getMaxZoom();
+  if (stack.length <= FAN_MAX || z >= top) { openFan(stack); return true; }
+  foldFan();
+  // In just far enough that this stack is small enough to fan out, or all the way.
+  var nz = z;
+  do { nz = Math.min(top, nz + 0.5); } while (nz < top && stackAt(m, nz).length > FAN_MAX);
+  map.once('zoomend', function () {
+    var again = stackAt(m);
+    if (again.length > 1) openFan(again);
+  });
+  map.setView(m.getLatLng(), nz);
+  return true;
+}
+// A tap on a dot stays with the dot (bubblingMouseEvents: false), so this is open map.
+map.on('click zoomstart', foldFan);
+
+// ---------- double tap ----------
+// A double tap on open map zooms in on that spot, as on any phone map (Bennett, Nov 30, 2026:
+// "I should be able to double tap to zoom in the map"). Leaflet counts two taps as one double
+// click only within 200 ms, quicker than most people tap; this allows 400 ms and 40 px. It
+// waits a moment and steps aside if Leaflet zoomed already, so a quick double tap zooms once.
+(function () {
+  var box = map.getContainer(), last = 0, lastAt = null, start = null, still = true, pinch = false, zoomedAt = 0;
+  map.on('zoomstart', function () { zoomedAt = Date.now(); });
+  function onMap(el) { return !(el.closest && el.closest('.leaflet-control, .leaflet-interactive')); }
+  box.addEventListener('touchstart', function (e) {
+    if (e.touches.length > 1) { pinch = true; return; }
+    start = L.point(e.touches[0].clientX, e.touches[0].clientY);
+    still = true;
+  }, { passive: true });
+  box.addEventListener('touchmove', function (e) {
+    var t = e.touches[0];
+    if (start && t && start.distanceTo(L.point(t.clientX, t.clientY)) > 10) still = false;
+  }, { passive: true });
+  box.addEventListener('touchend', function (e) {
+    if (e.touches.length) return;  // a finger is still down
+    var t = e.changedTouches[0], now = Date.now();
+    if (pinch || !still || !t || !onMap(e.target)) { pinch = false; last = 0; return; }
+    var at = L.point(t.clientX, t.clientY);
+    if (!(last && now - last < 400 && lastAt.distanceTo(at) < 40)) { last = now; lastAt = at; return; }
+    last = 0;
+    setTimeout(function () {
+      if (Date.now() - zoomedAt < 400) return;  // Leaflet took it
+      var r = box.getBoundingClientRect();
+      map.setZoomAround(L.point(at.x - r.left, at.y - r.top), map.getZoom() + 1);
+    }, 120);
+  }, { passive: true });
+})();
 function pick(m) {
-  if (!MINI) { select(m); return; }
+  if (!MINI) {
+    if (fan && fan.indexOf(m) >= 0) { select(m); return; }  // a dot fanned out
+    if (!spread(m)) { foldFan(); select(m); }
+    return;
+  }
   m.closeTooltip();
   var e = m._entry;
   try { window.parent.postMessage({ source: 'mm-atlas-map', action: 'watch', mini: true, tradition: e.find ? '' : tvSlug(e.n), v: e.find ? e.find.id : '' }, '*'); } catch (err) {}
@@ -1327,6 +1460,7 @@ if (IN_SCROLL) map.addControl(new (L.Control.extend({
   }
 }))());
 document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && fan && !sel) { foldFan(); return; }
   if (e.key !== 'Escape' || !sel) return;
   var form = document.querySelector('.sg-back');
   if (form && !form.hidden) return;  // the suggestion form closes first
@@ -1393,6 +1527,7 @@ function anyMatch(entryList, activeSet) {
   return entryList.some(function (t) { return activeSet.has(t); });
 }
 function applyFilters() {
+  foldFan();
   markers.forEach(function (m) {
     var e = m._entry;
     var ok = anyMatch(e.d, activeFilters.d) && anyMatch(e.u, activeFilters.u);
@@ -1433,6 +1568,7 @@ document.addEventListener('click', function (ev) {
     var hidden = {}, chosenGotPicks = false;
     (data.hide || []).forEach(function (h) { hidden[(h && h.id) || h] = 1; });
     var bySlug = {};
+    foldFan();  // new dots may land on a fanned spot
     markers.forEach(function (m) { if (!m._entry.find) bySlug[tvSlug(m._entry.n)] = m; });
     data.finds.forEach(function (f) {
       if (!f || typeof f.id !== 'string' || hidden[f.id] || !/^https:\/\//.test(f.url || '')) return;
@@ -1446,7 +1582,7 @@ document.addEventListener('click', function (ev) {
       var entry = { n: String(f.label || 'Video'), p: String(f.place || ''), d: f.shows ? [String(f.shows)] : [],
         u: Array.isArray(f.uses) && f.uses.length ? f.uses : null, v: [], find: f };
       var color = DELIVERY_COLOR[entry.d[0] || ''] || DELIVERY_COLOR[''];
-      var nm = L.circleMarker(project(f.la, f.lo), { radius: 7, color: '#8A2F22', weight: 2.5, fillColor: color, fillOpacity: 0.9 })
+      var nm = L.circleMarker(project(f.la, f.lo), { radius: 7, color: '#8A2F22', weight: 2.5, fillColor: color, fillOpacity: 0.9, bubblingMouseEvents: false })
         .bindTooltip(entry.n + (entry.p ? ', ' + entry.p : ''), { direction: 'top', offset: [0, -6], className: 'wm-tooltip', sticky: false })
         .on('click', function () { pick(nm); });
       nm._entry = entry;
@@ -1616,6 +1752,7 @@ document.addEventListener('click', function (ev) {
   // moment for the new size, then fits the world, or shows the tradition asked for meanwhile.
   var modeTimer = 0, pendingShow = null;
   function setMini(on) {
+    foldFan();
     MINI = !!on;
     document.documentElement.classList.toggle('mini', MINI);
     markers.forEach(dotStyle);

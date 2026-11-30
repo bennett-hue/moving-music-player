@@ -52,9 +52,10 @@ MAP_WORKER_URL = 'https://mmp-sync.bennett-727.workers.dev/atlas-map.html'
 # reads them from here. The map page (atlas-map.html) repeats them by hand in three places.
 # The three video tags. Bennett named them on Nov 28, 2026, after three tries: people singing while
 # they work or move; the same songs sung somewhere else, usually in an interview or workshop; and
-# worksongs in concert.
-DELIVERY_LABEL = {'at-work': 'Sung while working or moving', 'shared': 'Sung to show or teach',
-                  'concert': 'Sung in concert'}
+# worksongs in concert. On Nov 30, 2026 he cut them to "Working and moving", "Showing and
+# teaching", and "In concert".
+DELIVERY_LABEL = {'at-work': 'Working and moving', 'shared': 'Showing and teaching',
+                  'concert': 'In concert'}
 # The lists repeat a tag on every tradition, so their small chips carry a short form (Bennett's
 # choice, Nov 26, 2026). The full name stays in the legend, the filter line, and the chip's tooltip.
 DELIVERY_SHORT = {'at-work': 'While working', 'shared': 'Teaching', 'concert': 'In concert'}
