@@ -450,6 +450,11 @@ class Run:
         else:
             ok(n['shown'] and n['on'] and n['text'].startswith('Scroll for the next one'), 'the nudge shows and names the next video', n)
             ok(not n['covers'], 'the nudge covers no button', n['covers'])
+        c = fr.evaluate("""() => { const f = document.getElementById('feed'), cur = [...f.children].find(c => Math.abs(c.offsetTop - f.scrollTop) < 4);
+          const src = cur.querySelector('.meta a.src');
+          return { acts: [...cur.querySelectorAll('.acts .act')].map(b => b.textContent.trim()), href: src ? src.getAttribute('href') : '', credit: src ? src.textContent : '' }; }""")
+        ok(len(c['acts']) <= 3 and not any(a.endswith('\u2197') for a in c['acts']) and c['href'].startswith('http') and c['credit'].endswith('\u2197'),
+           "a card has three buttons at most, and its credit is the link to the post", c)
         if w <= 700:
             t = fr.evaluate(HTAPE)
             ok(t['shown'] and t['text'] == t['card'] and not t['cardShown'], "the header's tape names the video in view, in place of the video's own", t)
@@ -550,6 +555,14 @@ class Run:
                    scroll: !!q('.tv-link[data-watch-t]'), ask: !!q('.sg-video'), more: !!q('.find-head') }; }""")
         ok(z2['color'] == '#2A8C82' and z2['d'] == ['at-work'] and z2['vids'] == 18 and z2['scroll'] and not z2['ask'] and not z2['more'],
            'a pin with only sent videos lists all 18 as its videos, in their color, with Watch in the Scroll', z2)
+        # One line per video in a panel, and a row's ⋯ for Play in bar and + Queue (Nov 30, 2026).
+        rows = page.evaluate("""() => { select(markers.find(x => x._entry.n === 'Tonades de feina'), true, true);
+          return [...document.querySelectorAll('#info .wi-v')].map(r => ({ h: Math.round(r.getBoundingClientRect().height), more: !!r.querySelector('.vmore') })); }""")
+        ok(len(rows) >= 2 and all(r['h'] < 30 and r['more'] for r in rows), "each video in a panel takes one line, with a ⋯", rows)
+        page.touchscreen.tap(*page.evaluate("() => { const b = document.querySelector('#info .wi-v .vmore').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }"))
+        page.wait_for_timeout(300)
+        shown = page.evaluate("() => [...document.querySelectorAll('#info .wi-v .send-to-player')].map(s => getComputedStyle(s).display)")
+        ok(shown[0] != 'none' and all(s == 'none' for s in shown[1:]), "a row's ⋯ shows its Play in bar and + Queue, on that row only", shown)
         ok(not errors, 'no script errors', errors)
         ctx.close()
 
