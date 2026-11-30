@@ -45,7 +45,10 @@ a { color: inherit; }
 .site { display: none; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-family: var(--label); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
 .site a { text-decoration: none; }
 .site a:first-child { color: var(--brick); }
-.brand { grid-area: brand; font-family: var(--serif); font-size: 24px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; line-height: 1; }
+/* The title opens the map with a few words on what the Atlas is (Bennett, Nov 30, 2026). */
+.brand { grid-area: brand; font-family: var(--serif); font-size: 24px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; line-height: 1;
+  background: none; border: 0; padding: 0; margin: 0; color: inherit; cursor: pointer; text-align: left; justify-self: start; }
+@media (hover: hover) { .brand:hover { color: var(--brick); } }
 .brand .tag { display: inline-block; font-family: var(--label); font-weight: 800; font-size: 13px; letter-spacing: 0.1em; background: var(--brick); color: var(--paper); padding: 3px 6px 2px; margin-left: 4px; transform: rotate(-3deg) translateY(-3px); box-shadow: 0 1px 1px rgba(0,0,0,.18); }
 .ctrl { display: flex; gap: 6px; flex-wrap: wrap; }
 .chan { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 8px 0 2px; mask-image: linear-gradient(to right, #000 92%, transparent); }
@@ -478,7 +481,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
 <body>
 <div class="tv" id="tv">
   <header class="top">
-    <div class="brand">Worksong Atlas</div>
+    <button type="button" class="brand" id="brand" title="About the Worksong Atlas">Worksong Atlas</button>
     <nav class="lists" aria-label="Every tradition in a list">
       <a class="pill small" target="_top" href="https://movingmusic.works/atlas-regions/">List By Place</a>
       <a class="pill small" target="_top" href="https://movingmusic.works/atlas-uses/">List By Activity</a>
@@ -1384,7 +1387,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   }
   // miniOn: the size the map was last told, urlMini: the size it loaded at. Until the map
   // has loaded (mapReady) messages to it are lost, so the load handler sends what it missed.
-  var mapReady = false, miniOn = null, urlMini = null, waitShow = null, sentNow = '', sentFilter = '';
+  var mapReady = false, miniOn = null, urlMini = null, waitShow = null, waitAbout = false, sentNow = '', sentFilter = '';
   function loadMap(slug) {
     var mini = !mapOpen;
     mapLoaded = true; mapReady = false; hostOn = WIDE.matches; miniOn = urlMini = mini; waitShow = null; sentNow = sentFilter = '';
@@ -1423,19 +1426,23 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     mapReady = true;
     toMap({ action: 'host', on: hostOn, play: playable() });
     if (miniOn !== urlMini) toMap({ action: 'mode', full: !miniOn });
-    if (waitShow !== null) { toMap({ action: 'show', tradition: waitShow }); waitShow = null; }
+    if (waitShow !== null) { toMap({ action: 'show', tradition: waitShow, about: waitAbout }); waitShow = null; waitAbout = false; }
     sentNow = sentFilter = '';
     tellNow();
   });
-  function openMap(slug) {
+  // about: the title opened the map, so its panel says what the Atlas is, with no dot chosen.
+  function openMap(slug, about) {
     unmount();
     mapOpen = true;
     $('tv').classList.add('m');
     $('o-view').textContent = 'Scroll';
-    if (!mapLoaded) loadMap(slug);
-    else {
+    if (!mapLoaded) {
+      loadMap(slug);
+      if (about) { waitShow = ''; waitAbout = true; }
+    } else {
       syncMap();
-      if (mapReady) toMap({ action: 'show', tradition: slug || '' }); else waitShow = slug || '';
+      if (mapReady) toMap({ action: 'show', tradition: slug || '', about: !!about });
+      else { waitShow = slug || ''; waitAbout = !!about; }
     }
     updatePanels();
   }
@@ -1457,6 +1464,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     openMap(it && STOPS[it.s].atlas ? STOPS[it.s].id : '');
   }
   $('o-view').addEventListener('click', function () { if (mapOpen) closeMap(); else growMap(); });
+  $('brand').addEventListener('click', function () { openMap('', true); });
   function itemFor(w) {
     var i;
     if (w.v) { for (i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === w.v) return i; }

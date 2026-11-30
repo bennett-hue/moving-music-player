@@ -227,7 +227,40 @@ def page_css(page_slug):
     return ('<style>body.page-%(p)s .site-content{padding-top:24px!important}'
             'body.page-%(p)s .single-header{margin-bottom:20px!important;padding-bottom:0!important}'
             'body.page-%(p)s .single-title{margin-bottom:0!important;font-size:24px!important;line-height:1.15!important;text-align:center!important}'
-            'body.page-%(p)s .single-content{padding-top:0!important;margin-top:12px!important}</style>\n' % {'p': page_slug})
+            'body.page-%(p)s .single-content{padding-top:0!important;margin-top:12px!important}</style>\n' % {'p': page_slug}
+            + back_pennant(page_slug))
+
+
+# The Atlas's back pennant on the list pages (Bennett, Nov 30, 2026: "These shouldn't have my header
+# up top, right? It should have the same 'Back to Bennett's Songbook' banner somewhere as on the map").
+# The site header goes, and the blue papercut pennant of the Atlas page takes its place. The Atlas
+# page pins it to the bottom of the window, where nothing scrolls under it. These pages scroll, so
+# it sits over the page title instead. Its shape and blues are the Atlas page's, which the site's
+# code injection sets ("Atlas back pennant", Nov 29, 2026).
+PENNANT_PATH = 'M0 16Q8.5 8.2 19 1C60 0 110 4 150 3S201 2 213 3.5L197.4 16L213 28.5C176 29.5 131 28 96 29.5S45 32 19 31Q8.5 23.8 0 16Z'
+
+
+def pennant_bg(color):
+    return ('url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 213 32\' preserveAspectRatio=\'none\'%3E'
+            '%3Cpath d=\'' + PENNANT_PATH + '\' fill=\'%23' + color + '\'/%3E%3C/svg%3E")')
+
+
+def back_pennant(page_slug):
+    p = 'body.page-' + page_slug
+    return ('<style>' + p + ' .mm-head{display:none!important}'
+            + p + ' .atlas-back{display:inline-flex;align-items:center;box-sizing:border-box;height:32px;padding:0 22px 1px 24px;'
+            'margin:0 0 18px -4px;text-decoration:none;font:italic 400 17px/1 "EB Garamond",Georgia,serif;color:#fff;white-space:nowrap;'
+            'background:' + pennant_bg('5a7490') + ' no-repeat 0 0/100% 100%;'
+            'filter:drop-shadow(0 1px 1.5px rgba(35,31,27,.16)) drop-shadow(0 2px 6px rgba(35,31,27,.1));'
+            'transform:rotate(-1.2deg);transition:transform .15s}'
+            + p + ' .atlas-back:hover,' + p + ' .atlas-back:focus-visible{transform:rotate(0deg);background-image:' + pennant_bg('4a6178') + '}'
+            + p + ' .atlas-back:hover span,' + p + ' .atlas-back:focus-visible span'
+            '{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}</style>\n'
+            '<a class="atlas-back" href="https://movingmusic.works/"><span>Back to Bennett&#x27;s Songbook</span></a>\n'
+            # Over the page title, which sits outside this card. Without the script it stays at the top of the card.
+            '<script data-mark="atlas-back">(function(){var s=document.currentScript,a=s&&s.previousElementSibling,'
+            'h=document.querySelector(".mm-pagehead .mm-wrap");'
+            'if(a&&a.classList.contains("atlas-back")&&h)h.insertBefore(a,h.firstChild);})();</script>\n')
 
 
 SHARED_CSS = """<style>

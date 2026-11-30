@@ -43,6 +43,7 @@ The Atlas is three Ghost pages fed by one data file.
 - `atlas-map.html` holds the data (`var D = [...]`, one object per tradition) and the Leaflet map. It is the single source of truth. Field guide at the top of `scripts/build_atlas_pages.py`.
 - The Cloudflare worker serves the map at `https://mmp-sync.bennett-727.workers.dev/atlas-map.html` from the commit pinned in `worker/worker.js` (`ATLAS_MAP_SHA`). The Ghost page `/atlas/` embeds that URL in an iframe.
 - `scripts/build_atlas_pages.py` reads the data and writes `ghost/atlas-regions.card.html` (List By Place), `ghost/atlas-uses.card.html` (List By Activity), and `ghost/atlas.card.html` (the map page). Each file is the body of the HTML card on the matching Ghost page.
+- The two list pages hide the site header and carry the Atlas page's blue papercut pennant, "Back to Bennett's Songbook", over the page title (Bennett, Nov 30, 2026). The Atlas page pins its pennant to the bottom of the window; the list pages scroll, so theirs sits at the top. `back_pennant()` in `scripts/build_atlas_pages.py` writes it.
 
 To publish a data change:
 

@@ -442,6 +442,58 @@ class Run:
         ok(not errors and not errors2, 'no page errors', errors + errors2)
         ctx.close()
 
+    def about(self, browser, w, h, label, touch=False):
+        """The title opens the map with a few words on what the Atlas is (Bennett, Nov 30, 2026:
+        "not all traditions or songs are represented here, this is a sample of what can be found
+        on the internet"). A wide window shows them in the left column, a narrower one in the
+        map's own panel. A dot's info takes their place, and the title brings them back."""
+        print('about the Atlas, %s: %dx%d' % (label, w, h))
+        ok = self.ok
+        ctx, page, fr, errors = self.open(browser, w, h, touch=touch, state='v=yt-tBuf2x6ZX60')
+        if touch:
+            fr.tap('#brand')
+        else:
+            fr.click('#brand')
+        page.wait_for_timeout(1800)
+        mf = self.map_frame(page)
+        ok(mf is not None, 'the title loads the map')
+        if mf is None:
+            ctx.close()
+            return
+        page.wait_for_timeout(600)
+        wide = w >= 980
+        st = r"""() => {
+          const b = document.querySelector('#mapinfo .wi-about');
+          return { map: document.getElementById('tv').classList.contains('m'), side: !!b && !document.getElementById('mapinfo').hidden,
+                   text: b ? b.textContent : '', title: (document.querySelector('#mapinfo .wi-n') || {}).textContent || '' };
+        }"""
+        own = r"""() => {
+          const p = document.getElementById('info'), b = p && p.querySelector('.wi-about'), r = p.getBoundingClientRect();
+          return { shown: !!p && !p.hidden, about: !!b, text: b ? b.textContent : '', title: (p.querySelector('.wi-n') || {}).textContent || '',
+                   ring: map.hasLayer(halo), inView: r.top >= -0.5 && r.bottom <= innerHeight + 0.5 };
+        }"""
+        a, o = fr.evaluate(st), mf.evaluate(own)
+        self.shot(page, 'about-' + re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-'))
+        text = a['text'] if wide else o['text']
+        ok(a['map'] and (a['side'] and not o['shown'] if wide else o['about'] and o['inView'] and not a['side']),
+           'the title opens the map, with the Atlas described in the %s' % ('left column' if wide else "map's panel"), (a, o))
+        ok('sample of what can be found on the internet' in text and 'Not every tradition or song is here' in text and not o['ring'],
+           'the words say the Atlas is a sample, and no dot is chosen', text[:160])
+        mf.evaluate("name => select(markers.find(x => x._entry.n === name))", 'Herding songs')
+        page.wait_for_timeout(600)
+        b, p = fr.evaluate(st), mf.evaluate(own)
+        ok((b['title'] == 'Herding songs' and not b['side']) if wide else (p['title'] == 'Herding songs' and not p['about']),
+           "a dot's info takes the place of the Atlas's", (b, p))
+        if touch:
+            fr.tap('#brand')
+        else:
+            fr.click('#brand')
+        page.wait_for_timeout(900)
+        c, q = fr.evaluate(st), mf.evaluate(own)
+        ok((c['side'] if wide else q['about']) and not q['ring'], 'the title brings the Atlas back and drops the ring', (c, q))
+        ok(not errors, 'no page errors', errors)
+        ctx.close()
+
     def small_map(self, page):
         """The Atlas map in the left column of a wide window, measured inside its frame."""
         mf = self.map_frame(page)
@@ -760,6 +812,8 @@ def main():
         run.tall_list(browser, 1512, 772, 'laptop')
         run.tall_list(browser, 1024, 700, 'small laptop')
         run.prev_next(browser, 1512, 772, 'laptop')
+        run.about(browser, 1512, 772, 'laptop')
+        run.about(browser, 390, 844, 'phone', touch=True)
         run.wide(browser, 1000, 700, 'narrowest wide window', state=video)
         run.wide(browser, 1920, 1080, 'large monitor', state=video)
         run.wide(browser, 1512, 772, 'page by itself', framed=False, state=video)
