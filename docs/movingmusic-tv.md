@@ -281,6 +281,7 @@ Viewer suggestions from the Pages host (Nov 29, 2026): the map asks the worker f
 - Every card credits the account that posted the video and links to the original.
 - To take a video down: `python3 scripts/tv_intake.py hide --id <id> --why "<reason>"`, then commit to `main`. It drops off the TV and the Atlas within about five minutes, Atlas videos included. No deploy.
 - Some owners block embedding. Facebook says so inside the player: "This video can't be embedded". Hide those. The Menhaden net-hauling demonstration is the first one.
+- Posts also disappear. On Nov 30, 2026, all 11 pile-driving reels from the Chang Boss crew were gone from Facebook ("Video Unavailable" in the player, "This page isn't available" on Facebook itself), and they were hidden. `python3 scripts/check_sent_videos.py` asks Facebook's player about every sent Facebook video and lists the ones that no longer play; run it now and then, and hide what it lists.
 - Ask the person who posted a video before you feature it in an email or a social post. A message you can adapt:
 
   > Hi [name]. I'm Bennett Konesni. I collect worksongs, the songs people sing while they work, at movingmusic.works. I'd like to include your video of [what it shows] on movingmusicTV, credited to you and linked to your post. It plays from your post, so if you ever take it down, it comes off my site too. Is that all right with you?
