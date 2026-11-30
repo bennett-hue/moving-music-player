@@ -65,7 +65,7 @@
       "place": "Fosen, Trøndelag, Norway",
       "la": 63.58,
       "lo": 9.97,
-      "tradition": "",
+      "tradition": "femb-ring-launch-rissa",
       "uses": [
         "hauling"
       ],
@@ -79,7 +79,8 @@
         "lo",
         "uses",
         "shows",
-        "label"
+        "label",
+        "tradition"
       ],
       "wh": [
         500,
@@ -95,7 +96,7 @@
       "place": "Røros, Norway",
       "la": 62.57,
       "lo": 11.38,
-      "tradition": "",
+      "tradition": "smithy-concert-r-ros",
       "uses": [
         "pounding"
       ],
@@ -107,7 +108,8 @@
       "check": [
         "uses",
         "shows",
-        "label"
+        "label",
+        "tradition"
       ],
       "wh": [
         500,
@@ -152,11 +154,11 @@
       "place": "Naples, New York",
       "la": 42.62,
       "lo": -77.4,
-      "tradition": "",
+      "tradition": "farm-crew-worksongs-naples-new-york",
       "uses": [
         "communal-work-party"
       ],
-      "shows": "",
+      "shows": "shared",
       "orient": "v",
       "added": "2026-11-12",
       "from": "Instagram saved: Worksongs",
@@ -167,7 +169,8 @@
         "lo",
         "uses",
         "shows",
-        "label"
+        "label",
+        "tradition"
       ],
       "wh": [
         500,
@@ -211,7 +214,7 @@
       "place": "Unity, Maine",
       "la": 44.61,
       "lo": -69.33,
-      "tradition": "",
+      "tradition": "worksong-sing-alongs-unity-maine",
       "uses": [],
       "shows": "concert",
       "orient": "v",
@@ -221,7 +224,8 @@
       "check": [
         "uses",
         "shows",
-        "label"
+        "label",
+        "tradition"
       ],
       "wh": [
         500,
@@ -509,7 +513,7 @@
       "place": "Boussader, near Khenifra, Morocco",
       "la": 32.94,
       "lo": -5.67,
-      "tradition": "",
+      "tradition": "maize-threshing-khenifra",
       "uses": [
         "pounding",
         "communal-work-party"
@@ -524,7 +528,8 @@
         "la",
         "lo",
         "uses",
-        "shows"
+        "shows",
+        "tradition"
       ],
       "noted": "2026-11-13T14:17:12Z"
     },
@@ -582,7 +587,7 @@
       "place": "Belfast, Maine",
       "la": 44.43,
       "lo": -69.01,
-      "tradition": "",
+      "tradition": "gig-rowing-calls",
       "uses": [
         "rowing"
       ],
@@ -593,7 +598,8 @@
       "note": "",
       "check": [
         "label",
-        "shows"
+        "shows",
+        "tradition"
       ],
       "wh": [
         500,
@@ -635,7 +641,7 @@
       "place": "Hart's Pass, Washington",
       "la": 48.72,
       "lo": -120.67,
-      "tradition": "",
+      "tradition": "hikers-send-off-song-hart-s-pass",
       "uses": [
         "walking"
       ],
@@ -649,7 +655,8 @@
         "la",
         "lo",
         "uses",
-        "shows"
+        "shows",
+        "tradition"
       ],
       "wh": [
         500,
@@ -861,7 +868,7 @@
       "place": "Akron, Pennsylvania",
       "la": 40.16,
       "lo": -76.2,
-      "tradition": "",
+      "tradition": "pretzel-twisting-songs-akron-pennsylvania",
       "uses": [
         "communal-work-party"
       ],
@@ -875,7 +882,8 @@
         "place",
         "la",
         "lo",
-        "uses"
+        "uses",
+        "tradition"
       ],
       "wh": [
         500,
@@ -1108,7 +1116,7 @@
       "place": "KwaZulu-Natal, South Africa",
       "la": -29.75,
       "lo": 30.65,
-      "tradition": "",
+      "tradition": "running-choirs-comrades-marathon",
       "uses": [
         "walking"
       ],
@@ -1121,7 +1129,8 @@
         "label",
         "place",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ],
       "wh": [
         500,
@@ -1137,7 +1146,7 @@
       "place": "West Sumatra, Indonesia",
       "la": -0.74,
       "lo": 100.8,
-      "tradition": "",
+      "tradition": "kalason-west-sumatra",
       "uses": [
         "signaling"
       ],
@@ -1151,7 +1160,8 @@
         "la",
         "lo",
         "uses",
-        "shows"
+        "shows",
+        "tradition"
       ],
       "wh": [
         500,
@@ -1193,7 +1203,7 @@
       "place": "Bernese Oberland, Switzerland",
       "la": 46.6,
       "lo": 7.9,
-      "tradition": "",
+      "tradition": "bus-driver-s-songs-bernese-oberland",
       "uses": [
         "solo-pacing"
       ],
@@ -1206,7 +1216,8 @@
         "label",
         "la",
         "lo",
-        "uses"
+        "uses",
+        "tradition"
       ],
       "wh": [
         500,
@@ -1222,7 +1233,7 @@
       "place": "Casamance, Senegal",
       "la": 12.57,
       "lo": -16.27,
-      "tradition": "",
+      "tradition": "diola-rice-farming-casamance",
       "uses": [],
       "shows": "at-work",
       "orient": "v",
@@ -1233,7 +1244,8 @@
         "label",
         "la",
         "lo",
-        "uses"
+        "uses",
+        "tradition"
       ],
       "wh": [
         500,
@@ -1249,7 +1261,7 @@
       "place": "Mlomp, Casamance, Senegal",
       "la": 12.8,
       "lo": -16.52,
-      "tradition": "",
+      "tradition": "pirogue-carrying-mlomp",
       "uses": [
         "hauling"
       ],
@@ -1261,7 +1273,8 @@
       "check": [
         "label",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ],
       "wh": [
         500,
@@ -1277,7 +1290,7 @@
       "place": "Casamance, Senegal",
       "la": 12.57,
       "lo": -16.27,
-      "tradition": "",
+      "tradition": "diola-rice-farming-casamance",
       "uses": [
         "communal-work-party"
       ],
@@ -1290,7 +1303,8 @@
         "label",
         "place",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ],
       "wh": [
         500,
@@ -1306,7 +1320,7 @@
       "place": "Garmisch-Partenkirchen, Germany",
       "la": 47.49,
       "lo": 11.1,
-      "tradition": "",
+      "tradition": "woodchopping-show-garmisch-partenkirchen",
       "uses": [],
       "shows": "concert",
       "orient": "v",
@@ -1316,7 +1330,8 @@
       "check": [
         "label",
         "uses",
-        "shows"
+        "shows",
+        "tradition"
       ],
       "wh": [
         500,
@@ -1359,7 +1374,7 @@
       "place": "Casamance, Senegal",
       "la": 12.57,
       "lo": -16.27,
-      "tradition": "",
+      "tradition": "diola-rice-farming-casamance",
       "uses": [
         "communal-work-party"
       ],
@@ -1373,7 +1388,8 @@
         "place",
         "la",
         "lo",
-        "shows"
+        "shows",
+        "tradition"
       ],
       "wh": [
         500,
@@ -1466,16 +1482,17 @@
       "place": "Accra, Ghana",
       "la": 5.56,
       "lo": -0.2,
-      "tradition": "",
+      "tradition": "stamp-canceling-rhythms-accra",
       "uses": [],
-      "shows": "",
+      "shows": "shared",
       "orient": "v",
       "added": "2026-03-14",
       "from": "Instagram messages: @work_songs",
       "note": "",
       "check": [
         "label",
-        "shows"
+        "shows",
+        "tradition"
       ],
       "wh": [
         500,
@@ -1547,7 +1564,7 @@
       "place": "Namunyak, Samburu County, Kenya",
       "la": 1.11,
       "lo": 37.45,
-      "tradition": "",
+      "tradition": "blessing-songs-namunyak",
       "uses": [
         "devotional"
       ],
@@ -1561,7 +1578,8 @@
         "la",
         "lo",
         "uses",
-        "shows"
+        "shows",
+        "tradition"
       ],
       "wh": [
         500,
@@ -1577,7 +1595,7 @@
       "place": "Sinek Yaylası, Iğdır, Turkey",
       "la": 39.92,
       "lo": 44.04,
-      "tradition": "",
+      "tradition": "scything-crews-sinek-yaylas",
       "uses": [
         "communal-work-party"
       ],
@@ -1590,7 +1608,8 @@
         "label",
         "la",
         "lo",
-        "uses"
+        "uses",
+        "tradition"
       ],
       "wh": [
         500,
@@ -2567,7 +2586,7 @@
       "place": "Cajamarca, Peru",
       "la": -7.16,
       "lo": -78.5,
-      "tradition": "",
+      "tradition": "wheat-reaping-minga-cajamarca",
       "uses": [
         "communal-work-party"
       ],
@@ -2580,7 +2599,8 @@
         "label",
         "place",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ]
     },
     {
@@ -2592,7 +2612,7 @@
       "place": "Padornelo, Paredes de Coura, Portugal",
       "la": 41.92,
       "lo": -8.55,
-      "tradition": "",
+      "tradition": "malhada-padornelo",
       "uses": [
         "pounding",
         "communal-work-party"
@@ -2606,7 +2626,8 @@
         "label",
         "la",
         "lo",
-        "shows"
+        "shows",
+        "tradition"
       ]
     },
     {
@@ -2643,7 +2664,7 @@
       "place": "Cajamarca, Peru",
       "la": -7.16,
       "lo": -78.5,
-      "tradition": "",
+      "tradition": "wheat-reaping-minga-cajamarca",
       "uses": [
         "communal-work-party"
       ],
@@ -2655,7 +2676,8 @@
       "check": [
         "label",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ]
     },
     {
@@ -2667,7 +2689,7 @@
       "place": "Aboim da Nóbrega, Vila Verde, Portugal",
       "la": 41.72,
       "lo": -8.37,
-      "tradition": "",
+      "tradition": "flax-sowing-aboim-da-n-brega",
       "uses": [
         "communal-work-party"
       ],
@@ -2680,7 +2702,8 @@
         "label",
         "la",
         "lo",
-        "shows"
+        "shows",
+        "tradition"
       ]
     },
     {
@@ -2713,7 +2736,7 @@
       "place": "Kordofan, Sudan",
       "la": 13.2,
       "lo": 30.2,
-      "tradition": "",
+      "tradition": "daqq-al-aish-kordofan",
       "uses": [
         "pounding",
         "communal-work-party"
@@ -2726,7 +2749,8 @@
       "check": [
         "label",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ]
     },
     {
@@ -2833,7 +2857,7 @@
       "place": "Cajamarca, Peru",
       "la": -7.16,
       "lo": -78.5,
-      "tradition": "",
+      "tradition": "wheat-reaping-minga-cajamarca",
       "uses": [
         "communal-work-party"
       ],
@@ -2845,7 +2869,8 @@
       "check": [
         "label",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ]
     },
     {
@@ -2881,7 +2906,7 @@
       "place": "Quinta da Pacheca, Lamego, Portugal",
       "la": 41.15,
       "lo": -7.79,
-      "tradition": "",
+      "tradition": "lagarada-quinta-da-pacheca",
       "uses": [
         "communal-work-party"
       ],
@@ -2894,7 +2919,8 @@
         "label",
         "la",
         "lo",
-        "uses"
+        "uses",
+        "tradition"
       ]
     },
     {
@@ -3232,7 +3258,7 @@
       "place": "Calcinate, Italy",
       "la": 45.62,
       "lo": 9.8,
-      "tradition": "",
+      "tradition": "bersaglieri-fanfare-orzinuovi",
       "uses": [
         "walking"
       ],
@@ -3243,7 +3269,8 @@
       "note": "",
       "check": [
         "label",
-        "uses"
+        "uses",
+        "tradition"
       ]
     },
     {
@@ -3494,7 +3521,7 @@
       "place": "Castine, Maine",
       "la": 44.39,
       "lo": -68.8,
-      "tradition": "",
+      "tradition": "pulling-boat-calls-castine",
       "uses": [
         "rowing"
       ],
@@ -3506,7 +3533,8 @@
       "check": [
         "label",
         "place",
-        "uses"
+        "uses",
+        "tradition"
       ]
     },
     {
@@ -3842,7 +3870,7 @@
       "place": "Żywiec region, Poland",
       "la": 49.69,
       "lo": 19.19,
-      "tradition": "",
+      "tradition": "haymaking-songs-ywiec",
       "uses": [
         "solo-pacing"
       ],
@@ -3856,7 +3884,8 @@
         "place",
         "la",
         "lo",
-        "uses"
+        "uses",
+        "tradition"
       ]
     },
     {
@@ -4079,7 +4108,7 @@
       "place": "Hjaltadalur, Iceland",
       "la": 65.73,
       "lo": -19.12,
-      "tradition": "",
+      "tradition": "laufsk-lar-tt-hjaltadalur",
       "uses": [
         "animal-directed"
       ],
@@ -4093,7 +4122,8 @@
         "la",
         "lo",
         "uses",
-        "shows"
+        "shows",
+        "tradition"
       ]
     },
     {
@@ -4105,7 +4135,7 @@
       "place": "Kashinathpur, Pabna, Bangladesh",
       "la": 23.95,
       "lo": 89.63,
-      "tradition": "",
+      "tradition": "racing-boat-hauling-pabna",
       "uses": [],
       "shows": "at-work",
       "orient": "v",
@@ -4117,7 +4147,8 @@
         "la",
         "lo",
         "uses",
-        "shows"
+        "shows",
+        "tradition"
       ]
     },
     {
@@ -4580,7 +4611,7 @@
       "place": "Trentino, Italy",
       "la": 46.07,
       "lo": 11.12,
-      "tradition": "",
+      "tradition": "herding-songs-trentino",
       "uses": [
         "animal-directed"
       ],
@@ -4592,7 +4623,8 @@
       "check": [
         "label",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ]
     },
     {
@@ -4604,7 +4636,7 @@
       "place": "Quimper, Brittany, France",
       "la": 47.99,
       "lo": -4.1,
-      "tradition": "",
+      "tradition": "bagad-marches-concarneau",
       "uses": [
         "walking"
       ],
@@ -4616,7 +4648,8 @@
       "check": [
         "label",
         "place",
-        "uses"
+        "uses",
+        "tradition"
       ]
     },
     {
@@ -4674,7 +4707,7 @@
       "place": "Lorient, Brittany, France",
       "la": 47.75,
       "lo": -3.37,
-      "tradition": "",
+      "tradition": "bagad-marches-lorient",
       "uses": [
         "walking"
       ],
@@ -4685,7 +4718,8 @@
       "note": "",
       "check": [
         "label",
-        "uses"
+        "uses",
+        "tradition"
       ]
     },
     {
@@ -4743,7 +4777,7 @@
       "place": "Cuttyhunk, Massachusetts",
       "la": 41.42,
       "lo": -70.93,
-      "tradition": "",
+      "tradition": "hoisting-sail-on-the-shenandoah-cuttyhunk",
       "uses": [
         "hauling"
       ],
@@ -4754,7 +4788,8 @@
       "note": "",
       "check": [
         "label",
-        "uses"
+        "uses",
+        "tradition"
       ]
     },
     {
@@ -5180,7 +5215,7 @@
       "place": "Vale do Mondego, Guarda, Portugal",
       "la": 40.54,
       "lo": -7.27,
-      "tradition": "",
+      "tradition": "lavadeiras-vale-do-mondego",
       "uses": [
         "communal-work-party"
       ],
@@ -5194,7 +5229,8 @@
         "place",
         "la",
         "lo",
-        "uses"
+        "uses",
+        "tradition"
       ]
     },
     {
@@ -5252,7 +5288,7 @@
       "place": "Sadanga, Mountain Province, Philippines",
       "la": 17.17,
       "lo": 121.03,
-      "tradition": "",
+      "tradition": "rice-harvest-sadanga",
       "uses": [
         "communal-work-party"
       ],
@@ -5264,7 +5300,8 @@
       "check": [
         "label",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ]
     },
     {
@@ -5713,7 +5750,7 @@
       "place": "Sadanga, Mountain Province, Philippines",
       "la": 17.17,
       "lo": 121.03,
-      "tradition": "",
+      "tradition": "rice-harvest-sadanga",
       "uses": [
         "communal-work-party"
       ],
@@ -5725,7 +5762,8 @@
       "check": [
         "label",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ]
     },
     {
@@ -6000,7 +6038,7 @@
       "place": "La Flèche, Sarthe, France",
       "la": 47.7,
       "lo": -0.08,
-      "tradition": "",
+      "tradition": "cadets-marching-songs-la-fl-che",
       "uses": [
         "walking"
       ],
@@ -6012,7 +6050,8 @@
       "check": [
         "label",
         "uses",
-        "shows"
+        "shows",
+        "tradition"
       ]
     },
     {
@@ -6426,7 +6465,7 @@
       "place": "Tanji, The Gambia",
       "la": 13.35,
       "lo": -16.79,
-      "tradition": "",
+      "tradition": "net-hauling-tanji",
       "uses": [
         "hauling"
       ],
@@ -6439,7 +6478,8 @@
         "label",
         "place",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ]
     },
     {
@@ -6473,7 +6513,7 @@
       "place": "Jnan Imas, Khenifra Province, Morocco",
       "la": 32.94,
       "lo": -5.67,
-      "tradition": "",
+      "tradition": "maize-threshing-khenifra",
       "uses": [
         "pounding",
         "communal-work-party"
@@ -6486,7 +6526,8 @@
       "check": [
         "label",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ]
     },
     {
@@ -6520,7 +6561,7 @@
       "place": "Boussader, near Khenifra, Morocco",
       "la": 32.94,
       "lo": -5.67,
-      "tradition": "",
+      "tradition": "maize-threshing-khenifra",
       "uses": [
         "pounding",
         "communal-work-party"
@@ -6533,7 +6574,8 @@
       "check": [
         "label",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ]
     },
     {
@@ -6756,7 +6798,7 @@
       "place": "Garkawa, Plateau State, Nigeria",
       "la": 8.97,
       "lo": 9.78,
-      "tradition": "",
+      "tradition": "harvest-crews-garkawa",
       "uses": [
         "carrying"
       ],
@@ -6769,7 +6811,8 @@
         "label",
         "la",
         "lo",
-        "uses"
+        "uses",
+        "tradition"
       ]
     },
     {
@@ -6781,7 +6824,7 @@
       "place": "Garkawa, Plateau State, Nigeria",
       "la": 8.97,
       "lo": 9.78,
-      "tradition": "",
+      "tradition": "harvest-crews-garkawa",
       "uses": [
         "pounding",
         "communal-work-party"
@@ -6795,7 +6838,8 @@
         "label",
         "la",
         "lo",
-        "uses"
+        "uses",
+        "tradition"
       ]
     },
     {
@@ -6829,7 +6873,7 @@
       "place": "Garkawa, Plateau State, Nigeria",
       "la": 8.97,
       "lo": 9.78,
-      "tradition": "",
+      "tradition": "harvest-crews-garkawa",
       "uses": [
         "communal-work-party"
       ],
@@ -6842,7 +6886,8 @@
         "label",
         "la",
         "lo",
-        "uses"
+        "uses",
+        "tradition"
       ]
     },
     {
@@ -6879,7 +6924,7 @@
       "place": "Chiro, West Hararghe, Ethiopia",
       "la": 9.08,
       "lo": 40.87,
-      "tradition": "",
+      "tradition": "guuza-hararghe",
       "uses": [
         "pounding",
         "communal-work-party"
@@ -6893,7 +6938,8 @@
         "label",
         "place",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ]
     },
     {
@@ -6929,7 +6975,7 @@
       "place": "Garkawa, Plateau State, Nigeria",
       "la": 8.97,
       "lo": 9.78,
-      "tradition": "",
+      "tradition": "harvest-crews-garkawa",
       "uses": [
         "carrying"
       ],
@@ -6942,7 +6988,8 @@
         "label",
         "la",
         "lo",
-        "uses"
+        "uses",
+        "tradition"
       ]
     },
     {
@@ -6976,7 +7023,7 @@
       "place": "Hararghe, Ethiopia",
       "la": 9.08,
       "lo": 40.87,
-      "tradition": "",
+      "tradition": "guuza-hararghe",
       "uses": [
         "pounding",
         "communal-work-party"
@@ -6989,7 +7036,8 @@
       "check": [
         "label",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ]
     },
     {
@@ -7141,7 +7189,7 @@
       "place": "Chiro, West Hararghe, Ethiopia",
       "la": 9.08,
       "lo": 40.87,
-      "tradition": "",
+      "tradition": "guuza-hararghe",
       "uses": [
         "pounding",
         "communal-work-party"
@@ -7155,7 +7203,8 @@
         "label",
         "place",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ]
     },
     {
@@ -7167,7 +7216,7 @@
       "place": "Chiro, West Hararghe, Ethiopia",
       "la": 9.08,
       "lo": 40.87,
-      "tradition": "",
+      "tradition": "guuza-hararghe",
       "uses": [
         "pounding",
         "communal-work-party"
@@ -7181,7 +7230,8 @@
         "label",
         "place",
         "la",
-        "lo"
+        "lo",
+        "tradition"
       ]
     },
     {

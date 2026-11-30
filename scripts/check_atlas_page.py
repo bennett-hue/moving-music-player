@@ -669,7 +669,9 @@ class Run:
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.route('**/*', self.route)
         page.goto(PAGES + '/atlas-map.html?embed=scroll')
-        page.wait_for_function('typeof markers !== "undefined" && markers.length > 250')
+        # The sent videos have arrived once a pin lists them. Since Nov 30, 2026, every sent
+        # video with a place sits on a pin, so the count of dots no longer grows when they come.
+        page.wait_for_function('typeof markers !== "undefined" && markers.some(m => (m._entry.picks || []).length)')
         page.wait_for_timeout(600)
         spot = """id => { const m = markers.find(x => (x._entry.find ? x._entry.find.id : x._entry.n) === id), p = map.latLngToContainerPoint(m.getLatLng()), r = map.getContainer().getBoundingClientRect(); return [r.left + p.x, r.top + p.y]; }"""
         fanned = """() => {
