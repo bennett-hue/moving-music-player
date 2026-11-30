@@ -189,6 +189,17 @@ NOWLIST = r"""() => {
            under: !!(cr && br && cr.height && br.top >= cr.bottom - 0.5) };
 }"""
 
+# Previous and Next in the left column (Nov 30, 2026): shown or not, words, order, arrow, place in line.
+PREVNEXT = r"""() => {
+  const p = document.getElementById('prev'), n = document.getElementById('next');
+  const shown = el => !!el && !el.hidden && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
+  const part = (el, s) => ((el.querySelector(s) || {}).textContent || '').trim();
+  const pb = p.querySelector('button');
+  return { prev: shown(p), prevLbl: part(p, '.lbl'), prevText: part(p, 'button'), next: shown(n), nextLbl: part(n, '.lbl'),
+           above: p.getBoundingClientRect().bottom <= n.getBoundingClientRect().top + 1,
+           arrow: pb ? getComputedStyle(pb, '::after').content : '', pos: document.querySelector('.now .pos').textContent };
+}"""
+
 # The title on its own: no line under it (Nov 30, 2026), whole, and clear of the buttons.
 SAY = r"""() => {
   const b = document.querySelector('.brand'), r = b.getBoundingClientRect();
@@ -406,6 +417,29 @@ class Run:
         else:
             ok(False, 'tall video: the tradition has a second reel to click to', a)
         ok(not errors, 'no page errors', errors)
+        ctx.close()
+
+    def prev_next(self, browser, w, h, label):
+        """Previous, over Next and in its style (Bennett, Nov 30, 2026: "Can we get a 'previous'
+        section to match the 'next'?"). A click on it plays the video before; the first video has none."""
+        print('%s, previous and next: %dx%d' % (label, w, h))
+        ok = self.ok
+        ctx, page, fr, errors = self.open(browser, w, h, state='v=yt-tBuf2x6ZX60')
+        a = fr.evaluate(PREVNEXT)
+        n0 = int(re.search(r'(\d+) of', a['pos']).group(1))
+        ok(a['prev'] and a['prevLbl'] == 'Previous' and a['prevText'] != '' and a['next'] and a['nextLbl'] == 'Next' and a['above'],
+           'Previous sits over Next and names the video before', a)
+        ok('\u2191' in a['arrow'], 'Previous carries an up arrow, as Next carries a down one', a['arrow'])
+        fr.click('#prevbtn')
+        page.wait_for_timeout(1200)
+        b = fr.evaluate(PREVNEXT)
+        n1 = int(re.search(r'(\d+) of', b['pos']).group(1))
+        ok(n1 == n0 - 1, 'a click on Previous plays the video before', [a['pos'], b['pos']])
+        ctx.close()
+        ctx, page, fr, errors2 = self.open(browser, w, h)
+        c = fr.evaluate(PREVNEXT)
+        ok(bool(re.search(r'\u00b7 1 of \d+$', c['pos'])) and not c['prev'] and c['next'], 'the first video has no Previous', c)
+        ok(not errors and not errors2, 'no page errors', errors + errors2)
         ctx.close()
 
     def small_map(self, page):
@@ -725,6 +759,7 @@ def main():
         run.wide(browser, 1512, 772, 'laptop, tall video')
         run.tall_list(browser, 1512, 772, 'laptop')
         run.tall_list(browser, 1024, 700, 'small laptop')
+        run.prev_next(browser, 1512, 772, 'laptop')
         run.wide(browser, 1000, 700, 'narrowest wide window', state=video)
         run.wide(browser, 1920, 1080, 'large monitor', state=video)
         run.wide(browser, 1512, 772, 'page by itself', framed=False, state=video)
