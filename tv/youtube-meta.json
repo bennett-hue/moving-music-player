@@ -1,6 +1,6 @@
 {
   "_about": "YouTube oEmbed results for every YouTube video and playlist on the Atlas: channel name, frame shape (h: 113 = 16:9, 150 = 4:3), and for a playlist its first track, whose picture the card shows. All 551 videos answered 200 (public, embedding allowed) on 2026-11-29, and the one playlist the same day. Refresh with: python3 scripts/build_tv.py --refresh-youtube",
-  "_checked": "2026-11-29",
+  "_checked": "2026-11-30",
   "videos": {
     "QeSrkZfpAjc": [
       "glamourdaze",
@@ -2917,6 +2917,161 @@
       200,
       113,
       "JCv9Oue6cbE"
+    ],
+    "zQHm4Sh9ZZI": [
+      "The Baba Tree Basket Company",
+      200,
+      113
+    ],
+    "oRoRJ-1gKGo": [
+      "Tendu Mura",
+      200,
+      113
+    ],
+    "yGwf0uHm7yM": [
+      "Tendu Mura",
+      200,
+      113
+    ],
+    "nMsln3_mv8U": [
+      "Manuk Jagau Adventure",
+      200,
+      113
+    ],
+    "ZzcKLZRh6ws": [
+      "Tendu Mura",
+      200,
+      113
+    ],
+    "xd73Rlvaa2E": [
+      "Gbagyi Dance Vibes",
+      200,
+      113
+    ],
+    "NOhAKUGRDUI": [
+      "Gbagyi Dance Vibes",
+      200,
+      113
+    ],
+    "5KahSQp7WRk": [
+      "Gbagyi Dance Vibes",
+      200,
+      113
+    ],
+    "pAnhUyfyENQ": [
+      "Gbagyi Dance Vibes",
+      200,
+      113
+    ],
+    "--yfyCZDPdY": [
+      "Gbagyi Dance Vibes",
+      200,
+      113
+    ],
+    "Z8EDZ99RIiw": [
+      "Gweru Runners Club",
+      200,
+      113
+    ],
+    "ab_aYbjpI6I": [
+      "Gweru Runners Club",
+      200,
+      113
+    ],
+    "ZoPu0wXz-j0": [
+      "Gweru Runners Club",
+      200,
+      113
+    ],
+    "O2vs51smgtM": [
+      "Gweru Runners Club",
+      200,
+      113
+    ],
+    "4g57yVxb5ZA": [
+      "Gweru Runners Club",
+      200,
+      113
+    ],
+    "Ay9vJFZ5cWI": [
+      "COCOSUGO【ココスゴ】",
+      200,
+      113
+    ],
+    "nkpM46GICB8": [
+      "COCOSUGO【ココスゴ】",
+      200,
+      113
+    ],
+    "U8hL3GkFa-s": [
+      "Japanese Real Traveler 【実録スピチューブ】",
+      200,
+      113
+    ],
+    "XBbB8eUtqfw": [
+      "Japanese Real Traveler 【実録スピチューブ】",
+      200,
+      113
+    ],
+    "zjB4PPgBtSo": [
+      "朝日新聞",
+      200,
+      113
+    ],
+    "T44R78e2Dms": [
+      "Lens on Japan",
+      200,
+      113
+    ],
+    "rUzrSp18pPs": [
+      "mochimochi JP🇯🇵",
+      200,
+      113
+    ],
+    "lZrzBgvOtLk": [
+      "mochimochi JP🇯🇵",
+      200,
+      113
+    ],
+    "FPf17z3md9k": [
+      "mochimochi JP🇯🇵",
+      200,
+      113
+    ],
+    "cFb0nLCKypg": [
+      "อยากไปไหนก็ไป",
+      200,
+      113
+    ],
+    "Ab_c-W3HC_4": [
+      "matichon tv",
+      200,
+      113
+    ],
+    "wdxn0MmGHOY": [
+      "ช่างบอส รับเหมาตอกเสาเข็ม",
+      200,
+      113
+    ],
+    "Jc4bw4A_gL8": [
+      "ข่าวช่องวัน - one news",
+      200,
+      113
+    ],
+    "OetZNOdQMeE": [
+      "Phralan Channel",
+      200,
+      113
+    ],
+    "IOZufZaDVRY": [
+      "Siammelody",
+      200,
+      113
+    ],
+    "1jP6VNr_Pe4": [
+      "9MCOT",
+      200,
+      113
     ]
   }
 }

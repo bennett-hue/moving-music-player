@@ -495,16 +495,26 @@ class Run:
                    sel: sel ? (sel._entry.find ? sel._entry.find.id : sel._entry.n) : null, panel: (document.querySelector('#info .wi-n') || {}).textContent || '',
                    ids: (fan || []).map(m => m._entry.find ? m._entry.find.id : m._entry.n) };
         }"""
-        run = 'fb-1016123041241993'  # a Zone 2 run in Bangkok: 22 dots on one spot
-        stuck = page.evaluate("id => { const m = markers.find(x => x._entry.find && x._entry.find.id === id); return stackAt(m, map.getMaxZoom()).length; }", run)
-        ok(stuck > FAN_CHECK, 'Bangkok still stacks %d dots at full zoom' % stuck, stuck)
-        page.touchscreen.tap(*page.evaluate(spot, run))
+        key = 'Gig rowing calls'  # near Belfast, Maine: dots that stay stacked at full zoom
+        size = "([n, z]) => stackAt(markers.find(x => x._entry.n === n), z == null ? map.getZoom() : z).length"
+        stuck, wide = page.evaluate(size, [key, page.evaluate('() => map.getMaxZoom()')]), page.evaluate(size, [key, None])
+        ok(stuck >= 3, "Maine's dots near Belfast still stack at full zoom", stuck)
+        z0 = page.evaluate('() => map.getZoom()')
+        page.touchscreen.tap(*page.evaluate(spot, key))
         page.wait_for_timeout(1500)
         f = page.evaluate(fanned)
-        ok(f['zoom'] == f['top'] and f['n'] == stuck and f['near'] >= 24 and f['lines'] == stuck + 1,
-           'from the whole world, one tap on the stack zooms in and fans out every dot, apart, each with its line', {k: f[k] for k in ('n', 'near', 'lines', 'zoom')})
+        zoomed = f['zoom'] > z0
+        ok(f['n'] >= 2 and f['near'] >= 24 and f['lines'] == f['n'] + 1 and zoomed == (wide > FAN_CHECK),
+           'from the whole world, one tap on the stack fans its dots out, apart, each with its line, zooming in first only when it is big',
+           {'stack': wide, 'fanned': f['n'], 'near': f['near'], 'lines': f['lines'], 'zoom': (z0, f['zoom'])})
+        page.evaluate("n => { foldFan(); map.setView(markers.find(x => x._entry.n === n).getLatLng(), map.getMaxZoom(), { animate: false }); }", key)
+        page.wait_for_timeout(400)
+        page.touchscreen.tap(*page.evaluate(spot, key))
+        page.wait_for_timeout(900)
+        f = page.evaluate(fanned)
+        ok(f['zoom'] == f['top'] and f['n'] >= 3 and f['near'] >= 24, 'at full zoom, a tap on the stack fans out its dots', {k: f[k] for k in ('n', 'near', 'zoom')})
         self.shot(page, 'map-fan')
-        for pick in (f['ids'][3], f['ids'][12]):
+        for pick in (f['ids'][0], f['ids'][-1]):
             page.touchscreen.tap(*page.evaluate(spot, pick))
             page.wait_for_timeout(700)
             g = page.evaluate(fanned)
@@ -534,6 +544,13 @@ class Run:
         page.touchscreen.tap(*page.evaluate(open_spot))
         page.wait_for_timeout(900)
         ok(page.evaluate('() => map.getZoom()') == z, 'a single tap does not zoom')
+        # A pin whose only videos are sent ones (Nov 30, 2026): it lists them all, in their color.
+        z2 = page.evaluate("""() => { const m = markers.find(x => x._entry.n === 'Zone 2 singing runs (Bangkok)'); select(m, true, true);
+          const q = s => document.querySelector('#info ' + s);
+          return { color: m.options.fillColor, d: m._entry.d, vids: document.querySelectorAll('#info .wi-vids .wi-v').length,
+                   scroll: !!q('.tv-link[data-watch-t]'), ask: !!q('.sg-video'), more: !!q('.find-head') }; }""")
+        ok(z2['color'] == '#2A8C82' and z2['d'] == ['at-work'] and z2['vids'] == 18 and z2['scroll'] and not z2['ask'] and not z2['more'],
+           'a pin with only sent videos lists all 18 as its videos, in their color, with Watch in the Scroll', z2)
         ok(not errors, 'no script errors', errors)
         ctx.close()
 

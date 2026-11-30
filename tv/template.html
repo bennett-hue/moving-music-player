@@ -613,6 +613,8 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
         a: String(f.added || ''), n: String(f.note || '') };
       if (Array.isArray(f.uses) && f.uses.length) it.u2 = f.uses;
       if (stops[si].atlas) {
+        // A pin whose only videos are sent ones takes its dot color from the first of them.
+        if (!stops[si].d && f.shows) stops[si].d = String(f.shows);
         if (f.place) it.pl = String(f.place);
         if (hasXY) { var q = project(f.la, f.lo); it.x = q[0]; it.y = q[1]; }
       }
