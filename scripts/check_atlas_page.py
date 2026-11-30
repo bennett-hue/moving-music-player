@@ -12,7 +12,8 @@ picks every channel, and checks that nothing covers the map, that the map shows
 the land, that every channel pill fits and shows a count, and that the video
 keeps its size. It also presses Mix and Journey and opens two day links. The
 rules of the order itself have their own check: scripts/check_scroll_order.js.
-It checks the scroll nudge and, on a phone, the tradition's tape in the header.
+It checks the scroll nudge and, on phones and mid-width windows, the tradition's tape
+in the header; no tape lies on a video.
 On the map it taps a stack of dots that share a spot, picks dots from the fan,
 and double taps to zoom.
 
@@ -140,16 +141,17 @@ NUDGE = r"""() => {
            bob: nb ? getComputedStyle(nb, '::after').animationName : '', stored };
 }"""
 
-# A phone's header tape: its words against the video in view's own tape, what it overlaps, its lean.
+# The header's tape (phones and mid-width windows): its words against the card in view's, what it overlaps, its lean.
 HTAPE = r"""() => {
   const h = document.getElementById('htape'), r = h.getBoundingClientRect(), cs = getComputedStyle(h);
   const f = document.getElementById('feed'), cur = [...f.children].find(c => Math.abs(c.offsetTop - f.scrollTop) < 4);
-  const ct = cur && cur.querySelector('.tape');
+  const b = h.querySelector('b').textContent, s = h.querySelector('span').textContent;
   const over = [...document.querySelectorAll('.top .lists .pill, #o-view, #o-more, .brand')].map(e => e.getBoundingClientRect())
     .filter(q => q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1).length;
   const pills = Math.max(document.getElementById('o-view').getBoundingClientRect().bottom, document.getElementById('o-more').getBoundingClientRect().bottom);
-  return { shown: !h.hidden && cs.display !== 'none' && r.width > 0, text: h.textContent, card: ct ? ct.textContent : '',
-           cardShown: !!ct && getComputedStyle(ct).display !== 'none', over, under: r.top >= pills - 2, tilt: new DOMMatrix(cs.transform).b };
+  // Nothing lies on a video: the cards carry no tape of their own (Nov 30, 2026).
+  return { shown: !h.hidden && cs.display !== 'none' && r.width > 0, text: s ? b + ' / ' + s : b, card: cur ? cur.getAttribute('data-tape') : '',
+           onVideo: document.querySelectorAll('.card .tape').length, over, under: r.top >= pills - 2, tilt: new DOMMatrix(cs.transform).b };
 }"""
 
 # The title on its own: no line under it (Nov 30, 2026), whole, and clear of the buttons.
@@ -438,8 +440,9 @@ class Run:
 
     def nudge(self, browser, w, h, label, touch=False):
         """The scroll nudge (Nov 30, 2026): a tape names the next video until the visitor moves on
-        once. A wide window bobs the left column's Next instead. On a phone the tradition's tape
-        sits in the header, under Map and Browse, and changes with the video."""
+        once. A wide window bobs the left column's Next instead. On phones and mid-width windows the
+        tradition's tape sits in the header, under Map and Browse, and changes with the video; no
+        tape lies on a video."""
         print('nudge and tape, %s: %dx%d' % (label, w, h))
         ok = self.ok
         ctx, page, fr, errors = self.open(browser, w, h, touch=touch)
@@ -455,9 +458,12 @@ class Run:
           return { acts: [...cur.querySelectorAll('.acts .act')].map(b => b.textContent.trim()), href: src ? src.getAttribute('href') : '', credit: src ? src.textContent : '' }; }""")
         ok(len(c['acts']) <= 3 and not any(a.endswith('\u2197') for a in c['acts']) and c['href'].startswith('http') and c['credit'].endswith('\u2197'),
            "a card has three buttons at most, and its credit is the link to the post", c)
-        if w <= 700:
-            t = fr.evaluate(HTAPE)
-            ok(t['shown'] and t['text'] == t['card'] and not t['cardShown'], "the header's tape names the video in view, in place of the video's own", t)
+        t = fr.evaluate(HTAPE)
+        ok(not t['onVideo'], 'no tape lies on a video', t['onVideo'])
+        if w >= 980:
+            ok(not t['shown'], "wide: no tape in the header; the left column names the tradition", t)
+        else:
+            ok(t['shown'] and t['text'] == t['card'], "the header's tape names the video in view", t)
             ok(t['under'] and not t['over'], 'the tape sits under Map and Browse and covers no button or the title', t)
             ok(t['tilt'] > 0, 'the tape leans with its left side higher', t['tilt'])
         self.shot(page, 'nudge-' + re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-'))
@@ -465,7 +471,7 @@ class Run:
         page.wait_for_timeout(1500)
         n = fr.evaluate(NUDGE)
         ok(not n['on'] and not n['nudging'] and n['stored'] == '1', 'one move on, and the nudge goes for good', n)
-        if w <= 700:
+        if w < 980:
             t = fr.evaluate(HTAPE)
             ok(t['shown'] and t['text'] == t['card'], "the header's tape follows to the next video", t)
         page.reload()
