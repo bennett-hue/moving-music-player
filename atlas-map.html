@@ -704,6 +704,24 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .wm-info .send-to-player button:hover { background: #2A8C82; color: #fff; border-color: #2A8C82; }
 .wm-info .send-to-player button.playnow { background: #2A8C82; color: #fff; border-color: #2A8C82; }
 .wm-info .send-to-player button.playnow:hover { background: #1f6b63; border-color: #1f6b63; }
+/* One line per video, as in the Scroll's left column (Bennett, Nov 30, 2026, making the site
+   less busy). A long title ends in an ellipsis and shows whole on hover. What a video shows
+   becomes a colored dot after it; the filter pills name the colors. Play in bar and + Queue
+   appear on hover, or on a touch screen under the row's ⋯ button. */
+.wm-info .wi-v { display: flex; align-items: center; gap: 7px; margin-top: 7px; }
+.wm-info .wi-v > a { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wm-info .wi-v > a.vid-play { display: block; }
+.wm-info .wi-v > a.vid-play svg.mm-play { margin-right: 5px; vertical-align: -1px; }
+.wm-info .wi-v .popup-badge { flex: none; width: 9px; height: 9px; margin: 0; padding: 0; font-size: 0; overflow: hidden; }
+.wm-info .wi-v .send-to-player { display: none; flex: none; margin-left: auto; }
+.wm-info .wi-v:hover .send-to-player, .wm-info .wi-v:focus-within .send-to-player, .wm-info .wi-v.open .send-to-player { display: inline-flex; }
+.wm-info .wi-v .vmore { display: none; flex: none; margin-left: auto; padding: 0 4px 0 8px; border: 0; background: none; font: inherit; font-size: 18px; font-weight: 700; line-height: 1; color: #6e6359; cursor: pointer; }
+@media (hover: none) {
+  .wm-info .wi-v .vmore { display: inline-block; }
+  .wm-info .wi-v:hover .send-to-player { display: none; }
+  .wm-info .wi-v.open .send-to-player { display: inline-flex; }
+  .wm-info .wi-v.open .vmore { display: none; }
+}
 .leaflet-tooltip.wm-tooltip { font-family: Georgia, serif; font-size: 12px; color: #222; background: #fff; border: 1px solid #d8d4cc; border-radius: 4px; padding: 3px 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.15); pointer-events: none; }
 .leaflet-tooltip.wm-tooltip::before { border-top-color: #d8d4cc; }
 #worksong-map .leaflet-bottom.leaflet-left { left: 0; right: 0; text-align: center; pointer-events: none; }
@@ -1145,7 +1163,8 @@ function infoHtml(d) {
     var transport = '';
     if (vid) {
       var lbl = x.t.replace(/"/g, '&quot;');
-      transport = '<span class="send-to-player">'
+      transport = '<button class="vmore" type="button" title="Play in bar or add to the queue" aria-label="Play in bar or add to the queue">&#8943;</button>'
+        + '<span class="send-to-player">'
         + '<button class="playnow send-play" data-vid="'+vid+'" data-vst="'+vst+'" data-label="'+lbl+'" data-src="'+x.u+'" title="Play in transport bar">Play in bar</button>'
         + '<button class="send-queue" data-vid="'+vid+'" data-vst="'+vst+'" data-label="'+lbl+'" data-src="'+x.u+'" title="Add to queue">+ Queue</button>'
         + '</span>';
@@ -1563,10 +1582,22 @@ function sendAtlasToPlayer(btn, action) {
   try { window.parent.postMessage(msg, '*'); } catch (e) {}  // inside the Scroll, the Scroll passes it up to the site
 }
 document.addEventListener('click', function (ev) {
-  var sendPlay = ev.target.closest && ev.target.closest('button.send-play');
-  if (sendPlay) { ev.preventDefault(); sendAtlasToPlayer(sendPlay, 'play'); return; }
-  var sendQ = ev.target.closest && ev.target.closest('button.send-queue');
-  if (sendQ) { ev.preventDefault(); sendAtlasToPlayer(sendQ, 'queue'); }
+  if (!ev.target.closest) return;
+  // A row's ⋯ (touch screens): its Play in bar and + Queue, one row at a time.
+  var more = ev.target.closest('button.vmore');
+  if (more) {
+    ev.preventDefault();
+    var row = more.closest('.wi-v'), was = row.classList.contains('open');
+    Array.prototype.forEach.call(document.querySelectorAll('.wi-v.open'), function (r) { r.classList.remove('open'); });
+    if (!was) row.classList.add('open');
+    return;
+  }
+  var sendPlay = ev.target.closest('button.send-play'), sendQ = ev.target.closest('button.send-queue'), b = sendPlay || sendQ;
+  if (!b) return;
+  ev.preventDefault();
+  sendAtlasToPlayer(b, sendPlay ? 'play' : 'queue');
+  var r = b.closest('.wi-v');
+  if (r) r.classList.remove('open');
 });
 
 // The videos sent to the Scroll (finds), fetched live from the worker. A find tied to

@@ -164,6 +164,9 @@ span.sh::before { content: ""; display: inline-block; width: 9px; height: 9px; b
 .note { margin: 4px 0 0; font-family: var(--serif); font-style: italic; font-size: 16px; line-height: 1.35; color: var(--brick); }
 .note .who { font-family: var(--label); font-style: normal; font-weight: 700; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; margin-right: .2em; }
 .acts { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 9px; }
+/* The credit above the title is the link to the post (Nov 30, 2026). */
+.meta a.src { color: inherit; text-decoration: underline; text-decoration-color: rgba(128,116,104,.45); text-underline-offset: 3px; }
+.meta a.src:hover { color: var(--brick); text-decoration-color: currentColor; }
 .act { font-family: var(--label); font-weight: 700; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--ink); background: transparent; padding: 5px 10px 4px; border-radius: 4px; cursor: pointer; line-height: 1.1; }
 .act:hover { background: var(--ink); color: var(--paper); }
 .act.primary { background: var(--ink); color: var(--paper); }
@@ -254,7 +257,14 @@ span.sh::before { content: ""; display: inline-block; width: 9px; height: 9px; b
 .wm-info .wi-v > a, .wm-info .find-row > .tv-link { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wm-info .wi-v .popup-badge { flex: none; width: 9px; height: 9px; margin: 0; padding: 0; font-size: 0; overflow: hidden; }
 .wm-info .wi-v .send-to-player { display: none; flex: none; margin-left: auto; }
-.wm-info .wi-v:hover .send-to-player, .wm-info .wi-v:focus-within .send-to-player { display: inline-flex; }
+.wm-info .wi-v:hover .send-to-player, .wm-info .wi-v:focus-within .send-to-player, .wm-info .wi-v.open .send-to-player { display: inline-flex; }
+.wm-info .wi-v .vmore { display: none; flex: none; margin-left: auto; padding: 0 4px 0 8px; border: 0; background: none; font: inherit; font-size: 18px; font-weight: 700; line-height: 1; color: var(--muted); cursor: pointer; }
+@media (hover: none) {
+  .wm-info .wi-v .vmore { display: inline-block; }
+  .wm-info .wi-v:hover .send-to-player { display: none; }
+  .wm-info .wi-v.open .send-to-player { display: inline-flex; }
+  .wm-info .wi-v.open .vmore { display: none; }
+}
 .wm-info .find-row .find-src { flex: none; }
 .wm-info .find-row .find-line { display: none; }
 .nowlist .wi-v.is-now::after, .nowlist .find-row.is-now::after { content: "playing"; flex: none; font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--at-work); white-space: nowrap; }
@@ -499,6 +509,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   var IMGW = TV.img[0], IMGH = TV.img[1];
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var FRAMED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+  var CAN_SHARE = typeof navigator.share === 'function';  // a share menu: phones, and some desktops
   var PLAT = { yt: 'YouTube', ytl: 'YouTube', ig: 'Instagram', fb: 'Facebook', tt: 'TikTok', file: 'Video', link: 'Website' };
   // A link card names the site the recording plays on.
   function platName(it) { return it.p === 'link' ? (it.site || PLAT.link) : PLAT[it.p]; }
@@ -882,11 +893,13 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     var st = STOPS[it.s], shows = TV.shows[it.sh], acts = '';
     if (st.atlas) acts += '<a class="act primary" data-a="map" data-s="Map" target="_top" href="' + esc(atlasUrl(st)) + '">On the map</a>';
     if (FRAMED && it.p === 'yt') acts += '<button class="act" data-a="bar" data-s="Bar" title="Keep listening while you browse the site">Play in bar</button>';
-    acts += '<a class="act" data-s="Open" target="_blank" rel="noopener noreferrer" href="' + esc(it.u) + '">' + (it.p === 'file' ? 'Open video' : esc(platName(it))) + ' &#8599;</a>';
-    acts += '<button class="act" data-a="copy" data-s="Link">Copy link</button>';
+    // Three buttons at most (Bennett, Nov 30, 2026, making the site less busy). The credit
+    // above the title links to the post, so the platform's button went; Copy link became
+    // Share, the phone's share menu, where a browser has one.
+    acts += '<button class="act" data-a="share" data-s="' + (CAN_SHARE ? 'Share' : 'Link') + '">' + (CAN_SHARE ? 'Share' : 'Copy link') + '</button>';
     return '<div class="meta">' +
       (shows ? '<span class="sh" style="--c:' + shows[1] + '">' + esc(shows[0]) + '</span>' : '') +
-      '<span>' + esc(creditLine(it)) + '</span></div>' +
+      '<a class="src" target="_blank" rel="noopener noreferrer" href="' + esc(it.u) + '" title="Open the original post">' + esc(creditLine(it)) + ' &#8599;</a></div>' +
       '<h2 class="ti"' + tid + '>' + esc(it.t) + '</h2>' +
       (it.n ? '<p class="note"><span class="who">Bennett</span> ' + esc(it.n) + '</p>' : '') +
       (st.s ? '<p class="sum">' + esc(st.s) + '</p>' : '') +
@@ -1121,7 +1134,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   });
   // The caption's buttons, under a video or in the entry beside a tall one.
   function captionAct(a, it, e) {
-    if (a === 'copy') copyText(shareUrl(it));
+    if (a === 'share') shareIt(it);
     else if (a === 'map') { e.preventDefault(); openMap(STOPS[it.s].id); }
     else if (a === 'bar') {
       try {
@@ -1135,6 +1148,12 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     var b = e.target.closest('.cap [data-a]');
     if (b && state.cur >= 0) captionAct(b.getAttribute('data-a'), ITEMS[state.list[state.cur]], e);
   });
+  // Share: the phone's share menu where the browser has one (CAN_SHARE), else the link copied.
+  function shareIt(it) {
+    var url = shareUrl(it);
+    if (!CAN_SHARE) { copyText(url); return; }
+    navigator.share({ title: it.t, url: url }).catch(function (err) { if (!err || err.name !== 'AbortError') copyText(url); });
+  }
   function copyText(t) {
     function fallback() {
       var ta = document.createElement('textarea');
@@ -1488,8 +1507,16 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       watch({ v: a.getAttribute('data-watch-v') || '', tradition: a.getAttribute('data-watch-t') || '' });
       return;
     }
+    if ((a = t.closest('button.vmore'))) {
+      e.preventDefault();
+      var row = a.closest('.wi-v'), was = row.classList.contains('open');
+      Array.prototype.forEach.call(document.querySelectorAll('.wi-v.open'), function (r) { r.classList.remove('open'); });
+      if (!was) row.classList.add('open');
+      return;
+    }
     if ((a = t.closest('button.send-play, button.send-queue'))) {
       e.preventDefault();
+      if (a.closest('.wi-v')) a.closest('.wi-v').classList.remove('open');
       var play = a.classList.contains('send-play');
       try {
         window.parent.postMessage({ source: 'mmp-atlas', action: play ? 'play' : 'queue', videoId: a.dataset.vid, label: a.dataset.label,
