@@ -286,7 +286,10 @@ body.home-template .acard .crate a{flex:1 1 0;width:auto;max-width:60px;margin-r
      featured song). The "Chart your course" ribbon is hidden, and the Teachers' Kit pennant shows on
      the first panel's heading. Under 901px the panels stack. This is part 2 of 2: part 1, in the
      site header code, hides the page under the header while it loads, so nobody sees the cards
-     jump, and this block shows it again once the panels are built. To undo, delete both parts.
+     jump, and this block shows it again once the panels are built. Dec 1, 2026 (Bennett: the Atlas
+     book cover should look more like the other books): the Atlas tile has an umber cover, and its
+     picture is the Atlas's own map cut in black and cream, in a black frame like the papercuts.
+     To undo, delete both parts.
      Move them into the theme the next time the theme ships. -->
 <style>
 body.home-template .mm2-doors{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:28px;align-items:stretch;margin-top:4px}
@@ -298,9 +301,8 @@ body.home-template .mm2-title{margin:0;padding-right:150px;font-family:var(--ser
 body.home-template .mm2-door--you .mm2-title{padding-right:0}
 body.home-template .mm2-door .cards{grid-template-columns:repeat(3,1fr)}
 body.home-template .mm2-door--you .cards{grid-template-columns:1fr}
-body.home-template .cards .card.card--atlas{--paint:#e7dbc2;--on:#231f1b}
+body.home-template .cards .card.card--atlas{--paint:#7b6148}
 body.home-template .cards .card.card--atlas .art img{object-fit:contain}
-body.home-template .cards .card.card--atlas h3 .name{color:var(--red)}
 body.home-template .mm2-door--you .side{gap:0}
 body.home-template .mm2-door-head a.mm-pennant{position:absolute;right:-30px;top:-2px;transform:rotate(-2deg);filter:drop-shadow(0 1px 1.5px rgba(35,31,27,.18)) drop-shadow(0 2px 6px rgba(35,31,27,.12));text-decoration:none;line-height:1;white-space:nowrap}
 body.home-template .mm2-door-head a.mm-pennant span{display:block;font-size:1rem;padding:.55em 3em .55em 1.3em;background:#5a7490;color:#fff;font-family:"EB Garamond",Georgia,serif;font-style:italic;font-weight:400;clip-path:polygon(0 0,100% 0,calc(100% - .9em) 50%,100% 100%,0 100%)}
@@ -364,7 +366,7 @@ body.home-template .mm2-door--you .acard .cv,body.home-template .mm2-door--you .
     var atlas = document.createElement('a');
     atlas.className = 'card card--atlas';
     atlas.href = '/atlas/';
-    atlas.innerHTML = '<div class="art"><img alt="" src="https://storage.ghost.io/c/3f/db/3fdb53a7-b2b0-42dc-89ea-effbdb85b449/content/images/2026/11/worksong-atlas-tile.jpg" width="882" height="534"></div>' +
+    atlas.innerHTML = '<div class="art"><img alt="A map of the world" src="https://storage.ghost.io/c/3f/db/3fdb53a7-b2b0-42dc-89ea-effbdb85b449/content/images/2026/12/worksong-atlas-cover.png" width="600" height="600"></div>' +
       '<h3><span class="name">Worksong Atlas</span> <span class="count">Map &amp; videos</span></h3>';
     var d1 = door('mm2-door--work', 'Worksongs and dance tunes', work.concat([atlas]));
     var mineItems = [mine];
@@ -399,3 +401,15 @@ body.home-template .mm2-door--you .acard .cv,body.home-template .mm2-door--you .
   try { build(); } finally { document.documentElement.classList.remove('mm2-wait'); }
 })();
 </script>
+<!-- Book pages on the homepage, added Dec 1, 2026 (Bennett: little lines in the book covers' drop shadow,
+     to suggest pages). Each songbook cover, and the Atlas cover, gets a thin block of pages along its right
+     and bottom edges: pale pages, two page lines, and a dark edge for the back cover, then a soft shadow.
+     Phones get one line, because the covers are small there. To undo, delete this block. Move it into
+     home.css the next time the theme ships. -->
+<style>
+body.home-template .cards .card{--pg:#f4eddd;--ln:#b9ad94;--bk:color-mix(in srgb,var(--paint,#8d8068) 68%,#000);box-shadow:1px 1px 0 var(--pg),2px 2px 0 var(--ln),3px 3px 0 var(--pg),4px 4px 0 var(--ln),5px 5px 0 var(--pg),6px 6px 0 var(--bk),7px 9px 14px rgba(35,31,27,.16)}
+body.home-template .cards .card:hover{box-shadow:1px 1px 0 var(--pg),2px 2px 0 var(--ln),3px 3px 0 var(--pg),4px 4px 0 var(--ln),5px 5px 0 var(--pg),6px 6px 0 var(--bk),10px 15px 24px rgba(35,31,27,.22)}
+@media (max-width:600px){
+body.home-template .cards .card,body.home-template .cards .card:hover{box-shadow:1px 1px 0 var(--pg),2px 2px 0 var(--ln),3px 3px 0 var(--bk),4px 5px 8px rgba(35,31,27,.16)}
+}
+</style>
