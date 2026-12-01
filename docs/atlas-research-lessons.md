@@ -77,3 +77,13 @@ Rules:
 
 - Keep the phone Scroll spare: the video, its caption, and a few buttons. Before you add anything that stays on screen beside the video, show it at real phone size, one screen per picture, and list every control on that screen.
 - Don't put a map on the phone Scroll again unless Bennett asks for one. If he does, start from the quietest version: no buttons of its own, one soft color, and one control that opens the map.
+
+## 2026-12-01: pins made twice, once from the review page and once from sent videos
+
+What went wrong: Bennett asked for every sent video marked "not a tradition on the Atlas yet" to become a tradition. The change made 36 new pins without a look at the review page, where round 8 already proposed pins for some of the same videos. Five open cards then matched pins already live, so "Add this pin" on them meant something else, and he asked: "What do you mean by "add this pin"". Two pins later folded into the review page's versions: Lagarada (Quinta da Pacheca) into Pisa a pé (Douro), Malhada (Padornelo) into Desfolhada and malhada (Minho).
+
+Rules:
+
+- Before you make pins from sent videos, read the review page's open cards. A sent video already on a card goes with that card, and the card says so.
+- When a change on the Atlas answers a card, take the card off the page in the same change, or rewrite it to ask only what is left.
+

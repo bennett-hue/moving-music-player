@@ -2,15 +2,30 @@
 
 These videos look right for their pin, but nothing in the title, the description, or the frames shows that anyone sings. Research agents cannot hear audio, so Bennett listens and decides. Research rounds do not propose them again.
 
-Bennett marks each video in the Atlas held videos page on claude.ai (artifact slug 5659f1c2-61e9-474c-b399-3b2d69366e5d). Claude reads its `verdicts` collection before each round. On Nov 29, 2026, he marked all 47 held videos and leads: 24 went on the Atlas, 8 came off this list, 11 leads became new pins, and these 5 stay held. He marked round 7's 22 the same day (below).
+Bennett marks each video in the Atlas held videos page on claude.ai (artifact slug 5659f1c2-61e9-474c-b399-3b2d69366e5d). Claude reads its `verdicts` collection before each round. On Nov 29, 2026, he marked all 47 held videos and leads: 24 went on the Atlas, 8 came off this list, 11 leads became new pins, and 5 stayed held. He marked round 7's 22 the same day, and round 8's on Dec 1 (both below).
+
+The page lists only what still needs him (Bennett, Dec 1, 2026: "only has things that haven't been addressed yet"). A card leaves the page once he marks it Add, Skip, Sings, or No singing, or once his note on a Not sure says no or asks for another video. His marks stay saved either way.
 
 ## Still held
 
-- Nhimbe work party songs: https://www.youtube.com/watch?v=JCyiVDOTJt8. Earthlore: women winnow threshed millet in Bikita District. Bennett: the singing is off camera and not good enough to add.
-- Ergatika tragoudia (Greek work songs): https://www.youtube.com/watch?v=Y3O4PVdQRHk. Pyrgi women sing on the ERT series O Topos kai to Tragoudi tou. Bennett: not sure, maybe at 4:20.
-- Tiwizi work songs: https://www.youtube.com/watch?v=kkbZMF5OmXE. Sky News Arabia: women sort olives together in a tiwizi in Algeria. Bennett: they sing, but the voice-over drowns it. Look for another video.
-- Boat-launching and whaling chanteys: https://www.youtube.com/watch?v=lPntemxNy-c. Men haul a harpooned humpback ashore on Bequia. Bennett: maybe, but you can't really hear it.
-- Goyam kavi: https://www.youtube.com/watch?v=yQtpVoje1Nk. A folk troupe's produced music video in a paddy field. Bennett: not sure.
+- Desfolhada and malhada (Minho): https://www.youtube.com/watch?v=sKa8t-bHGHs. The Desfolhada Tradicional 2018 in Vieira do Minho. Bennett, Dec 1: there's a reggae-sounding overdub over actual live singing and husking. Not sure.
+
+## Off the page, not on the Atlas
+
+- Nhimbe work party songs: https://www.youtube.com/watch?v=JCyiVDOTJt8. Bennett: the singing is off camera and not good enough to add.
+- Tiwizi work songs: https://www.youtube.com/watch?v=kkbZMF5OmXE. Bennett: they sing, but the voice-over drowns it. Look for another video.
+- Goyam kavi: https://www.youtube.com/watch?v=yQtpVoje1Nk. Bennett, Dec 1: some is live and some is dubbed. Look for an actual field recording, not a dramatic retelling.
+- Boat-launching and whaling chanteys: https://www.youtube.com/watch?v=lPntemxNy-c. Bennett marked it no on Dec 1: you can't really hear it.
+
+## Round 8 held videos (Dec 1, 2026)
+
+On Dec 1, 2026, Bennett marked round 8's 23 held videos, its last new pins, and the two cards for pins already on the Atlas.
+
+- New pins: Desfolhada and malhada (Minho), which took in Malhada (Padornelo); Desfolhada (Amarante); Concrete-casting songs (Cameroon); Canoe net-hauling songs (Ghana); Hay-mowing songs (Bingöl), from 2:29. Pisa a pé (Douro) took in Lagarada (Quinta da Pacheca).
+- 16 held videos went on: Pile-driving (A6RAxLZhAX8), He ruea (7DGp1CDzcRM), both Quinta do Vesuvio treading clips, both Vila Meã videos on Desfolhada (Amarante), both CIROO TUBE guuza videos (DKGUo-Frgxk from 1:00), the pole-hauling short, the Bandola concrete short, two Culture Quest canoe videos (SZUi-zoYQDg from 0:39), the Tanji canoe video (songs laid over the film, by his note), the Ga Fisherman documentary from 8:37 on Seine-hauling songs, and the Aflao seine haul, which started Seine-hauling songs (Aflao). The Greek Pyrgi video (Y3O4PVdQRHk) went on Ergatika tragoudia from 4:20, where the song is "a definite call and response."
+- 8 came off: the MCOT pile-driving feature (TV commentators talk over the singing), two He ruea clips (not enough singing), the Zone 2 Thai PBS episode, the nafir report (all overdubbing), the kadiendou ridging clip, the Lệ Thủy close-up (overdubbed techno), and the Bequia whaling video.
+- Diola rice farming (Casamance) took two tracks of the Folkways recording: Cultivating in Peanut Fields from 0:00 and Cultivating in Rice Fields from 3:52. Its dot turns the Showing and teaching color, since its own videos are now recordings.
+- Guuza (Hararghe) took the sent video of the guuza threshing sorghum ("great"). The three CIROO TUBE videos on its card stay off: "there is often overdubbing during actual work and not when folks are standing around singing."
 
 ## Round 7 held videos (Nov 29, 2026)
 
@@ -35,7 +50,10 @@ Research rounds do not propose these again.
 
 ## Leads from Bennett's marks
 
+- Guuza work parties (Hararghe): "I wish we could find some better videos of this cool tradition." Look for singing during the actual work, without overdubs (Dec 1, 2026).
+- Goyam kavi: an actual field recording, not a dramatic retelling (Dec 1, 2026).
+
 - Maine coasting-schooner shanties: Bennett knows of better videos of singing at the windlass than his Reuben Ranzo clip.
 - Mbuti net-hunting songs: the album Echoes of the Forest (https://www.youtube.com/watch?v=54LFccWafp0) has several more hunting and gathering songs. One upload can feed several pins, each at its own start time.
 - Tiwizi work songs: find another video of the Algerian olive tiwizi with clear singing.
-- Shaker songs at work (Sabbathday Lake): the Topic channel of Early Shaker Spirituals has more tracks, such as O Brighter Than the Morning Star (WPWhYtYBGdw) and Love, More Love (0SlbiHKrYfU).
+- Shaker songs (Sabbathday Lake; named "Shaker songs at work (Sabbathday Lake)" until Dec 1, 2026): the Topic channel of Early Shaker Spirituals has more tracks, such as O Brighter Than the Morning Star (WPWhYtYBGdw) and Love, More Love (0SlbiHKrYfU).
