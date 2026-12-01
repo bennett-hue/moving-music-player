@@ -48,7 +48,13 @@ Research rounds do not propose these again.
 
 - https://www.youtube.com/watch?v=kiBlSI3lTh4 and https://www.youtube.com/watch?v=mQBBWgDI4QY. GalGael in Glasgow: spinning songs sung at the wheel. The owner blocks embedding. If GalGael allows embedding, both go on Spinning songs.
 
+## Voyageur paddling songs (Dec 1, 2026)
+
+Bennett: the two Alan Mills recordings on the pin "are the same song. Choose one. And add others!" En roulant ma boule stays; C'est l'aviron (qLh45A1TnpA) came off. Three songs from Genticorum's 2011 album of voyageur songs, Nagez Rameurs, went on: Nagez rameurs (hFDh68Rjkz4), Tout le long du voyage on Good Hope Island (JSm3KdscnVE), and Quand chus parti du Canada at The Queen's Hall, Edinburgh (VA4-Vj8EVGM). Five more wait on the review page for his ears: Naturally Superior Adventures' musical voyageur canoe trip (CUdBoS11-Bs), Fort Vancouver's Voyageur Song (lBXuczkbLEY), the Whitecourt canoe brigade (FAiBzAnqE6Q), Norman McLaren's C'est l'aviron (XIVvDLfBUBA), and Aviron: Song of the Voyageurs (Jv9vcBvc72E).
+
 ## Leads from Bennett's marks
+
+- Voyageur paddling songs: more videos of people singing as they paddle voyageur canoes, at reenactments, brigades and festivals (Dec 1, 2026).
 
 - Guuza work parties (Hararghe): "I wish we could find some better videos of this cool tradition." Look for singing during the actual work, without overdubs (Dec 1, 2026).
 - Goyam kavi: an actual field recording, not a dramatic retelling (Dec 1, 2026).
