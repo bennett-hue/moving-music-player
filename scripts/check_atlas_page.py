@@ -911,6 +911,7 @@ def main():
         run.nudge(browser, 390, 844, 'phone', touch=True)
         run.phone_band(browser, 390, 844, 'phone')
         run.phone_band(browser, 375, 667, 'small phone')
+        run.phone_band(browser, 430, 932, 'large phone')
         run.order(browser)
         browser.close()
     print('%d checks passed, %d failed' % (run.passes, len(run.fails)))
