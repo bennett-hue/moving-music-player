@@ -13,7 +13,8 @@ the land, that every channel pill fits and shows a count, and that the video
 keeps its size. It also presses Mix and Journey and opens two day links. The
 rules of the order itself have their own check: scripts/check_scroll_order.js.
 It checks the scroll nudge and the tradition's tape: in the header on a phone, at the
-top right of each video on wider windows.
+top right of each video on wider windows. On a phone it checks the small map's band
+along the bottom: its size, the videos above it, its ring, a tap on a dot, and its grow button.
 On the map it taps a stack of dots that share a spot, picks dots from the fan,
 and double taps to zoom.
 
@@ -221,6 +222,25 @@ LAND_SHARE = r"""id => {
 
 # A royal barge reel of He ruea (Chao Phraya, Bangkok), a tradition with three YouTube videos and two reels.
 TALL_IN_TRADITION = 'fb-4621759294817803'
+TALL_YOUTUBE = 'yt-eOW7vHhQ8n4'  # a 9:16 YouTube video: Churning songs, Southern Appalachia
+
+# The small map's band on a phone: where it sits, what covers it, and the card in view above it.
+BAND = r"""() => {
+  const q = s => document.querySelector(s), mv = q('#mapview'), f = q('#feed'), tv = q('#tv');
+  const shown = el => !!el && !el.hidden && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
+  const r = mv.getBoundingClientRect(), fr = f.getBoundingClientRect();
+  const cur = [...f.children].find(c => Math.abs(c.getBoundingClientRect().top - fr.top) < 2);
+  const frame = cur && cur.querySelector('.frame'), fb = frame ? frame.getBoundingClientRect() : null;
+  let clear = shown(mv) && !tv.classList.contains('m');
+  if (clear) for (const fx of [0.1, 0.5, 0.9]) for (const fy of [0.1, 0.5, 0.9]) {
+    const e = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+    if (!e || !e.closest('#mapview')) clear = false;
+  }
+  return { shown: shown(mv), full: tv.classList.contains('m'), top: r.top, bottom: r.bottom, h: r.height, vh: innerHeight, vw: innerWidth,
+           feedBottom: fr.bottom, clear, card: cur ? cur.getAttribute('data-tape') || '' : '', cls: cur ? cur.className : '',
+           frame: fb ? { top: fb.top, bottom: fb.bottom, w: fb.width, h: fb.height } : null, head: q('.top').getBoundingClientRect().bottom };
+}"""
+MAP_NOW = "() => [document.documentElement.classList.contains('mini'), nowM ? nowM._entry.n : '', map.hasLayer(halo)]"
 
 class Run:
     def __init__(self, args):
@@ -658,6 +678,53 @@ class Run:
         ok(not errors, 'no script errors', errors)
         ctx.close()
 
+    def phone_band(self, browser, w, h, label):
+        """On a phone the small map sits in a band along the bottom (Bennett, Dec 1, 2026: "This
+        page, on phone, should include a small map"; he picked the band). It is the wide window's
+        small map: it rings the playing video's place, a tap on a dot plays that place, and its
+        corner button grows it over the videos. The videos stop at its top edge."""
+        print('map band, %s: %dx%d' % (label, w, h))
+        ok = self.ok
+        ctx, page, fr, errors = self.open(browser, w, h, touch=True, state='v=' + TALL_YOUTUBE)
+        mf = self.map_frame(page)
+        ok(mf is not None, 'the small map loads with the page')
+        if mf is None:
+            ctx.close()
+            return
+        page.wait_for_timeout(1900)  # the nudge comes 3.5 s after the first video
+        b, s = fr.evaluate(BAND), mf.evaluate(MAP_NOW)
+        self.shot(page, 'band-' + re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-'))
+        ok(b['shown'] and not b['full'] and abs(b['bottom'] - b['vh']) <= 1 and 118 <= b['h'] <= 180 and b['h'] == round(b['h']),
+           'the small map sits in a band along the bottom, 118 to 180px tall, in whole pixels', b)
+        ok(abs(b['feedBottom'] - b['top']) <= 1, 'the videos stop at its top edge', b)
+        ok(b['card'].startswith('Churning songs / '), 'a link to a video lands on it, after the site page resizes the frame', b['card'])
+        ok(b['clear'], 'nothing covers the band', b)
+        ok(s[0] and s[2] and b['card'].startswith(s[1] + ' / '), "the band rings the playing video's place", (s, b['card']))
+        f = b['frame']
+        ok('ar-9x16' in b['cls'] and f and f['bottom'] <= b['top'] + 0.5 and (abs(f['h'] - b['top']) <= 1 or abs(f['w'] - b['vw']) <= 1),
+           'a tall video fills the room above the band, its full height or the full width', (b['cls'], f, b['top']))
+        try:
+            fr.wait_for_function("() => { const n = document.getElementById('nudge'); return !n.hidden && n.classList.contains('on'); }", timeout=4000)
+            page.wait_for_timeout(600)  # it fades and slides in
+        except Exception:  # noqa: BLE001  (the check below reports it)
+            pass
+        n = fr.evaluate("() => { const n = document.getElementById('nudge'), r = n.getBoundingClientRect(); return { on: !n.hidden && n.classList.contains('on'), bottom: r.bottom }; }")
+        ok(n['on'] and n['bottom'] <= b['top'] + 0.5, 'the scroll nudge sits above the band', (n, b['top']))
+        mf.evaluate("name => markers.find(x => x._entry.n === name).fire('click')", 'Herding songs'); page.wait_for_timeout(1200)
+        b2, s2 = fr.evaluate(BAND), mf.evaluate(MAP_NOW)
+        ok(not b2['full'] and b2['card'].startswith('Herding songs / ') and s2[1] == 'Herding songs' and s2[2],
+           'a tap on a dot in the band plays that place, and the ring moves there', (b2['card'], s2))
+        mf.click('.grow'); page.wait_for_timeout(900)
+        b3 = fr.evaluate(BAND)
+        ok(b3['full'] and abs(b3['top'] - b3['head']) <= 1 and abs(b3['bottom'] - b3['vh']) <= 1 and not mf.evaluate(MAP_NOW)[0],
+           'the corner button grows the same map over the videos, full size', b3)
+        fr.click('#o-view'); page.wait_for_timeout(900)
+        b4 = fr.evaluate(BAND)
+        ok(b4['shown'] and not b4['full'] and abs(b4['bottom'] - b4['vh']) <= 1 and mf.evaluate(MAP_NOW)[0] and b4['card'].startswith('Herding songs / '),
+           'Scroll puts it back in the band, small, under the same video', b4)
+        ok(not errors, 'no script errors', errors)
+        ctx.close()
+
     def map_touch(self, browser):
         """On a phone, dots that share a spot fan out when tapped, and a double tap zooms in
         (Bennett, Nov 30, 2026)."""
@@ -790,6 +857,8 @@ class Run:
         ok(m1['open'] and not m1['inLine'], 'the panel opens over the video')
         ok(m1['video'] == m0['video'], 'opening it does not resize the video', (m0['video'], m1['video']))
         ok(m1['side'] is None, 'no side panel at this width')
+        if w > 700:
+            ok(m0['map'] is None, 'no small map at this width: the strip along the top shows the place', m0['map'])
         ok(all(re.match(r'^\d+$', p['cnt']) for p in m1['pills']), 'every pill ends in a count', [p['cnt'] for p in m1['pills']])
         ok(len(set(round(p['y']) for p in m1['pills'])) == 1, 'the channels stay on one row')
         if m1['view'][0] >= 480:
@@ -840,6 +909,8 @@ def main():
         run.nudge(browser, 1512, 772, 'laptop')
         run.nudge(browser, 900, 700, 'mid-width window')
         run.nudge(browser, 390, 844, 'phone', touch=True)
+        run.phone_band(browser, 390, 844, 'phone')
+        run.phone_band(browser, 375, 667, 'small phone')
         run.order(browser)
         browser.close()
     print('%d checks passed, %d failed' % (run.passes, len(run.fails)))
