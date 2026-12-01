@@ -387,7 +387,7 @@
       "place": "Cameroon",
       "la": null,
       "lo": null,
-      "tradition": "",
+      "tradition": "concrete-casting-songs-cameroon",
       "uses": [
         "communal-work-party"
       ],
@@ -399,7 +399,8 @@
       "check": [
         "label",
         "place",
-        "uses"
+        "uses",
+        "tradition"
       ],
       "wh": [
         500,
@@ -415,7 +416,7 @@
       "place": "Cameroon",
       "la": null,
       "lo": null,
-      "tradition": "",
+      "tradition": "concrete-casting-songs-cameroon",
       "uses": [
         "communal-work-party"
       ],
@@ -427,7 +428,8 @@
       "check": [
         "label",
         "place",
-        "uses"
+        "uses",
+        "tradition"
       ],
       "noted": "2026-11-13T11:12:40Z",
       "wh": [
@@ -444,7 +446,7 @@
       "place": "Ghana",
       "la": null,
       "lo": null,
-      "tradition": "",
+      "tradition": "canoe-net-hauling-songs-ghana",
       "uses": [
         "hauling"
       ],
@@ -455,7 +457,8 @@
       "note": "I love the heavy almost trance like rhythm these guys develop",
       "check": [
         "label",
-        "place"
+        "place",
+        "tradition"
       ],
       "noted": "2026-11-13T11:38:16Z"
     },
@@ -2302,7 +2305,7 @@
       "place": "Cameroon",
       "la": null,
       "lo": null,
-      "tradition": "",
+      "tradition": "concrete-casting-songs-cameroon",
       "uses": [
         "communal-work-party"
       ],
@@ -2314,7 +2317,8 @@
       "check": [
         "label",
         "place",
-        "uses"
+        "uses",
+        "tradition"
       ],
       "wh": [
         500,
@@ -2420,7 +2424,7 @@
       "place": "Cameroon",
       "la": null,
       "lo": null,
-      "tradition": "",
+      "tradition": "concrete-casting-songs-cameroon",
       "uses": [
         "communal-work-party"
       ],
@@ -2432,7 +2436,8 @@
       "check": [
         "label",
         "place",
-        "uses"
+        "uses",
+        "tradition"
       ],
       "wh": [
         500,
@@ -2612,7 +2617,7 @@
       "place": "Padornelo, Paredes de Coura, Portugal",
       "la": 41.92,
       "lo": -8.55,
-      "tradition": "malhada-padornelo",
+      "tradition": "desfolhada-and-malhada-minho",
       "uses": [
         "pounding",
         "communal-work-party"
@@ -2906,7 +2911,7 @@
       "place": "Quinta da Pacheca, Lamego, Portugal",
       "la": 41.15,
       "lo": -7.79,
-      "tradition": "lagarada-quinta-da-pacheca",
+      "tradition": "pisa-a-p-douro",
       "uses": [
         "communal-work-party"
       ],
@@ -4349,7 +4354,7 @@
       "place": "Nespereira, Portugal",
       "la": null,
       "lo": null,
-      "tradition": "",
+      "tradition": "desfolhada-and-malhada-minho",
       "uses": [
         "communal-work-party"
       ],
@@ -4361,7 +4366,8 @@
       "check": [
         "label",
         "place",
-        "shows"
+        "shows",
+        "tradition"
       ]
     },
     {
@@ -4397,7 +4403,7 @@
       "place": "Nespereira, Portugal",
       "la": null,
       "lo": null,
-      "tradition": "",
+      "tradition": "desfolhada-and-malhada-minho",
       "uses": [
         "communal-work-party"
       ],
@@ -4409,7 +4415,8 @@
       "check": [
         "label",
         "place",
-        "shows"
+        "shows",
+        "tradition"
       ]
     },
     {
@@ -7142,7 +7149,7 @@
       "place": "Ethiopia",
       "la": null,
       "lo": null,
-      "tradition": "",
+      "tradition": "guuza-hararghe",
       "uses": [
         "pounding",
         "communal-work-party"
@@ -7154,7 +7161,8 @@
       "note": "",
       "check": [
         "label",
-        "place"
+        "place",
+        "tradition"
       ]
     },
     {
