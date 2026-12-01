@@ -413,3 +413,71 @@ body.home-template .cards .card:hover{box-shadow:1px 1px 0 var(--pg),2px 2px 0 v
 body.home-template .cards .card,body.home-template .cards .card:hover{box-shadow:1px 1px 0 var(--pg),2px 2px 0 var(--ln),3px 3px 0 var(--bk),4px 5px 8px rgba(35,31,27,.16)}
 }
 </style>
+
+<!-- Share button, added Dec 1, 2026. Bennett: "Most pages should have some sort of share
+     functionality." He chose one Share button beside the page title, on songs, songbooks and the
+     other pages, not on the homepage or the Atlas (the Scroll has Copy link on each video). On a
+     phone it opens the phone's share menu. On a computer it copies the page's link. It takes the
+     title's color, so it reads on the songbooks' colored covers. To undo, delete this block. Move
+     it into the theme's partials the next time the theme ships. -->
+<style>
+.mm-titlerow{display:flex;align-items:baseline;gap:8px 18px}
+.mm-titlerow>h1{flex:0 1 auto;min-width:0}
+.mm-share{flex:none;display:inline-flex;align-items:center;gap:7px;margin:0;padding:6px 12px 6px 10px;border:1px solid currentColor;border-radius:2px;background:transparent;font-family:var(--mm-sans,"Work Sans","Helvetica Neue",Arial,sans-serif);font-size:13.5px;font-weight:600;line-height:1.1;letter-spacing:.02em;cursor:pointer;position:relative;top:-.3em;-webkit-tap-highlight-color:transparent}
+.mm-share svg{width:15px;height:15px;flex:none}
+.mm-share:hover,.mm-share:focus-visible{background:color-mix(in srgb,currentColor 12%,transparent)}
+.mm-share:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media (max-width:600px){.mm-titlerow{flex-wrap:wrap}.mm-share{top:0}}
+</style>
+<script>
+(function () {
+  var b = document.body.classList;
+  if (b.contains('home-template') || b.contains('page-atlas')) return;
+  if (!b.contains('post-template') && !b.contains('page-template') && !b.contains('tag-template')) return;
+  var h1 = document.querySelector('h1');
+  if (!h1 || h1.closest('.mm-titlerow')) return;
+  var row = document.createElement('div');
+  row.className = 'mm-titlerow';
+  h1.parentNode.insertBefore(row, h1);
+  row.appendChild(h1);
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'mm-share';
+  btn.style.color = getComputedStyle(h1).color;
+  btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V1.75M5 4.5L8 1.5l3 3"/><path d="M5.5 7H3.5v7.5h9V7h-2"/></svg><span aria-live="polite">Share</span>';
+  row.appendChild(btn);
+  var label = btn.querySelector('span'), timer = 0;
+  var canon = document.querySelector('link[rel="canonical"]');
+  var url = canon ? canon.href : location.origin + location.pathname;
+  var phone = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
+  function say(text) {
+    label.textContent = text;
+    clearTimeout(timer);
+    timer = setTimeout(function () { label.textContent = 'Share'; }, 2200);
+  }
+  function oldCopy() {
+    var t = document.createElement('textarea');
+    t.value = url;
+    t.setAttribute('readonly', '');
+    t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(t);
+    t.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    t.remove();
+    say(ok ? 'Link copied' : 'Copy failed');
+  }
+  function copy() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { say('Link copied'); }, oldCopy);
+    } else oldCopy();
+  }
+  btn.addEventListener('click', function () {
+    if (phone && navigator.share) {
+      navigator.share({ title: document.title, url: url }).catch(function (e) {
+        if (!e || e.name !== 'AbortError') copy();
+      });
+    } else copy();
+  });
+})();
+</script>
