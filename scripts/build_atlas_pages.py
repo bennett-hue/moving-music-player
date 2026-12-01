@@ -271,6 +271,11 @@ SHARED_CSS = """<style>
   .atlas-page .legend { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 16px; font-size: 13px; color: #555; }
   .atlas-page .legend .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 999px; margin-right: 5px; vertical-align: middle; }
   .atlas-page .legend .legend-help { color: #888; }
+  .atlas-page .legend .legend-pill { display: inline-block; margin: 0 -8px; padding: 3px 8px; border: 1px solid transparent; border-radius: 6px; background: none; font: inherit; line-height: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .atlas-page .legend .legend-pill:hover { background: rgba(35,31,27,.06); }
+  .atlas-page .legend .legend-pill:focus-visible { outline: 2px solid #8a2f22; outline-offset: 1px; }
+  .atlas-page .legend .legend-pill.is-active { border-color: rgba(35,31,27,.55); background: rgba(35,31,27,.05); color: #231f1b; }
+  .atlas-page .legend.has-active .legend-pill:not(.is-active) { opacity: .5; }
   .atlas-page .atlas-list { display: grid; grid-template-columns: 220px 1fr; gap: 8px 16px; align-items: baseline; font-size: 14px; line-height: 1.5; }
   .atlas-page .atlas-list > .nation[data-was-first="1"]:not(:first-child), .atlas-page .atlas-list > .nation[data-was-first="1"]:not(:first-child) + .entry,
   .atlas-page .atlas-list > .movement[data-was-first="1"]:not(:first-child), .atlas-page .atlas-list > .movement[data-was-first="1"]:not(:first-child) + .entry { border-top: 1px solid #e2ded4; padding-top: 8px; margin-top: 4px; }
@@ -350,11 +355,14 @@ def topnav(current):
 
 
 def legend():
+    # Each line filters the list to that kind of video, as its pill does (Bennett, Dec 1, 2026:
+    # "the three pill descriptions should be clickable to filter the list below").
     parts = []
     for slug in ('at-work', 'shared', 'concert'):
-        parts.append('<span title="%s"><span class="swatch" style="background:%s"></span>%s <span class="legend-help">(%s)</span></span>' % (
-            esc(DELIVERY_HELP[slug]), DELIVERY_COLOR[slug], DELIVERY_LABEL[slug], esc(DELIVERY_HELP[slug])))
-    return '<div class="legend">\n  ' + '\n  '.join(parts) + '\n</div>'
+        parts.append('<button type="button" class="legend-pill" data-tag-type="delivery" data-tag-slug="%s" aria-pressed="false">'
+                     '<span class="swatch" style="background:%s"></span>%s <span class="legend-help">(%s)</span></button>' % (
+                         slug, DELIVERY_COLOR[slug], DELIVERY_LABEL[slug], esc(DELIVERY_HELP[slug])))
+    return '<div class="legend" role="group" aria-label="Show only one kind of video">\n  ' + '\n  '.join(parts) + '\n</div>'
 
 
 def pill(tag_type, slug, label, extra_class='', full=''):
@@ -555,11 +563,13 @@ PAGE_JS = r"""
     renderFilterIndicator(visibleCount);
   }
   function updatePillsState(){
-    document.querySelectorAll('.filter-pill').forEach(function(p){
+    document.querySelectorAll('.filter-pill, .legend-pill').forEach(function(p){
       var t = p.dataset.tagType, s = p.dataset.tagSlug;
       var active = ACTIVE[t] && ACTIVE[t].has(s);
       p.classList.toggle('is-active', !!active);
+      if (p.classList.contains('legend-pill')) p.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    document.querySelectorAll('.legend').forEach(function(l){ l.classList.toggle('has-active', ACTIVE.delivery.size > 0); });
   }
   function reflowGroupLabels(){
     var visible = Array.prototype.filter.call(document.querySelectorAll('.atlas-list > .entry'), function(el){ return el.style.display !== 'none'; });
@@ -661,7 +671,7 @@ PAGE_JS = r"""
       SEARCH = ''; var box2 = document.getElementById('atlas-search'); if (box2) box2.value = '';
       applyFilters(); syncHash(); return;
     }
-    var pill = ev.target.closest('.filter-pill');
+    var pill = ev.target.closest('.filter-pill, .legend-pill');
     if (pill){
       var additive = ev.shiftKey || ev.metaKey || ev.ctrlKey;
       toggleFilter(pill.dataset.tagType, pill.dataset.tagSlug, additive);
@@ -705,7 +715,7 @@ def build_regions(entries):
             last_sub = sub
             pills = [pill('use', u, USE_LABEL_D[u]) for u in e['u']]
             rows.append(entry_row(e, pills))
-    intro = ('A living atlas of singing-while-working traditions around the world, grouped by place. '
+    intro = ('A living atlas of musical labor traditions around the world, grouped by place. '
              'Click a tradition name for a short description and videos. Click a place to jump to it on the map. Click any pill to filter. '
              'Pill colors show what each video captures:')
     return (page_css('atlas-regions') + SHARED_CSS + '<div class="atlas-page">' + topnav('regions')
@@ -727,7 +737,7 @@ def build_uses(entries):
             pills = [pill('delivery', d, DELIVERY_SHORT[d], 'delivery-pill ' + d, DELIVERY_LABEL[d]) for d in e['d'] if d]
             pills += [pill('region', r, REGION_LABEL[r]) for r in e['r']]
             rows.append(entry_row(e, pills))
-    intro = ('A living atlas of singing-while-working traditions around the world, grouped by the movement or coordinated labor the song accompanies. '
+    intro = ('A living atlas of musical labor traditions around the world, grouped by the movement or coordinated labor the song accompanies. '
              'A tradition with several uses appears under each one. Click a tradition name for a short description and videos. Click a place to jump to it on the map. Click any pill to filter. '
              'Pill colors show what each video captures:')
     return (page_css('atlas-uses') + SHARED_CSS + '<div class="atlas-page">' + topnav('uses')
