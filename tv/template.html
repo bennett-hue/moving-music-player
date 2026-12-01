@@ -433,23 +433,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   .main { position: absolute; inset: 0; display: block; }
   .feed { height: 100%; scrollbar-width: none; background: #0f0d0b; }
   .feed::-webkit-scrollbar { display: none; }
-  /* The small map, in a band along the bottom (Bennett, Dec 1, 2026: "This page, on phone,
-     should include a small map"; he picked a band along the bottom over a map under each
-     caption or one in a corner). It is the map from a wide window's left column: the playing
-     video's place wears a ring, a tap on a dot plays that place, and the corner button grows
-     it over the videos. The band takes the height a tall video leaves on the screen, so on an
-     iPhone-size screen a 9:16 video fits the room above it exactly; 118px at least, 180px at
-     most, in whole pixels, so every card is a whole number of pixels tall too: cards a fraction
-     of a pixel tall put a jump to a far card up to 8px off its edge. The height changes in the
-     same layout as the screen does, so the feed stays on its card when the Ghost page resizes
-     this frame. A browser without CSS round() gets it from the script's sizeBand(). The
-     videos, the scroll nudge and the toast keep clear of the band. */
-  :root { --mh: round(clamp(118px, calc(100dvh - 100vw * 16 / 9), 180px), 1px); }
-  .feed { height: calc(100% - var(--mh)); }
-  .nudge { bottom: calc(var(--mh) + 18px); }
-  .toast { bottom: calc(var(--mh) + 14px); }
-  .mapview { position: absolute; inset: auto 0 0 0; height: var(--mh); border-top: 1px solid rgba(243,237,225,.28); }
-  .tv.m .mapview { inset: var(--th) 0 0 0; height: auto; border-top: 0; }
+  .mapview { position: absolute; inset: var(--th) 0 0 0; }
   .tv.m .top { background: var(--paper); color: var(--ink); }
   .tv.m .top::before { display: none; }
   .tv.m .top > .pill, .tv.m .lists .pill { border-color: var(--line); background: transparent; color: var(--ink); }
@@ -1381,25 +1365,12 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   // video's place, the channel filters its dots, and a click on a dot plays that place.
   // The Map button grows the same map over the videos, where a click shows a dot's info
   // in the left column. The frame changes size, never its place in the page, so the map
-  // keeps its state. A phone shows it small too, in a band along the bottom (Dec 1, 2026).
-  // On a mid-width window it loads the first time the Map button is pressed, full size.
-  // The two pages talk by message.
+  // keeps its state. On narrower windows it loads the first time the Map button is
+  // pressed, full size. The two pages talk by message.
   var mapOpen = false, mapLoaded = false;
   // On a wide window the left column shows the map's chosen dot (see "map info"), and
   // the map keeps its own panel shut. hostOn is what the map was last told.
   var WIDE = window.matchMedia('(min-width: 980px)'), hostOn = false;
-  // A phone shows the small map too, in a band along the bottom (Bennett, Dec 1, 2026). It has
-  // no left column, so the map keeps its own panel there, as on a mid-width window.
-  var PHONE = window.matchMedia('(max-width: 700px)');
-  // The band's height, for a browser without CSS round() (Chrome before 125, Safari before
-  // 15.4): the stylesheet's --mh is lost there, so this sets it, in whole pixels.
-  var BAND_CSS = !!(window.CSS && CSS.supports && CSS.supports('height', 'round(clamp(118px, calc(100dvh - 100vw * 16 / 9), 180px), 1px)'));
-  function sizeBand() {
-    if (BAND_CSS) return;
-    var h = Math.round(Math.min(180, Math.max(118, window.innerHeight - window.innerWidth * 16 / 9)));
-    document.documentElement.style.setProperty('--mh', h + 'px');
-  }
-  sizeBand();
   function toMap(msg) {
     msg.source = 'mm-scroll';
     try { $('atlasframe').contentWindow.postMessage(msg, '*'); } catch (e) {}
@@ -1427,9 +1398,9 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     $('atlasframe').src = 'atlas-map.html?embed=scroll' + (hostOn ? '&host=1' : '') + (mini ? '&mini=1' : '') +
       (slug && !mini ? '&state=' + encodeURIComponent('tradition=' + slug) : '');
   }
-  // Show the map when it is wanted (full size, or small on a wide window or a phone) and tell it its size.
+  // Show the map when it is wanted (full size, or small on a wide window) and tell it its size.
   function syncMap() {
-    var want = mapOpen || WIDE.matches || PHONE.matches;
+    var want = mapOpen || WIDE.matches;
     $('mapview').hidden = !want;
     if (!want) return;
     if (!mapLoaded) { loadMap(''); return; }
@@ -1450,10 +1421,8 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
       trail: state.trail.map(function (si) { var s = STOPS[si]; return s && s.la != null ? [s.la, s.lo] : null; }).filter(Boolean) });
   }
   function onWide() { tellMap(); syncMap(); }
-  [WIDE, PHONE].forEach(function (q) {
-    if (q.addEventListener) q.addEventListener('change', onWide);
-    else if (q.addListener) q.addListener(onWide);
-  });
+  if (WIDE.addEventListener) WIDE.addEventListener('change', onWide);
+  else if (WIDE.addListener) WIDE.addListener(onWide);
   // A message sent while the map was still loading is lost: say it again once it is in.
   $('atlasframe').addEventListener('load', function () {
     if (!mapLoaded) return;
@@ -1484,7 +1453,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     if (!mapOpen) return;
     mapOpen = false;
     $('tv').classList.remove('m');
-    syncMap();  // small again on a wide window or a phone, out of sight in between
+    syncMap();  // small again on a wide window, out of sight on a narrower one
     $('o-view').textContent = 'Map';
     updatePanels();
     var c = cardAt(state.cur);
@@ -1684,8 +1653,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     });
     if (!box) return;
     var mid = (box.l + box.r) / 2 - hr.left + 'px';
-    // From the bottom of the page, as its bottom is: on a phone the base clears the map's band.
-    if (hr.bottom - box.b >= b.offsetHeight + base + 6) { b.style.left = mid; return; }
+    if (fr.bottom - box.b >= b.offsetHeight + base + 6) { b.style.left = mid; return; }
     var right = fr.right - box.r, left = box.l - fr.left, side = Math.max(right, left);
     if (side >= 174) {
       b.classList.add('narrow');
@@ -1812,7 +1780,6 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   }
   var resizeTimer = 0;
   window.addEventListener('resize', function () {
-    sizeBand();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () { stripView = null; updatePanels(); var c = cardAt(state.cur); if (c) $('feed').scrollTo({ top: c.offsetTop }); }, 150);
   });

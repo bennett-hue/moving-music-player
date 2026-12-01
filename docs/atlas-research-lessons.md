@@ -68,3 +68,12 @@ Rules:
 
 - Before you add a video to a pin, open the pin's other videos and compare length, place, and people. A performer and a friend often post the same footage.
 - Keep one upload: Bennett's own channel first, then the performers' channel, then the earliest upload. Fold any facts the other title had, such as the singers' names, into the kept title.
+
+## 2026-12-01: a map band on the phone read as clutter
+
+What went wrong: Bennett asked for a small map on the phone Atlas page and picked a band along the bottom. It went live with the band's own zoom and grow buttons, about 250 colored dots, and the On the map button still under each video, so three controls opened the map. On his phone he said: "Too cluttered." He chose to remove the band, and the phone page went back to its Nov 30 layout. The preview he approved was two phone screens shrunk side by side, which hid how busy one screen felt.
+
+Rules:
+
+- Keep the phone Scroll spare: the video, its caption, and a few buttons. Before you add anything that stays on screen beside the video, show it at real phone size, one screen per picture, and list every control on that screen.
+- Don't put a map on the phone Scroll again unless Bennett asks for one. If he does, start from the quietest version: no buttons of its own, one soft color, and one control that opens the map.
