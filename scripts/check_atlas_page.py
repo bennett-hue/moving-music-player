@@ -227,6 +227,7 @@ class Run:
         self.args, self.fails, self.passes = args, [], 0
         self.tv = open(os.path.join(ROOT, 'tv.html'), encoding='utf-8').read()
         self.atlas = open(os.path.join(ROOT, 'atlas-map.html'), encoding='utf-8').read()
+        self.basemap = {k: open(os.path.join(ROOT, 'basemap', k + '.json'), 'rb').read() for k in ('land', 'borders')}
         card = open(os.path.join(ROOT, 'ghost', 'atlas.card.html'), encoding='utf-8').read()
         if PAGES_PAGE not in card:
             sys.exit('ghost/atlas.card.html no longer points at ' + PAGES_PAGE)
@@ -260,6 +261,9 @@ class Run:
             return r.fulfill(status=200, content_type='text/html; charset=utf-8', body=self.tv)
         if u.startswith(PAGES + '/atlas-map.html'):
             return r.fulfill(status=200, content_type='text/html; charset=utf-8', body=self.atlas)
+        m = re.match(re.escape(PAGES) + r'/basemap/(land|borders)\.json(\?|$)', u)
+        if m:  # the land up close and the country lines (Dec 1, 2026)
+            return r.fulfill(status=200, content_type='application/json', body=self.basemap[m.group(1)])
         if u.startswith(FONT_HOST):
             body = open(os.path.join(self.args.fonts, u[len(FONT_HOST):]), 'rb').read()
             return r.fulfill(status=200, content_type='font/woff2', body=body, headers={'Access-Control-Allow-Origin': '*'})
@@ -323,6 +327,7 @@ class Run:
         sm = self.small_map(page)
         ok(bool(sm) and sm['mini'] and sm['land'] and sm['dots'] > 100 and sm['world'],
            'the small map is the Atlas map: the whole world, its land and its colored dots', sm)
+        ok(bool(sm) and not sm['lines'] and not sm['asked'], 'the small map draws no country lines and never loads them (Dec 1, 2026)', sm)
         ok(bool(sm) and sm['fill'] >= 0.97, 'the world fills the small map, edge to edge one way', sm)
         ok(m0['cur'] is None or m0['cur']['w'] <= 1.5, 'no clipped channel label beside the title', m0['cur'])
         ok(m0['curText'] != '', 'the channel label for screen readers has text')
@@ -515,7 +520,7 @@ class Run:
         return mf.evaluate("""() => { const img = document.querySelector('.leaflet-image-layer');
           const a = map.latLngToContainerPoint([0, 0]), b = map.latLngToContainerPoint([IMGH, IMGW]), s = map.getSize();
           return { mini: document.documentElement.classList.contains('mini'), land: !!img && img.complete && img.naturalWidth > 0,
-                   dots: markers.filter(m => map.hasLayer(m)).length,
+                   dots: markers.filter(m => map.hasLayer(m)).length, lines: !!lineLayer && map.hasLayer(lineLayer), asked: linesAsked,
                    world: map.getBounds().contains(L.latLngBounds([[0, 0], [IMGH, IMGW]])),
                    fill: Math.round(100 * Math.max(Math.abs(b.x - a.x) / s.x, Math.abs(b.y - a.y) / s.y)) / 100 }; }""")
 
@@ -548,7 +553,10 @@ class Run:
             mf.click('.grow'); page.wait_for_timeout(900)
             g = fr.evaluate("() => [document.getElementById('tv').classList.contains('m'), (document.querySelector('#mapinfo .wi-n') || {}).textContent || '']")
             ok(g == [True, 'Herding songs'] and not mf.evaluate("() => document.documentElement.classList.contains('mini')"), 'the grow button opens the same map full size, at the playing place', g)
+            mf.wait_for_function('lineLayer !== null', timeout=10000)
+            ok(mf.evaluate('() => map.hasLayer(lineLayer)'), 'full size, the map draws the country lines')
             fr.click('#o-view'); page.wait_for_timeout(900)
+            ok(not mf.evaluate('() => map.hasLayer(lineLayer)'), 'small again, the country lines go')
             ok(mf.evaluate("() => document.documentElement.classList.contains('mini')") and fr.evaluate("() => !document.getElementById('tv').classList.contains('m')"), 'Scroll puts the map back in the column, small')
         fr.click('#o-view')
         mf = self.map_frame(page)
@@ -658,6 +666,51 @@ class Run:
         ok(not errors, 'no script errors', errors)
         ctx.close()
 
+    def map_zoom(self, browser):
+        """The map zooms to 4.25, 8 times closer than 1.25. Past 1.25 it draws the land from
+        Natural Earth in place of the soft picture, lakes kept. Country lines sit over the map,
+        under the dots, break at the seam, and show on the full-size map only (Dec 1, 2026)."""
+        print('map: deeper zoom, drawn land, country lines')
+        ok = self.ok
+        ctx = browser.new_context(viewport={'width': 1440, 'height': 900})
+        page = ctx.new_page()
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.route('**/*', self.route)
+        page.goto(PAGES + '/atlas-map.html')
+        page.wait_for_function('typeof markers !== "undefined" && markers.length > 100 && lineLayer !== null', timeout=20000)
+        st = page.evaluate("""() => { const z = n => +getComputedStyle(map.getPane(n)).zIndex, o = lineLayer.options;
+          // the widest step any line or ring takes across the map: a step across the seam would span it
+          const wide = list => Math.max(...list.map(r => Math.max(0, ...r.slice(1).map((p, i) => Math.abs(p.lng - r[i].lng)))));
+          return { top: map.getMaxZoom(), on: map.hasLayer(lineLayer), color: o.color, weight: o.weight, opacity: o.opacity,
+                   order: z('picture') < z('land') && z('land') < z('lines') && z('lines') < z('overlayPane'),
+                   lineStep: Math.round(wide(lineLayer.getLatLngs())), lines: lineLayer.getLatLngs().length, half: IMGW / 2 }; }""")
+        ok(st['top'] == 4.25, 'the map zooms in to 4.25, 8 times closer than before', st['top'])
+        ok(st['on'] and (st['color'], st['weight'], st['opacity']) == ('#8f8166', 1, 0.6) and st['order'],
+           'the full-size map draws thin pale country lines, over the picture and under the dots', st)
+        ok(st['lines'] > 150 and st['lineStep'] < st['half'], 'no country line runs across the seam', st)
+        page.evaluate('() => map.setView(project(44.5, -84.5), 1.25, { animate: false })')
+        page.wait_for_timeout(400)
+        a = page.evaluate("() => ({ land: !!landLayer && map.hasLayer(landLayer), picture: map.getPane('picture').style.visibility })")
+        ok(not a['land'] and a['picture'] != 'hidden', 'at 1.25 the map still shows its picture', a)
+        page.evaluate('() => map.setZoom(2.25, { animate: false })')
+        page.wait_for_function('landLayer !== null && map.hasLayer(landLayer)', timeout=20000)
+        page.wait_for_timeout(400)
+        b = page.evaluate("""() => { const ls = landLayer.getLayers(), r = ls[1].options.renderer, bb = r._bounds, k = r._ctx.canvas.width / (bb.max.x - bb.min.x);
+          const at = (la, lo) => { const p = map.latLngToLayerPoint(project(la, lo)), d = r._ctx.getImageData(Math.round((p.x - bb.min.x) * k), Math.round((p.y - bb.min.y) * k), 1, 1).data; return [d[0], d[1], d[2]]; };
+          const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+          const wide = list => Math.max(...list.map(r => Math.max(0, ...r.slice(1).map((p, i) => Math.abs(p.lng - r[i].lng)))));
+          return { picture: map.getPane('picture').style.visibility, lake: at(44.0, -87.0), land: at(43.6, -84.6), sea: hex(SEA), ground: hex(LAND),
+                   ringStep: Math.round(Math.max(wide(ls[1].getLatLngs()), wide(ls[2].getLatLngs()))), half: IMGW / 2 }; }""")
+        near = lambda c, t: all(abs(x - y) <= 3 for x, y in zip(c, t))
+        ok(b['picture'] == 'hidden' and near(b['land'], b['ground']), 'past 1.25 the map draws the land in place of the picture', b)
+        ok(near(b['lake'], b['sea']), 'the drawn land keeps the lakes: Lake Michigan stays water', b)
+        ok(b['ringStep'] < b['half'], 'no shape of land runs across the seam', b)
+        c = page.evaluate("""() => { const m = markers.find(x => x._entry.n === 'Gig rowing calls'); return [stackAt(m, 1.25).length, stackAt(m, 4.25).length]; }""")
+        ok(c[1] < c[0], "at 4.25 Maine's dots near Belfast come apart", c)
+        ok(not errors, 'no script errors', errors)
+        ctx.close()
+
     def map_touch(self, browser):
         """On a phone, dots that share a spot fan out when tapped, and a double tap zooms in
         (Bennett, Nov 30, 2026)."""
@@ -685,7 +738,7 @@ class Run:
         key = 'Gig rowing calls'  # near Belfast, Maine: dots that stay stacked at full zoom
         size = "([n, z]) => stackAt(markers.find(x => x._entry.n === n), z == null ? map.getZoom() : z).length"
         stuck, wide = page.evaluate(size, [key, page.evaluate('() => map.getMaxZoom()')]), page.evaluate(size, [key, None])
-        ok(stuck >= 3, "Maine's dots near Belfast still stack at full zoom", stuck)
+        ok(stuck >= 2, "Maine's dots near Belfast: two still stack at full zoom", stuck)
         z0 = page.evaluate('() => map.getZoom()')
         page.touchscreen.tap(*page.evaluate(spot, key))
         page.wait_for_timeout(1500)
@@ -699,7 +752,7 @@ class Run:
         page.touchscreen.tap(*page.evaluate(spot, key))
         page.wait_for_timeout(900)
         f = page.evaluate(fanned)
-        ok(f['zoom'] == f['top'] and f['n'] >= 3 and f['near'] >= 24, 'at full zoom, a tap on the stack fans out its dots', {k: f[k] for k in ('n', 'near', 'zoom')})
+        ok(f['zoom'] == f['top'] and f['n'] >= 2 and f['near'] >= 24, 'at full zoom, a tap on the stack fans out its dots', {k: f[k] for k in ('n', 'near', 'zoom')})
         self.shot(page, 'map-fan')
         for pick in (f['ids'][0], f['ids'][-1]):
             page.touchscreen.tap(*page.evaluate(spot, pick))
@@ -836,6 +889,7 @@ def main():
         run.mapinfo(browser, 1512, 772, 'laptop')
         run.mapinfo(browser, 900, 700, 'mid-width window')
         run.mapinfo(browser, 390, 844, 'phone', touch=True)
+        run.map_zoom(browser)
         run.map_touch(browser)
         run.nudge(browser, 1512, 772, 'laptop')
         run.nudge(browser, 900, 700, 'mid-width window')

@@ -79,6 +79,12 @@ Both maps draw one coastline in three tan colors: the full map in `atlas-map.htm
 - `scripts/build_basemap.py` colors it. It writes the picture inside `atlas-map.html`, and `tv/land.png`, the land shape for the small maps. It needs Pillow.
 - `scripts/build_tv.py` puts `tv/land.png` into `tv.html`.
 
+Up close the picture goes soft, so the full map draws the land itself (Bennett, Dec 1, 2026). It zooms in to 4.25, 8 times closer than the picture's own limit of 1.25. Past 1.25 it hides the picture and draws Natural Earth's 1:50m land and lakes through the map's `project()`, in the same colors. It also draws the country lines, on the full-size map only: thin and pale (`#8f8166`, 1 pixel, 60% opacity), over the land and under the dots.
+
+- `scripts/build_map_lines.mjs` writes `basemap/land.json` and `basemap/borders.json` from world-atlas 2.0.2 (`land-50m.json`, and `countries-50m.json` with `topojson.mesh(world, world.objects.countries, (a, b) => a !== b)`, so only shared borders draw, not coasts) and Natural Earth's 50m lakes. `land-50m.json` fills the lakes in as land, so the lakes come from Natural Earth's own lakes file.
+- It cuts the land and breaks the lines at the map's seam, the meridian opposite `LAM0`. Both files record `LAM0` as `lon0`, and the map skips a file that does not match. If `LAM0` changes, run the script again.
+- `scripts/build_pages.py` puts both files in the Pages zip, next to `atlas-map.html`.
+
 To change a color:
 
 ```bash

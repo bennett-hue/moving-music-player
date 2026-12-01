@@ -27,6 +27,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = [
     ('tv.html', 'tv.html'),
     ('atlas-map.html', 'atlas-map.html'),
+    ('basemap/land.json', 'basemap/land.json'),        # the land up close (scripts/build_map_lines.mjs)
+    ('basemap/borders.json', 'basemap/borders.json'),  # the country lines
     ('pages/_headers', '_headers'),
     ('ghost/atlas-uses.card.html', 'cards/atlas-uses.txt'),
     ('ghost/atlas-regions.card.html', 'cards/atlas-regions.txt'),
