@@ -808,6 +808,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .sg-back[hidden] { display: none; }
   .sg-box { position: relative; width: min(440px, 100%); max-height: calc(100% - 8px); overflow-y: auto; background: #fff; color: #231F1B; border-radius: 8px; padding: 18px 18px 14px; box-shadow: 0 6px 30px rgba(0,0,0,.35); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
   .sg-box h2 { font: 600 19px/1.25 Georgia, serif; margin: 2px 28px 10px 0; }
+  .sg-sub { margin: -4px 0 6px; color: #444; }
   .sg-k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #8A2F22; font-weight: 700; }
   .sg-box label { display: block; font-weight: 600; font-size: 13px; margin: 8px 0 3px; }
   .sg-box input, .sg-box textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
@@ -1315,7 +1316,8 @@ function aboutHtml() {
     '<p class="wi-s">Pick a dot to see a tradition and its videos. A grey dot is still waiting for a video or recording.</p>' +
     // How to suggest, under a rule like a dot's own Suggest an improvement, and shown only while
     // suggestions are open (Bennett, Nov 30, 2026: a line on suggestions, pointing to the map's own form).
-    '<p class="sg-row wi-sg">To suggest a video or a fix, pick a dot and select Suggest an improvement.</p></div>';
+    // The second sentence points to the Scroll's Add a song button (Bennett, Dec 2, 2026).
+    '<p class="sg-row wi-sg">To suggest a video or a fix, pick a dot and select Suggest an improvement. To add a worksong that isn\'t here, select Add a song.</p></div>';
 }
 function showAbout() {
   foldFan();
@@ -1811,12 +1813,15 @@ document.addEventListener('click', function (ev) {
 (function () {
   if (!window.fetch) return;
   var API = 'https://mmp-sync.bennett-727.workers.dev';
-  var cfg = null, back = null, widget = null, token = '', cur = null, opener = null;
+  // pend: an ask from the Scroll that came before the worker answered. A phone loads the map
+  // only when it opens, so Add a song can get here first.
+  var cfg = null, back = null, widget = null, token = '', cur = null, opener = null, pend = null;
   fetch(API + '/suggest-config').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     if (!(j && j.open && j.sitekey)) return;
     cfg = j; SG_ON = true; document.body.classList.add('sg-on');
     // The Scroll's left column shows the asks too, once it hears they are open.
     if (HOSTED) try { window.parent.postMessage({ source: 'mm-atlas-map', action: 'sg', on: true }, '*'); } catch (e) {}
+    if (pend) { open(pend, null); pend = null; }
   }).catch(function () {});
 
   function q(sel) { return back.querySelector(sel); }
@@ -1827,7 +1832,7 @@ document.addEventListener('click', function (ev) {
     back.hidden = true;
     back.innerHTML = '<form class="sg-box" role="dialog" aria-modal="true" aria-labelledby="sg-h" novalidate>' +
       '<button type="button" class="sg-x" aria-label="Close">×</button>' +
-      '<div class="sg-body"><div class="sg-k">Worksong Atlas</div><h2 id="sg-h"></h2>' +
+      '<div class="sg-body"><div class="sg-k">Worksong Atlas</div><h2 id="sg-h"></h2><p class="sg-sub" id="sg-sub" hidden></p>' +
       '<div class="sg-linkrow"><label for="sg-link">Link to the video</label>' +
       '<input id="sg-link" type="url" inputmode="url" placeholder="https://" autocomplete="off" maxlength="800"></div>' +
       '<label for="sg-text" id="sg-text-l"></label><textarea id="sg-text" rows="3" maxlength="1000"></textarea>' +
@@ -1874,33 +1879,48 @@ document.addEventListener('click', function (ev) {
       }
     });
   }
-  // spec: { kind: 'video' or 'fix', tradition, find, title }. from: the link that asked, for focus on close.
+  // spec: { kind: 'video', 'fix' or 'song', tradition, find, title }. from: the link that asked, for focus on close.
+  // A song (Bennett, Dec 2, 2026) is a worksong that isn't on the Atlas: no dot, a link if the
+  // visitor has one, and where it is sung and what work goes with it.
   function open(spec, from) {
     if (!cfg) return;
     if (!back) build();
+    // The same ask again, while its form is open and unsent, keeps what the visitor typed.
+    if (!back.hidden && !q('.sg-body').hidden && cur && cur.kind === spec.kind && cur.tradition === spec.tradition && cur.find === spec.find) return;
     cur = spec;
     opener = from || null;
-    var video = cur.kind === 'video';
-    q('#sg-h').textContent = video ? 'Know a video of ' + cur.title + '?' : 'Suggest an improvement to ' + cur.title;
-    q('.sg-linkrow').hidden = !video;
-    q('#sg-text-l').textContent = video ? 'Anything Bennett should know? (optional)' : 'What should change?';
+    var video = cur.kind === 'video', song = cur.kind === 'song';
+    q('#sg-h').textContent = song ? 'Know a worksong that isn\'t on the Atlas?' : video ? 'Know a video of ' + cur.title + '?' : 'Suggest an improvement to ' + cur.title;
+    q('#sg-sub').textContent = song ? 'Send a video of it, yours or one you\'ve found.' : '';
+    q('#sg-sub').hidden = !song;
+    if (song) q('form').setAttribute('aria-describedby', 'sg-sub'); else q('form').removeAttribute('aria-describedby');
+    q('.sg-linkrow').hidden = !(video || song);
+    q('.sg-linkrow label').textContent = song ? 'Link to the video (optional)' : 'Link to the video';
+    q('#sg-text-l').textContent = song ? 'Where is it sung, and what work goes with it?' : video ? 'Anything Bennett should know? (optional)' : 'What should change?';
     q('#sg-link').value = ''; q('#sg-text').value = ''; q('#sg-hp').value = '';
     q('.sg-body').hidden = false; q('.sg-done').hidden = true; q('.sg-send').disabled = false;
     say('');
     back.hidden = false;
     check();
-    setTimeout(function () { (video ? q('#sg-link') : q('#sg-text')).focus(); }, 30);
+    setTimeout(function () { (video || song ? q('#sg-link') : q('#sg-text')).focus(); }, 30);
   }
-  function close() {
+  // sent: true only after a send went through (as a click handler, close gets an event).
+  function close(sent) {
     if (!back || back.hidden) return;
     back.hidden = true;
     if (opener && opener.focus) opener.focus();
+    // A form the Scroll asked to hear back about (ret: Add a song) says it closed, and whether
+    // it sent, so the Scroll can close the map and go back to its video (Dec 2, 2026).
+    if (cur && cur.ret) try { window.parent.postMessage({ source: 'mm-atlas-map', action: 'formclosed', sent: sent === true }, '*'); } catch (e) {}
   }
   function send(e) {
     e.preventDefault();
-    var video = cur.kind === 'video', link = q('#sg-link').value.trim(), text = q('#sg-text').value.trim();
-    if (video && !/^https?:\/\/\S+\.\S+/.test(link)) return say('Paste the link to the video. It starts with https://');
-    if (!video && !text) return say('Say what should change.');
+    var video = cur.kind === 'video', song = cur.kind === 'song', link = q('#sg-link').value.trim(), text = q('#sg-text').value.trim();
+    var url = /^https?:\/\/\S+\.\S+/.test(link);
+    if (video && !url) return say('Paste the link to the video. It starts with https://');
+    if (song && link && !url) return say('Check the link to the video. It starts with https://');
+    if (song && !text) return say('Say where it is sung and what work goes with it.');
+    if (!video && !song && !text) return say('Say what should change.');
     if (!token) return say('One moment: the bot check is still running.');
     var body = { kind: cur.kind, tradition: cur.tradition, find: cur.find, title: cur.title, link: link, text: text,
       name: q('#sg-name').value.trim(), email: q('#sg-email').value.trim(), website: q('#sg-hp').value, token: token };
@@ -1909,7 +1929,10 @@ document.addEventListener('click', function (ev) {
     fetch(API + '/suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (res) {
-        if (res.s === 201) { q('.sg-body').hidden = true; q('.sg-done').hidden = false; q('.sg-ok').focus(); return; }
+        if (res.s === 201) {
+          if (cur.ret) return close(true);  // the Scroll says thanks, over the video
+          q('.sg-body').hidden = true; q('.sg-done').hidden = false; q('.sg-ok').focus(); return;
+        }
         q('.sg-send').disabled = false;
         if (res.s === 403 && window.turnstile && widget !== null) { token = ''; window.turnstile.reset(widget); }
         say((res.j && res.j.message) || 'That did not go through. Try again.');
@@ -1922,10 +1945,13 @@ document.addEventListener('click', function (ev) {
     e.preventDefault();
     open({ kind: a.getAttribute('data-sg'), tradition: a.getAttribute('data-t') || '', find: a.getAttribute('data-f') || '', title: a.getAttribute('data-title') || '' }, a);
   });
-  // The same asks from the Scroll's left column, which has no form of its own.
+  // The same asks from the Scroll, which has no form of its own: its left column's links, and Add a song.
   window.mmSuggest = function (s) {
-    open({ kind: s.kind === 'video' ? 'video' : 'fix', tradition: String(s.tradition || ''), find: String(s.find || ''), title: String(s.title || '') }, null);
+    var spec = { kind: s.kind === 'video' || s.kind === 'song' ? s.kind : 'fix', tradition: String(s.tradition || ''), find: String(s.find || ''), title: String(s.title || ''), ret: s.ret === true };
+    if (cfg) open(spec, null); else pend = spec;
   };
+  // The Scroll closed the map: a form left open goes with it, and so does an ask still waiting.
+  window.mmSuggestClose = function () { pend = null; close(); };
 })();
 
 // Deep-link: choose a specific pin on load.
@@ -2023,6 +2049,8 @@ document.addEventListener('click', function (ev) {
       deselect();
     } else if (d.action === 'suggest' && window.mmSuggest) {
       window.mmSuggest(d);
+    } else if (d.action === 'closeform' && window.mmSuggestClose) {
+      window.mmSuggestClose();
     }
   });
   document.addEventListener('click', function (e) {

@@ -15,7 +15,9 @@ rules of the order itself have their own check: scripts/check_scroll_order.js.
 It checks the scroll nudge and the tradition's tape: in the header on a phone, at the
 top right of each video on wider windows.
 On the map it taps a stack of dots that share a spot, picks dots from the fan,
-and double taps to zoom.
+and double taps to zoom. It presses Add a song with suggestions open: the form
+opens in the map with no dot, sends a new song, and Send or Cancel brings the
+visitor back to the same video. The worker, the bot check and the send are stubbed.
 
 The page runs inside a stand-in for the Ghost page: the real HTML card
 (ghost/atlas.card.html) under a look-alike of the site header, on a second
@@ -190,6 +192,44 @@ NOWLIST = r"""() => {
            under: !!(cr && br && cr.height && br.top >= cr.bottom - 0.5) };
 }"""
 
+# Viewer suggestions, stubbed: Cloudflare Turnstile passes at once with a test token, and
+# reset passes again, the way the real widget calls back after a reset.
+TURNSTILE = r"""(function () {
+  var opts = null;
+  window.turnstile = {
+    render: function (el, o) { opts = o; setTimeout(function () { o.callback('test-token'); }, 20); return 1; },
+    reset: function () { if (opts) setTimeout(function () { opts.callback('test-token'); }, 20); }
+  };
+  var m = String(document.currentScript && document.currentScript.src || '').match(/onload=([\w$]+)/);
+  if (m && window[m[1]]) window[m[1]]();
+})();"""
+
+# The Add a song buttons (Dec 2, 2026): the header pill, the Browse panel's, and the header pills' row.
+ADD_SONG = r"""() => {
+  const vis = (e) => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
+  const head = document.querySelector('.lists .addsong'), menu = document.querySelector('.browse .addsong'), lists = document.querySelector('.lists');
+  const pills = [...lists.querySelectorAll('.pill')].filter(vis).map((e) => { const r = e.getBoundingClientRect();
+    return { t: e.textContent.trim(), top: Math.round(r.top), w: Math.round(r.width), right: Math.round(r.right) }; });
+  const ctrl = [...document.querySelectorAll('#ctrl .pill')].filter(vis);
+  return { on: document.getElementById('tv').classList.contains('sg-on'), head: vis(head), menu: vis(menu),
+           menuLast: !!menu && ctrl[ctrl.length - 1] === menu, pills, listsRight: Math.round(lists.getBoundingClientRect().right),
+           open: document.querySelector('.top').classList.contains('open'), map: document.getElementById('tv').classList.contains('m'),
+           mapShown: !document.getElementById('mapview').hidden };
+}"""
+
+# The suggestion form in the map's frame.
+SG_FORM = r"""() => {
+  const q = (s) => document.querySelector(s);
+  const vis = (e) => !!e && !e.hidden && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0;
+  const b = q('.sg-box'), r = b ? b.getBoundingClientRect() : null;
+  return { open: vis(q('.sg-back')), h: (q('#sg-h') || {}).textContent || '', sub: vis(q('#sg-sub')) ? q('#sg-sub').textContent : '',
+           link: vis(q('.sg-linkrow')), linkLabel: (q('.sg-linkrow label') || {}).textContent || '', textLabel: (q('#sg-text-l') || {}).textContent || '',
+           name: vis(q('#sg-name')), email: vis(q('#sg-email')), fine: vis(q('.sg-fine')), check: !!q('.sg-ts'),
+           text: (q('#sg-text') || {}).value || '', msg: (q('.sg-msg') || {}).textContent || '', done: vis(q('.sg-done')),
+           dot: !!sel, ring: map.hasLayer(halo), mini: document.documentElement.classList.contains('mini'),
+           inView: !!r && r.top >= -0.5 && r.left >= -0.5 && r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5 };
+}"""
+
 # Previous and Next in the left column (Nov 30, 2026): shown or not, words, order, arrow, place in line.
 PREVNEXT = r"""() => {
   const p = document.getElementById('prev'), n = document.getElementById('next');
@@ -226,6 +266,7 @@ TALL_IN_TRADITION = 'fb-4621759294817803'
 class Run:
     def __init__(self, args):
         self.args, self.fails, self.passes = args, [], 0
+        self.sg_open, self.sent = False, []  # viewer suggestions: open in the add_song check only
         self.tv = open(os.path.join(ROOT, 'tv.html'), encoding='utf-8').read()
         self.atlas = open(os.path.join(ROOT, 'atlas-map.html'), encoding='utf-8').read()
         self.basemap = {k: open(os.path.join(ROOT, 'basemap', k + '.json'), 'rb').read() for k in ('land', 'borders')}
@@ -272,6 +313,19 @@ class Run:
             if self.font_css is None:
                 return r.continue_()
             return r.fulfill(status=200, content_type='text/css; charset=utf-8', body=self.font_css)
+        if u.endswith('/suggest-config'):
+            if not self.sg_open:
+                return r.abort()  # suggestions read as closed, as when the worker can't be reached
+            return r.fulfill(status=200, content_type='application/json', body='{"open": true, "sitekey": "test"}',
+                             headers={'Access-Control-Allow-Origin': '*'})
+        if u.startswith('https://challenges.cloudflare.com/turnstile/'):
+            return r.fulfill(status=200, content_type='text/javascript', body=TURNSTILE)
+        if u.endswith('/suggest'):
+            cors = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type'}
+            if r.request.method == 'OPTIONS':
+                return r.fulfill(status=204, headers=cors)
+            self.sent.append(json.loads(r.request.post_data or '{}'))
+            return r.fulfill(status=201, content_type='application/json', body='{"ok": true}', headers=cors)
         if 'tv-finds.json' in u:
             return r.fulfill(status=200, content_type='application/json', body=self.live, headers={'Access-Control-Allow-Origin': '*'})
         if 'i.ytimg.com' in u:
@@ -548,6 +602,8 @@ class Run:
         ok(bool(lead) and not lead['title'] and lead['first'] and lead['text'] == 'The Atlas' and lead['weight'] >= 700 and lead['bigger'],
            'no title: "The Atlas" starts the first line, bold and large', lead)
         ok(bool(lead) and 'Suggest an improvement' in lead['suggest'], 'a line says how to suggest, by the form on each dot', lead)
+        ok(bool(lead) and lead['suggest'].endswith("To add a worksong that isn't here, select Add a song."),
+           'and how to add a song that is not on the Atlas (Dec 2, 2026)', lead)
         mf.evaluate("name => select(markers.find(x => x._entry.n === name))", 'Herding songs')
         page.wait_for_timeout(600)
         b, p = fr.evaluate(st), mf.evaluate(own)
@@ -881,6 +937,114 @@ class Run:
         ok(not errors, 'no script errors', errors)
         ctx.close()
 
+    def add_song(self, browser, w, h, label, touch=False):
+        """Add a song (Bennett, Dec 2, 2026). With suggestions open, a third pill follows List By
+        Activity on the same row. On a phone, where the place tape covers that spot, it is the
+        Browse panel's last pill. It opens the map full size, then the map's form with no dot.
+        Send or Cancel closes the map and goes back to the same video. The worker is stubbed."""
+        print('%s, add a song: %dx%d' % (label, w, h))
+        ok = self.ok
+        slug = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
+        phone, wide, start = w <= 700, w >= 980, 'yt-tBuf2x6ZX60'
+        tap = (lambda f, sel: f.tap(sel)) if touch else (lambda f, sel: f.click(sel))
+        self.sg_open, self.sent = True, []
+        ctx = None
+        try:
+            ctx, page, fr, errors = self.open(browser, w, h, touch=touch, state='v=' + start)
+            fr.wait_for_function("document.getElementById('tv').classList.contains('sg-on')", timeout=5000)
+            here = lambda: fr.evaluate("""() => { const f = document.getElementById('feed');
+                const c = [...f.children].find((x) => Math.abs(x.offsetTop - f.scrollTop) < 4); return c ? c.id : ''; }""")
+            hashv = lambda: page.evaluate('location.hash')
+            a = fr.evaluate(ADD_SONG)
+            if phone:
+                ok(not a['head'], 'on a phone the header has no Add a song: the place tape covers that spot', a)
+                t = fr.evaluate(HTAPE)
+                ok(t['shown'] and t['under'] and not t['over'], 'the tape stays clear of the header pills', t)
+                btn = '.browse .addsong'
+            else:
+                names, tops = [q['t'] for q in a['pills']], {q['top'] for q in a['pills']}
+                ok(a['head'] and names == ['List By Place', 'List By Activity', 'Add a song'] and len(tops) == 1
+                   and a['pills'][-1]['right'] <= a['listsRight'], 'Add a song follows List By Activity, on the same row', a['pills'])
+                ok(not a['menu'], 'the Browse panel has none', a)
+                print('       Add a song is %dpx wide' % a['pills'][-1]['w'])
+                btn = '.lists .addsong'
+
+            def ask():
+                if phone:
+                    tap(fr, '#o-more'); page.wait_for_timeout(400)
+                    b = fr.evaluate(ADD_SONG)
+                    ok(b['menu'] and b['menuLast'], "Add a song is the Browse panel's last pill", b)
+                tap(fr, btn)
+                mf = self.map_frame(page)
+                if mf is None:
+                    return None
+                mf.wait_for_function("!!document.querySelector('.sg-back') && !document.querySelector('.sg-back').hidden", timeout=8000)
+                page.wait_for_timeout(500)
+                return mf
+
+            h0 = hashv()
+            mf = ask()
+            ok(mf is not None, 'Add a song opens the map and its form')
+            if mf is None:
+                return
+            a, f = fr.evaluate(ADD_SONG), mf.evaluate(SG_FORM)
+            self.shot(page, 'add-song-' + slug)
+            ok(a['map'] and a['mapShown'] and not f['mini'] and not a['open'], 'the map is full size, and the Browse panel shut', (a, f))
+            ok(f['open'] and f['inView'] and not f['dot'] and not f['ring'], 'the form is in view, with no dot chosen', f)
+            ok(f['h'] == "Know a worksong that isn't on the Atlas?" and f['sub'] == "Send a video of it, yours or one you've found.",
+               'its heading, and the line under it', f)
+            ok(f['link'] and f['linkLabel'] == 'Link to the video (optional)' and f['textLabel'] == 'Where is it sung, and what work goes with it?',
+               'a link if the visitor has one, and where it is sung and the work', f)
+            ok(f['name'] and f['email'] and f['check'] and f['fine'], 'name, email, the bot check and the fine print', f)
+            mf.fill('#sg-link', 'not a link'); tap(mf, '.sg-send'); page.wait_for_timeout(250)
+            m1 = mf.evaluate(SG_FORM)['msg']
+            mf.fill('#sg-link', ''); tap(mf, '.sg-send'); page.wait_for_timeout(250)
+            m2 = mf.evaluate(SG_FORM)['msg']
+            ok('https://' in m1 and 'where it is sung' in m2 and not self.sent, 'a broken link and a missing place are caught before sending', (m1, m2))
+
+            # Cancel. Beside a wide map, Next stays live: the way back is to the video the visitor left.
+            moved = False
+            if wide:
+                moved = fr.evaluate("""() => { const b = document.querySelector('#next button');
+                    if (!b || !b.getBoundingClientRect().width) return false; b.click(); return true; }""")
+                page.wait_for_timeout(700)
+            mf.fill('#sg-text', 'Half typed')
+            tap(mf, '.sg-cancel'); page.wait_for_timeout(1000)
+            a = fr.evaluate(ADD_SONG)
+            ok(not a['map'] and here() == 'v-' + start and hashv() == h0 == '#v=' + start and not self.sent,
+               'Cancel closes the map and goes back to the same video' + (', after Next' if moved else ''), (a, here(), hashv()))
+
+            # Send.
+            mf = ask()
+            f = mf.evaluate(SG_FORM)
+            ok(f['open'] and f['text'] == '' and f['msg'] == '', 'the form opens fresh again', f)
+            link, text = 'https://www.youtube.com/watch?v=AbCdEfGhIjK', 'Women in Ziguinchor sing while they pound rice.'
+            mf.fill('#sg-link', link); mf.fill('#sg-text', text); mf.fill('#sg-name', 'Ana')
+            tap(mf, '.sg-send'); page.wait_for_timeout(1200)
+            a = fr.evaluate(ADD_SONG)
+            t = fr.evaluate("() => { const t = document.getElementById('toast'); return { on: t.classList.contains('on'), text: t.textContent }; }")
+            body = self.sent[-1] if self.sent else {}
+            ok(len(self.sent) == 1 and body.get('kind') == 'song' and body.get('tradition') == '' and body.get('find') == ''
+               and body.get('link') == link and body.get('text') == text and body.get('name') == 'Ana' and body.get('token') == 'test-token',
+               'Send posts a new song, with no tradition or find', body)
+            ok(not a['map'] and here() == 'v-' + start and hashv() == h0 and t['on'] and t['text'] == 'Thanks. Bennett reads every suggestion.',
+               'Send closes the map, goes back to the same video and says thanks', (a, here(), hashv(), t))
+            ok(not mf.evaluate(SG_FORM)['open'], "the map's form is shut")
+
+            # The header's Scroll button closes the map, and the form goes with it.
+            mf = ask()
+            tap(fr, '#o-view'); page.wait_for_timeout(800)
+            a = fr.evaluate(ADD_SONG)
+            ok(not a['map'] and not mf.evaluate(SG_FORM)['open'], 'the Scroll button closes the map and the form', a)
+            tap(fr, '#o-view'); page.wait_for_timeout(800)
+            ok(fr.evaluate(ADD_SONG)['map'] and not mf.evaluate(SG_FORM)['open'], 'the map opens again with no form left over')
+            ok(len(self.sent) == 1, 'nothing else was sent', self.sent)
+            ok(not errors, 'no page errors', errors)
+        finally:
+            self.sg_open = False
+            if ctx:
+                ctx.close()
+
     def narrow(self, browser, w, h, label, touch=False):
         """Below 980px there is no left column. The panel opens over the video."""
         print('%s: %dx%d' % (label, w, h))
@@ -892,6 +1056,8 @@ class Run:
         fr.click('#o-more'); page.wait_for_timeout(400)
         m1 = fr.evaluate(MEASURE)
         self.shot(page, slug + '-open')
+        a = fr.evaluate(ADD_SONG)
+        ok(not a['on'] and not a['head'] and not a['menu'], 'suggestions closed: no Add a song, in the header or the panel', a)
         ok(m1['open'] and not m1['inLine'], 'the panel opens over the video')
         ok(m1['video'] == m0['video'], 'opening it does not resize the video', (m0['video'], m1['video']))
         ok(m1['side'] is None, 'no side panel at this width')
@@ -935,6 +1101,9 @@ def main():
         run.share(browser, 390, 844, 'phone', touch=True)
         run.about(browser, 1512, 772, 'laptop')
         run.about(browser, 390, 844, 'phone', touch=True)
+        run.add_song(browser, 1190, 800, 'laptop at 1190px')
+        run.add_song(browser, 900, 700, 'mid-width window')
+        run.add_song(browser, 390, 844, 'phone', touch=True)
         run.wide(browser, 1000, 700, 'narrowest wide window', state=video)
         run.wide(browser, 1920, 1080, 'large monitor', state=video)
         run.wide(browser, 1512, 772, 'page by itself', framed=False, state=video)
