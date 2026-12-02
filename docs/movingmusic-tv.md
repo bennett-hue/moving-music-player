@@ -76,10 +76,27 @@ How it works, for whoever changes it:
 - `/atlas/#day=2026-12-01` shows the Mix of that day. Use it to see another day's order or to repeat a report.
 - When the live list arrives and the visitor is still on the first video, the page opens on the new list's first video. It never swaps the list under a playing video.
 
+## Share links
+
+Bennett, Dec 2, 2026: "all share links should go to the actual post/page/reel/content on the site, now they just point to movingmusic.works/atlas typically."
+
+Two things sent people to the Atlas page in general rather than to the video:
+
+- Facebook links a post to the page's og:url, and Ghost gives `/atlas/` one og:url, `https://movingmusic.works/atlas/`, so the `#v=` part was dropped. Every link preview also showed the same Atlas card.
+- The Scroll runs in a frame, so the Ghost page's address stayed at `/atlas/` while a visitor scrolled. The browser's own Share and a copied address carried no video.
+
+What does it now:
+
+- Share on a card hands out the video's share page, `https://atlas.movingmusic.works/v/<id>` (`SHARE_URL` in `scripts/build_tv.py`). Bennett chose the address on Dec 2, 2026. The Pages project movingmusic-atlas answers it: `pages/_worker.js` gives a link preview (Facebook, iMessage, WhatsApp, Slack and the rest) a small page with the video's own title, its tradition and place, and its picture, with og:url set to the share link. YouTube videos show their own picture; a Facebook, Instagram or TikTok video, whose pictures expire, shows the Atlas map (`share/atlas.jpg`). A person is sent on to `movingmusic.works/atlas/#v=<id>`, where the Scroll opens that video.
+- `scripts/build_pages.py` writes `share/items.json` (each video's label, tradition, place, and YouTube id) and `share/atlas.jpg` from the built Scroll. A video sent since the last build is looked up in the live finds. `pages/_routes.json` sends only `/v/*` to the worker.
+- The Scroll tells the Ghost page what shows, and the page keeps its address on it: `/atlas/#v=<id>` for a video, `/atlas/#tradition=<slug>&view=map` for a pin on the map. It leaves Ghost's Portal addresses (`#/portal/...`) alone. The listener is in `ghost/atlas.card.html`, written by `scripts/build_tv.py`.
+- `atlas.movingmusic.works` is a custom domain of the Pages project. Its DNS lives at Namecheap, where movingmusic.works is registered: one CNAME record, `atlas` to `movingmusic-atlas.pages.dev`.
+- `python3 scripts/check_atlas_page.py` checks the address and the Share link on a laptop and a phone.
+
 ## Links
 
 - `/tv/` opens on the day's Mix.
-- `/tv/#v=yt-QZQNe4GJz1c` opens one video. "Copy link" on each card makes these.
+- `/tv/#v=yt-QZQNe4GJz1c` opens one video. The page's address carries these as the visitor scrolls, and a video's share page sends people to them (see "Share links").
 - `/tv/#tradition=menhaden-chanteys` opens the first video of a tradition.
 - `/tv/#channel=rowing` opens a channel. Use these for QR codes: a rowing handout can point at the rowing channel.
 

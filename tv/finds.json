@@ -7314,6 +7314,203 @@
       "check": [
         "label"
       ]
+    },
+    {
+      "id": "fb-2051922375515498",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2051922375515498/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "A canoe crew praying over the net before hauling it in",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling",
+        "devotional"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-02",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1371681091842984",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1371681091842984/",
+      "by": "غانم محمد علي الغانمي",
+      "label": "Farmers singing as they plow and sow wheat behind a camel in Wasit, Al Malajim District, Al Bayda, Yemen (mahjal)",
+      "place": "Wasit, Al Malajim District, Al Bayda, Yemen",
+      "la": 14.37,
+      "lo": 45.39,
+      "tradition": "mahajil-al-bayda",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-02",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1498466465551051",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1498466465551051/",
+      "by": "AMB JEZHI MOSES",
+      "label": "A Gbagyi farmer hoeing ridges alone in Nigeria",
+      "place": "Nigeria",
+      "la": null,
+      "lo": null,
+      "tradition": "fwapa-gbagyi",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-02",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-1230960295858612",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1230960295858612/",
+      "by": "Quim Fàbregas - Fotografía y Viajes.",
+      "label": "Grinding grain on a stone with a baby on the back in the Mutua community, southern Angola",
+      "place": "Southern Angola",
+      "la": -15.2,
+      "lo": 13.7,
+      "tradition": "grinding-on-stone-southern-angola",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-02",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1775652303657717",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1775652303657717/",
+      "by": "Quim Fàbregas - Fotografía y Viajes.",
+      "label": "Grinding together at hollows in a rock outcrop in a Mumuila mountain community, southern Angola",
+      "place": "Southern Angola",
+      "la": -15.2,
+      "lo": 13.7,
+      "tradition": "grinding-on-stone-southern-angola",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-02",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2891231711276384",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2891231711276384/",
+      "by": "Kerala's army",
+      "label": "Fishers hauling a net full of sardines at sea off Parappanangadi, Kerala, India, featuring the crew of the Al Kausar",
+      "place": "Parappanangadi, Kerala, India",
+      "la": 11.05,
+      "lo": 75.86,
+      "tradition": "sardine-net-hauling-parappanangadi",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "h",
+      "added": "2026-12-02",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-3121096471555017",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/3121096471555017/",
+      "by": "Illikwel Joseph",
+      "label": "A youngster cracking nuts open with a knife on a stone",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "pounding",
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-02",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "uses"
+      ]
+    },
+    {
+      "id": "fb-2022749901723624",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2022749901723624/",
+      "by": "Op Johirul islam",
+      "label": "A fishing crew hauling a net full of fish aboard at sea",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-02",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label"
+      ]
     }
   ],
   "hide": [

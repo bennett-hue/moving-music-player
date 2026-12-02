@@ -51,6 +51,11 @@ SITE = 'https://movingmusic.works'
 # (Nov 28, 2026). scripts/build_pages.py builds what goes there.
 TV_PAGES_URL = 'https://movingmusic-atlas.pages.dev/tv'
 TV_LIVE_URL = 'https://mmp-sync.bennett-727.workers.dev/tv-finds.json'  # finds plus the Send button inbox
+# Share links (Bennett, Dec 2, 2026: "all share links should go to the actual post/page/reel/content
+# on the site"). Each video has a share page with its own title and picture at this address, served
+# by pages/_worker.js on the Pages project; it sends people on to movingmusic.works/atlas/#v=<id>.
+# Empty means the Scroll shares movingmusic.works/atlas/#v=<id> links instead.
+SHARE_URL = 'https://atlas.movingmusic.works/v/'
 HOME = (44.43, -69.01)  # Belfast, Maine: the journey starts here
 LINE_MAX = 280  # Bennett's line under a video; LINE_MAX in worker/tv.js matches
 
@@ -458,6 +463,7 @@ def build_data(entries, finds, ytmeta, src, hide=()):
     data = {
         'built': datetime.date.today().isoformat(),
         'site': SITE,
+        'share': SHARE_URL,
         'live': TV_LIVE_URL,
         'home': list(HOME),
         'proj': P,
@@ -562,6 +568,12 @@ def build_card():
             'addEventListener("message",function(ev){var d=ev.data;if(ev.source!==i.contentWindow||!d)return;'
             'if(d.source==="mmtv"&&d.action==="bar"){bar(!B.classList.contains("mm-bar-open"));return;}'
             'if(d.source==="mmp-atlas"&&d.action==="play"){bar(true);return;}'
+            # The address follows what the Scroll shows (Dec 2, 2026), so the browser's own Share and a
+            # copied address open the same video or pin. It leaves Ghost's Portal (#/portal/...) alone.
+            'if(d.source==="mmtv"&&d.action==="where"){var h=String(d.hash||"");'
+            'if(/^#\\/portal/.test(location.hash))return;'
+            'if(/^(v=[A-Za-z0-9_-]{4,64}|(tradition=[a-z0-9-]{1,160}&)?view=map)$/.test(h)&&location.hash!=="#"+h){'
+            'try{history.replaceState(history.state,"",location.pathname+location.search+"#"+h);}catch(e){}}return;}'
             'if(d.source!=="mmtv"||d.action!=="layout")return;'
             'var l=Math.max(0,Math.min(4000,Math.round(+d.left||0)));'
             'B.classList.toggle("tv-wide",l>0&&!!H);B.classList.toggle("tv-full",!!d.full);B.style.setProperty("--tv-left",l+"px");fit();});'
