@@ -7264,6 +7264,56 @@
         "label",
         "uses"
       ]
+    },
+    {
+      "id": "fb-3050142668681266",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/3050142668681266/",
+      "by": "ၸႂ်ထိုင်သၼ်လွႆမႄႈမိူင်းတႆး",
+      "label": "Threshing rice with flails in Shan State, Myanmar",
+      "place": "Shan State, Myanmar",
+      "la": 21.3,
+      "lo": 97.9,
+      "tradition": "rice-threshing-shan-state",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-02",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "uses",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-980160381555217",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/980160381555217/",
+      "by": "Emmanuel Tetteh Ashiangmor",
+      "label": "A canoe crew hauling a net aboard hand over hand at sea",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "hauling"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-02",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label"
+      ]
     }
   ],
   "hide": [
@@ -7473,6 +7523,11 @@
       "url": "https://www.facebook.com/reel/1542711524537518/",
       "by": "Isamilo Sport",
       "why": "Facebook refuses to embed it (content owned by someone else)"
+    },
+    {
+      "url": "https://www.facebook.com/reel/1111496195217432/",
+      "by": "Jawar Mohammed",
+      "why": "the same 15-second sorghum-threshing clip as fb-2230322244504837 (Ibsaa Abdii) on Guuza (Hararghe), reposted on Dec 1, 2026; the Atlas keeps the earlier upload"
     }
   ]
 }
