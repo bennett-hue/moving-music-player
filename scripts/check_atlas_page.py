@@ -42,6 +42,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE, PAGES, FONT_HOST = 'http://site.test', 'http://pages.test', 'http://fonts.test/'
 PAGES_PAGE = 'https://movingmusic-atlas.pages.dev/tv'
+SHARE = 'https://atlas.movingmusic.works/v/'  # SHARE_URL in scripts/build_tv.py: a video's share page
 FAN_CHECK = 12  # FAN_MAX in atlas-map.html: a bigger stack zooms in before it fans out
 FONT_FILES = (
     ('eb-garamond', ('500.css', '600.css', '500-italic.css')),
@@ -421,6 +422,57 @@ class Run:
                'tall video: after a click to the next reel the list stays in view and marks it playing', b)
         else:
             ok(False, 'tall video: the tradition has a second reel to click to', a)
+        ok(not errors, 'no page errors', errors)
+        ctx.close()
+
+    def share(self, browser, w, h, label, touch=False):
+        """Share links and the page's address (Bennett, Dec 2, 2026: "all share links should go to the
+        actual post/page/reel/content on the site"). The Ghost page's address follows the playing video
+        and the map, and Share hands out the playing video's share page, not the Atlas page."""
+        print('%s, share links and the address: %dx%d' % (label, w, h))
+        ok = self.ok
+        ctx, page, fr, errors = self.open(browser, w, h, touch=touch, state='v=yt-tBuf2x6ZX60')
+        fr.evaluate("""() => { window.__shared = [];
+            const keep = (u) => { window.__shared.push(u); return Promise.resolve(); };
+            try { Object.defineProperty(navigator, 'share', { configurable: true, value: (d) => keep(d.url) }); } catch (e) {}
+            try { navigator.clipboard.writeText = keep; } catch (e) {}
+            // the test pages are plain http, where a browser has no navigator.clipboard: the page copies
+            // from a hidden text box instead
+            const exec = document.execCommand.bind(document);
+            document.execCommand = (cmd, ...a) => { if (cmd === 'copy') { const el = document.activeElement;
+                window.__shared.push(el && 'value' in el ? el.value : String(getSelection())); return true; } return exec(cmd, ...a); }; }""")
+        hashv = lambda: page.evaluate('location.hash')
+
+        def shared():
+            # the Share button of the playing video: the one in view (a tall video's caption sits in the left column)
+            fr.evaluate("""() => { const bs = [...document.querySelectorAll('button[data-a="share"]')].filter((b) => {
+                const r = b.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight; });
+                if (bs[0]) bs[0].click(); }""")
+            page.wait_for_timeout(300)
+            got = fr.evaluate('window.__shared')
+            return got[-1] if got else None
+
+        h0 = hashv()
+        ok(h0 == '#v=yt-tBuf2x6ZX60', 'the address names the video the page opened on', h0)
+        s0 = shared()
+        ok(s0 == SHARE + 'yt-tBuf2x6ZX60', "Share hands out the playing video's share page", s0)
+        if touch:
+            fr.focus('#feed')
+            page.keyboard.press('j')
+        else:
+            fr.click('#nextbtn')
+        page.wait_for_timeout(1500)
+        h1 = hashv()
+        ok(h1.startswith('#v=') and h1 != h0, 'the address follows the next video', [h0, h1])
+        s1 = shared()
+        ok(s1 is not None and s1 == SHARE + h1[3:], "Share follows it too, and matches the address", [h1, s1])
+        fr.click('#o-view')  # Map
+        page.wait_for_timeout(1500)
+        h2 = hashv()
+        ok(bool(re.match(r'^#(tradition=[a-z0-9-]+&)?view=map$', h2)), 'the map puts the address on the map, at the playing pin', h2)
+        fr.click('#o-view')  # back to the Scroll
+        page.wait_for_timeout(1200)
+        ok(hashv() == h1, 'closing the map puts the address back on the video', [h1, hashv()])
         ok(not errors, 'no page errors', errors)
         ctx.close()
 
@@ -879,6 +931,8 @@ def main():
         run.tall_list(browser, 1512, 772, 'laptop')
         run.tall_list(browser, 1024, 700, 'small laptop')
         run.prev_next(browser, 1512, 772, 'laptop')
+        run.share(browser, 1512, 772, 'laptop')
+        run.share(browser, 390, 844, 'phone', touch=True)
         run.about(browser, 1512, 772, 'laptop')
         run.about(browser, 390, 844, 'phone', touch=True)
         run.wide(browser, 1000, 700, 'narrowest wide window', state=video)

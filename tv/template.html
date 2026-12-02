@@ -841,7 +841,26 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function xyOf(it) { var s = STOPS[it.s]; return it.x != null ? [it.x, it.y] : (s.x != null ? [s.x, s.y] : null); }
   function atlasUrl(st) { return TV.site + '/atlas/#tradition=' + st.id + '&view=map'; }
-  function shareUrl(it) { return TV.site + '/atlas/#v=' + it.id; }
+  // Share links go to the video's own share page (Bennett, Dec 2, 2026: "all share links should go
+  // to the actual post/page/reel/content on the site"). Facebook and link previews read a page's
+  // og:url and drop everything after a #, so a movingmusic.works/atlas/#v= link opened the Atlas's
+  // first video under the generic Atlas card. The share page (pages/_worker.js) carries the video's
+  // own title and picture and sends people on to /atlas/#v=. TV.share is set in scripts/build_tv.py.
+  function shareUrl(it) { return TV.share ? TV.share + encodeURIComponent(it.id) : TV.site + '/atlas/#v=' + it.id; }
+  // In a frame the page cannot write its own address, so it tells the Ghost page what shows, and the
+  // Ghost page keeps its address at /atlas/#v=<id> or #tradition=<slug>&view=map. The browser's own
+  // Share and a copied address then open what was on screen (Dec 2, 2026). ghost/atlas.card.html
+  // (scripts/build_tv.py) listens for these.
+  var mapPick = '', lastWhere = '';
+  function tellWhere() {
+    if (!FRAMED) return;
+    var h = '';
+    if (mapOpen) h = (mapPick ? 'tradition=' + mapPick + '&' : '') + 'view=map';
+    else if (state.cur >= 0) h = 'v=' + ITEMS[state.list[state.cur]].id;
+    if (!h || h === lastWhere) return;
+    lastWhere = h;
+    try { window.parent.postMessage({ source: 'mmtv', action: 'where', hash: h }, '*'); } catch (e) {}
+  }
   function creditLine(it) {
     var who = it.by || '';
     if ((it.p === 'ig' || it.p === 'tt') && /^@?[\w.]+$/.test(who)) who = '@' + who.replace(/^@/, '');
@@ -1008,6 +1027,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     if (state.trail[state.trail.length - 1] !== s) { state.trail.push(s); if (state.trail.length > 14) state.trail.shift(); }
     updatePanels();
     if (!FRAMED) { try { history.replaceState(null, '', '#v=' + it.id); } catch (e) {} }
+    tellWhere();
     maybePlay(n);
   }
   function maybePlay(n) {
@@ -1437,6 +1457,8 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   function openMap(slug, about) {
     unmount();
     mapOpen = true;
+    mapPick = slug || '';
+    tellWhere();
     $('tv').classList.add('m');
     $('o-view').textContent = 'Scroll';
     if (!mapLoaded) {
@@ -1456,6 +1478,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     syncMap();  // small again on a wide window, out of sight on a narrower one
     $('o-view').textContent = 'Map';
     updatePanels();
+    tellWhere();
     var c = cardAt(state.cur);
     if (c) $('feed').scrollTo({ top: c.offsetTop });
     $('feed').focus({ preventScroll: true });
@@ -1496,7 +1519,10 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     if (d.source === 'mmp-atlas') { try { window.parent.postMessage(d, '*'); } catch (e) {} return; }
     if (d.source !== 'mm-atlas-map') return;
     if (d.action === 'watch') watch(d);
-    else if (d.action === 'info') showInfo(String(d.html || ''), !!d.sg);
+    else if (d.action === 'info') {
+      showInfo(String(d.html || ''), !!d.sg);
+      if (mapOpen) { mapPick = /^[a-z0-9-]{1,160}$/.test(String(d.tradition || '')) ? String(d.tradition) : ''; tellWhere(); }
+    }
     else if (d.action === 'nowinfo') { nowInfo = { slug: String(d.tradition || ''), html: String(d.html || ''), sg: !!d.sg }; fillNowList(); }
     else if (d.action === 'expand') { if (!mapOpen) growMap(); }
     else if (d.action === 'sg') { $('mapinfo').classList.toggle('sg', !!d.on); nowInfo.sg = !!d.on; fillNowList(); }
