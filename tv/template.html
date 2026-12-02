@@ -35,6 +35,11 @@ a { color: inherit; }
    make it more obvious how to find the list of traditions and the list by place. */
 .lists { grid-area: lists; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 7px; }
 .lists .pill { text-decoration: none; color: inherit; }
+/* Add a song (Bennett, Dec 2, 2026): a third pill after the two lists. Like the map's own asks,
+   it shows only while suggestions are open (.sg-on). On a phone the place tape covers that
+   spot, so the button sits at the end of the Browse panel's first pills instead. */
+.addsong { display: none; }
+.tv.sg-on .lists .addsong { display: inline-block; }
 /* The title stands alone. Bennett dropped the line under it, "Moving music from around the
    world", on Nov 30, 2026: "Maybe we simplify and get rid of" it. */
 .cur { grid-area: cur; min-width: 0; font-family: var(--label); font-weight: 700; font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -427,6 +432,8 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   .top { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "brand cur view more" "lists lists lists lists"; }
   .top > .pill, .lists .pill { border-color: rgba(243,237,225,.6); background: rgba(15,13,11,.45); color: #f3ede1; }
   .lists { padding-top: 6px; }
+  .tv.sg-on .lists .addsong { display: none; }
+  .tv.sg-on .ctrl .addsong { display: inline-block; }
   .browse { top: var(--th); color: var(--ink); max-height: calc(100dvh - var(--th) - 20px); overflow-y: auto; }
   .site { display: flex; }
   .strip { display: none; }
@@ -488,6 +495,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     <nav class="lists" aria-label="Every tradition in a list">
       <a class="pill small" target="_top" href="https://movingmusic.works/atlas-regions/">List By Place</a>
       <a class="pill small" target="_top" href="https://movingmusic.works/atlas-uses/">List By Activity</a>
+      <button type="button" class="pill small addsong" title="Send a worksong that isn't on the Atlas">Add a song</button>
     </nav>
     <div class="cur" id="cur" aria-live="polite"></div>
     <button class="pill small view" id="o-view" title="Switch between the Scroll of videos and the full map">Map</button>
@@ -500,6 +508,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
         <button class="pill small" id="o-work" aria-pressed="false" title="Only videos where the song is sung while the work happens">At work only</button>
         <button class="pill small" id="o-auto" aria-pressed="true" title="Start each video when it comes into view, and play the next one when it ends">Autoplay</button>
         <button class="pill small" id="o-bar" aria-pressed="false" title="Show or hide the site's music player along the bottom" hidden>Music player</button>
+        <button type="button" class="pill small addsong" title="Send a worksong that isn't on the Atlas">Add a song</button>
       </div>
       <nav class="chan" id="chan" aria-label="Channels"></nav>
       <nav class="site" aria-label="Bennett's Songbook">
@@ -1218,10 +1227,10 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     else fallback();
   }
   var toastTimer = 0;
-  function toast(msg) {
+  function toast(msg, ms) {
     var t = $('toast');
     t.textContent = msg; t.classList.add('on');
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2200);
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('on'); }, ms || 2200);
   }
 
   // ---------- options ----------
@@ -1234,12 +1243,14 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     renderChannels(); rebuild(keep);
   });
   $('o-auto').addEventListener('click', function () { state.autoplay = !state.autoplay; setPressed('o-auto', state.autoplay); });
-  $('o-more').addEventListener('click', function () {
-    var top = document.querySelector('.top'), open = !top.classList.contains('open');
+  function setBrowse(open) {
+    var top = document.querySelector('.top');
+    if (top.classList.contains('open') === open) return;
     top.classList.toggle('open', open);
-    this.setAttribute('aria-expanded', String(open));
+    $('o-more').setAttribute('aria-expanded', String(open));
     setTimeout(function () { stripView = null; updatePanels(); var c = cardAt(state.cur); if (c) $('feed').scrollTo({ top: c.offsetTop }); }, 0);
-  });
+  }
+  $('o-more').addEventListener('click', function () { setBrowse(!document.querySelector('.top').classList.contains('open')); });
 
   // ---------- maps ----------
   function sizeCanvas(cv) {
@@ -1410,7 +1421,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   }
   // miniOn: the size the map was last told, urlMini: the size it loaded at. Until the map
   // has loaded (mapReady) messages to it are lost, so the load handler sends what it missed.
-  var mapReady = false, miniOn = null, urlMini = null, waitShow = null, waitAbout = false, sentNow = '', sentFilter = '';
+  var mapReady = false, miniOn = null, urlMini = null, waitShow = null, waitAbout = false, waitSuggest = null, sentNow = '', sentFilter = '';
   function loadMap(slug) {
     var mini = !mapOpen;
     mapLoaded = true; mapReady = false; hostOn = WIDE.matches; miniOn = urlMini = mini; waitShow = null; sentNow = sentFilter = '';
@@ -1450,6 +1461,7 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     toMap({ action: 'host', on: hostOn, play: playable() });
     if (miniOn !== urlMini) toMap({ action: 'mode', full: !miniOn });
     if (waitShow !== null) { toMap({ action: 'show', tradition: waitShow, about: waitAbout }); waitShow = null; waitAbout = false; }
+    if (waitSuggest) { toMap(waitSuggest); waitSuggest = null; }
     sentNow = sentFilter = '';
     tellNow();
   });
@@ -1474,6 +1486,10 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   function closeMap() {
     if (!mapOpen) return;
     mapOpen = false;
+    // A suggestion form left open would show again the next time the map opens, or crowd the
+    // small map: it closes with the map. A song not yet asked for is dropped (see addSong).
+    waitSuggest = null; songBack = null;
+    if (mapReady) toMap({ action: 'closeform' });
     $('tv').classList.remove('m');
     syncMap();  // small again on a wide window, out of sight on a narrower one
     $('o-view').textContent = 'Map';
@@ -1525,7 +1541,8 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
     }
     else if (d.action === 'nowinfo') { nowInfo = { slug: String(d.tradition || ''), html: String(d.html || ''), sg: !!d.sg }; fillNowList(); }
     else if (d.action === 'expand') { if (!mapOpen) growMap(); }
-    else if (d.action === 'sg') { $('mapinfo').classList.toggle('sg', !!d.on); nowInfo.sg = !!d.on; fillNowList(); }
+    else if (d.action === 'sg') { $('mapinfo').classList.toggle('sg', !!d.on); nowInfo.sg = !!d.on; fillNowList(); if (d.on) $('tv').classList.add('sg-on'); }
+    else if (d.action === 'formclosed') songDone(d.sent === true);
   });
 
   // ---------- map info ----------
@@ -1597,6 +1614,40 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   $('nudge').addEventListener('click', function () { go(state.cur + 1, state.engaged); });
   $('now').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#nowlist')) infoClick(e); });
 
+  // ---------- add a song ----------
+  // Bennett, Dec 2, 2026: a visitor can send a worksong that isn't on the Atlas. The buttons
+  // show only while suggestions are open (.sg-on). A phone loads the map only when it opens,
+  // so this page asks the worker itself, as the map does. The form lives in the map, as for
+  // the entry's Suggest an improvement: the map opens full size first, then the form, with
+  // no dot chosen. A message sent before the map has loaded waits in waitSuggest.
+  // Send or Cancel closes the map and goes back to the video the visitor was on (Bennett,
+  // Dec 2, 2026): ret asks the map to say when the form closes (formclosed), and songBack
+  // is that video's id until then.
+  var songBack = null;
+  if (TV.live && window.fetch) {
+    fetch(TV.live.replace(/[^/]*$/, '') + 'suggest-config').then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.open && j.sitekey) $('tv').classList.add('sg-on'); }).catch(function () {});
+  }
+  function addSong() {
+    if (!WIDE.matches) setBrowse(false);  // a narrower window's Browse panel lies over the map
+    var id = state.cur >= 0 ? ITEMS[state.list[state.cur]].id : '';
+    if (!mapOpen) openMap('');
+    songBack = id;
+    var msg = { action: 'suggest', kind: 'song', ret: true };
+    if (mapReady) toMap(msg); else waitSuggest = msg;
+  }
+  function songDone(sent) {
+    if (songBack === null) return;
+    var id = songBack;
+    songBack = null;
+    closeMap();
+    // Next and Previous stay live beside a wide map: back to the video the visitor left.
+    var i = id ? itemFor({ v: id }) : null, pos = i == null ? -1 : state.list.indexOf(i);
+    if (pos >= 0 && pos !== state.cur) jump(pos, false);
+    if (sent) toast('Thanks. Bennett reads every suggestion.', 4000);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.addsong'), function (b) { b.addEventListener('click', addSong); });
+
   // ---------- side panel ----------
   // Inside the site, tell the page how wide the left column is, so it can lay
   // its header over it. It answers with the header's height.
@@ -1652,7 +1703,8 @@ kbd { font-family: var(--label); font-weight: 700; font-size: 11px; border: 1px 
   function placeHtape() {
     var h = $('htape'), top = h.parentNode, tv = $('tv');
     if (!window.matchMedia || !matchMedia('(max-width: 700px)').matches) { tv.classList.remove('tight'); return; }
-    var tr = top.getBoundingClientRect(), pills = top.querySelectorAll('.lists .pill');
+    // The shown pills only: a phone hides the header's Add a song (it is in the Browse panel there).
+    var tr = top.getBoundingClientRect(), pills = [].filter.call(top.querySelectorAll('.lists .pill'), function (p) { return p.getClientRects().length > 0; });
     var row = Math.max($('o-view').getBoundingClientRect().bottom, $('o-more').getBoundingClientRect().bottom);
     var used = pills.length ? pills[pills.length - 1].getBoundingClientRect().right : tr.left;
     var room = tr.right - (parseFloat(getComputedStyle(h).right) || 10) - used - 14;

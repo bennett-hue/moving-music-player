@@ -26,7 +26,7 @@
 const REPO = 'bennett-hue/moving-music-player';
 export const TV_DATA_REF = 'main';
 // Shows in the X-MMP-Build header, so a deploy can be checked from outside.
-export const BUILD = '2026-11-29.1';
+export const BUILD = '2026-12-02.1';
 const INBOX_PREFIX = 'tvin:';
 const INBOX_TTL = 60 * 60 * 24 * 365;  // a year; Claude files each video long before
 const FINDS_CACHE_KEY = 'https://mmp-sync.internal/tv-finds.json';
@@ -34,6 +34,10 @@ const FINDS_TTL = 60;
 const NAME = { yt: 'YouTube', ig: 'Instagram', fb: 'Facebook', tt: 'TikTok', file: 'Video' };
 const PLATFORM = { yt: 'youtube', ig: 'instagram', fb: 'facebook', tt: 'tiktok', file: 'file' };
 export const LINE_MAX = 280;
+// A suggested song's words (Dec 2, 2026): where it is sung and what work goes with it, from
+// the visitor. The daily filing reads them as a hint for place, tradition and pin. They are
+// never Bennett's line: they stay in hint, apart from note, and no page shows them.
+const HINT_MAX = 500;
 const TITLE_MAX = 120;
 const META_MAX = 1000;  // KV metadata holds at most 1024 bytes
 
@@ -65,6 +69,10 @@ function metaBytes(m) {
 // Shorten the line until the metadata fits in KV. Only a very long Facebook link
 // leaves less than a full line of room.
 function fitMeta(m) {
+  while (m.hint && metaBytes(m) > META_MAX) {
+    const max = m.hint.length - 40;
+    if (max < 40) delete m.hint; else m.hint = cutLine(m.hint.replace(/\u2026$/, ''), max);
+  }
   if ((m.pn || m.pp) && metaBytes(m) > META_MAX) { delete m.pn; delete m.pp; }
   if (m.orig && metaBytes(m) > META_MAX) delete m.orig;
   if (m.title && metaBytes(m) > META_MAX) m.title = cutLine(m.title.replace(/\u2026$/, ''), 60);
@@ -406,6 +414,7 @@ export async function inboxAdd(env, text, opts) {
   const prev = await env.MMP_KV.getWithMetadata(key);
   const old = prev && prev.value !== null ? (prev.metadata || {}) : null;
   const tradition = String(o.tradition || '').slice(0, 100);
+  const hint = cutLine(String(o.hint || '').replace(/\s+/g, ' ').trim(), HINT_MAX);
   const post = !old || !old.title ? await postTitle(env, pvc, url, o.title, o.pageTitle, o.pageDesc) : null;
 
   let meta = null;
@@ -414,6 +423,7 @@ export async function inboxAdd(env, text, opts) {
     meta = { id, url, note: line, p: pvc.p, added: now.slice(0, 10), at: now };
     if (tradition) meta.tradition = tradition;
     if (o.from) meta.from = String(o.from).slice(0, 100);
+    if (hint) meta.hint = hint;
     if (post && post.title) meta.title = post.title;
     if (post && post.orig) meta.orig = post.orig;
     if (post && post.by) meta.by = post.by;
@@ -421,6 +431,7 @@ export async function inboxAdd(env, text, opts) {
     const add = {};  // a new line, a tradition, a title it lacked; link and date stay
     if (line && line !== old.note) { add.note = line; add.at = new Date().toISOString(); }
     if (tradition && !old.tradition) add.tradition = tradition;
+    if (hint && !old.hint) add.hint = hint;
     if (post && post.title) add.title = post.title;
     if (post && post.title && post.orig) add.orig = post.orig;
     if (post && post.by && !old.by) add.by = post.by;
@@ -452,6 +463,7 @@ export async function inboxAdd(env, text, opts) {
   if (!old) return { status: 201, message: 'On movingmusicTV: ' + what + (meta.note ? ', with your line.' : '.') + cut + why, id, line: meta.note };
   if (meta.note !== old.note) return { status: 200, message: 'Line updated on ' + (shown ? '' : 'this ') + what + '.' + cut + why, id, line: meta.note };
   if (meta.tradition !== old.tradition) return { status: 200, message: 'Already on movingmusicTV: ' + what + '. Now tied to its tradition.', id, line: meta.note || '' };
+  if (meta.hint && !old.hint) return { status: 200, message: 'Already on movingmusicTV: ' + what + '. The visitor\'s words go to the filing.', id, line: meta.note || '' };
   if (meta.title && !old.title) return { status: 200, message: 'Already on movingmusicTV: ' + what + '. Title added.', id, line: meta.note || '' };
   if (meta.by && !old.by) return { status: 200, message: 'Already on movingmusicTV: ' + what + '. Credit added.', id, line: meta.note || '' };
   return { status: 200, message: 'Already on movingmusicTV: ' + what + '.' + why, id, line: meta.note || '' };
@@ -478,12 +490,15 @@ function inboxFind(m) {
   const pv = parseVideo(m.url) || {};
   // Links stored before a canonical() fix come out clean too.
   const url = pv.p ? canonical(m.url, pv) : m.url;
-  return {
+  const f = {
     id: m.id, platform: PLATFORM[m.p] || m.p, url, by: m.by || '',
     label: m.title || (NAME[m.p] || 'Video') + ' video', title_orig: m.orig || '', phone_name: m.pn || '', phone_page: m.pp || '', place: '', la: null, lo: null,
     tradition: m.tradition || '', uses: [], shows: '', orient: pv.o || 'v', added: m.added || '', at: m.at || '',
     from: m.from || 'Send button', note: m.note || '', noted: m.noted || '', inbox: true,
   };
+  // A suggested song's words, for the daily filing only (tv_intake.py pull). The pages never show them.
+  if (m.hint) f.hint = m.hint;
+  return f;
 }
 
 export async function tvFindsGet(request, env, ctx) {

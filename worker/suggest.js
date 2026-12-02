@@ -1,5 +1,8 @@
 // Viewer suggestions for the Worksong Atlas, phase 1 (Nov 2026): a video for a
 // tradition that still has none (a grey dot), and a correction to any dot.
+// New songs (Dec 2, 2026) come from the Scroll's Add a song button: a worksong that
+// isn't on the Atlas, as kind "song", with no tradition or find. They need where the
+// song is sung and what work goes with it. The link to a video is optional.
 // Takedown requests (Nov 29, 2026) come from the form on movingmusic.works/takedown/,
 // which the Scroll's "contact Bennett" link opens. They use the same store and review
 // page, as kind "takedown", and sort first on the review page.
@@ -15,7 +18,10 @@
 //   GET  /suggestions             Every waiting suggestion. Needs the inbox key.
 //   POST /suggestions/<id>/add    A video joins the Send button inbox, tied to its
 //                                 tradition and credited to the sender. The
-//                                 suggestion, email included, is deleted.
+//                                 suggestion, email included, is deleted. A new
+//                                 song with a link joins it the same way, with the
+//                                 sender's words as its hint for the daily filing:
+//                                 never as Bennett's line (Dec 2, 2026).
 //   POST /suggestions/<id>/drop   Deletes the suggestion, email included.
 //
 // Settings: TURNSTILE_SITEKEY and TURNSTILE_SECRET (wrangler secrets), and the
@@ -31,7 +37,7 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FIND_ID = /^(?:yt|ig|fb|tt|file)-[\w-]{4,40}$/;
 const SUGG_ID = /^[a-z0-9]{6,12}-[a-f0-9]{8}$/;
 const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,100}\.[^@\s]{2,24}$/;
-const KINDS = ['video', 'fix', 'takedown'];
+const KINDS = ['video', 'fix', 'song', 'takedown'];
 // A takedown request says what the person wants and how they are tied to the video.
 const WANTS = ['down', 'credit', 'other'];
 const ROLES = ['made', 'in', 'for', 'other'];
@@ -104,7 +110,7 @@ export async function suggestPost(request, env, ip) {
     find: FIND_ID.test(find) ? find : '',
     title: clean(body.title, 120, true),
     link: clean(body.link, 800, true),
-    text: clean(body.text, kind === 'takedown' ? 2000 : kind === 'fix' ? 1000 : 500),
+    text: clean(body.text, kind === 'takedown' ? 2000 : kind === 'fix' || kind === 'song' ? 1000 : 500),
     name: clean(body.name, 80, true),
     email: clean(body.email, 120, true),
   };
@@ -119,6 +125,15 @@ export async function suggestPost(request, env, ip) {
     if (rec.want !== 'down' && !rec.text) return bad('Say what should change.');
     if (!rec.name) return bad('Add your name.');
     if (!rec.email) return bad('Add your email, so Bennett can write back.');
+  } else if (kind === 'song') {
+    // A worksong that isn't on the Atlas has no place on it yet.
+    rec.tradition = ''; rec.find = ''; rec.title = '';
+    if (rec.link) {
+      let u = null;
+      try { u = new URL(rec.link); } catch (e) {}
+      if (!u || (u.protocol !== 'https:' && u.protocol !== 'http:')) return bad('Check the link to the video. It starts with https://');
+    }
+    if (!rec.text) return bad('Say where it is sung and what work goes with it.');
   } else {
     if (!rec.tradition && !rec.find) return bad('This suggestion is missing its place on the Atlas.');
     if (kind === 'video') {
@@ -200,12 +215,20 @@ export async function suggestionAct(request, env, id, action) {
   }
   let rec;
   try { rec = JSON.parse(v); } catch (e) { return json(500, { ok: false, message: 'Could not read it.' }); }
-  if (rec.kind !== 'video') return json(400, { ok: false, message: 'Only a video can be added. Mark an improvement done.' });
+  const song = rec.kind === 'song';
+  if (!(rec.kind === 'video' || (song && rec.link))) {
+    return json(400, { ok: false, message: song ? 'This song has no link to add. Mark it done, or drop it.' : 'Only a video can be added. Mark an improvement done.' });
+  }
   const first = String(rec.name || '').split(' ')[0];
-  const r = await inboxAdd(env, rec.link, { tradition: rec.tradition, from: first ? 'Suggested by ' + first : 'Suggested by a visitor' });
+  const from = first ? 'Suggested by ' + first : 'Suggested by a visitor';
+  // A new song has no tradition yet. Its words (where it is sung, the work) go to the daily
+  // filing as a hint for place, tradition and pin, kept apart from Bennett's line (note).
+  const r = await inboxAdd(env, rec.link, song ? { from, hint: rec.text } : { tradition: rec.tradition, from });
   if (r.status >= 300) return json(r.status, { ok: false, message: r.message + ' Add it by hand, or drop it.' });
   await env.MMP_KV.delete(key);
-  return json(200, { ok: true, id: r.id, message: 'Added. It is on the TV and the Atlas within a minute. The daily filing gives it a place and credit.' });
+  return json(200, { ok: true, id: r.id, message: song
+    ? 'Added. It is on the TV within a minute. The daily filing uses the visitor\'s words to find its place, tradition and pin.'
+    : 'Added. It is on the TV and the Atlas within a minute. The daily filing gives it a place and credit.' });
 }
 
 export function reviewPage() {
@@ -300,17 +323,33 @@ export const REVIEW_HTML = `<!DOCTYPE html>
       (s.link ? '<div class="link">' + link + '</div>' : '') +
       (s.text ? '<div class="text">' + esc(s.text) + '</div>' : '') +
       '<div class="who">' + who + '. ' + esc(ROLE[s.role] || '') + '.</div>' +
-      '<div class="acts"><button data-a="copy">Copy</button><button class="primary" data-a="drop">Done</button></div><div class="msg"></div></article>';
+      '<div class="acts"><button data-a="copy">Copy</button><button class="primary" data-a="done">Done</button></div><div class="msg"></div></article>';
+  }
+  // A worksong that isn't on the Atlas (Dec 2, 2026): where it is sung and the work, and a link if any.
+  // Add puts the link on the TV, with these words as the daily filing's hint. With no link,
+  // there is nothing to add: Drop and Done only.
+  function songCard(s) {
+    var who = [s.name ? esc(s.name) : 'No name', s.email ? '<a href="mailto:' + esc(s.email) + '">' + esc(s.email) + '</a>' : 'no email'].join(', ');
+    var acts = s.link
+      ? '<button class="primary" data-a="add">Add to the TV</button><button data-a="drop">Drop</button><button data-a="done">Done</button>'
+      : '<button data-a="drop">Drop</button><button class="primary" data-a="done">Done</button>';
+    return '<article class="card" data-id="' + esc(s.id) + '">' +
+      '<div class="lbl">New song &middot; ' + esc(String(s.at || '').slice(0, 10)) + '</div>' +
+      '<div class="text">' + esc(s.text) + '</div>' +
+      (s.link ? '<div class="link"><a href="' + esc(s.link) + '" target="_blank" rel="noopener noreferrer">' + esc(s.link) + '</a></div>' : '') +
+      '<div class="who">' + who + '</div>' +
+      '<div class="acts">' + acts + '</div><div class="msg"></div></article>';
   }
   function card(s) {
     if (s.kind === 'takedown') return takedownCard(s);
+    if (s.kind === 'song') return songCard(s);
     var where = s.tradition
       ? '<a href="https://movingmusic.works/atlas/#tradition=' + encodeURIComponent(s.tradition) + '" target="_blank" rel="noopener">' + esc(s.title || words(s.tradition)) + '</a>'
       : '<a href="https://movingmusic.works/tv/#v=' + encodeURIComponent(s.find) + '" target="_blank" rel="noopener">' + esc(s.title || s.find) + '</a>';
     var who = [s.name ? esc(s.name) : 'No name', s.email ? '<a href="mailto:' + esc(s.email) + '">' + esc(s.email) + '</a>' : 'no email'].join(', ');
     var acts = s.kind === 'video'
       ? '<button class="primary" data-a="add">Add to the TV</button><button data-a="drop">Drop</button>'
-      : '<button data-a="copy">Copy</button><button class="primary" data-a="drop">Done</button>';
+      : '<button data-a="copy">Copy</button><button class="primary" data-a="done">Done</button>';
     return '<article class="card" data-id="' + esc(s.id) + '">' +
       '<div class="lbl">' + (s.kind === 'video' ? 'A video for' : 'An improvement for') + ' &middot; ' + esc(String(s.at || '').slice(0, 10)) + '</div>' +
       '<h2>' + where + '</h2>' +
@@ -343,10 +382,12 @@ export const REVIEW_HTML = `<!DOCTYPE html>
       if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { msg.textContent = 'Copied. Paste it to Claude.'; });
       return;
     }
-    if (a === 'drop' && !confirm(s.kind === 'video' ? 'Drop this suggestion? It is deleted, email included.' : 'Mark this done? It is deleted, email included.')) return;
+    // Drop and Done both delete the suggestion, email included; Done says Bennett handled it.
+    if (a === 'drop' && !confirm('Drop this suggestion? It is deleted, email included.')) return;
+    if (a === 'done' && !confirm('Mark this done? It is deleted, email included.')) return;
     [].forEach.call(c.querySelectorAll('button'), function (x) { x.disabled = true; });
-    api('/suggestions/' + encodeURIComponent(id) + '/' + a, 'POST').then(function (j) {
-      msg.textContent = j.message || (j.ok ? 'Done.' : 'That did not work.');
+    api('/suggestions/' + encodeURIComponent(id) + '/' + (a === 'done' ? 'drop' : a), 'POST').then(function (j) {
+      msg.textContent = j.ok && a === 'done' ? 'Done.' : j.message || (j.ok ? 'Done.' : 'That did not work.');
       if (j.ok) { delete items[id]; c.querySelector('.acts').remove(); }
       else [].forEach.call(c.querySelectorAll('button'), function (x) { x.disabled = false; });
     });

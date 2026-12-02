@@ -9,7 +9,10 @@ Once filed on main, the filed copy replaces the inbox copy on the TV and the Atl
 
 Usage:
     python3 scripts/tv_intake.py pull
-        List inbox videos that are not filed yet (JSON, one per line).
+        List inbox videos that are not filed yet (JSON, one per line). A video Bennett added
+        from a suggested song (the Scroll's Add a song) carries hint: the visitor's words on
+        where it is sung and what work goes with it. Use them to find the place, tradition and
+        pin, with those guesses in --check. Never pass the hint as --note: the note is Bennett's line.
     python3 scripts/tv_intake.py add --url URL [--label ...] [--by ...] [--place ...]
             [--la N --lo N] [--tradition SLUG] [--uses a,b] [--shows at-work|shared|concert]
             [--orient v|h] [--wh 500x888] [--note ...] [--added YYYY-MM-DD] [--from ...] [--check field,field]
