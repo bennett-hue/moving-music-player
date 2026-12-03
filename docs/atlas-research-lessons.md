@@ -87,3 +87,13 @@ Rules:
 - Before you make pins from sent videos, read the review page's open cards. A sent video already on a card goes with that card, and the card says so.
 - When a change on the Atlas answers a card, take the card off the page in the same change, or rewrite it to ask only what is left.
 
+
+## 2026-12-03: spectrograms read as no singing, and as a possible overdub
+
+What went wrong: pull request 65 said the Båtskott boatyard reel had "no voices", and that the voice in the oxen-plowing reel was clean and steady, so it "may be added over the film". Bennett listened to all eight reels sent that day: each has original singing, none overdubbed.
+
+Rules:
+
+- A spectrogram shows a voice only where it rises above the other sound. Tool strokes, wind and crowd noise can hide one. Write "no voice shows in the spectrogram", never "no voices", and leave the question to Bennett.
+- A clean, steady voice is not a sign of an overdub: a singer near the phone drowns the field sound. Call a voice added only when the video shows it, such as a voice that runs on unbroken across cuts in the picture.
+- Once Bennett says a video has original singing, its label can say so. Use "to singing" when the video doesn't show who sings.

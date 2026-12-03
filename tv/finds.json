@@ -7520,7 +7520,7 @@
       "platform": "facebook",
       "url": "https://www.facebook.com/reel/1721698756136841/",
       "by": "Famii Oro",
-      "label": "Threshing grain together with sticks in Hararghe, Ethiopia",
+      "label": "Threshing grain together with sticks to singing in Hararghe, Ethiopia",
       "place": "Hararghe, Ethiopia",
       "la": 9.08,
       "lo": 40.87,
@@ -7546,7 +7546,7 @@
       "platform": "facebook",
       "url": "https://www.facebook.com/reel/2539839016506796/",
       "by": "Kasepuhan Sinarresmi",
-      "label": "Sowing rice seed from small bowls in Kasepuhan Sinar Resmi, West Java, Indonesia (ngaseuk)",
+      "label": "Sowing rice seed from small bowls to singing in Kasepuhan Sinar Resmi, West Java, Indonesia (ngaseuk)",
       "place": "Kasepuhan Sinar Resmi, Cisolok, Sukabumi, West Java, Indonesia",
       "la": -6.8,
       "lo": 106.5,
@@ -7573,7 +7573,7 @@
       "platform": "facebook",
       "url": "https://www.facebook.com/reel/1053610674114414/",
       "by": "Mr.frank1411",
-      "label": "Carrying harvest bundles on their heads along a path, behind a figure covered in long grass, in Garkawa, Plateau State, Nigeria",
+      "label": "Carrying harvest bundles on their heads to singing, behind a figure covered in long grass, in Garkawa, Plateau State, Nigeria",
       "place": "Garkawa, Plateau State, Nigeria",
       "la": 8.97,
       "lo": 9.78,
@@ -7599,7 +7599,7 @@
       "platform": "facebook",
       "url": "https://www.facebook.com/reel/1070425915771279/",
       "by": "Mr.frank1411",
-      "label": "Bringing the harvest into a compound and stacking the bundles on a raised rack in Garkawa, Plateau State, Nigeria",
+      "label": "Bringing in the harvest and stacking it on a raised rack to singing in Garkawa, Plateau State, Nigeria",
       "place": "Garkawa, Plateau State, Nigeria",
       "la": 8.97,
       "lo": 9.78,
@@ -7626,7 +7626,7 @@
       "platform": "facebook",
       "url": "https://www.facebook.com/reel/1467453325512878/",
       "by": "がっち夫婦のグルメ日記",
-      "label": "Pounding and turning mochi in a wooden mortar in Kyoto, Japan",
+      "label": "Pounding and turning mochi to shouted calls in Kyoto, Japan (mochitsuki)",
       "place": "Kyoto, Japan",
       "la": 34.99,
       "lo": 135.78,
@@ -7652,11 +7652,11 @@
       "platform": "facebook",
       "url": "https://www.facebook.com/reel/1192598477051481/",
       "by": "Båtskott Trebåtbyggeri",
-      "label": "Shaping timber beside a new clinker-built cutter in Stadsbygd, Trøndelag, Norway, featuring Båtskott Trebåtbyggeri",
+      "label": "Shaping timber to singing beside a new clinker-built cutter in Stadsbygd, Trøndelag, Norway, featuring Båtskott Trebåtbyggeri",
       "place": "Stadsbygd, Indre Fosen, Trøndelag, Norway",
       "la": 63.5,
       "lo": 10.02,
-      "tradition": "",
+      "tradition": "boatbuilders-songs-stadsbygd",
       "uses": [
         "solo-pacing"
       ],
@@ -7670,7 +7670,8 @@
         "place",
         "la",
         "lo",
-        "uses"
+        "uses",
+        "tradition"
       ]
     },
     {
@@ -7694,7 +7695,6 @@
       "check": [
         "label",
         "uses",
-        "shows",
         "tradition"
       ]
     },
@@ -7703,11 +7703,11 @@
       "platform": "facebook",
       "url": "https://www.facebook.com/reel/1634010434541221/",
       "by": "عبد الرحمن الخولاني",
-      "label": "Plowing a terraced hillside field behind a pair of oxen",
-      "place": "",
-      "la": null,
-      "lo": null,
-      "tradition": "",
+      "label": "Plowing a terraced hillside field behind a pair of oxen, to singing",
+      "place": "Western highlands, Yemen",
+      "la": 15.0,
+      "lo": 44.0,
+      "tradition": "mahajil-yemen-highlands",
       "uses": [
         "animal-directed"
       ],
@@ -7719,6 +7719,8 @@
       "check": [
         "label",
         "place",
+        "la",
+        "lo",
         "uses",
         "tradition"
       ]
