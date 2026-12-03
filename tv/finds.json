@@ -6902,11 +6902,11 @@
       "platform": "facebook",
       "url": "https://www.facebook.com/reel/1927974868185036/",
       "by": "Famii Oro",
-      "label": "Friends threshing grain together with sticks in Ethiopia",
-      "place": "Ethiopia",
-      "la": null,
-      "lo": null,
-      "tradition": "",
+      "label": "Friends threshing grain together with sticks in Hararghe, Ethiopia",
+      "place": "Hararghe, Ethiopia",
+      "la": 9.08,
+      "lo": 40.87,
+      "tradition": "guuza-hararghe",
       "uses": [
         "pounding",
         "communal-work-party"
@@ -6919,7 +6919,10 @@
       "check": [
         "label",
         "place",
-        "uses"
+        "uses",
+        "la",
+        "lo",
+        "tradition"
       ]
     },
     {
@@ -7510,6 +7513,216 @@
       "note": "",
       "check": [
         "label"
+      ]
+    },
+    {
+      "id": "fb-1721698756136841",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1721698756136841/",
+      "by": "Famii Oro",
+      "label": "Threshing grain together with sticks to singing in Hararghe, Ethiopia",
+      "place": "Hararghe, Ethiopia",
+      "la": 9.08,
+      "lo": 40.87,
+      "tradition": "guuza-hararghe",
+      "uses": [
+        "pounding",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-03",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-2539839016506796",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/2539839016506796/",
+      "by": "Kasepuhan Sinarresmi",
+      "label": "Sowing rice seed from small bowls to singing in Kasepuhan Sinar Resmi, West Java, Indonesia (ngaseuk)",
+      "place": "Kasepuhan Sinar Resmi, Cisolok, Sukabumi, West Java, Indonesia",
+      "la": -6.8,
+      "lo": 106.5,
+      "tradition": "ngaseuk-kasepuhan-sinar-resmi",
+      "uses": [
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-03",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "uses",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1053610674114414",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1053610674114414/",
+      "by": "Mr.frank1411",
+      "label": "Carrying harvest bundles on their heads to singing, behind a figure covered in long grass, in Garkawa, Plateau State, Nigeria",
+      "place": "Garkawa, Plateau State, Nigeria",
+      "la": 8.97,
+      "lo": 9.78,
+      "tradition": "harvest-crews-garkawa",
+      "uses": [
+        "carrying"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-03",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1070425915771279",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1070425915771279/",
+      "by": "Mr.frank1411",
+      "label": "Bringing in the harvest and stacking it on a raised rack to singing in Garkawa, Plateau State, Nigeria",
+      "place": "Garkawa, Plateau State, Nigeria",
+      "la": 8.97,
+      "lo": 9.78,
+      "tradition": "harvest-crews-garkawa",
+      "uses": [
+        "carrying",
+        "communal-work-party"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-03",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "la",
+        "lo",
+        "uses",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1467453325512878",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1467453325512878/",
+      "by": "がっち夫婦のグルメ日記",
+      "label": "Pounding and turning mochi to shouted calls in Kyoto, Japan (mochitsuki)",
+      "place": "Kyoto, Japan",
+      "la": 34.99,
+      "lo": 135.78,
+      "tradition": "mochitsuki-kyoto",
+      "uses": [
+        "pounding"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-03",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1192598477051481",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1192598477051481/",
+      "by": "Båtskott Trebåtbyggeri",
+      "label": "Shaping timber to singing beside a new clinker-built cutter in Stadsbygd, Trøndelag, Norway, featuring Båtskott Trebåtbyggeri",
+      "place": "Stadsbygd, Indre Fosen, Trøndelag, Norway",
+      "la": 63.5,
+      "lo": 10.02,
+      "tradition": "boatbuilders-songs-stadsbygd",
+      "uses": [
+        "solo-pacing"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-03",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "uses",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1659518802316558",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1659518802316558/",
+      "by": "Le JSL Mâcon",
+      "label": "Marching and singing at the first-year baptême of Arts et Métiers in Cluny, Saône-et-Loire, France",
+      "place": "Cluny, Saône-et-Loire, France",
+      "la": 46.43,
+      "lo": 4.66,
+      "tradition": "students-marching-songs-cluny",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-03",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1634010434541221",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1634010434541221/",
+      "by": "عبد الرحمن الخولاني",
+      "label": "Plowing a terraced hillside field behind a pair of oxen, to singing",
+      "place": "Western highlands, Yemen",
+      "la": 15.0,
+      "lo": 44.0,
+      "tradition": "mahajil-yemen-highlands",
+      "uses": [
+        "animal-directed"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-03",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "uses",
+        "tradition"
       ]
     }
   ],
