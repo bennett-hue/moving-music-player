@@ -7672,6 +7672,56 @@
         "lo",
         "uses"
       ]
+    },
+    {
+      "id": "fb-1659518802316558",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1659518802316558/",
+      "by": "Le JSL Mâcon",
+      "label": "Marching and singing at the first-year baptême of Arts et Métiers in Cluny, Saône-et-Loire, France",
+      "place": "Cluny, Saône-et-Loire, France",
+      "la": 46.43,
+      "lo": 4.66,
+      "tradition": "students-marching-songs-cluny",
+      "uses": [
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-03",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "uses",
+        "shows",
+        "tradition"
+      ]
+    },
+    {
+      "id": "fb-1634010434541221",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1634010434541221/",
+      "by": "عبد الرحمن الخولاني",
+      "label": "Plowing a terraced hillside field behind a pair of oxen",
+      "place": "",
+      "la": null,
+      "lo": null,
+      "tradition": "",
+      "uses": [
+        "animal-directed"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-03",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "uses",
+        "tradition"
+      ]
     }
   ],
   "hide": [
