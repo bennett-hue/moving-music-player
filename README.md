@@ -44,6 +44,7 @@ The Atlas is three Ghost pages fed by one data file.
 - The Cloudflare worker serves the map at `https://mmp-sync.bennett-727.workers.dev/atlas-map.html` from the commit pinned in `worker/worker.js` (`ATLAS_MAP_SHA`). The Ghost page `/atlas/` embeds that URL in an iframe.
 - `scripts/build_atlas_pages.py` reads the data and writes `ghost/atlas-regions.card.html` (List By Place), `ghost/atlas-uses.card.html` (List By Activity), and `ghost/atlas.card.html` (the map page). Each file is the body of the HTML card on the matching Ghost page.
 - The two list pages hide the site header and carry the Atlas page's blue papercut pennant, "Back to Bennett's Songbook", over the page title (Bennett, Nov 30, 2026). The Atlas page pins its pennant to the bottom of the window; the list pages scroll, so theirs sits at the top. `back_pennant()` in `scripts/build_atlas_pages.py` writes it.
+- Each popup on the two list pages has See on map, which opens the Atlas map at that tradition's dot (`/atlas/#tradition=<slug>&view=map`, as On the map does in the Scroll), and a Share on every video, which hands out the video's share page on atlas.movingmusic.works, as the Scroll's Share does: the phone's share menu, or Copy link on a computer (Bennett, Dec 3, 2026). The video ids come from `scripts/build_tv.py`, so a popup and the Scroll share the same page. `scripts/check_atlas_page.py` opens three popups and follows See on map.
 
 To publish a data change:
 

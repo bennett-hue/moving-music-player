@@ -201,8 +201,34 @@ def sent_videos(entries):
     return out
 
 
+def scroll_builder():
+    """scripts/build_tv.py, for the Scroll's video ids and links. It imports this file, so it is
+    imported here, when first needed, not at the top."""
+    import build_tv
+    return build_tv
+
+
+def hidden_ids():
+    try:
+        doc = json.load(open(FINDS, encoding='utf-8'))
+    except (OSError, ValueError):
+        return set()
+    return {(h.get('id') if isinstance(h, dict) else h) for h in doc.get('hide', [])}
+
+
 def entries_json(entries):
     sent = sent_videos(entries)
+    # A popup's Share hands out the video's share page, the one the Scroll's Share hands out
+    # (Bennett, Dec 3, 2026: "We need share buttons and 'see on map' buttons in these popups").
+    # Its address needs the Scroll's id for the video. A hidden video has no page, so no Share.
+    tv = scroll_builder()
+    hidden = hidden_ids()
+
+    def scroll_id(url):
+        pv = tv.atlas_video(url)
+        vid = tv.item_id(pv) if pv else ''
+        return '' if vid in hidden else vid
+
     out = {}
     for e in entries:
         slug = slugify(e['n'])
@@ -210,8 +236,8 @@ def entries_json(entries):
             'name': e['n'], 'lead': e.get('e', ''), 'own': own_name(e) if e.get('e') else '',
             'place': e['p'], 'group': e.get('g', ''), 'summary': e.get('s', ''),
             'delivery': e['d'], 'use': e['u'], 'region': e['r'],
-            'videos': [{'label': v['t'], 'url': v['u'], 'delivery': v['d']} for v in e['v']] +
-                      [{'label': f.get('label') or 'Video', 'url': f['url'], 'delivery': f.get('shows', '')}
+            'videos': [{'label': v['t'], 'url': v['u'], 'delivery': v['d'], 'id': scroll_id(v['u'])} for v in e['v']] +
+                      [{'label': f.get('label') or 'Video', 'url': f['url'], 'delivery': f.get('shows', ''), 'id': f.get('id', '')}
                        for f in sent.get(slug, [])],
         }
     return out
@@ -299,6 +325,9 @@ SHARED_CSS = """<style>
   .wm-popup-content a.vid-swap[data-current="1"] { color: #444; }
   .wm-popup-content a.vid-swap[data-current="1"] svg.mm-play { fill: #2A8C82; opacity: 1; }
   .wm-popup-content a.vid-ext { color: #2A8C82; }
+  .wm-popup-content a.wm-map { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px solid #2A8C82; border-radius: 4px; font-size: 11px; font-weight: 700; line-height: 1.5; color: #2A8C82; text-decoration: none; vertical-align: baseline; white-space: nowrap; }
+  .wm-popup-content a.wm-map:hover { background: #2A8C82; color: #fff; }
+  .wm-popup-content .share-url { display: block; margin: 3px 0 2px; font-size: 11px; color: #444; word-break: break-all; user-select: all; }
   .wm-popup-content .popup-badge { display: inline-block; padding: 1px 6px; margin-left: 4px; border-radius: 999px; font-size: 9px; font-weight: 700; color: #fff; text-transform: none; vertical-align: baseline; }
   .wm-popup-content .send-to-player { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: baseline; }
   .wm-popup-content .send-to-player button { font: inherit; font-size: 10px; padding: 1px 6px; border: 1px solid #d0d0d0; background: #f8f6f0; color: #444; border-radius: 4px; cursor: pointer; line-height: 1.4; }
@@ -418,7 +447,10 @@ def page_script(entries):
         'DELIVERY_LABEL': DELIVERY_LABEL, 'DELIVERY_SHORT': DELIVERY_SHORT, 'DELIVERY_COLOR': DELIVERY_COLOR,
         'USE_LABEL': dict(USE_LABEL), 'REGION_LABEL': REGION_LABEL,
     }, ensure_ascii=False)
-    return '<script>window.ATLAS_ENTRIES = %s;\nwindow.ATLAS_LABELS = %s;\n%s</script>' % (data, labels, PAGE_JS)
+    tv = scroll_builder()
+    links = json.dumps({'map': tv.SITE + '/atlas/#tradition=', 'share': tv.SHARE_URL})
+    return ('<script>window.ATLAS_ENTRIES = %s;\nwindow.ATLAS_LABELS = %s;\nwindow.ATLAS_LINKS = %s;\n%s</script>'
+            % (data, labels, links, PAGE_JS))
 
 
 PAGE_JS = r"""
@@ -430,6 +462,9 @@ PAGE_JS = r"""
   var DELIVERY_COLOR = L.DELIVERY_COLOR || {};
   var USE_LABEL = L.USE_LABEL || {};
   var REGION_LABEL = L.REGION_LABEL || {};
+  var LINKS = window.ATLAS_LINKS || {};
+  // Share, as in the Scroll: the phone's share menu where the browser has one, else the link copied.
+  var CAN_SHARE = typeof navigator.share === 'function';
   function labelFor(type, slug){
     if (type === 'delivery') return DELIVERY_LABEL[slug] || slug;
     if (type === 'use') return USE_LABEL[slug] || slug;
@@ -474,13 +509,15 @@ PAGE_JS = r"""
       var vst = ytStartSec(x.url);
       var cur = (i === 0 && emb) ? ' data-current="1"' : '';
       var attr = emb ? ' data-embed="'+emb+'"' : '';
-      var transport = '';
+      var acts = '';
       if (vid) {
-        transport = '<span class="send-to-player">'
-          + '<button class="playnow send-play" data-vid="'+vid+'" data-vst="'+vst+'" data-label="'+esc(x.label)+'" data-src="'+esc(x.url)+'" title="Play in transport bar">Play in bar</button>'
-          + '<button class="send-queue" data-vid="'+vid+'" data-vst="'+vst+'" data-label="'+esc(x.label)+'" data-src="'+esc(x.url)+'" title="Add to queue">+ Queue</button>'
-          + '</span>';
+        acts += '<button class="playnow send-play" data-vid="'+vid+'" data-vst="'+vst+'" data-label="'+esc(x.label)+'" data-src="'+esc(x.url)+'" title="Play in transport bar">Play in bar</button>'
+          + '<button class="send-queue" data-vid="'+vid+'" data-vst="'+vst+'" data-label="'+esc(x.label)+'" data-src="'+esc(x.url)+'" title="Add to queue">+ Queue</button>';
       }
+      if (x.id && LINKS.share) {
+        acts += '<button class="send-share" data-sid="'+esc(x.id)+'" data-label="'+esc(x.label)+'" title="'+(CAN_SHARE ? 'Share this video' : 'Copy a link to this video')+'">'+(CAN_SHARE ? 'Share' : 'Copy link')+'</button>';
+      }
+      var transport = acts ? '<span class="send-to-player">' + acts + '</span>' : '';
       var cls = emb ? 'vid-swap' : 'vid-ext';
       var ext = emb ? '' : ' <span style="color:#999;font-size:11px">(opens elsewhere)</span>';
       return '<div class="vid-item"><a href="'+esc(x.url)+'" target="_blank" rel="noopener" class="'+cls+'"'+attr+cur+'>'+(emb?PLAY:'')+esc(x.label)+'</a>'+ext+badge+transport+'</div>';
@@ -495,7 +532,9 @@ PAGE_JS = r"""
     var modal = getModal();
     if (!modal) return;
     var title = e.lead ? '<strong>'+esc(e.lead)+'</strong> <span class="wm-own">'+esc(e.own)+'</span>' : '<strong>'+esc(e.name)+'</strong>';
-    modal.querySelector('.wm-popup-content').innerHTML = '<button class="wm-close" aria-label="Close">×</button>'+title+'<br><span class="wm-place">'+esc(e.place)+'</span>'+summary+embedHtml+vids;
+    // See on map opens the Atlas map at this tradition's dot, as On the map does in the Scroll.
+    var mapLink = LINKS.map ? '<a class="wm-map" href="'+esc(LINKS.map + id + '&view=map')+'">See on map</a>' : '';
+    modal.querySelector('.wm-popup-content').innerHTML = '<button class="wm-close" aria-label="Close">×</button>'+title+'<br><span class="wm-place">'+esc(e.place)+'</span>'+mapLink+summary+embedHtml+vids;
     modal.classList.add('show');
     modal.scrollTop = 0;
     document.body.style.overflow = 'hidden';
@@ -513,6 +552,34 @@ PAGE_JS = r"""
       try { window.parent.postMessage({source:'mmp-atlas', action:action, videoId:opts.videoId, label:opts.label, startSec:opts.startSec, sourceUrl:opts.sourceUrl}, '*'); } catch(e){}
     }
     if (action === 'play') closePopup();
+  }
+  function shareVideo(btn){
+    var url = LINKS.share + encodeURIComponent(btn.dataset.sid);
+    if (!CAN_SHARE) { copyLink(btn, url); return; }
+    navigator.share({ title: btn.dataset.label, url: url }).catch(function(err){ if (!err || err.name !== 'AbortError') copyLink(btn, url); });
+  }
+  function copyLink(btn, url){
+    function done(ok){
+      if (!ok) {  // nothing could copy: show the link under its row, ready to select
+        var row = btn.closest('.vid-item');
+        if (row && !row.querySelector('.share-url')) { var s = document.createElement('span'); s.className = 'share-url'; s.textContent = url; row.appendChild(s); }
+        return;
+      }
+      if (!btn.dataset.was) btn.dataset.was = btn.textContent;
+      btn.textContent = 'Link copied';
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function(){ btn.textContent = btn.dataset.was; }, 2000);
+    }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function(){ done(true); }, fallback);
+    else fallback();
   }
   function closePopup(){
     var modal = document.getElementById('wm-popup-modal');
@@ -644,6 +711,8 @@ PAGE_JS = r"""
     if (sendPlay){ ev.preventDefault(); sendToPlayer(sendPlay, 'play'); return; }
     var sendQ = ev.target.closest('.wm-popup-content button.send-queue');
     if (sendQ){ ev.preventDefault(); sendToPlayer(sendQ, 'queue'); return; }
+    var shareBtn = ev.target.closest('.wm-popup-content button.send-share');
+    if (shareBtn){ ev.preventDefault(); shareVideo(shareBtn); return; }
     var swap = ev.target.closest('.wm-popup-content a.vid-swap');
     if (swap && swap.dataset.embed){
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;

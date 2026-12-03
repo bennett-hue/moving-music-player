@@ -7724,6 +7724,34 @@
         "uses",
         "tradition"
       ]
+    },
+    {
+      "id": "fb-1017811974060116",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/reel/1017811974060116/",
+      "by": "Rohijul’s Village Life",
+      "label": "Carrying a decorated wedding palki through a village in Bengal",
+      "place": "Rural Bengal",
+      "la": 23.45,
+      "lo": 89.0,
+      "tradition": "behara-palanquin-songs-bengal",
+      "uses": [
+        "carrying",
+        "walking"
+      ],
+      "shows": "at-work",
+      "orient": "v",
+      "added": "2026-12-03",
+      "from": "Chat with Claude",
+      "note": "",
+      "check": [
+        "label",
+        "place",
+        "la",
+        "lo",
+        "uses",
+        "tradition"
+      ]
     }
   ],
   "hide": [

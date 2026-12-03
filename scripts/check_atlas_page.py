@@ -18,6 +18,8 @@ On the map it taps a stack of dots that share a spot, picks dots from the fan,
 and double taps to zoom. It presses Add a song with suggestions open: the form
 opens in the map with no dot, sends a new song, and Send or Cancel brings the
 visitor back to the same video. The worker, the bot check and the send are stubbed.
+On the List by activity page it opens popups and checks See on map and each video's Share,
+then follows See on map to the map, at the tradition's dot.
 
 The page runs inside a stand-in for the Ghost page: the real HTML card
 (ghost/atlas.card.html) under a look-alike of the site header, on a second
@@ -263,6 +265,20 @@ LAND_SHARE = r"""id => {
 # A royal barge reel of He ruea (Chao Phraya, Bangkok), a tradition with three YouTube videos and two reels.
 TALL_IN_TRADITION = 'fb-4621759294817803'
 
+# A stand-in for the List by activity page: its HTML card in a bare page.
+LIST_HEAD = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+             '<meta name="viewport" content="width=device-width, initial-scale=1"><title>List by activity</title></head>'
+             '<body class="page-atlas-uses"><main class="site-content"><article class="single-content">')
+LIST_FOOT = '</article></main></body></html>'
+MAP_AT = 'https://movingmusic.works/atlas/#tradition='  # See on map, as On the map in the Scroll
+# Popups to open: two YouTube videos; one sent video only; no video yet.
+LIST_POPUPS = (
+    ('kheltris-naduri-keda', ['yt-v08BspyGw1U', 'yt-qMLMhC_xDQ8'], ('Kheltris naduri (Keda)', 'Spinning and handwork bee songs')),
+    ('mahajil-yemen-highlands', ['fb-1634010434541221'], ('Mahajil (Yemen highlands)', 'Plowing songs')),
+    ('kahar-palanquin-songs', [], ('Kahar palanquin songs', "Palanquin bearers' songs")),
+)
+
+
 class Run:
     def __init__(self, args):
         self.args, self.fails, self.passes = args, [], 0
@@ -274,6 +290,8 @@ class Run:
         if PAGES_PAGE not in card:
             sys.exit('ghost/atlas.card.html no longer points at ' + PAGES_PAGE)
         self.host = HOST_HEAD + card.replace(PAGES_PAGE, PAGES + '/tv.html') + HOST_FOOT
+        uses = open(os.path.join(ROOT, 'ghost', 'atlas-uses.card.html'), encoding='utf-8').read()
+        self.list_host = LIST_HEAD + uses + LIST_FOOT
         finds = json.load(open(os.path.join(ROOT, 'tv', 'finds.json'), encoding='utf-8'))
         self.live = json.dumps({'finds': finds['finds'], 'hide': finds['hide']})
         self.font_css = None
@@ -299,6 +317,8 @@ class Run:
         u = r.request.url
         if u.startswith(SITE + '/atlas/'):
             return r.fulfill(status=200, content_type='text/html; charset=utf-8', body=self.host)
+        if u.startswith(SITE + '/atlas-uses/'):
+            return r.fulfill(status=200, content_type='text/html; charset=utf-8', body=self.list_host)
         if u.startswith(PAGES + '/tv.html'):
             return r.fulfill(status=200, content_type='text/html; charset=utf-8', body=self.tv)
         if u.startswith(PAGES + '/atlas-map.html'):
@@ -334,7 +354,7 @@ class Run:
             return r.fulfill(status=200, content_type='text/html', body='<body style="margin:0;background:#26302b"></body>')
         return r.abort()
 
-    def open(self, browser, w, h, touch=False, framed=True, state=''):
+    def open(self, browser, w, h, touch=False, framed=True, state='', shown=True):
         ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2 if self.args.shots else 1,
                                   has_touch=touch, is_mobile=touch)
         page = ctx.new_page()
@@ -353,7 +373,7 @@ class Run:
         else:
             page.goto(PAGES + '/tv.html' + ('?state=' + state if state else ''))
             frame = page.main_frame
-        frame.wait_for_selector('.card')
+        frame.wait_for_selector('.card', state='visible' if shown else 'attached')  # the map view covers the cards
         frame.evaluate('document.fonts.ready')
         page.wait_for_timeout(1600)  # the live finds arrive and the host answers with the header height
         return ctx, page, frame, errors
@@ -529,6 +549,74 @@ class Run:
         ok(hashv() == h1, 'closing the map puts the address back on the video', [h1, hashv()])
         ok(not errors, 'no page errors', errors)
         ctx.close()
+
+    def list_popup(self, browser, w, h, label, touch=False):
+        """The list pages' popups (Bennett, Dec 3, 2026: "We need share buttons and 'see on map' buttons in
+        these popups"). See on map opens the Atlas map at the tradition's dot. Each video's Share hands out
+        its share page, as the Scroll's Share does: the phone's share menu, or on a computer the link copied."""
+        print('%s, list page popups: %dx%d' % (label, w, h))
+        ok = self.ok
+        ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2 if self.args.shots else 1,
+                                  has_touch=touch, is_mobile=touch)
+        if touch:  # a phone: its share menu
+            ctx.add_init_script("""window.__shared = [];
+                Object.defineProperty(navigator, 'share', { configurable: true, value: (d) => { window.__shared.push(d.url); return Promise.resolve(); } });""")
+        else:  # a computer with no share menu: the link is copied (from a hidden text box on these plain http pages)
+            ctx.add_init_script("""window.__shared = []; try { delete Navigator.prototype.share; } catch (e) {}
+                const exec = document.execCommand.bind(document);
+                document.execCommand = (cmd, ...a) => { if (cmd === 'copy') { const el = document.activeElement;
+                    window.__shared.push(el && 'value' in el ? el.value : String(getSelection())); return true; } return exec(cmd, ...a); };""")
+        page = ctx.new_page()
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.route('**/*', self.route)
+        page.goto(SITE + '/atlas-uses/')
+        page.wait_for_selector('button.popup-trigger')
+        word = 'Share' if touch else 'Copy link'
+        read = r"""() => { const c = document.querySelector('.wm-popup-content'), a = c.querySelector('a.wm-map');
+            const cr = c.getBoundingClientRect(), r = a ? a.getBoundingClientRect() : null, rows = [...c.querySelectorAll('.vid-item')];
+            const sb = (x) => x.querySelector('button.send-share');
+            return { href: a ? a.getAttribute('href') : '', text: a ? a.textContent : '', inside: !!r && r.left >= cr.left - 0.5 && r.right <= cr.right + 0.5,
+                     ids: rows.map(x => sb(x) ? sb(x).dataset.sid : null), words: rows.map(x => sb(x) ? sb(x).textContent : null),
+                     play: rows.map(x => !!x.querySelector('button.send-play')), flat: c.scrollWidth <= c.clientWidth + 1 }; }"""
+        for slug, ids, names in LIST_POPUPS:
+            page.locator('button.popup-trigger[data-id="%s"]' % slug).first.click()
+            page.wait_for_selector('#wm-popup-modal.show')
+            st = page.evaluate(read)
+            ok(st['href'] == MAP_AT + slug + '&view=map' and st['text'] == 'See on map' and st['inside'],
+               "%s: See on map opens the map at the tradition's dot" % slug, st)
+            if ids:
+                ok(st['ids'] == ids and st['words'] == [word] * len(ids), "%s: every video has its own %s" % (slug, word), st)
+                ok(st['play'] == [i.startswith('yt-') for i in ids], '%s: Play in bar stays on the YouTube videos only' % slug, st['play'])
+                page.locator('.wm-popup-content button.send-share').first.click()
+                page.wait_for_timeout(300)
+                got = page.evaluate('window.__shared')
+                ok(bool(got) and got[-1] == SHARE + ids[0], "%s: %s hands out the video's share page" % (slug, word), got[-3:])
+                if not touch:
+                    b = page.locator('.wm-popup-content button.send-share').first.text_content()
+                    ok(b == 'Link copied', '%s: the button says the link is copied' % slug, b)
+                    page.wait_for_timeout(2300)
+                    b = page.locator('.wm-popup-content button.send-share').first.text_content()
+                    ok(b == word, '%s: then goes back to %s' % (slug, word), b)
+            else:
+                ok(st['ids'] == [], '%s: no video yet, so no Share' % slug, st)
+            ok(st['flat'], '%s: the popup has no sideways scroll' % slug, st)
+            self.shot(page, 'list-popup-%s-%s' % (re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-'), slug))
+            page.keyboard.press('Escape')
+            page.wait_for_timeout(200)
+        ok(not errors, 'no page errors on the list page', errors)
+        ctx.close()
+        if touch:
+            return
+        # See on map lands on the map, at that dot, even for a tradition with no video yet.
+        for slug, ids, names in LIST_POPUPS:
+            ctx, page, fr, errors = self.open(browser, w, h, state='tradition=%s&view=map' % slug, shown=False)
+            mf = self.map_frame(page)
+            page.wait_for_timeout(1500)
+            t = fr.evaluate("() => [document.getElementById('tv').classList.contains('m'), (document.querySelector('#mapinfo .wi-n') || {}).textContent || '']")
+            ok(mf is not None and t[0] and any(n in t[1] for n in names), '%s: the link opens the map on its dot' % slug, t)
+            ok(not errors, '%s: no page errors on the map' % slug, errors)
+            ctx.close()
 
     def prev_next(self, browser, w, h, label):
         """Previous, over Next and in its style (Bennett, Nov 30, 2026: "Can we get a 'previous'
@@ -1099,6 +1187,8 @@ def main():
         run.prev_next(browser, 1512, 772, 'laptop')
         run.share(browser, 1512, 772, 'laptop')
         run.share(browser, 390, 844, 'phone', touch=True)
+        run.list_popup(browser, 1512, 772, 'laptop')
+        run.list_popup(browser, 390, 844, 'phone', touch=True)
         run.about(browser, 1512, 772, 'laptop')
         run.about(browser, 390, 844, 'phone', touch=True)
         run.add_song(browser, 1190, 800, 'laptop at 1190px')
