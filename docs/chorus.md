@@ -5,8 +5,10 @@ The Chorus page at movingmusic.works/chorus/ lets a member join the chorus, see 
 Bennett chose the shape on Dec 6, 2026, in three answers:
 
 - Enrollment: "Join once, RSVP per event". A member joins the chorus once. Each event that has no other sign-up gets an "I'm coming" button.
-- Calendar: "A Google Calendar". The events come from The Worksong Project calendar. Whatever is on it shows on the page.
+- Calendar: "A Google Calendar". The events come from the chorus's own calendar, Mighty Worksong Community Chorus, in Bennett's worksongs.org Google account. Whatever is on it shows on the page.
 - Chat: "Yes, a board on Commenting". Ghost has no chat. The board is Ghost's own comments on a members-only page.
+
+The first plan was The Worksong Project calendar. It holds about 77 old entries from 2015, 2018 and 2020, and a public calendar shows every entry to everyone. So Bennett chose a new calendar for the chorus, and The Worksong Project calendar stays private. The new calendar's id is `CALENDAR_ID` in `worker/chorus.js`.
 
 He saw the preview the same day and added one rule: "don't indicate how many are coming". So the page shows no count, the worker gives none out, and nothing keeps one. Only a chorus leader sees who is coming.
 
@@ -14,7 +16,7 @@ He saw the preview the same day and added one rule: "don't indicate how many are
 
 ### Add an event
 
-Add it to The Worksong Project calendar in Google Calendar. The page shows it within five minutes. Nobody edits the Chorus page.
+Add it to the Mighty Worksong Community Chorus calendar in Google Calendar. The page shows it within five minutes. Nobody edits the Chorus page.
 
 - The title is the event's name on the page.
 - The location is the place. Type it short, such as "Quill's End Farm, Penobscot".
@@ -27,7 +29,7 @@ Add it to The Worksong Project calendar in Google Calendar. The page shows it wi
 | Any other words | A note under the event, such as "Bring gloves." Keep it to a line. |
 
 - An event with neither line gets "I'm coming".
-- Make the event on The Worksong Project calendar itself: pick that calendar when you create it. An event made on another calendar that invites this one does not show. Anyone can send a calendar an invitation, and the page must not show a stranger's event.
+- Make the event on the Mighty Worksong Community Chorus calendar itself: pick that calendar when you create it. An event made on another calendar that invites this one does not show. Anyone can send a calendar an invitation, and the page must not show a stranger's event.
 - A repeating event shows its next 8 dates.
 - An all-day event shows its date with no time.
 - Times show on the calendar's own clock (Eastern), wherever the reader is.
@@ -207,8 +209,8 @@ Run both checks before the pin, and the page check once more after it: it fails 
 
 Do these in order. Each one needs Bennett's yes.
 
-1. Make The Worksong Project calendar public in Google Calendar (Settings and sharing > Access permissions for events > Make available to public, See all event details). The worker reads the public feed. Google says the change usually takes a few minutes and can take up to 4 hours.
-2. In the same calendar's settings, under Auto-accept invitations, choose the option that keeps invitations off the calendar. Then put the coming events on the calendar.
+1. Make the chorus calendar public in Google Calendar: in the calendar's settings, under Access permissions for events, tick Make available to public, then choose See event details in the menu beside it. Google starts that menu at free/busy only, which hides the titles. The worker reads the public feed. On Dec 6, 2026 the feed answered within a minute. Google says it can take up to 4 hours.
+2. In the same calendar's settings, under Auto-accept invitations, choose Do not show invitations. Then put the coming events on the calendar.
 3. Merge the pull request. The workflow deploys the worker. Check `https://mmp-sync.bennett-727.workers.dev/chorus/events`.
 4. On the Chorus page in Ghost: add the HTML card above the first season heading, take the moved events out of the hand-typed list, and add the `Chorus` label to the sign-up card.
 5. Type `Chorus leader` in the Note of Bennett's own member record.

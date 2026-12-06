@@ -53,8 +53,11 @@ import { readCalendar, dayStart } from './ics.js';
 import { ghostAdmin, memberByUuid, saveLabels, GhostError } from './ghost.js';
 
 const SITE = 'https://movingmusic.works';
-// The Worksong Project calendar. An address, not a secret: the calendar is public.
-export const CALENDAR_ID = 'worksongs.org_6p9i8vs3dh0fanou8n5fj0nkn8@group.calendar.google.com';
+// The chorus's own calendar, "Mighty Worksong Community Chorus", in Bennett's worksongs.org
+// Google account. An address, not a secret: the calendar is public. Bennett chose a new
+// calendar on Dec 6, 2026. The Worksong Project calendar holds old entries from 2015 to
+// 2020, and a public calendar shows every entry to everyone, so that one stays private.
+export const CALENDAR_ID = 'c_5cbd27c4a5b4f43a0c7b81225cc20de7f995f332c81a8258e1ebb2d50b54b28e@group.calendar.google.com';
 const CALENDAR_ICS = 'https://calendar.google.com/calendar/ical/' + encodeURIComponent(CALENDAR_ID) + '/public/basic.ics';
 const TOKEN_SCOPE = 'members:entitlements:read';
 const UUID_RE = /^[A-Za-z0-9_-]{8,64}$/;

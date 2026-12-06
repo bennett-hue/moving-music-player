@@ -2,7 +2,8 @@
  * Moving Music: the chorus page (Dec 2026)
  *
  * Bennett chose on Dec 6, 2026: a member joins the chorus once and says "I'm coming"
- * event by event, and the events come from The Worksong Project Google Calendar.
+ * event by event, and the events come from a Google Calendar. The chorus has one of its
+ * own, Mighty Worksong Community Chorus.
  *
  * This script runs on movingmusic.works/chorus/. The page's HTML card loads it
  * (ghost/chorus.card.html). It asks the mmp-sync worker (worker/chorus.js) for the

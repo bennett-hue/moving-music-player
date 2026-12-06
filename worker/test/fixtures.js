@@ -32,7 +32,7 @@ export function calendar(events, opts = {}) {
   const tz = opts.tz === undefined ? 'America/New_York' : opts.tz;
   const zones = opts.zones || (ZONES[tz] ? [tz] : []);
   return ['BEGIN:VCALENDAR', 'PRODID:-//Google Inc//Google Calendar 70.9054//EN', 'VERSION:2.0', 'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH', 'X-WR-CALNAME:The Worksong Project', ...(tz ? ['X-WR-TIMEZONE:' + tz] : []),
+    'METHOD:PUBLISH', 'X-WR-CALNAME:Mighty Worksong Community Chorus', ...(tz ? ['X-WR-TIMEZONE:' + tz] : []),
     ...zones.map((z) => ZONES[z] || z), ...events, 'END:VCALENDAR', ''].join('\r\n');
 }
 

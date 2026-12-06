@@ -118,7 +118,7 @@ Finds need no deploy. The Send button on Bennett's phone posts to `/tv-inbox` (`
 
 ## The chorus page
 
-Members join the chorus, see the coming events from The Worksong Project Google Calendar, say "I'm coming", and talk on a board, at `/chorus/`. Full notes, and how Bennett adds an event: `docs/chorus.md`.
+Members join the chorus, see the coming events from the chorus's Google Calendar (Mighty Worksong Community Chorus), say "I'm coming", and talk on a board, at `/chorus/`. Full notes, and how Bennett adds an event: `docs/chorus.md`.
 
 - `chorus.js` draws the page. The HTML card `ghost/chorus.card.html` loads it from jsDelivr at a pinned commit.
 - `worker/chorus.js` holds the routes under `/chorus/`, `worker/ics.js` reads the calendar, and `worker/ghost.js` talks to Ghost.

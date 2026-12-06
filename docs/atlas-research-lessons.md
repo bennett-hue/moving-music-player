@@ -107,3 +107,12 @@ Rules:
 - Show no number of people on a page unless Bennett asks for it: not who is coming, not who joined, not a member total.
 - Before building anything that shows one member something about other members (a count, a name, a list), ask Bennett one question about it. Do not build it and report it after.
 - When a number comes off a page, take it out of what the worker sends too, and stop storing it. A number the page hides is still public if the worker sends it.
+
+## 2026-12-06: called a calendar empty after reading only its coming events
+
+What went wrong: Claude listed The Worksong Project calendar from today forward, saw nothing, and planned to make it public as an empty calendar. It held about 77 entries from 2015, 2018 and 2020. Claude found them only when it read the whole calendar, minutes before the switch. Bennett chose a new calendar for the chorus instead.
+
+Rules:
+
+- Before making a calendar, a folder or a list public, read all of it from its first entry, not only what is coming.
+- Say "empty" only of what was read. A list from today forward shows that nothing is coming, not that nothing is there.

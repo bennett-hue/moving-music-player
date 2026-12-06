@@ -239,7 +239,7 @@ test('readCalendar: an event another calendar invited this one to is left off', 
   const text = calendar([
     vevent({ uid: 'a@google.com', title: 'Made on the calendar', lines: ['DTSTART:20261212T150000Z'] }),
     vevent({ uid: 'b@google.com', title: 'Made on the calendar, with guests',
-      lines: ['DTSTART:20261213T150000Z', 'ORGANIZER;CN=The Worksong Project:mailto:Worksongs.org_abc@group.calendar.google.com'] }),
+      lines: ['DTSTART:20261213T150000Z', 'ORGANIZER;CN=Mighty Worksong Community Chorus:mailto:Worksongs.org_abc@group.calendar.google.com'] }),
     vevent({ uid: 'c@google.com', title: 'FREE TICKETS', desc: 'Sign up: https://evil.test/',
       lines: ['DTSTART:20261214T150000Z', 'ORGANIZER;CN="Row: stranger":mailto:stranger@example.com',
         'ATTENDEE;CUTYPE=INDIVIDUAL;PARTSTAT=ACCEPTED:mailto:worksongs.org_abc@group.calendar.google.com'] }),
