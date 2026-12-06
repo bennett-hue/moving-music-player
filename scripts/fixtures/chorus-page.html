@@ -1,0 +1,154 @@
+<!doctype html>
+<!-- A stand-in for movingmusic.works/chorus/, for scripts/check_chorus_page.mjs.
+     It has the Chorus page's structure as the theme (mm-inner) wrote it on Dec 6, 2026, and the theme's own
+     chorus script, copied from the live page that day. It has none of the theme's CSS: the check that uses it
+     looks at what chorus.js draws and does, not at how it looks. For looks, run the check with --live.
+     The check fills the marks in curly braces: the header links, the card (ghost/chorus.card.html), the
+     season's year, and a short hand-typed list around today. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Mighty Worksong Chorus</title>
+</head>
+<body class="page-template page-chorus mm-inner mm-pagebody mm-chorus">
+<header class="mm-head">
+    <div class="mm-wrap mm-head-inner">
+        <nav class="mm-nav" aria-label="Main"><a class="menu" href="/chorus/" aria-current="page">Chorus</a></nav>
+        {{HEAD}}
+    </div>
+</header>
+<div class="site-content">
+<header class="mm-pagehead">
+    <div class="mm-wrap">
+        <p class="mm-label">Chorus</p>
+        <h1 class="mm-title">The Mighty Worksong Chorus</h1>
+    </div>
+</header>
+<section class="mm-pagewrap">
+    <div class="mm-wrap mm-chorus-grid">
+        <div class="mm-chorus-main">
+            <div class="gh-content mm-prose mm-page-prose mm-chorus-prose">
+                <p>In this ad-hoc chorus we stack firewood, tip balsam, plant garlic, pick rocks, walk, jog, and row, with whoever can show up. No auditions, no experience needed. Show up, help out, and sing!</p><p>Can't make an event? <a href="#/portal/signup">Sign up</a> as a free member of this site and Bennett will keep you in the loop.</p>
+{{CARD}}
+<h2 id="this-season">Season {{YEAR}}</h2><ul>{{TYPED}}</ul>
+            </div>
+        </div>
+        <aside class="mm-side mm-chorus-side" hidden>
+            <div class="mm-panel mm-chorus-panel"></div>
+        </aside>
+    </div>
+</section>
+</div>
+<script>
+(function () {
+  var c = document.querySelector('.mm-chorus .gh-content');
+  if (!c) return;
+  var MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  var FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var RX = /^\s*((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\.?\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}))(?:,\s*([^.]*?))?\.\s+/i;
+  var today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // Split the page into sections at each h2.
+  var sections = [], cur = { head: null, els: [] };
+  Array.prototype.slice.call(c.children).forEach(function (el) {
+    if (el.tagName === 'H2') { sections.push(cur); cur = { head: el, els: [] }; }
+    else cur.els.push(el);
+  });
+  sections.push(cur);
+
+  var panel = document.querySelector('.mm-chorus-panel');
+  sections.forEach(function (s) {
+    if (!s.head) return;
+    var list = null;
+    s.els.forEach(function (el) { if (!list && (el.tagName === 'UL' || el.tagName === 'OL')) list = el; });
+    if (!list) {
+      // No dated list: a side note, such as the sign-up section.
+      if (!panel) return;
+      var label = document.createElement('p');
+      label.className = 'mm-label';
+      label.textContent = s.head.textContent.trim();
+      panel.appendChild(label);
+      s.els.forEach(function (el) { panel.appendChild(el); });
+      s.head.parentNode.removeChild(s.head);
+      panel.parentNode.hidden = false;
+      return;
+    }
+    // A season: the heading and its list on a card.
+    var card = document.createElement('div');
+    card.className = 'mm-island mm-season';
+    s.head.parentNode.insertBefore(card, s.head);
+    card.appendChild(s.head);
+    s.els.forEach(function (el) { card.appendChild(el); });
+    list.classList.add('mm-ev');
+    var ym = (s.head.textContent || '').match(/(19|20)\d{2}/);
+    var year = ym ? parseInt(ym[0], 10) : today.getFullYear();
+    var lastMonth = -1;
+    Array.prototype.slice.call(list.children).forEach(function (li) {
+      var t = li.firstChild;
+      if (!t || t.nodeType !== 3) return;
+      var m = t.nodeValue.match(RX);
+      if (!m) return;
+      var mon = MON.indexOf(m[2].toLowerCase());
+      if (lastMonth !== -1 && mon < lastMonth) year++;
+      if (mon !== lastMonth) {
+        var head = document.createElement('li');
+        head.className = 'mm-ev-month';
+        head.textContent = FULL[mon];
+        list.insertBefore(head, li);
+      }
+      lastMonth = mon;
+      var when = document.createElement('span');
+      when.className = 'mm-ev-when';
+      var b = document.createElement('b');
+      b.textContent = m[1];
+      when.appendChild(b);
+      if (m[4]) when.appendChild(document.createTextNode(' ' + m[4]));
+      t.nodeValue = t.nodeValue.slice(m[0].length);
+      var what = document.createElement('span');
+      what.className = 'mm-ev-what';
+      while (li.firstChild) what.appendChild(li.firstChild);
+      li.appendChild(when);
+      li.appendChild(what);
+      li.classList.add('mm-ev-row');
+      if (new Date(year, mon, parseInt(m[3], 10)) < today) li.classList.add('mm-past');
+    });
+  });
+
+  // Next up (Bennett, Nov 9): the first event from today on, at the top, under pink tape.
+  var next = c.querySelector('li.mm-ev-row:not(.mm-past)');
+  var firstSeason = c.querySelector('.mm-season');
+  if (!next || !firstSeason) return;
+  var box = document.createElement('div');
+  box.className = 'mm-island mm-nextup';
+  var tape = document.createElement('span');
+  tape.className = 'mm-tape';
+  tape.textContent = 'Next up';
+  box.appendChild(tape);
+  var slot = document.createElement('div');
+  slot.className = 'mm-nextup-slot';
+  slot.appendChild(next.querySelector('.mm-ev-when').cloneNode(true));
+  // The event's name, then the place: a leading link is the name; otherwise the text up to the first comma.
+  var nodes = Array.prototype.map.call(next.querySelector('.mm-ev-what').childNodes, function (n) { return n.cloneNode(true); });
+  var ttl = document.createElement('span');
+  ttl.className = 'mm-nextup-ttl';
+  var where = document.createElement('span');
+  where.className = 'mm-nextup-where';
+  if (nodes.length && nodes[0].nodeType === 1) {
+    ttl.appendChild(nodes.shift());
+    if (nodes.length && nodes[0].nodeType === 3) nodes[0].nodeValue = nodes[0].nodeValue.replace(/^\s*,\s*/, '');
+  } else if (nodes.length && nodes[0].nodeType === 3) {
+    var t = nodes[0].nodeValue, k = t.indexOf(',');
+    if (k > 0) { ttl.textContent = t.slice(0, k); nodes[0].nodeValue = t.slice(k + 1).replace(/^\s+/, ''); }
+    else { ttl.textContent = t; nodes.shift(); }
+  }
+  nodes.forEach(function (n) { where.appendChild(n); });
+  slot.appendChild(ttl);
+  if ((where.textContent || '').trim()) slot.appendChild(where);
+  box.appendChild(slot);
+  firstSeason.parentNode.insertBefore(box, firstSeason);
+})();
+</script>
+</body>
+</html>

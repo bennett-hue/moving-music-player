@@ -32,6 +32,19 @@ name = "SUGGEST_LIMIT"
 namespace_id = "1004"
 simple = { limit = 5, period = 60 }
 
+# The chorus page (Dec 6, 2026), worker/chorus.js: reads per address, and joins and
+# RSVPs per member. The read limit is high on purpose: a room of singers on one Wi-Fi
+# shares one address. The write limit guards KV's 1,000 writes a day.
+[[ratelimits]]
+name = "CHORUS_READ_LIMIT"
+namespace_id = "1005"
+simple = { limit = 600, period = 60 }
+
+[[ratelimits]]
+name = "CHORUS_WRITE_LIMIT"
+namespace_id = "1006"
+simple = { limit = 12, period = 60 }
+
 # Workers AI (Nov 12, 2026): puts post titles into English. See inEnglish() in tv.js.
 [ai]
 binding = "AI"

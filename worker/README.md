@@ -56,6 +56,9 @@ tier (100k reads / 1k writes per day).
     - `PUT /playlist/:uuid` → stores up to 100KB of JSON.
     - `OPTIONS` → CORS preflight, allows `https://movingmusic.works`.
 - `wrangler.toml` — deploy config + KV binding.
+- `chorus.js`, `ics.js`, `ghost.js` — the chorus page's routes under `/chorus/` (Dec 2026): joining, the
+  calendar, and "I'm coming". Unlike the playlist routes, these check who is asking: the page sends Ghost's
+  signed entitlement token. See `docs/chorus.md`. Tests: `npm test`.
 
 ## How sync works
 

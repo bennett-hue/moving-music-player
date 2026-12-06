@@ -4,13 +4,14 @@
   "description": "A tiny Cloudflare Worker + KV store that lets a signed-in member's playlist follow them across devices. Cost is $0 within Cloudflare's free tier (100k reads / 1k writes per day).",
   "main": "worker.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test test/*.test.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "devDependencies": {
+    "ical.js": "^2.2.1",
     "wrangler": "^4.90.1"
   }
 }
