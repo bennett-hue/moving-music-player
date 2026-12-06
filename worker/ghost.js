@@ -69,11 +69,12 @@ export async function memberByUuid(env, uuid) {
 
 // Save a member's whole label list. Ghost drops any label that has no name and answers
 // 200 anyway, so every label here carries its name (see pickPostHandler in worker.js).
-// updated_at makes Ghost answer 409 when someone else saved the member in between.
+// Ghost checks updated_at for posts only: for a member, two saves at once both succeed
+// and the last one wins. The caller reads the member again to make sure (setJoined).
 export async function saveLabels(env, member, labels) {
   const data = await ghostAdmin(env, 'members/' + member.id + '/', {
     method: 'PUT',
-    body: { members: [{ id: member.id, labels, updated_at: member.updated_at }] },
+    body: { members: [{ id: member.id, labels }] },
   });
   return (data.members && data.members[0]) || null;
 }

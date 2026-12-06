@@ -15,8 +15,10 @@
  *   Who's coming  for a chorus leader, the names behind each count
  *
  * A visitor who taps "I'm coming" gets the sign-up window. The tap is kept in this
- * browser for a week and finished when they come back signed in. The same goes for a
- * visitor who taps the page's own Sign up link: they join the chorus on their return.
+ * browser for two hours and finished when they come back signed in, with a line that
+ * says so. The same goes for a visitor who taps the page's own Sign up link: they join
+ * the chorus on their return. Two hours, not longer: the browser cannot tell who
+ * tapped, and the next person to sign in on it should not inherit an old tap.
  *
  * Who is asking. The page fetches Ghost's entitlement token (five minutes, read-only,
  * signed by the site for the signed-in member) and sends it to the worker. The
@@ -35,7 +37,7 @@
   var VERSION = '1.0.0';
   var SYNC_URL = 'https://mmp-sync.bennett-727.workers.dev';
   var INTENT_KEY = 'mm_chorus_intent';
-  var INTENT_MS = 7 * 24 * 3600 * 1000;
+  var INTENT_MS = 2 * 3600 * 1000;
   var STYLE_ID = 'mm-chorus-style';
   var FAILED = 'That did not work. Try again in a minute.';
 
@@ -56,7 +58,8 @@
     meFailed: false,
     roster: null,       // for a leader: { key: [{ name, email }] }
     busy: {},           // an event key, or 'panel', while a request is out
-    notes: {},          // an event key, or 'panel': a line to show there
+    notes: {},          // an event key, or 'panel': a line to show there when a tap failed
+    said: {},           // an event key, or 'panel': a plain line, such as what a kept tap did
     open: {},           // an event key whose "Who's coming" is open
     leaving: false      // the member tapped Leave and is being asked to confirm
   };
@@ -253,7 +256,8 @@
     // by its key each time.
     var count = function (n) {
       var now = eventByKey(key);
-      if (now) now.count = n;
+      // The worker leaves the count out when it could not read its tally.
+      if (now && typeof n === 'number') now.count = n;
     };
     if (!S.me) S.me = { joined: false, leader: false, rsvps: {} };
     // Show the answer at once; put it back if the worker says no.
@@ -262,6 +266,7 @@
     if (yes !== before.had) count(Math.max(0, before.count + (yes ? 1 : -1)));
     S.busy[key] = true;
     delete S.notes[key];
+    delete S.said[key];
     draw();
     return send('POST', '/chorus/rsvp', { event: key, going: yes }).then(function (d) {
       count(d.count);
@@ -298,6 +303,7 @@
     S.busy.panel = true;
     S.leaving = false;
     delete S.notes.panel;
+    delete S.said.panel;
     draw();
     return send('POST', yes ? '/chorus/join' : '/chorus/leave').then(function () {
       if (!S.me) S.me = { joined: false, leader: false, rsvps: {} };
@@ -323,10 +329,20 @@
     var v = takeIntent();
     if (!v) return;
     var ev = v.event && eventByKey(v.event);
+    // Never silent: the page says what the kept tap did, and how to undo it.
     if (ev && ev.rsvp && Date.parse(ev.end) > Date.now()) {
-      if (!going(ev.key)) setGoing(ev.key, true);
-    } else if (!(S.me && S.me.joined)) {
-      setJoined(true);
+      if (going(ev.key)) return;
+      setGoing(ev.key, true).then(function () {
+        if (!going(ev.key)) return;
+        S.said[ev.key] = 'From your tap before you signed in. Tap the button to take it back.';
+        draw();
+      });
+    } else if (!S.me.joined) {
+      setJoined(true).then(function () {
+        if (!S.me.joined) return;
+        S.said.panel = 'From your tap on Sign up before you signed in.';
+        draw();
+      });
     }
   }
 
@@ -389,8 +405,8 @@
   }
 
   function noteOf(key) {
-    if (!S.notes[key]) return null;
-    var p = el('p', 'mm-ch-msg', S.notes[key]);
+    if (!S.notes[key] && !S.said[key]) return null;
+    var p = el('p', S.notes[key] ? 'mm-ch-msg' : 'mm-ch-msg mm-ch-said', S.notes[key] || S.said[key]);
     p.setAttribute('role', 'status');
     return p;
   }
@@ -581,10 +597,15 @@
   function draw() {
     // Keep the reader's place: the button they tapped is drawn again and gets focus back.
     var at = document.activeElement;
-    var mark = at && at.getAttribute && (
+    var mine = at && at.closest && at.closest('.mm-ch-nextup, .mm-ch-coming, #mm-chorus-panel');
+    var mark = mine && (
       (at.getAttribute('data-go') && '[data-go="' + at.getAttribute('data-go') + '"]') ||
-      (at.getAttribute('data-act') && '[data-act="' + at.getAttribute('data-act') + '"]'));
+      (at.getAttribute('data-act') && '[data-act="' + at.getAttribute('data-act') + '"]') ||
+      (at.tagName === 'SUMMARY' && at.parentNode.getAttribute('data-who') && '[data-who="' + at.parentNode.getAttribute('data-who') + '"] > summary'));
+    // A link has no name of its own: find it again by where it goes and what it says.
+    var link = mine && !mark && at.tagName === 'A' ? { href: at.getAttribute('href'), text: at.textContent } : null;
     var inNext = !!(at && at.closest && at.closest('.mm-ch-nextup'));
+    var inPanel = !!(at && at.closest && at.closest('#mm-chorus-panel'));
 
     var now = Date.now();
     var cal = S.cal;
@@ -622,11 +643,17 @@
     // The theme hides the side column while it is empty.
     if (panel && panel.parentNode) panel.parentNode.hidden = !panel.children.length;
 
+    var scope = document.querySelector(inNext ? '.mm-ch-nextup' : inPanel ? '#mm-chorus-panel' : '.mm-ch-coming');
     if (mark) {
-      var scope = inNext ? document.querySelector('.mm-ch-nextup') : document.querySelector('.mm-ch-coming');
       var again = (scope && scope.querySelector(mark)) || document.querySelector(mark) ||
         document.querySelector('#mm-chorus-panel [data-act="stay"], #mm-chorus-panel [data-act="ask-leave"]');
       if (again && again.focus) again.focus();
+    } else if (link && scope) {
+      Array.prototype.some.call(scope.querySelectorAll('a'), function (a) {
+        if (a.getAttribute('href') !== link.href || a.textContent !== link.text) return false;
+        a.focus();
+        return true;
+      });
     }
 
     // A link to /chorus/#coming-up lands on the list, which is drawn after the page loads.
@@ -686,8 +713,16 @@
       // The Chorus page keeps to four text sizes (Bennett, Nov 11, 2026; the block is in the
       // site's code injection). Everything here is one of two of them: text, 18.4px serif,
       // and small, 14.4px sans. The buttons in the panel stay 16px, as the theme's are.
+      // A row is when, what, and the button. The button sits under the words unless the
+      // list is wide enough to give it a column of its own, at the right. The list's own
+      // width decides, not the window's: beside the side panel the list is narrow.
+      P + ' .mm-ch-coming{container-type:inline-size;container-name:mm-ch-list}',
+      P + ' .mm-ch-go{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}',
+      P + ' .mm-ch-row .mm-ch-go{grid-column:2;justify-self:start;margin:6px 0 2px}',
+      '@container mm-ch-list (min-width:620px){',
       P + ' .mm-season>ul.mm-ev>li.mm-ev-row.mm-ch-row{grid-template-columns:137.6px minmax(0,1fr) auto}',
-      P + ' .mm-ch-go{display:inline-flex;align-items:center;gap:10px;justify-self:end;white-space:nowrap}',
+      P + ' .mm-ch-row .mm-ch-go{grid-column:auto;justify-self:end;margin:0}',
+      '}',
       P + ' .mm-nextup .mm-ch-go{align-self:flex-start;margin-top:10px}',
       P + ' .mm-ch-btn{appearance:none;-webkit-appearance:none;margin:0;padding:7px 12px;border:1px solid var(--mm-ink);border-radius:2px;background:transparent;color:var(--mm-ink);font-family:var(--mm-sans);font-size:14.4px;font-weight:600;line-height:1.1;cursor:pointer}',
       P + ' .mm-ch-btn:hover{background:var(--mm-ink);border-color:var(--mm-ink);color:var(--mm-paper)}',
@@ -698,6 +733,7 @@
       P + ' .mm-pagewrap .gh-content.mm-prose a.mm-ch-out{font-family:var(--mm-sans);font-size:14.4px;font-weight:600;color:var(--mm-red);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}',
       P + ' .mm-ch-note{display:block;margin-top:2px;font-family:var(--mm-sans);font-size:14.4px;line-height:1.4;color:var(--mm-ink-2)}',
       P + ' .mm-ch-msg{grid-column:1/-1;margin:4px 0 0;font-family:var(--mm-sans);font-size:14.4px;line-height:1.4;color:var(--mm-red)}',
+      P + ' .mm-ch-msg.mm-ch-said{color:var(--mm-ink-2)}',
       P + ' .mm-season>p.mm-ch-how{margin:0 0 16px;max-width:none;font-family:var(--mm-serif);font-size:18.4px;line-height:1.45;color:var(--mm-ink-2)}',
       P + ' .mm-season>p.mm-ch-stale{margin:14px 0 0;max-width:none;font-family:var(--mm-sans);font-size:14.4px;line-height:1.45;color:var(--mm-ink-2)}',
       P + ' .mm-ch-who{grid-column:1/-1;margin-top:4px;font-family:var(--mm-sans);font-size:14.4px;line-height:1.5;color:var(--mm-ink-2)}',
@@ -715,11 +751,12 @@
       P + ' .mm-ch-panel p.mm-ch-leave{margin-top:18px;font-family:var(--mm-sans);font-size:14.4px}',
       P + ' .mm-ch-panel p.mm-ch-off{font-family:var(--mm-sans);font-size:14.4px}',
       P + ' .mm-ch-panel p.mm-ch-msg{font-family:var(--mm-sans);font-size:14.4px;color:var(--mm-red)}',
+      P + ' .mm-ch-panel p.mm-ch-msg.mm-ch-said{color:var(--mm-ink-2)}',
       P + ' .mm-chorus-panel .mm-ch-panel+*{margin-top:18px}',
       P + ' .mm-chorus-main .gh-content.mm-prose>.mm-ch-panel--inline{margin-top:24px}',
+      // On a phone the theme stacks a row into one column.
       '@media (max-width:480px){',
-      P + ' .mm-season>ul.mm-ev>li.mm-ev-row.mm-ch-row{grid-template-columns:1fr}',
-      P + ' .mm-ch-row .mm-ch-go{justify-self:start;margin:6px 0 2px}',
+      P + ' .mm-ch-row .mm-ch-go{grid-column:1}',
       '}'
     ].join('\n');
     var st = el('style');

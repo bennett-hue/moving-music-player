@@ -234,6 +234,21 @@ test('readCalendar: starts at the top of today, and drops what is over, private 
   assert.equal(cal.events[0].end, '2026-12-17T14:00:00.000Z');
 });
 
+test('readCalendar: an event another calendar invited this one to is left off', () => {
+  const OURS = 'worksongs.org_abc@group.calendar.google.com';
+  const text = calendar([
+    vevent({ uid: 'a@google.com', title: 'Made on the calendar', lines: ['DTSTART:20261212T150000Z'] }),
+    vevent({ uid: 'b@google.com', title: 'Made on the calendar, with guests',
+      lines: ['DTSTART:20261213T150000Z', 'ORGANIZER;CN=The Worksong Project:mailto:Worksongs.org_abc@group.calendar.google.com'] }),
+    vevent({ uid: 'c@google.com', title: 'FREE TICKETS', desc: 'Sign up: https://evil.test/',
+      lines: ['DTSTART:20261214T150000Z', 'ORGANIZER;CN="Row: stranger":mailto:stranger@example.com',
+        'ATTENDEE;CUTYPE=INDIVIDUAL;PARTSTAT=ACCEPTED:mailto:worksongs.org_abc@group.calendar.google.com'] }),
+  ]);
+  assert.deepEqual(readCalendar(text, NOW, { organizer: OURS }).events.map((e) => e.title), ['Made on the calendar', 'Made on the calendar, with guests']);
+  // Without the calendar's address the reader has nothing to compare, and shows them all.
+  assert.equal(readCalendar(text, NOW).events.length, 3);
+});
+
 test('readCalendar: folded lines, escaped text, and an alarm\'s own description', () => {
   const cal = readCalendar(calendar([['BEGIN:VEVENT', 'UID:w@google.com', 'DTSTART:20261212T180000Z', 'DTEND:20261212T200000Z',
     'SUMMARY;LANGUAGE=en:Wood stacking\\, rain or sh', ' ine', 'LOCATION:Quill\'s End Farm\\, Penobscot',

@@ -64,13 +64,16 @@ export async function entitlementToken(keys, site, claims, opts = {}) {
   return input + '.' + b64url(new Uint8Array(sig));
 }
 
-// A small Ghost: members, labels, and the two quirks the worker has to live with.
+// A small Ghost: members, labels, and the quirks the worker has to live with. It drops a
+// label that has no name, matches label names without regard to case, and, like Ghost,
+// has no guard against two saves of one member at once: the last one wins.
+// afterSave, when set, runs once after the next save, to play that other save.
 export function fakeGhost() {
   let n = 0;
   const label = (name) => ({ id: 'l' + ++n, name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-') });
   const g = {
     down: false,
-    collideOnce: false,
+    afterSave: null,
     puts: 0,
     labels: [],
     members: [],
@@ -94,12 +97,15 @@ export function fakeGhost() {
         g.puts++;
         const m = g.members.find((x) => x.id === put[1]);
         const body = JSON.parse(init.body).members[0];
-        if (g.collideOnce) { g.collideOnce = false; m.updated_at = 'changed-by-someone'; }
-        if (body.updated_at !== m.updated_at) return new Response('{}', { status: 409 });
-        // Ghost drops a label with no name, and matches names without regard to case.
         m.labels = body.labels.filter((l) => l && l.name).map((l) => g.find(l.name));
         m.updated_at = 't' + ++n;
-        return Response.json({ members: [m] });
+        const answer = Response.json({ members: [m] });
+        if (g.afterSave) {
+          const other = g.afterSave;
+          g.afterSave = null;
+          other(m);
+        }
+        return answer;
       }
       if (u.pathname.endsWith('/members/')) {
         const f = u.searchParams.get('filter') || '';

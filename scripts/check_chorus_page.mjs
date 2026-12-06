@@ -21,6 +21,7 @@
 // to the browser's path if Playwright has none of its own.
 
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -244,7 +245,22 @@ async function checks(browser) {
   check(b.labels('bo').includes('Chorus'), 'the member has the Chorus label in Ghost');
   check((await text(m.page, '#mm-chorus-panel')).includes('You’re in the chorus.'), 'the panel says they are in');
   check((await m.page.evaluate(() => localStorage.getItem('mm_chorus_intent'))) === null, 'the kept tap is used up');
+  await m.page.waitForSelector('.mm-ch-coming .mm-ch-said', { timeout: 5000 }).catch(() => {});
+  check((await row(m.page, 'Song walk').locator('.mm-ch-said').innerText().catch(() => '')).startsWith('From your tap before you signed in.'), 'and the page says what it did');
   check(m.errors.length === 0, 'no script errors' + (m.errors.length ? ': ' + m.errors.join(' | ') : ''));
+  await m.context.close();
+
+  console.log('\nA tap kept too long');
+  // Three hours on, someone signs in on that browser. The old tap is not theirs to inherit.
+  v = await open(browser, b);
+  await v.page.waitForSelector('.mm-ch-coming');
+  const balsam = await row(v.page, 'Balsam tipping').locator('.mm-ch-btn').getAttribute('data-go');
+  await v.page.evaluate((key) => localStorage.setItem('mm_chorus_intent', JSON.stringify({ event: key, at: Date.now() - 3 * 3600 * 1000 })), balsam);
+  await v.page.close();
+  m = await open(browser, b, { who: 'ann', keep: v.context });
+  await m.page.waitForSelector('#mm-chorus-panel');
+  await settle(m.page, 600);
+  check(b.rsvps().filter((k) => k.endsWith(UUID.ann)).length === 0 && !b.labels('ann').includes('Chorus'), 'is dropped: no RSVP and no joining');
   await m.context.close();
 
   console.log('\nA member who has not joined');
@@ -400,7 +416,7 @@ async function shots(browser) {
     sample('s3@sample', 'Balsam tipping', 'Mount Desert Island', '20270113T153000', 'Dress for the woods.'),
   ]);
 
-  const sizes = [['laptop', 1440, 900], ['phone', 390, 844]];
+  const sizes = [['laptop', 1440, 900], ['small-laptop', 1024, 768], ['phone', 390, 844]];
   const going = async (b, who, title) => {
     const key = JSON.parse(b.kv.m.get('chorus:events').v).events.find((e) => e.title === title).key;
     const t = await entitlementToken(b.keys, SITE, { sub: PEOPLE[who].email, member_uuid: UUID[who] });
@@ -435,15 +451,19 @@ async function shots(browser) {
       await v.page.screenshot({ path: file, fullPage: true });
       // The top of the page alone, for a closer look.
       await v.page.screenshot({ path: file.replace('.png', '-top.png'), clip: { x: 0, y: 0, width: w, height: Math.min(1500, await v.page.evaluate(() => document.documentElement.scrollHeight)) } });
+      const cols = await v.page.locator('.mm-ch-coming li.mm-ch-row').first().evaluate((n) => getComputedStyle(n).gridTemplateColumns.split(' ').length);
+      // The narrowest "what" column on the page: words squeezed into a sliver are a broken row.
+      const what = await v.page.locator('.mm-ch-coming li.mm-ch-row .mm-ev-what').evaluateAll((ns) => Math.min(...ns.map((n) => n.getBoundingClientRect().width)));
       if (name === 'laptop') {
-        const cols = await v.page.locator('.mm-ch-coming li.mm-ch-row').first().evaluate((n) => getComputedStyle(n).gridTemplateColumns.split(' ').length);
-        check(cols === 3, view + ': on a laptop a row has three columns (when, what, the button)');
+        check(cols === 3, view + ': on a wide laptop a row has three columns (when, what, the button)');
+      } else if (name === 'small-laptop') {
+        check(cols === 2, view + ': beside the side panel on a small laptop the button sits under the words');
       } else {
-        const cols = await v.page.locator('.mm-ch-coming li.mm-ch-row').first().evaluate((n) => getComputedStyle(n).gridTemplateColumns.split(' ').length);
         check(cols === 1, view + ': on a phone a row is one column');
-        const wide = await v.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-        check(!wide, view + ': on a phone nothing runs off the side');
       }
+      check(what >= 200, view + ' ' + name + ': the words of an event have room (' + Math.round(what) + ' px)');
+      const wide = await v.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      check(!wide, view + ' ' + name + ': nothing runs off the side');
       check(v.errors.length === 0, view + ' ' + name + ': no script errors' + (v.errors.length ? ': ' + v.errors.join(' | ') : ''));
       console.log('  wrote ' + file);
       await v.context.close();
@@ -451,11 +471,30 @@ async function shots(browser) {
   }
 }
 
+// The card must name a commit, and that commit should hold this chorus.js. The page check
+// itself serves the working copy whatever the card says, so it would not notice.
+function checkPin() {
+  console.log('\nThe card');
+  const ref = (card.match(/moving-music-player@([^/]+)\/chorus\.js/) || [])[1] || '';
+  const pinned = /^[0-9a-f]{7,40}$/.test(ref);
+  check(pinned, 'ghost/chorus.card.html is pinned to a commit' + (pinned ? ' (' + ref + ')' : ': it says "' + ref + '". See "Publish a change" in docs/chorus.md'));
+  if (!pinned) return;
+  try {
+    const then = execFileSync('git', ['show', ref + ':chorus.js'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    if (then !== script) console.log('  note  chorus.js has changed since ' + ref + '. Pin the card again before it goes to Ghost.');
+  } catch (e) {
+    console.log('  note  could not read chorus.js at ' + ref + ' from git, so the pin is not compared.');
+  }
+}
+
 const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'], proxy: LIVE && proxy ? { server: proxy } : undefined });
 try {
   if (LIVE && SHOTS) await shots(browser);
-  else await checks(browser);
+  else {
+    await checks(browser);
+    checkPin();
+  }
 } finally {
   await browser.close();
 }

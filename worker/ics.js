@@ -430,7 +430,7 @@ export function eventKey(uid, slot) {
 
 // ---------------------------------------------------------------- the calendar
 
-const USED = /^(?:BEGIN|END|UID|SUMMARY|LOCATION|DESCRIPTION|STATUS|CLASS|DTSTART|DTEND|DURATION|RRULE|RDATE|RECURRENCE-ID|EXDATE|TZOFFSETFROM|TZOFFSETTO|TZID|X-WR-TIMEZONE)[;:]/i;
+const USED = /^(?:BEGIN|END|UID|SUMMARY|LOCATION|DESCRIPTION|STATUS|CLASS|ORGANIZER|DTSTART|DTEND|DURATION|RRULE|RDATE|RECURRENCE-ID|EXDATE|TZOFFSETFROM|TZOFFSETTO|TZID|X-WR-TIMEZONE)[;:]/i;
 const STARTS_ON = /^DTSTART[^:\r\n]*:(\d{4})(\d{2})(\d{2})/im;
 const ENDS_ON = /^DTEND[^:\r\n]*:(\d{4})(\d{2})(\d{2})/im;
 const REPEATS = /^(?:RRULE|RDATE|RECURRENCE-ID|DURATION)[;:]/im;
@@ -463,6 +463,7 @@ function eventFrom(block) {
     else if (name === 'DESCRIPTION') ev.description = value;
     else if (name === 'STATUS') ev.status = value.trim().toUpperCase();
     else if (name === 'CLASS') ev.cls = value.trim().toUpperCase();
+    else if (name === 'ORGANIZER') ev.organizer = value.trim().replace(/^mailto:/i, '').toLowerCase();
     else if (name === 'DTSTART') ev.start = when(value, line.params);
     else if (name === 'DTEND') ev.end = when(value, line.params);
     else if (name === 'DURATION') ev.duration = duration(value);
@@ -545,7 +546,14 @@ function scan(ics, oldest, newest) {
 
 // Every event from the start of today (in the calendar's zone) to HORIZON ahead, soonest
 // first: { tz, zone, events }. Throws when the text is not a calendar.
-export function readCalendar(ics, now) {
+//
+// opts.organizer is the calendar's own address. With it, an event that names another
+// organizer is left off: that is an event some other calendar invited this one to, and
+// anyone can send such an invitation. Events made on the calendar itself name no
+// organizer, or name the calendar.
+export function readCalendar(ics, now, opts) {
+  const owner = String((opts && opts.organizer) || '').toLowerCase();
+  let strangers = 0;
   // Two days of slack on each side: these rough dates ignore time zones.
   const feed = scan(ics, now - 3 * DAY, now + HORIZON + 2 * DAY);
   const made = new Map();
@@ -594,6 +602,10 @@ export function readCalendar(ics, now) {
     if (endMs <= from || startMs > to) return false;
     const title = plain(unescapeText(e.summary || ''), 160);
     if (!title || e.status === 'CANCELLED' || e.cls === 'PRIVATE' || e.cls === 'CONFIDENTIAL') return false;
+    if (owner && e.organizer && e.organizer !== owner) {
+      strangers++;
+      return false;
+    }
     const key = eventKey(e.uid, slot);
     // Two events can only share a name if the feed contradicts itself. Show the first.
     if (names.has(key)) return false;
@@ -661,6 +673,7 @@ export function readCalendar(ics, now) {
     });
   }
 
+  if (strangers) console.warn('chorus calendar: left off ' + strangers + ' event(s) that another calendar organized');
   out.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : a.title.localeCompare(b.title)));
   return { tz, zone: calZone, events: out.slice(0, MAX_EVENTS) };
 }

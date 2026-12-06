@@ -25,6 +25,7 @@ Add it to The Worksong Project calendar in Google Calendar. The page shows it wi
 | Any other words | A note under the event, such as "Bring gloves." Keep it to a line. |
 
 - An event with neither line gets "I'm coming" and a count.
+- Make the event on The Worksong Project calendar itself: pick that calendar when you create it. An event made on another calendar that invites this one does not show. Anyone can send a calendar an invitation, and the page must not show a stranger's event.
 - A repeating event shows its next 8 dates.
 - An all-day event shows its date with no time.
 - Times show on the calendar's own clock (Eastern), wherever the reader is.
@@ -38,7 +39,11 @@ Change it in Google Calendar. The RSVPs stay with the event when you change its 
 
 To cancel, delete the event. It leaves the page, and its RSVPs expire on their own.
 
-One case loses RSVPs: deleting an event and making a new one in its place. To move an event, drag or edit the one that exists.
+Three things lose RSVPs:
+
+- Deleting an event and making a new one in its place. To move an event, drag or edit the one that exists.
+- Changing a repeating event with "This and following events". Google starts a new series for the later dates, and their RSVPs stay with the old one. (Claude has not tested this against Google.)
+- Moving an event more than 45 days later. Each RSVP is kept until 45 days after the end date the event had when the member tapped.
 
 ### See who is coming
 
@@ -68,7 +73,7 @@ The board needs Commenting on, under Settings > Membership > Access. That switch
 
 | Reader | Sees |
 | --- | --- |
-| Visitor | Next up, Coming up, the counts, and "I'm coming". A tap opens the sign-up window. The tap is kept in that browser for a week and finished when they come back signed in. |
+| Visitor | Next up, Coming up, the counts, and "I'm coming". A tap opens the sign-up window. The tap is kept in that browser for two hours and finished when they come back signed in, with a line that says so. |
 | Member | The same, and a Chorus panel with Join the chorus. The first "I'm coming" also joins. |
 | Chorus member | "You're coming" on their events. The panel links to the board and to the calendar (Google, and Apple or Outlook), and has Leave the chorus. Leaving takes back the member's RSVPs. The Google link works in a computer's browser: Google's phone apps cannot add a calendar. |
 | Chorus leader | The same, and "Who's coming" under each event with an RSVP. |
@@ -83,7 +88,7 @@ Every line the feature adds. The page lines are in `chorus.js`, and the replies 
 | --- | --- |
 | The list | "Coming up". "Tap I'm coming on an event. Bennett sees your name. Everyone else sees a count." |
 | An event | "I'm coming". "You're coming". "3 coming". "Sign up", on an event that signs up elsewhere. "Who's coming", for a leader. |
-| A visitor's tap | "Sign up free or log in to say you're coming." |
+| A visitor's tap | "Sign up free or log in to say you're coming." Back and signed in: "From your tap before you signed in. Tap the button to take it back." In the panel, after the page's own Sign up link: "From your tap on Sign up before you signed in." |
 | The panel, before joining | "Chorus". "Join to get word of new events by email." "Join the chorus". |
 | The panel, after | "You're in the chorus." "Chorus board". "Add the events to your calendar: Google, Apple or Outlook." "Leave the chorus". "Leave the chorus and take back your RSVPs? Yes, leave. No, stay." |
 | Email off | "Email from this site is off for you, so word of new events will not reach you. Turn it on in your account." |
@@ -136,21 +141,38 @@ Cloudflare KV, in `MMP_KV`:
 | Key | Holds | Kept |
 | --- | --- | --- |
 | `chorus:rsvp:<event>:<member uuid>` | The time of the RSVP. No name and no email. | Until 45 days after the event ends. |
-| `chorus:counts` | The count for each event. | Rewritten on every RSVP, and counted again from the keys every half hour. |
+| `chorus:counts` | The count for each event. | An RSVP adds one or takes one. Every half hour the keys are counted again in full, which mends any slip. |
 | `chorus:events` | The calendar as last read. | Rewritten when the calendar changes. |
 
 Ghost holds the `Chorus` label and the leader's Note. A leader's list of names comes from Ghost at the moment the leader opens the page.
 
-The visitor's browser holds `mm_chorus_intent` in local storage for up to a week: the event they tapped before signing up.
+Ghost has no guard against two saves of one member at the same moment: the last one wins. The songbook pick writes labels too. So the worker reads the member again after it saves the `Chorus` label, and saves once more if the label is gone. One gap is left: a pick and a join in the same instant can cost the member the pick label, and the songbook picker then asks again.
+
+The visitor's browser holds `mm_chorus_intent` in local storage for up to two hours: the event they tapped before signing up.
 
 ### Limits and costs
 
 The worker runs on Cloudflare's free plan limits, and this feature is built to fit them.
 
 - Processor time: 10 ms a request. `worker/ics.js` is a small reader written for this job, because a calendar library took about 45 ms for its first reading. Measured on Dec 6, 2026: a season's calendar (6 KB) reads in about 5 ms the first time and under 1 ms after. A calendar with years of history (100 KB) takes about 15 ms the first time and 3 ms after. Every reading after the first one ever runs behind the reply, so a slow reading cannot break the page. The page shows the last copy, and after three hours without a good reading it says "The calendar may be out of date."
-- KV writes: 1,000 a day. An RSVP is two writes.
+- KV, for each day, shared with the rest of the worker (playlists, the Atlas inbox): 1,000 writes, 1,000 lists, 100,000 reads.
+
+| Action | Writes | Lists | Reads |
+| --- | --- | --- | --- |
+| "I'm coming", or taking it back | 2 | 0 | 2 |
+| The same tap again | 0 | 0 | 2 |
+| A member opens the page | 0 | 0 | 1 for each event that takes RSVPs |
+| Leave the chorus | 1, and 1 for each RSVP | 1 | 0 |
+| A leader opens the page | 0 | 1 | as a member |
+| The half-hourly count | 1 | 1 | 0 |
+| The calendar changes | 1 | 0 | 0 |
+
 - KV allows one write a second to any one key. The worker waits a second and tries again.
-- Rate limits: 120 reads a minute for each address, and 20 changes a minute for each member (`wrangler.toml`).
+- Rate limits (`wrangler.toml`): 600 reads a minute for each address, high on purpose, because a room of singers on one Wi-Fi shares an address. 12 changes a minute for each member.
+
+When a day's writes run out, Cloudflare refuses more until midnight UTC. "I'm coming" then fails with "That did not work. Try again in a minute.", and so does saving a playlist. The lists and the counts still show. About 500 RSVP taps in a day would do it, or far fewer if other parts of the worker are busy.
+
+One member tapping as fast as the limit allows could spend the day's writes in under an hour. The limit slows that down. It cannot stop it. The same is true of the playlist route, which has no limit at all and asks for no sign-in. Cloudflare's paid plan lifts the daily caps.
 
 If the calendar outgrows the 10 ms, there are two ways out: Cloudflare's paid plan, or reading the events from Google's Calendar API, which returns only the coming events and needs an API key.
 
@@ -173,19 +195,19 @@ The deploy workflow runs `npm test` before it deploys the worker.
 ```bash
 # 1. the worker: merge to main. The workflow tests and deploys it.
 # 2. the page script: commit chorus.js and push, then pin the card to that commit
-sed -i '' "s/moving-music-player@[0-9a-f]*\/chorus.js/moving-music-player@$(git rev-parse --short HEAD)\/chorus.js/" ghost/chorus.card.html
+sed -i '' "s/moving-music-player@[^\/]*\/chorus.js/moving-music-player@$(git rev-parse --short HEAD)\/chorus.js/" ghost/chorus.card.html
 git commit -am "Chorus: pin the card" && git push
 # 3. paste ghost/chorus.card.html into the HTML card on the Chorus page
 ```
 
-Run both checks before the pin.
+Run both checks before the pin, and the page check once more after it: it fails when the card is not pinned to a commit, and says so when the pinned commit holds an older `chorus.js`.
 
 ## Going live the first time
 
 Do these in order. Each one needs Bennett's yes.
 
 1. Make The Worksong Project calendar public in Google Calendar (Settings and sharing > Access permissions for events > Make available to public, See all event details). The worker reads the public feed. Google says the change usually takes a few minutes and can take up to 4 hours.
-2. Put the coming events on the calendar.
+2. In the same calendar's settings, under Auto-accept invitations, choose the option that keeps invitations off the calendar. Then put the coming events on the calendar.
 3. Merge the pull request. The workflow deploys the worker. Check `https://mmp-sync.bennett-727.workers.dev/chorus/events`.
 4. On the Chorus page in Ghost: add the HTML card above the first season heading, take the moved events out of the hand-typed list, and add the `Chorus` label to the sign-up card.
 5. Type `Chorus leader` in the Note of Bennett's own member record.

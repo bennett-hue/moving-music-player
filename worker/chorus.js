@@ -33,13 +33,16 @@
 // What is stored. KV holds one key per RSVP, chorus:rsvp:<event>:<member uuid>, with no
 // name or email in it, and it expires 45 days after the event. A leader's list of names
 // comes from Ghost at the moment they ask. chorus:counts is the tally the public list
-// reads. chorus:events is the calendar as last read: visitors get that copy at once,
+// reads: an RSVP adds to it or takes from it, and every half hour the keys are counted
+// again in full. chorus:events is the calendar as last read: visitors get that copy at once,
 // and a copy older than five minutes is read again from Google after the reply has gone
 // out. So the page never waits on Google, and it keeps working when Google is down. The
 // reply says when a reading is under way, and the page asks once more a moment later.
 //
 // Cost. Cloudflare's free plan allows a request 10 ms of processor time, so nothing
-// here leans on a heavy library or on Intl. See the top of worker/ics.js.
+// here leans on a heavy library or on Intl. See the top of worker/ics.js. Free KV allows
+// 1,000 writes and 1,000 lists a day, shared with the rest of this worker: an RSVP costs
+// two writes at most and no list. See "Limits and costs" in docs/chorus.md.
 //
 // Settings: GHOST_ADMIN_KEY (already set for the songbook picks), and two rate limits in
 // wrangler.toml, CHORUS_READ_LIMIT and CHORUS_WRITE_LIMIT. CHORUS_SITE,
@@ -113,17 +116,30 @@ function fromB64url(s) {
   return out;
 }
 
-// The site's public keys, kept for an hour. An unknown key id fetches them again, at
-// most once a minute, so a made-up token can't make this worker hammer the site.
-let keyCache = { at: 0, url: '', keys: [], made: new Map() };
+// The site's public keys, kept for an hour. An unknown key id asks for them again. With
+// keys in hand the site is asked once a minute at most, whatever the reason, so a made-up
+// token can't make this worker hammer the site. When the site does not answer, the keys
+// already held go on checking tokens: a site hiccup must not lock every member out.
+let keyCache = { at: 0, tried: 0, url: '', keys: [], made: new Map() };
 
 async function siteKeys(env, fresh) {
   const url = site(env) + '/members/.well-known/jwks.json';
-  if (!fresh && keyCache.url === url && Date.now() - keyCache.at < HOUR) return keyCache;
-  const r = await fetch(url, { headers: { Accept: 'application/json' } });
-  if (!r.ok) throw new Error('site keys ' + r.status);
-  const j = await r.json();
-  keyCache = { at: Date.now(), url, keys: Array.isArray(j && j.keys) ? j.keys : [], made: new Map() };
+  const held = keyCache.url === url && keyCache.keys.length > 0;
+  const now = Date.now();
+  if (held && !fresh && now - keyCache.at < HOUR) return keyCache;
+  if (held && now - keyCache.tried < 60000) return keyCache;
+  try {
+    const r = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!r.ok) throw new Error('site keys ' + r.status);
+    const j = await r.json();
+    const keys = Array.isArray(j && j.keys) ? j.keys : [];
+    if (!keys.length) throw new Error('site keys empty');
+    keyCache = { at: now, tried: now, url, keys, made: new Map() };
+  } catch (e) {
+    if (!held) throw e;
+    keyCache.tried = now;
+    console.error('chorus keys:', e && e.message);
+  }
   return keyCache;
 }
 
@@ -159,7 +175,7 @@ export async function memberFrom(request, env, now) {
   if (!head || head.alg !== 'RS512' || typeof head.kid !== 'string' || !claims || typeof claims !== 'object') return null;
 
   let cache = await siteKeys(env);
-  if (!cache.keys.some((k) => k && k.kid === head.kid) && Date.now() - cache.at > 60000) cache = await siteKeys(env, true);
+  if (!cache.keys.some((k) => k && k.kid === head.kid)) cache = await siteKeys(env, true);
   let ok = false;
   try {
     const key = await verifyKey(cache, head.kid);
@@ -209,7 +225,7 @@ let reading = false;
 // and once an hour so `at` stays honest. If KV refuses the write, this worker instance
 // still has the new copy, and the others read Google for themselves.
 async function refresh(env, now, prev) {
-  const cal = readCalendar(await fetchIcs(env), now);
+  const cal = readCalendar(await fetchIcs(env), now, { organizer: CALENDAR_ID });
   const next = { at: now, tz: cal.tz, zone: cal.zone, events: cal.events };
   const same = !!prev && prev.tz === next.tz && JSON.stringify(prev.zone) === JSON.stringify(next.zone)
     && JSON.stringify(prev.events) === JSON.stringify(next.events);
@@ -298,48 +314,82 @@ async function writeTwice(env, write) {
   }
 }
 
-// Count again and save the tally. changes are the writes that just happened: KV can
-// take a moment to list a new key, so the count is told about them directly.
-//
-// Every RSVP saves the one tally key. When two members answer in the same second KV
-// refuses the second save. The count this returns is right all the same, and the tally
-// is counted and saved again a second later, behind the reply (last marks that try).
-async function recount(env, ctx, now, changes, last) {
-  const by = await tally(env);
-  for (const ch of changes || []) {
-    if (!by.has(ch.event)) by.set(ch.event, new Set());
-    if (ch.going) by.get(ch.event).add(ch.uuid);
-    else by.get(ch.event).delete(ch.uuid);
-  }
-  const counts = {};
-  for (const [ev, set] of by) if (set.size) counts[ev] = set.size;
+// The saved tally: { at, counts }, or null when there is none or it does not read as
+// one. at is when the keys were last counted in full.
+function parseTally(text) {
   try {
-    await env.MMP_KV.put(COUNTS, JSON.stringify({ at: now, counts }));
+    const t = JSON.parse(text || 'null');
+    return t && typeof t.at === 'number' && t.counts && typeof t.counts === 'object' ? t : null;
   } catch (e) {
-    if (last) throw e;
-    const again = sleep(retryMs(env))
-      .then(() => recount(env, null, Date.now(), changes, true))
-      .catch((err) => console.error('chorus tally:', err && err.message));
-    if (ctx && ctx.waitUntil) ctx.waitUntil(again);
-    else await again;
+    return null;
   }
+}
+
+// One RSVP changed: add to that event's saved count, or take from it, and return the
+// new count. The member's own key is already written when this runs, so it never
+// throws: the tally is a convenience for the public list, and a full count mends it
+// (readCounts). It costs one read and one write, and no listing of keys. KV allows
+// 1,000 lists a day, so the RSVP path must not spend one.
+//
+// When two members answer in the same second KV refuses the second save. The count
+// this returns is right all the same, and the save is tried again a second later,
+// behind the reply, from the tally as it stands then.
+async function bump(env, ctx, key, delta) {
+  const apply = async () => {
+    // If KV cannot be read, stop here: saving a tally built on nothing would wipe the rest.
+    const saved = parseTally(await env.MMP_KV.get(COUNTS)) || { at: 0, counts: {} };
+    const next = Math.max(0, (saved.counts[key] || 0) + delta);
+    if (next) saved.counts[key] = next;
+    else delete saved.counts[key];
+    return { next, save: () => env.MMP_KV.put(COUNTS, JSON.stringify(saved)) };
+  };
+  try {
+    const first = await apply();
+    if (!delta) return first.next;
+    try {
+      await first.save();
+    } catch (e) {
+      const again = sleep(retryMs(env))
+        .then(apply)
+        .then((second) => second.save())
+        .catch((err) => console.error('chorus tally:', err && err.message));
+      if (ctx && ctx.waitUntil) ctx.waitUntil(again);
+      else await again;
+    }
+    return first.next;
+  } catch (e) {
+    // The tally could not even be read. Count the keys in full behind the reply.
+    console.error('chorus tally:', e && e.message);
+    const mend = recount(env, Date.now()).catch((err) => console.error('chorus recount:', err && err.message));
+    if (ctx && ctx.waitUntil) ctx.waitUntil(mend);
+    else await mend;
+    return null;
+  }
+}
+
+// Count every RSVP key and save the tally. by is the listing, when the caller has one.
+async function recount(env, now, by) {
+  const counts = {};
+  for (const [ev, set] of by || (await tally(env))) if (set.size) counts[ev] = set.size;
+  await env.MMP_KV.put(COUNTS, JSON.stringify({ at: now, counts }));
   return counts;
 }
 
-// The saved tally. Half an hour old, it is counted again in the background, which mends
-// any slip from two people answering in the same second. One try a minute per worker
-// instance, so a burst of visitors does not start a burst of counts.
+// The saved tally. Half an hour after the last full count, the keys are counted again
+// in the background, which mends any slip: two people answering in the same moment, or
+// KV being slow to carry a change from one place to another. One try a minute per
+// worker instance, so a burst of visitors does not start a burst of counts.
 let countedAt = 0;
 async function readCounts(env, ctx, now) {
   let saved = null;
   try {
-    saved = JSON.parse((await env.MMP_KV.get(COUNTS)) || 'null');
+    saved = parseTally(await env.MMP_KV.get(COUNTS));
   } catch (e) {
     saved = null;
   }
-  if ((!saved || typeof saved.at !== 'number' || now - saved.at > 30 * 60000) && now - countedAt > 60000) {
+  if ((!saved || now - saved.at > 30 * 60000) && now - countedAt > 60000) {
     countedAt = now;
-    const again = recount(env, null, now, null, true).catch((e) => console.error('chorus recount:', e && e.message));
+    const again = recount(env, now).catch((e) => console.error('chorus recount:', e && e.message));
     if (ctx && ctx.waitUntil) ctx.waitUntil(again);
     else await again;
   }
@@ -347,23 +397,23 @@ async function readCounts(env, ctx, now) {
 }
 
 // Put the Chorus label on a member, or take it off. Returns the member as Ghost has it.
+//
+// Ghost has no guard against two saves of one member at the same moment: the last one
+// wins, whatever updated_at says. The songbook pick (worker.js) writes labels too. So
+// this reads the member, saves, and reads again, and saves once more if the label is not
+// as asked. A save that drops one of the member's other labels is an error, not a success.
 async function setJoined(env, uuid, want) {
-  for (let attempt = 0; ; attempt++) {
+  for (let saves = 0; ; saves++) {
     const member = await memberByUuid(env, uuid);
     if (!member) throw new GhostError('member not found', 404);
     const labels = (member.labels || []).filter((l) => l && l.name);
     if (labels.some(isChorus) === want) return member;
+    if (saves === 2) throw new GhostError('the label did not save', 502);
     const kept = labels.filter((l) => !isChorus(l)).map((l) => ({ id: l.id, name: l.name, slug: l.slug }));
-    try {
-      const saved = await saveLabels(env, member, want ? kept.concat([LABEL]) : kept);
-      // Ghost can answer 200 and still drop a label, so look before reporting.
-      if (!saved || (saved.labels || []).some(isChorus) !== want) throw new GhostError('the label did not save', 502);
-      return saved;
-    } catch (e) {
-      // 409: someone else saved this member in between. Read it again, once.
-      if (e instanceof GhostError && e.status === 409 && attempt === 0) continue;
-      throw e;
-    }
+    const saved = await saveLabels(env, member, want ? kept.concat([LABEL]) : kept);
+    // Ghost can answer 200 and still drop a label, so look before going on.
+    const names = new Set(((saved && saved.labels) || []).map((l) => String((l && l.name) || '').toLowerCase()));
+    if (kept.some((l) => !names.has(l.name.toLowerCase()))) throw new GhostError('a label went missing', 502);
   }
 }
 
@@ -397,12 +447,10 @@ async function meGet(request, env, ctx, me, now) {
   const labels = (member && member.labels) || [];
   const joined = labels.some(isChorus);
   let rsvps = [];
-  if (joined) {
-    try {
-      rsvps = await myRsvps(env, me.uuid, (await loadEvents(env, ctx, now)).events);
-    } catch (e) {
-      rsvps = [];
-    }
+  try {
+    rsvps = await myRsvps(env, me.uuid, (await loadEvents(env, ctx, now)).events);
+  } catch (e) {
+    rsvps = [];
   }
   return reply(request, env, 200, { ok: true, joined, leader: isLeader(member), rsvps });
 }
@@ -412,27 +460,35 @@ async function joinPost(request, env, ctx, me) {
   return reply(request, env, 200, { ok: true, joined: true });
 }
 
+// Leaving takes back every RSVP of the member's: the keys are listed, not guessed from
+// the events on the page, so one for an event that has since changed goes too. The list
+// comes first. If KV refuses it, nothing has changed yet and the member is told to try
+// again.
 async function leavePost(request, env, ctx, me, now) {
-  await setJoined(env, me.uuid, false);
-  let events = [];
-  try {
-    events = (await loadEvents(env, ctx, now)).events;
-  } catch (e) {
-    events = [];
+  const by = await tally(env);
+  const mine = [...by].filter(([, set]) => set.has(me.uuid)).map(([ev]) => ev);
+  await Promise.all(mine.map((ev) => writeTwice(env, () => env.MMP_KV.delete(RSVP + ev + ':' + me.uuid))));
+  if (mine.length) {
+    for (const ev of mine) by.get(ev).delete(me.uuid);
+    await recount(env, now, by).catch((e) => console.error('chorus recount:', e && e.message));
   }
-  const mine = await myRsvps(env, me.uuid, events);
-  await Promise.all(mine.map((key) => writeTwice(env, () => env.MMP_KV.delete(RSVP + key + ':' + me.uuid))));
-  if (mine.length) await recount(env, ctx, now, mine.map((key) => ({ event: key, uuid: me.uuid, going: false })));
+  await setJoined(env, me.uuid, false);
   return reply(request, env, 200, { ok: true, joined: false });
 }
 
-async function rsvpPost(request, env, ctx, me, now) {
-  let body;
+// A small JSON body, or null. The page sends about 60 bytes.
+async function smallJson(request) {
+  if (Number(request.headers.get('Content-Length') || 0) > 2000) return null;
   try {
-    body = await request.json();
+    const text = await request.text();
+    return text.length > 2000 ? null : JSON.parse(text);
   } catch (e) {
-    body = null;
+    return null;
   }
+}
+
+async function rsvpPost(request, env, ctx, me, now) {
+  const body = await smallJson(request);
   const key = body && body.event;
   const going = body && body.going;
   if (typeof key !== 'string' || !EVENT_RE.test(key) || typeof going !== 'boolean') {
@@ -441,18 +497,26 @@ async function rsvpPost(request, env, ctx, me, now) {
   const ev = (await loadEvents(env, ctx, now)).events.find((e) => e.key === key);
   if (!ev) return reply(request, env, 404, { ok: false, message: 'That event is not on the calendar any more.' });
   const end = Date.parse(ev.end);
+  if (going && !ev.rsvp) return reply(request, env, 400, { ok: false, message: 'That event takes sign-ups somewhere else.' });
+  if (going && end < now) return reply(request, env, 400, { ok: false, message: 'That event is over.' });
+
+  // The member's own key is the record. A tap that changes nothing writes nothing.
+  const mine = RSVP + key + ':' + me.uuid;
+  const had = (await env.MMP_KV.get(mine)) !== null;
   if (going) {
-    if (!ev.rsvp) return reply(request, env, 400, { ok: false, message: 'That event takes sign-ups somewhere else.' });
-    if (end < now) return reply(request, env, 400, { ok: false, message: 'That event is over.' });
     await setJoined(env, me.uuid, true);
-    await writeTwice(env, () => env.MMP_KV.put(RSVP + key + ':' + me.uuid, JSON.stringify({ at: new Date(now).toISOString() }), {
-      expiration: Math.max(Math.floor(end / 1000) + KEEP, Math.floor(now / 1000) + 3600),
-    }));
-  } else {
-    await writeTwice(env, () => env.MMP_KV.delete(RSVP + key + ':' + me.uuid));
+    if (!had) {
+      await writeTwice(env, () => env.MMP_KV.put(mine, JSON.stringify({ at: new Date(now).toISOString() }), {
+        expiration: Math.max(Math.floor(end / 1000) + KEEP, Math.floor(now / 1000) + 3600),
+      }));
+    }
+  } else if (had) {
+    await writeTwice(env, () => env.MMP_KV.delete(mine));
   }
-  const counts = await recount(env, ctx, now, [{ event: key, uuid: me.uuid, going }]);
-  const out = { ok: true, event: key, going, count: counts[key] || 0 };
+  const count = await bump(env, ctx, key, going === had ? 0 : going ? 1 : -1);
+  const out = { ok: true, event: key, going };
+  // No count when the tally could not be read: the page keeps the one it has.
+  if (count !== null) out.count = count;
   if (going) out.joined = true;
   return reply(request, env, 200, out);
 }
@@ -467,7 +531,7 @@ async function rosterGet(request, env, ctx, me) {
   const people = new Map();
   for (let i = 0; i < uuids.length; i += 40) {
     const filter = 'uuid:[' + uuids.slice(i, i + 40).map((u) => "'" + u + "'").join(',') + ']';
-    const data = await ghostAdmin(env, 'members/?filter=' + encodeURIComponent(filter) + '&fields=uuid,name,email&limit=100');
+    const data = await ghostAdmin(env, 'members/?filter=' + encodeURIComponent(filter) + '&limit=100');
     for (const m of data.members || []) people.set(m.uuid, { name: plain(m.name, 120), email: plain(m.email, 200) });
   }
   const events = {};
