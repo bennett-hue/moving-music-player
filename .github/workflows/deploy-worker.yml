@@ -37,6 +37,9 @@ jobs:
           cache: npm
           cache-dependency-path: worker/package-lock.json
       - run: npm ci
+      # The chorus routes and the calendar reader (worker/test). A failing test stops the deploy.
+      - name: Test
+        run: npm test
       - name: Deploy
         run: npx wrangler deploy
         env:

@@ -1,0 +1,203 @@
+# The chorus page
+
+The Chorus page at movingmusic.works/chorus/ lets a member join the chorus, see the coming events, say "I'm coming", and talk on a board.
+
+Bennett chose the shape on Dec 6, 2026, in three answers:
+
+- Enrollment: "Join once, RSVP per event". A member joins the chorus once. Each event that has no other sign-up gets an "I'm coming" button and a count.
+- Calendar: "A Google Calendar". The events come from The Worksong Project calendar. Whatever is on it shows on the page.
+- Chat: "Yes, a board on Commenting". Ghost has no chat. The board is Ghost's own comments on a members-only page.
+
+## Day to day
+
+### Add an event
+
+Add it to The Worksong Project calendar in Google Calendar. The page shows it within five minutes. Nobody edits the Chorus page.
+
+- The title is the event's name on the page.
+- The location is the place. Type it short, such as "Quill's End Farm, Penobscot".
+- The description sets the rest:
+
+| In the description | On the page |
+| --- | --- |
+| `Sign up: https://...` | The title links there, a Sign up link shows, and there is no "I'm coming" button. Use it for events that take sign-ups somewhere else, such as a singing row. `Register:` and `Tickets:` do the same. |
+| `No RSVP` | No "I'm coming" button and no count. Use it for events that are not open to all, such as a class row. |
+| Any other words | A note under the event, such as "Bring gloves." Keep it to a line. |
+
+- An event with neither line gets "I'm coming" and a count.
+- A repeating event shows its next 8 dates.
+- An all-day event shows its date with no time.
+- Times show on the calendar's own clock (Eastern), wherever the reader is.
+- The list looks 400 days ahead and holds 60 events at most.
+
+On a quiet day the page can lag by one visit. The worker keeps a copy of the calendar and reads Google again when the copy is more than five minutes old. A visitor who opens the page after a quiet spell sees the copy first, and the page fills in the new event a few seconds later.
+
+### Change or cancel an event
+
+Change it in Google Calendar. The RSVPs stay with the event when you change its title, place, description, date or hour.
+
+To cancel, delete the event. It leaves the page, and its RSVPs expire on their own.
+
+One case loses RSVPs: deleting an event and making a new one in its place. To move an event, drag or edit the one that exists.
+
+### See who is coming
+
+Members see a count. A chorus leader sees "Who's coming" under each event, with each name linked to the member's email.
+
+A leader is a member whose Note in Ghost Admin has the line `Chorus leader`. Open Members, open the member, and type it in the Note box on a line of its own.
+
+Do not use a label for this. Ghost applies whatever labels a sign-up request names, so anyone could sign up as a "Chorus leader" and read the names. Only Ghost Admin can write a Note.
+
+### Email the chorus
+
+Every member of the chorus carries the `Chorus` label in Ghost. When you publish a post by email, choose Specific people and pick the Chorus label.
+
+A label does not override the member's email setting. A member who has turned the site's email off does not get the post. The page tells that member so, in their panel.
+
+The sign-up card on the Chorus page gives new members the `Chorus` label at sign-up.
+
+### The board
+
+The board is the members-only page movingmusic.works/chorus-board/. It is Ghost's comment box on that page, with replies and likes. Ghost emails the page's author about each new comment, and emails a member when someone replies to theirs. Each can turn that email off. Moderate the board under Comments in Ghost Admin.
+
+Treat the board as public. The page is members-only, but membership is free and open, and Ghost serves a page's comments to anyone who has the page's id.
+
+The board needs Commenting on, under Settings > Membership > Access. That switch covers the whole site. If the theme's song pages have a comment box, it shows there too.
+
+## What each reader sees
+
+| Reader | Sees |
+| --- | --- |
+| Visitor | Next up, Coming up, the counts, and "I'm coming". A tap opens the sign-up window. The tap is kept in that browser for a week and finished when they come back signed in. |
+| Member | The same, and a Chorus panel with Join the chorus. The first "I'm coming" also joins. |
+| Chorus member | "You're coming" on their events. The panel links to the board and to the calendar (Google, and Apple or Outlook), and has Leave the chorus. Leaving takes back the member's RSVPs. The Google link works in a computer's browser: Google's phone apps cannot add a calendar. |
+| Chorus leader | The same, and "Who's coming" under each event with an RSVP. |
+
+The page says this above the list: "Tap I'm coming on an event. Bennett sees your name. Everyone else sees a count." Change the line in `chorus.js` if someone else becomes a leader.
+
+### The words on the page
+
+Every line the feature adds. The page lines are in `chorus.js`, and the replies to a failed tap are in `worker/chorus.js`.
+
+| Where | Words |
+| --- | --- |
+| The list | "Coming up". "Tap I'm coming on an event. Bennett sees your name. Everyone else sees a count." |
+| An event | "I'm coming". "You're coming". "3 coming". "Sign up", on an event that signs up elsewhere. "Who's coming", for a leader. |
+| A visitor's tap | "Sign up free or log in to say you're coming." |
+| The panel, before joining | "Chorus". "Join to get word of new events by email." "Join the chorus". |
+| The panel, after | "You're in the chorus." "Chorus board". "Add the events to your calendar: Google, Apple or Outlook." "Leave the chorus". "Leave the chorus and take back your RSVPs? Yes, leave. No, stay." |
+| Email off | "Email from this site is off for you, so word of new events will not reach you. Turn it on in your account." |
+| An empty calendar | "Nothing on the calendar right now." |
+| A calendar not read for three hours | "The calendar may be out of date." |
+| A failed tap | "That did not work. Try again in a minute." "Too fast. Wait a minute and try again." "That event is over." "That event is not on the calendar any more." "That event takes sign-ups somewhere else." "Log in first." |
+| The worker not answering a member | "The chorus list is not answering. Reload the page to try again." |
+| The board page | "Chorus board". "Talk with the other singers here: rides, questions, what to bring." |
+
+The hand-typed season lists stay on the page as the record of past seasons. Keep coming events on the calendar only. While the calendar has an event coming, the page's Next up box comes from the calendar.
+
+## How it works
+
+### Files
+
+| File | What it is |
+| --- | --- |
+| `chorus.js` | The page script. Draws Next up, Coming up, the buttons and the member's panel in the theme's own boxes. |
+| `ghost/chorus.card.html` | The HTML card on the Chorus page, above the first season heading. It loads `chorus.js` from jsDelivr at a pinned commit. |
+| `ghost/chorus-board.card.html` | The body of the Chorus board page: the script tag Ghost's `{{comments}}` helper writes. |
+| `worker/chorus.js` | The routes under `/chorus/` on the mmp-sync worker. |
+| `worker/ics.js` | Reads Google Calendar's public feed. |
+| `worker/ghost.js` | Ghost Admin API calls. |
+| `worker/test/` | Tests for the three worker files. `fakes.js` holds the stand-ins for Ghost and KV. |
+| `scripts/check_chorus_page.mjs` | Opens the page in headless Chrome against the real worker code and checks what a visitor, a member and a leader see and can do. |
+
+### Routes
+
+| Route | Who | Does |
+| --- | --- | --- |
+| `GET /chorus/events` | Anyone | The coming events, with a count on each event that takes RSVPs. |
+| `GET /chorus/me` | A member | `{ joined, leader, rsvps }`. |
+| `POST /chorus/join` | A member | Puts the `Chorus` label on the member in Ghost. |
+| `POST /chorus/leave` | A member | Takes the label off and drops the member's RSVPs. |
+| `POST /chorus/rsvp` | A member | `{ event, going }`. A first yes also joins. |
+| `GET /chorus/roster` | A leader | The names and emails behind each count. |
+
+### Who is asking
+
+The page fetches Ghost's entitlement token at `/members/api/entitlements/`: a token the site signs for the signed-in member, good for five minutes and read-only. The page sends it to the worker. The worker checks the signature against the site's public keys (`/members/.well-known/jwks.json`), then the issuer, audience, expiry and scope.
+
+So a member can only act as themselves, and a stolen token cannot change anything in Ghost.
+
+The worker refuses Ghost's identity token (`/members/api/session`). That token can act as the member, so it never leaves the site.
+
+### What is stored
+
+Cloudflare KV, in `MMP_KV`:
+
+| Key | Holds | Kept |
+| --- | --- | --- |
+| `chorus:rsvp:<event>:<member uuid>` | The time of the RSVP. No name and no email. | Until 45 days after the event ends. |
+| `chorus:counts` | The count for each event. | Rewritten on every RSVP, and counted again from the keys every half hour. |
+| `chorus:events` | The calendar as last read. | Rewritten when the calendar changes. |
+
+Ghost holds the `Chorus` label and the leader's Note. A leader's list of names comes from Ghost at the moment the leader opens the page.
+
+The visitor's browser holds `mm_chorus_intent` in local storage for up to a week: the event they tapped before signing up.
+
+### Limits and costs
+
+The worker runs on Cloudflare's free plan limits, and this feature is built to fit them.
+
+- Processor time: 10 ms a request. `worker/ics.js` is a small reader written for this job, because a calendar library took about 45 ms for its first reading. Measured on Dec 6, 2026: a season's calendar (6 KB) reads in about 5 ms the first time and under 1 ms after. A calendar with years of history (100 KB) takes about 15 ms the first time and 3 ms after. Every reading after the first one ever runs behind the reply, so a slow reading cannot break the page. The page shows the last copy, and after three hours without a good reading it says "The calendar may be out of date."
+- KV writes: 1,000 a day. An RSVP is two writes.
+- KV allows one write a second to any one key. The worker waits a second and tries again.
+- Rate limits: 120 reads a minute for each address, and 20 changes a minute for each member (`wrangler.toml`).
+
+If the calendar outgrows the 10 ms, there are two ways out: Cloudflare's paid plan, or reading the events from Google's Calendar API, which returns only the coming events and needs an API key.
+
+### Checks
+
+```bash
+cd worker && npm test                     # the worker: routes, tokens, the calendar reader
+node scripts/check_chorus_page.mjs        # the page, in headless Chrome, on a stand-in page
+node scripts/check_chorus_page.mjs --live --shots /tmp/chorus   # pictures on the real page
+```
+
+The reader's tests compare it with ical.js across 30 repeat rules, and its time zones with the browser's own, every six hours for four years. Both libraries are for the tests only.
+
+The page check needs Playwright and Chrome. It runs the real worker code inside the script, with Ghost, Google and KV as stand-ins. It changes nothing on the site.
+
+The deploy workflow runs `npm test` before it deploys the worker.
+
+### Publish a change
+
+```bash
+# 1. the worker: merge to main. The workflow tests and deploys it.
+# 2. the page script: commit chorus.js and push, then pin the card to that commit
+sed -i '' "s/moving-music-player@[0-9a-f]*\/chorus.js/moving-music-player@$(git rev-parse --short HEAD)\/chorus.js/" ghost/chorus.card.html
+git commit -am "Chorus: pin the card" && git push
+# 3. paste ghost/chorus.card.html into the HTML card on the Chorus page
+```
+
+Run both checks before the pin.
+
+## Going live the first time
+
+Do these in order. Each one needs Bennett's yes.
+
+1. Make The Worksong Project calendar public in Google Calendar (Settings and sharing > Access permissions for events > Make available to public, See all event details). The worker reads the public feed. Google says the change usually takes a few minutes and can take up to 4 hours.
+2. Put the coming events on the calendar.
+3. Merge the pull request. The workflow deploys the worker. Check `https://mmp-sync.bennett-727.workers.dev/chorus/events`.
+4. On the Chorus page in Ghost: add the HTML card above the first season heading, take the moved events out of the hand-typed list, and add the `Chorus` label to the sign-up card.
+5. Type `Chorus leader` in the Note of Bennett's own member record.
+6. For the board: turn Commenting on, make the members-only page Chorus board at `/chorus-board/`, and paste `ghost/chorus-board.card.html` into it with the page's id in place of `BOARD_PAGE_ID`. Then look at a song page. If a comment box shows there and is not wanted, hide it.
+7. Check the page signed out and signed in: the list, Join, "I'm coming", Leave, the board, and Who's coming.
+
+Two things can only be checked on the live site, in step 7: the entitlement token a real member gets, and the link that adds the calendar to Google Calendar.
+
+The card has `data-board="/chorus-board/"`. Leave the attribute off until step 6 is done, and the panel shows no board link.
+
+## The board's script version
+
+`ghost/chorus-board.card.html` loads `comments-ui@~1.6`, the version Ghost shipped in Dec 2026. Ghost's own `{{comments}}` helper writes the same tag with whatever version Ghost ships at the time.
+
+If the board stops loading after a Ghost update, raise the version in the card. The lasting fix is a theme template for the board page that calls `{{comments}}`. It belongs in the next theme build.

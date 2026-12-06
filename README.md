@@ -116,6 +116,20 @@ Before the pin, run the two checks: `python3 scripts/check_atlas_page.py` for th
 
 Finds need no deploy. The Send button on Bennett's phone posts to `/tv-inbox` (`worker/tv.js`) and the video is on the TV within a minute, with his line under it if he typed one. Filing it (`scripts/tv_intake.py add`, then `scripts/tv_intake.py lines` to copy his lines word for word) and committing `tv/finds.json` to `main` updates the TV and the Atlas within about five minutes. Visitors suggest videos and fixes from the Atlas info panel (`worker/suggest.js`); Bennett reviews them at `/review.html` on the worker, and nothing goes public until he adds it. Takedown requests come from the form at movingmusic.works/takedown/ (`ghost/takedown.card.html`), which the Scroll's "contact Bennett" link opens, and land first on the same review page.
 
+## The chorus page
+
+Members join the chorus, see the coming events from The Worksong Project Google Calendar, say "I'm coming", and talk on a board, at `/chorus/`. Full notes, and how Bennett adds an event: `docs/chorus.md`.
+
+- `chorus.js` draws the page. The HTML card `ghost/chorus.card.html` loads it from jsDelivr at a pinned commit.
+- `worker/chorus.js` holds the routes under `/chorus/`, `worker/ics.js` reads the calendar, and `worker/ghost.js` talks to Ghost.
+- `ghost/chorus-board.card.html` is the board: Ghost's own comments on a members-only page.
+
+```bash
+cd worker && npm test                 # the worker
+node scripts/check_chorus_page.mjs    # the page, in headless Chrome
+# then pin ghost/chorus.card.html to the commit that holds chorus.js. See docs/chorus.md.
+```
+
 ## Roadmap
 
 - v0.1 (this) — basic queue, play/pause/skip, expanded queue, auto-advance, signup on lock

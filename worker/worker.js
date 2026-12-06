@@ -1,6 +1,7 @@
 // Moving Music Player sync — Cloudflare Worker + KV
 //
 // movingmusicTV routes (/tv.html, /tv-finds.json, /tv-inbox) are in tv.js.
+// The chorus routes (/chorus/...) are in chorus.js.
 //
 // Routes:
 //   GET  /playlist/:uuid       → stored playlist JSON (or "null")
@@ -32,6 +33,7 @@
 import { tvFindsGet, tvInboxPost } from './tv.js';
 import { suggestConfigGet, suggestPost, suggestCountGet, suggestionsGet, suggestionAct, reviewPage } from './suggest.js';
 import { checksGet, checkPost, checkPage, qfixPost } from './check.js';
+import { chorus } from './chorus.js';
 
 const ALLOWED_ORIGIN = 'https://movingmusic.works';
 
@@ -595,6 +597,12 @@ async function servePinnedPage(path, sha) {
 
 export default {
   async fetch(request, env, ctx) {
+    // The chorus page (worker/chorus.js): joining, the calendar, and "I'm coming". It
+    // answers its own preflights, because its requests carry an Authorization header.
+    if (new URL(request.url).pathname.startsWith('/chorus/')) {
+      return chorus(request, env, ctx);
+    }
+
     if (request.method === 'OPTIONS') {
       const atlas = atlasCors(request);
       if (atlas && ATLAS_PAGES_ROUTES.includes(new URL(request.url).pathname)) {
