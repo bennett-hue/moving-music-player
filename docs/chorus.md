@@ -155,24 +155,25 @@ The visitor's browser holds `mm_chorus_intent` in local storage for up to two ho
 The worker runs on Cloudflare's free plan limits, and this feature is built to fit them.
 
 - Processor time: 10 ms a request. `worker/ics.js` is a small reader written for this job, because a calendar library took about 45 ms for its first reading. Measured on Dec 6, 2026: a season's calendar (6 KB) reads in about 5 ms the first time and under 1 ms after. A calendar with years of history (100 KB) takes about 15 ms the first time and 3 ms after. Every reading after the first one ever runs behind the reply, so a slow reading cannot break the page. The page shows the last copy, and after three hours without a good reading it says "The calendar may be out of date."
-- KV, for each day, shared with the rest of the worker (playlists, the Atlas inbox): 1,000 writes, 1,000 lists, 100,000 reads.
+- KV, for each day, shared with the rest of the worker (playlists, the Atlas inbox): 1,000 writes, 1,000 deletes, 1,000 lists, 100,000 reads.
 
-| Action | Writes | Lists | Reads |
-| --- | --- | --- | --- |
-| "I'm coming", or taking it back | 2 | 0 | 2 |
-| The same tap again | 0 | 0 | 2 |
-| A member opens the page | 0 | 0 | 1 for each event that takes RSVPs |
-| Leave the chorus | 1, and 1 for each RSVP | 1 | 0 |
-| A leader opens the page | 0 | 1 | as a member |
-| The half-hourly count | 1 | 1 | 0 |
-| The calendar changes | 1 | 0 | 0 |
+| Action | Writes | Deletes | Lists | Reads |
+| --- | --- | --- | --- | --- |
+| "I'm coming" | 2 | 0 | 0 | 2 |
+| Taking it back | 1 | 1 | 0 | 2 |
+| The same tap again | 0 | 0 | 0 | 2 |
+| A member opens the page | 0 | 0 | 0 | 1 for each event that takes RSVPs |
+| Leave the chorus | 1 | 1 for each RSVP | 1 | 0 |
+| A leader opens the page | 0 | 0 | 1 | as a member |
+| The half-hourly count | 1 | 0 | 1 | 0 |
+| The calendar changes | 1 | 0 | 0 | 0 |
 
 - KV allows one write a second to any one key. The worker waits a second and tries again.
 - Rate limits (`wrangler.toml`): 600 reads a minute for each address, high on purpose, because a room of singers on one Wi-Fi shares an address. 12 changes a minute for each member.
 
-When a day's writes run out, Cloudflare refuses more until midnight UTC. "I'm coming" then fails with "That did not work. Try again in a minute.", and so does saving a playlist. The lists and the counts still show. About 500 RSVP taps in a day would do it, or far fewer if other parts of the worker are busy.
+When a day's writes run out, Cloudflare refuses more until midnight UTC. "I'm coming" then fails with "That did not work. Try again in a minute.", and so does saving a playlist. The lists and the counts still show. About 500 "I'm coming" taps in a day would do it, or fewer if other parts of the worker are busy.
 
-One member tapping as fast as the limit allows could spend the day's writes in under an hour. The limit slows that down. It cannot stop it. The same is true of the playlist route, which has no limit at all and asks for no sign-in. Cloudflare's paid plan lifts the daily caps.
+One member tapping as fast as the limit allows could spend the day's writes in about an hour. The limit slows that down. It cannot stop it. The same is true of the playlist route, which has no limit at all and asks for no sign-in. Cloudflare's paid plan has no daily caps: it includes a million writes a month.
 
 If the calendar outgrows the 10 ms, there are two ways out: Cloudflare's paid plan, or reading the events from Google's Calendar API, which returns only the coming events and needs an API key.
 
