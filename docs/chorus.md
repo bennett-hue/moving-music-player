@@ -223,7 +223,7 @@ The card has `data-board="/chorus-board/"`. Leave the attribute off until step 6
 
 ### What was done on Dec 6, 2026
 
-- The calendar: Mighty Worksong Community Chorus, new that day, public with See event details, and set to Do not show invitations. The nine December events moved to it from the Chorus page, each with `Sign up: https://bagaducemusic.org/`. End times came from Bagaduce Music's public calendar. Bennett set the Dec 16 evening entry to 6 to 8pm, titled "Variety Show and North Atlantic Song Convention Maine song circle".
+- The calendar: Mighty Worksong Community Chorus, new that day, public with See event details, and set to Do not show invitations. The nine December events moved to it from the Chorus page. Each has `Sign up: https://www.bagaducemusic.org/#events`, the link Bennett chose for every North Atlantic Song Convention event. End times came from Bagaduce Music's public calendar. Bennett set the Dec 16 evening entry to 6 to 8pm, titled "Variety Show and North Atlantic Song Convention Maine song circle". He named the Dec 17 evening entry a pub sing at Marshall Wharf, which Bagaduce's calendar lists as free.
 - Pull request 68 merged, and the workflow deployed the worker.
 - The Chorus page: the card sits above the Autumn 2026 heading, the nine December lines are off the typed list, and the sign-up card carries the labels `chorus-page` and `Chorus`. The page as it was is kept as the draft page "Chorus page backup 2026-12-06 (before the calendar card)".
 - Bennett's member record (bennett@worksongs.org) has the Note `Chorus leader`.
