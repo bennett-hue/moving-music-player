@@ -9,10 +9,13 @@
  * coming events and draws, in the theme's own boxes:
  *
  *   Next up     the first event that has not ended, under the pink tape
- *   Coming up   every coming event, month by month, with "I'm coming" and a count
+ *   Coming up   every coming event, month by month, with "I'm coming"
  *   Chorus      for a signed-in member, in the side panel: Join the chorus, or the
  *               member's links (the board, the calendar, Leave)
- *   Who's coming  for a chorus leader, the names behind each count
+ *   Who's coming  for a chorus leader only, the names under each event
+ *
+ * The page never says how many are coming (Bennett, Dec 6, 2026): no count beside an
+ * event, and none in what the worker sends. Only a leader sees who.
  *
  * A visitor who taps "I'm coming" gets the sign-up window. The tap is kept in this
  * browser for two hours and finished when they come back signed in, with a line that
@@ -239,7 +242,7 @@
     return send('GET', '/chorus/roster').then(function (d) {
       S.roster = d.events || {};
       draw();
-    }).catch(function () { /* the counts still show */ });
+    }).catch(function () { /* the list still shows */ });
   }
 
   // ---------------------------------------------------------------- what a tap does
@@ -251,32 +254,22 @@
   function setGoing(key, yes) {
     var ev = eventByKey(key);
     if (!ev || S.busy[key]) return Promise.resolve();
-    var before = { had: going(key), count: ev.count || 0, joined: !!(S.me && S.me.joined) };
-    // The list can be read again while the request is out, so the event is looked up
-    // by its key each time.
-    var count = function (n) {
-      var now = eventByKey(key);
-      // The worker leaves the count out when it could not read its tally.
-      if (now && typeof n === 'number') now.count = n;
-    };
+    var before = { had: going(key), joined: !!(S.me && S.me.joined) };
     if (!S.me) S.me = { joined: false, leader: false, rsvps: {} };
     // Show the answer at once; put it back if the worker says no.
     if (yes) S.me.rsvps[key] = true;
     else delete S.me.rsvps[key];
-    if (yes !== before.had) count(Math.max(0, before.count + (yes ? 1 : -1)));
     S.busy[key] = true;
     delete S.notes[key];
     delete S.said[key];
     draw();
     return send('POST', '/chorus/rsvp', { event: key, going: yes }).then(function (d) {
-      count(d.count);
       if (d.joined) S.me.joined = true;
       S.meFailed = false;
       if (S.me.leader) loadRoster();
     }).catch(function (e) {
       if (before.had) S.me.rsvps[key] = true;
       else delete S.me.rsvps[key];
-      count(before.count);
       S.me.joined = before.joined;
       S.notes[key] = (e && e.message) || FAILED;
     }).then(function () {
@@ -310,9 +303,9 @@
       S.me.joined = yes;
       S.meFailed = false;
       if (!yes) {
-        // Leaving takes the member's RSVPs back, so the counts change too.
+        // Leaving takes the member's RSVPs back.
         S.me.rsvps = {};
-        return loadEvents(true);
+        if (S.me.leader) return loadRoster();
       }
     }).catch(function (e) {
       S.notes.panel = (e && e.message) || FAILED;
@@ -371,7 +364,7 @@
     return last === dayOf(Date.parse(e.start), tz).day ? '' : 'Through ' + last + '.';
   }
 
-  // "I'm coming" and the count, or the sign-up link, or nothing.
+  // "I'm coming", or the sign-up link, or nothing. Never a number: see the top of this file.
   function goOf(e, now) {
     var over = Date.parse(e.end) <= now;
     var link = webLink(e.link);
@@ -384,7 +377,6 @@
       return box;
     }
     if (!e.rsvp) return null;
-    if (e.count) box.appendChild(el('span', 'mm-ch-count', e.count + ' coming'));
     if (!over) {
       var yes = going(e.key);
       var b = el('button', 'mm-ch-btn', yes ? 'You’re coming' : 'I’m coming');
@@ -481,7 +473,7 @@
       return card;
     }
     if (cal.events.some(function (e) { return e.rsvp && Date.parse(e.end) > now; })) {
-      card.appendChild(el('p', 'mm-ch-how', 'Tap I’m coming on an event. Bennett sees your name. Everyone else sees a count.'));
+      card.appendChild(el('p', 'mm-ch-how', 'Tap I’m coming on an event. Only Bennett sees who is coming.'));
     }
     var ul = el('ul', 'mm-ev');
     var thisYear = dayOf(now, cal.tz).year;
@@ -729,7 +721,6 @@
       P + ' .mm-ch-btn[data-going]{background:#6A744C;border-color:#6A744C;color:var(--mm-card)}',
       P + ' .mm-ch-btn[data-going]::before{content:"\\2713\\00a0"}',
       P + ' .mm-ch-btn[aria-disabled="true"]{opacity:.6;cursor:default}',
-      P + ' .mm-ch-count{font-family:var(--mm-sans);font-size:14.4px;color:var(--mm-ink-2);font-variant-numeric:tabular-nums}',
       P + ' .mm-pagewrap .gh-content.mm-prose a.mm-ch-out{font-family:var(--mm-sans);font-size:14.4px;font-weight:600;color:var(--mm-red);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}',
       P + ' .mm-ch-note{display:block;margin-top:2px;font-family:var(--mm-sans);font-size:14.4px;line-height:1.4;color:var(--mm-ink-2)}',
       P + ' .mm-ch-msg{grid-column:1/-1;margin:4px 0 0;font-family:var(--mm-sans);font-size:14.4px;line-height:1.4;color:var(--mm-red)}',

@@ -203,6 +203,12 @@ const settle = (page, ms = 250) => page.waitForTimeout(ms);
 const text = (page, sel) => page.locator(sel).first().innerText().catch(() => '');
 const count = (page, sel) => page.locator(sel).count();
 const row = (page, title) => page.locator('.mm-ch-coming li.mm-ch-row', { hasText: title }).first();
+// Bennett, Dec 6, 2026: the page does not say how many are coming. True when no number
+// of people shows anywhere the script draws.
+const noCount = (page) => page.evaluate(() => {
+  const drawn = [...document.querySelectorAll('.mm-ch-coming, .mm-ch-nextup, #mm-chorus-panel')].map((n) => n.innerText).join(' ');
+  return !document.querySelector('.mm-ch-count') && !/\b\d+\s+(?:coming|going|people|singers|members)\b/i.test(drawn);
+});
 
 // ---------------------------------------------------------------- the checks
 
@@ -220,6 +226,7 @@ async function checks(browser) {
   check((await count(v.page, '.mm-ch-coming li.mm-ev-month')) === 2 || (await count(v.page, '.mm-ch-coming li.mm-ev-month')) === 3, 'under month headings');
   check((await row(v.page, 'Wood stacking').locator('.mm-ch-btn').innerText()) === 'I’m coming', 'an event that takes RSVPs has "I\'m coming"');
   check((await row(v.page, 'Wood stacking').locator('.mm-ch-note').innerText()) === 'Bring gloves.', 'and its note');
+  check((await text(v.page, '.mm-ch-coming .mm-ch-how')) === 'Tap I’m coming on an event. Only Bennett sees who is coming.', 'the list says who sees a tap');
   check((await row(v.page, 'Workshop').locator('a.mm-ch-out').getAttribute('href')) === 'https://bagaducemusic.org/', 'a sign-up event links out');
   check((await row(v.page, 'Workshop').locator('.mm-ch-btn').count()) === 0, 'and has no "I\'m coming"');
   check((await row(v.page, 'Class row').locator('.mm-ch-go').count()) === 0, 'a No RSVP event has neither');
@@ -241,7 +248,7 @@ async function checks(browser) {
   await m.page.waitForSelector('#mm-chorus-panel');
   await m.page.waitForFunction(() => { const x = document.querySelector('.mm-ch-coming'); return x && /You’re coming/.test(x.innerText); }, null, { timeout: 8000 }).catch(() => {});
   check((await row(m.page, 'Song walk').locator('.mm-ch-btn').innerText()) === 'You\u2019re coming', 'the kept tap is finished: "You\'re coming"');
-  check((await row(m.page, 'Song walk').locator('.mm-ch-count').innerText()) === '1 coming', 'the count shows');
+  check(await noCount(m.page), 'and the page does not say how many are coming');
   check(b.labels('bo').includes('Chorus'), 'the member has the Chorus label in Ghost');
   check((await text(m.page, '#mm-chorus-panel')).includes('You’re in the chorus.'), 'the panel says they are in');
   check((await m.page.evaluate(() => localStorage.getItem('mm_chorus_intent'))) === null, 'the kept tap is used up');
@@ -276,7 +283,8 @@ async function checks(browser) {
   check((await m.page.locator('#mm-chorus-panel a', { hasText: 'Apple or Outlook' }).getAttribute('href')).startsWith('webcal://calendar.google.com/calendar/ical/'), 'and for Apple or Outlook');
   await row(m.page, 'Wood stacking').locator('.mm-ch-btn').click();
   await m.page.waitForFunction(() => document.querySelectorAll('.mm-ch-coming .mm-ch-btn[data-going]:not([aria-disabled])').length === 1);
-  check((await row(m.page, 'Wood stacking').locator('.mm-ch-count').innerText()) === '1 coming', '"I\'m coming" counts the member');
+  check((await row(m.page, 'Wood stacking').locator('.mm-ch-btn').innerText()) === 'You’re coming', '"I\'m coming" turns to "You\'re coming"');
+  check(await noCount(m.page), 'with no count beside it');
   check((await text(m.page, '.mm-ch-nextup .mm-ch-btn')) === 'You’re coming', 'Next up shows the same answer');
   check(await m.page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-go') !== null), 'the button keeps the keyboard focus');
   await row(m.page, 'Wood stacking').locator('.mm-ch-btn').click();
@@ -294,7 +302,7 @@ async function checks(browser) {
   await m.page.waitForSelector('#mm-chorus-panel [data-act="join"]');
   check(!b.labels('ann').includes('Chorus') && b.labels('ann').includes('pick:rowing'), 'Yes, leave takes the Chorus label off and keeps the others');
   check(b.rsvps().filter((k) => k.endsWith(UUID.ann)).length === 0, 'and drops the member\'s RSVPs');
-  check((await row(m.page, 'Balsam tipping').locator('.mm-ch-count').count()) === 0, 'and the count goes with them');
+  check((await count(m.page, '.mm-ch-coming .mm-ch-btn[data-going]')) === 0, 'and every button goes back to "I\'m coming"');
 
   console.log('\nWhen Ghost is down');
   b.ghost.down = true;
@@ -313,11 +321,12 @@ async function checks(browser) {
   await m.page.locator('.mm-ch-who summary').click();
   check((await m.page.locator('.mm-ch-who li a').first().getAttribute('href')) === 'mailto:bo@example.com', 'with the name, linked to the email');
   check((await text(m.page, '.mm-ch-who li')) === 'Bo Stacker', 'by name');
+  check((await text(m.page, '.mm-ch-who summary')) === 'Who’s coming' && (await noCount(m.page)), 'and no number, for a leader either');
   await m.context.close();
   m = await open(browser, b, { who: 'ann' });
   await m.page.waitForSelector('#mm-chorus-panel');
   await settle(m.page, 400);
-  check((await count(m.page, '.mm-ch-who')) === 0, 'another member sees counts only');
+  check((await count(m.page, '.mm-ch-who')) === 0 && (await noCount(m.page)), 'another member sees no names and no count');
   await m.context.close();
 
   console.log('\nOn a phone');

@@ -4,9 +4,11 @@ The Chorus page at movingmusic.works/chorus/ lets a member join the chorus, see 
 
 Bennett chose the shape on Dec 6, 2026, in three answers:
 
-- Enrollment: "Join once, RSVP per event". A member joins the chorus once. Each event that has no other sign-up gets an "I'm coming" button and a count.
+- Enrollment: "Join once, RSVP per event". A member joins the chorus once. Each event that has no other sign-up gets an "I'm coming" button.
 - Calendar: "A Google Calendar". The events come from The Worksong Project calendar. Whatever is on it shows on the page.
 - Chat: "Yes, a board on Commenting". Ghost has no chat. The board is Ghost's own comments on a members-only page.
+
+He saw the preview the same day and added one rule: "don't indicate how many are coming". So the page shows no count, the worker gives none out, and nothing keeps one. Only a chorus leader sees who is coming.
 
 ## Day to day
 
@@ -21,10 +23,10 @@ Add it to The Worksong Project calendar in Google Calendar. The page shows it wi
 | In the description | On the page |
 | --- | --- |
 | `Sign up: https://...` | The title links there, a Sign up link shows, and there is no "I'm coming" button. Use it for events that take sign-ups somewhere else, such as a singing row. `Register:` and `Tickets:` do the same. |
-| `No RSVP` | No "I'm coming" button and no count. Use it for events that are not open to all, such as a class row. |
+| `No RSVP` | No "I'm coming" button. Use it for events that are not open to all, such as a class row. |
 | Any other words | A note under the event, such as "Bring gloves." Keep it to a line. |
 
-- An event with neither line gets "I'm coming" and a count.
+- An event with neither line gets "I'm coming".
 - Make the event on The Worksong Project calendar itself: pick that calendar when you create it. An event made on another calendar that invites this one does not show. Anyone can send a calendar an invitation, and the page must not show a stranger's event.
 - A repeating event shows its next 8 dates.
 - An all-day event shows its date with no time.
@@ -47,7 +49,7 @@ Three things lose RSVPs:
 
 ### See who is coming
 
-Members see a count. A chorus leader sees "Who's coming" under each event, with each name linked to the member's email.
+A chorus leader sees "Who's coming" under each event, with each name linked to the member's email. Nobody else sees who is coming, and nobody sees a count. A member sees only their own answer.
 
 A leader is a member whose Note in Ghost Admin has the line `Chorus leader`. Open Members, open the member, and type it in the Note box on a line of its own.
 
@@ -73,12 +75,12 @@ The board needs Commenting on, under Settings > Membership > Access. That switch
 
 | Reader | Sees |
 | --- | --- |
-| Visitor | Next up, Coming up, the counts, and "I'm coming". A tap opens the sign-up window. The tap is kept in that browser for two hours and finished when they come back signed in, with a line that says so. |
+| Visitor | Next up, Coming up, and "I'm coming". A tap opens the sign-up window. The tap is kept in that browser for two hours and finished when they come back signed in, with a line that says so. |
 | Member | The same, and a Chorus panel with Join the chorus. The first "I'm coming" also joins. |
 | Chorus member | "You're coming" on their events. The panel links to the board and to the calendar (Google, and Apple or Outlook), and has Leave the chorus. Leaving takes back the member's RSVPs. The Google link works in a computer's browser: Google's phone apps cannot add a calendar. |
 | Chorus leader | The same, and "Who's coming" under each event with an RSVP. |
 
-The page says this above the list: "Tap I'm coming on an event. Bennett sees your name. Everyone else sees a count." Change the line in `chorus.js` if someone else becomes a leader.
+The page says this above the list: "Tap I'm coming on an event. Only Bennett sees who is coming." Change the line in `chorus.js` if someone else becomes a leader.
 
 ### The words on the page
 
@@ -86,8 +88,8 @@ Every line the feature adds. The page lines are in `chorus.js`, and the replies 
 
 | Where | Words |
 | --- | --- |
-| The list | "Coming up". "Tap I'm coming on an event. Bennett sees your name. Everyone else sees a count." |
-| An event | "I'm coming". "You're coming". "3 coming". "Sign up", on an event that signs up elsewhere. "Who's coming", for a leader. |
+| The list | "Coming up". "Tap I'm coming on an event. Only Bennett sees who is coming." |
+| An event | "I'm coming". "You're coming". "Sign up", on an event that signs up elsewhere. "Who's coming", for a leader. |
 | A visitor's tap | "Sign up free or log in to say you're coming." Back and signed in: "From your tap before you signed in. Tap the button to take it back." In the panel, after the page's own Sign up link: "From your tap on Sign up before you signed in." |
 | The panel, before joining | "Chorus". "Join to get word of new events by email." "Join the chorus". |
 | The panel, after | "You're in the chorus." "Chorus board". "Add the events to your calendar: Google, Apple or Outlook." "Leave the chorus". "Leave the chorus and take back your RSVPs? Yes, leave. No, stay." |
@@ -119,12 +121,12 @@ The hand-typed season lists stay on the page as the record of past seasons. Keep
 
 | Route | Who | Does |
 | --- | --- | --- |
-| `GET /chorus/events` | Anyone | The coming events, with a count on each event that takes RSVPs. |
+| `GET /chorus/events` | Anyone | The coming events. Nothing about who is coming, and no count. |
 | `GET /chorus/me` | A member | `{ joined, leader, rsvps }`. |
 | `POST /chorus/join` | A member | Puts the `Chorus` label on the member in Ghost. |
 | `POST /chorus/leave` | A member | Takes the label off and drops the member's RSVPs. |
 | `POST /chorus/rsvp` | A member | `{ event, going }`. A first yes also joins. |
-| `GET /chorus/roster` | A leader | The names and emails behind each count. |
+| `GET /chorus/roster` | A leader | The names and emails of who is coming to each event. |
 
 ### Who is asking
 
@@ -141,10 +143,9 @@ Cloudflare KV, in `MMP_KV`:
 | Key | Holds | Kept |
 | --- | --- | --- |
 | `chorus:rsvp:<event>:<member uuid>` | The time of the RSVP. No name and no email. | Until 45 days after the event ends. |
-| `chorus:counts` | The count for each event. | An RSVP adds one or takes one. Every half hour the keys are counted again in full, which mends any slip. |
 | `chorus:events` | The calendar as last read. | Rewritten when the calendar changes. |
 
-Ghost holds the `Chorus` label and the leader's Note. A leader's list of names comes from Ghost at the moment the leader opens the page.
+Ghost holds the `Chorus` label and the leader's Note. A leader's list of names comes from the RSVP keys and from Ghost at the moment the leader opens the page. No count is stored anywhere.
 
 Ghost has no guard against two saves of one member at the same moment: the last one wins. The songbook pick writes labels too. So the worker reads the member again after it saves the `Chorus` label, and saves once more if the label is gone. One gap is left: a pick and a join in the same instant can cost the member the pick label, and the songbook picker then asks again.
 
@@ -159,21 +160,20 @@ The worker runs on Cloudflare's free plan limits, and this feature is built to f
 
 | Action | Writes | Deletes | Lists | Reads |
 | --- | --- | --- | --- | --- |
-| "I'm coming" | 2 | 0 | 0 | 2 |
-| Taking it back | 1 | 1 | 0 | 2 |
-| The same tap again | 0 | 0 | 0 | 2 |
+| "I'm coming" | 1 | 0 | 0 | 1 |
+| Taking it back | 0 | 1 | 0 | 1 |
+| The same tap again | 0 | 0 | 0 | 1 |
 | A member opens the page | 0 | 0 | 0 | 1 for each event that takes RSVPs |
-| Leave the chorus | 1 | 1 for each RSVP | 1 | 0 |
+| Leave the chorus | 0 | 1 for each RSVP | 1 | 0 |
 | A leader opens the page | 0 | 0 | 1 | as a member |
-| The half-hourly count | 1 | 0 | 1 | 0 |
 | The calendar changes | 1 | 0 | 0 | 0 |
 
-- KV allows one write a second to any one key. The worker waits a second and tries again.
+- KV allows one write a second to any one key. Each RSVP has a key of its own, so only a member's own second tap inside one second can meet that limit. The worker waits a second and tries again.
 - Rate limits (`wrangler.toml`): 600 reads a minute for each address, high on purpose, because a room of singers on one Wi-Fi shares an address. 12 changes a minute for each member.
 
-When a day's writes run out, Cloudflare refuses more until midnight UTC. "I'm coming" then fails with "That did not work. Try again in a minute.", and so does saving a playlist. The lists and the counts still show. About 500 "I'm coming" taps in a day would do it, or fewer if other parts of the worker are busy.
+When a day's writes run out, Cloudflare refuses more until midnight UTC. "I'm coming" then fails with "That did not work. Try again in a minute.", and so does saving a playlist. The lists still show. About 1,000 "I'm coming" taps in a day would do it, or fewer if other parts of the worker are busy.
 
-One member tapping as fast as the limit allows could spend the day's writes in about an hour. The limit slows that down. It cannot stop it. The same is true of the playlist route, which has no limit at all and asks for no sign-in. Cloudflare's paid plan has no daily caps: it includes a million writes a month.
+One member tapping as fast as the limit allows could spend the day's writes in about three hours. The limit slows that down. It cannot stop it. The same is true of the playlist route, which has no limit at all and asks for no sign-in. Cloudflare's paid plan has no daily caps: it includes a million writes a month.
 
 If the calendar outgrows the 10 ms, there are two ways out: Cloudflare's paid plan, or reading the events from Google's Calendar API, which returns only the coming events and needs an API key.
 

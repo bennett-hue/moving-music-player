@@ -3,13 +3,13 @@
 // RSVP event by event, events from a Google Calendar, and the member board on Ghost's
 // own comments (the board needs nothing from this worker).
 //
-//   GET  /chorus/events   Public. The coming events from the chorus calendar, each with
-//                         a count of who is coming.
+//   GET  /chorus/events   Public. The coming events from the chorus calendar. It says
+//                         nothing about who is coming, and gives no number.
 //   GET  /chorus/me       A member's own state: { joined, leader, rsvps }.
 //   POST /chorus/join     Puts the Chorus label on the member in Ghost.
 //   POST /chorus/leave    Takes the label off and drops the member's RSVPs.
 //   POST /chorus/rsvp     { event, going }. The first "I'm coming" also joins the chorus.
-//   GET  /chorus/roster   Leaders only: the names behind each count.
+//   GET  /chorus/roster   Leaders only: who is coming to each event.
 //
 // Who is asking. The page sends Ghost's entitlement token: a five-minute, read-only token
 // Ghost signs for the signed-in member (GET /members/api/entitlements on the site). This
@@ -32,17 +32,18 @@
 //
 // What is stored. KV holds one key per RSVP, chorus:rsvp:<event>:<member uuid>, with no
 // name or email in it, and it expires 45 days after the event. A leader's list of names
-// comes from Ghost at the moment they ask. chorus:counts is the tally the public list
-// reads: an RSVP adds to it or takes from it, and every half hour the keys are counted
-// again in full. chorus:events is the calendar as last read: visitors get that copy at once,
-// and a copy older than five minutes is read again from Google after the reply has gone
-// out. So the page never waits on Google, and it keeps working when Google is down. The
-// reply says when a reading is under way, and the page asks once more a moment later.
+// comes from those keys and from Ghost at the moment they ask. Nobody else is told who
+// is coming, or how many: Bennett chose on Dec 6, 2026 that the page shows no count, so
+// this worker keeps none. chorus:events is the calendar as last read: visitors get that
+// copy at once, and a copy older than five minutes is read again from Google after the
+// reply has gone out. So the page never waits on Google, and it keeps working when
+// Google is down. The reply says when a reading is under way, and the page asks once
+// more a moment later.
 //
 // Cost. Cloudflare's free plan allows a request 10 ms of processor time, so nothing
 // here leans on a heavy library or on Intl. See the top of worker/ics.js. Free KV allows
 // 1,000 writes and 1,000 lists a day, shared with the rest of this worker: an RSVP costs
-// two writes at most and no list. See "Limits and costs" in docs/chorus.md.
+// one write and no list. See "Limits and costs" in docs/chorus.md.
 //
 // Settings: GHOST_ADMIN_KEY (already set for the songbook picks), and two rate limits in
 // wrangler.toml, CHORUS_READ_LIMIT and CHORUS_WRITE_LIMIT. CHORUS_SITE,
@@ -59,7 +60,6 @@ const TOKEN_SCOPE = 'members:entitlements:read';
 const UUID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const EVENT_RE = /^ev_[A-Za-z0-9_-]{16}$/;
 const RSVP = 'chorus:rsvp:';
-const COUNTS = 'chorus:counts';
 const EVENTS = 'chorus:events';
 const HOUR = 3600000;
 const KEEP = 45 * 24 * 3600;       // seconds an RSVP outlives its event
@@ -282,7 +282,7 @@ async function loadEvents(env, ctx, now) {
 // ---------------------------------------------------------------- who is coming
 
 // Every RSVP key, as event -> set of member uuids.
-async function tally(env) {
+async function rsvpsByEvent(env) {
   const by = new Map();
   let cursor;
   do {
@@ -312,88 +312,6 @@ async function writeTwice(env, write) {
     await sleep(retryMs(env));
     await write();
   }
-}
-
-// The saved tally: { at, counts }, or null when there is none or it does not read as
-// one. at is when the keys were last counted in full.
-function parseTally(text) {
-  try {
-    const t = JSON.parse(text || 'null');
-    return t && typeof t.at === 'number' && t.counts && typeof t.counts === 'object' ? t : null;
-  } catch (e) {
-    return null;
-  }
-}
-
-// One RSVP changed: add to that event's saved count, or take from it, and return the
-// new count. The member's own key is already written when this runs, so it never
-// throws: the tally is a convenience for the public list, and a full count mends it
-// (readCounts). It costs one read and one write, and no listing of keys. KV allows
-// 1,000 lists a day, so the RSVP path must not spend one.
-//
-// When two members answer in the same second KV refuses the second save. The count
-// this returns is right all the same, and the save is tried again a second later,
-// behind the reply, from the tally as it stands then.
-async function bump(env, ctx, key, delta) {
-  const apply = async () => {
-    // If KV cannot be read, stop here: saving a tally built on nothing would wipe the rest.
-    const saved = parseTally(await env.MMP_KV.get(COUNTS)) || { at: 0, counts: {} };
-    const next = Math.max(0, (saved.counts[key] || 0) + delta);
-    if (next) saved.counts[key] = next;
-    else delete saved.counts[key];
-    return { next, save: () => env.MMP_KV.put(COUNTS, JSON.stringify(saved)) };
-  };
-  try {
-    const first = await apply();
-    if (!delta) return first.next;
-    try {
-      await first.save();
-    } catch (e) {
-      const again = sleep(retryMs(env))
-        .then(apply)
-        .then((second) => second.save())
-        .catch((err) => console.error('chorus tally:', err && err.message));
-      if (ctx && ctx.waitUntil) ctx.waitUntil(again);
-      else await again;
-    }
-    return first.next;
-  } catch (e) {
-    // The tally could not even be read. Count the keys in full behind the reply.
-    console.error('chorus tally:', e && e.message);
-    const mend = recount(env, Date.now()).catch((err) => console.error('chorus recount:', err && err.message));
-    if (ctx && ctx.waitUntil) ctx.waitUntil(mend);
-    else await mend;
-    return null;
-  }
-}
-
-// Count every RSVP key and save the tally. by is the listing, when the caller has one.
-async function recount(env, now, by) {
-  const counts = {};
-  for (const [ev, set] of by || (await tally(env))) if (set.size) counts[ev] = set.size;
-  await env.MMP_KV.put(COUNTS, JSON.stringify({ at: now, counts }));
-  return counts;
-}
-
-// The saved tally. Half an hour after the last full count, the keys are counted again
-// in the background, which mends any slip: two people answering in the same moment, or
-// KV being slow to carry a change from one place to another. One try a minute per
-// worker instance, so a burst of visitors does not start a burst of counts.
-let countedAt = 0;
-async function readCounts(env, ctx, now) {
-  let saved = null;
-  try {
-    saved = parseTally(await env.MMP_KV.get(COUNTS));
-  } catch (e) {
-    saved = null;
-  }
-  if ((!saved || now - saved.at > 30 * 60000) && now - countedAt > 60000) {
-    countedAt = now;
-    const again = recount(env, now).catch((e) => console.error('chorus recount:', e && e.message));
-    if (ctx && ctx.waitUntil) ctx.waitUntil(again);
-    else await again;
-  }
-  return (saved && saved.counts) || {};
 }
 
 // Put the Chorus label on a member, or take it off. Returns the member as Ghost has it.
@@ -427,14 +345,13 @@ async function myRsvps(env, uuid, events) {
 
 async function eventsGet(request, env, ctx, now) {
   const cal = await loadEvents(env, ctx, now);
-  const counts = await readCounts(env, ctx, now);
   const id = encodeURIComponent(CALENDAR_ID);
   return reply(request, env, 200, {
     ok: true,
     tz: cal.tz,
     stale: !!cal.stale,
     refreshing: !!cal.refreshing,
-    events: cal.events.map((e) => (e.rsvp ? { ...e, count: counts[e.key] || 0 } : e)),
+    events: cal.events,
     subscribe: {
       google: 'https://calendar.google.com/calendar/render?cid=' + id,
       ical: 'webcal://calendar.google.com/calendar/ical/' + id + '/public/basic.ics',
@@ -464,14 +381,10 @@ async function joinPost(request, env, ctx, me) {
 // the events on the page, so one for an event that has since changed goes too. The list
 // comes first. If KV refuses it, nothing has changed yet and the member is told to try
 // again.
-async function leavePost(request, env, ctx, me, now) {
-  const by = await tally(env);
+async function leavePost(request, env, ctx, me) {
+  const by = await rsvpsByEvent(env);
   const mine = [...by].filter(([, set]) => set.has(me.uuid)).map(([ev]) => ev);
   await Promise.all(mine.map((ev) => writeTwice(env, () => env.MMP_KV.delete(RSVP + ev + ':' + me.uuid))));
-  if (mine.length) {
-    for (const ev of mine) by.get(ev).delete(me.uuid);
-    await recount(env, now, by).catch((e) => console.error('chorus recount:', e && e.message));
-  }
   await setJoined(env, me.uuid, false);
   return reply(request, env, 200, { ok: true, joined: false });
 }
@@ -513,10 +426,7 @@ async function rsvpPost(request, env, ctx, me, now) {
   } else if (had) {
     await writeTwice(env, () => env.MMP_KV.delete(mine));
   }
-  const count = await bump(env, ctx, key, going === had ? 0 : going ? 1 : -1);
   const out = { ok: true, event: key, going };
-  // No count when the tally could not be read: the page keeps the one it has.
-  if (count !== null) out.count = count;
   if (going) out.joined = true;
   return reply(request, env, 200, out);
 }
@@ -526,7 +436,7 @@ async function rosterGet(request, env, ctx, me) {
   if (!isLeader(member)) {
     return reply(request, env, 403, { ok: false, message: 'Only a chorus leader can see names.' });
   }
-  const by = await tally(env);
+  const by = await rsvpsByEvent(env);
   const uuids = [...new Set([...by.values()].flatMap((set) => [...set]))].filter((u) => UUID_RE.test(u));
   const people = new Map();
   for (let i = 0; i < uuids.length; i += 40) {
@@ -582,6 +492,5 @@ export function forget() {
   copy = null;
   triedAt = 0;
   reading = false;
-  countedAt = 0;
   keyCache = { at: 0, url: '', keys: [], made: new Map() };
 }

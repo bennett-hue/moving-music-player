@@ -180,17 +180,16 @@ test('ghostJwt: a five-minute HS256 token for the Admin API', async () => {
 
 // ---------------------------------------------------------------- the routes
 
-test('events: public, with counts, subscribe links, and CORS for the site only', async () => {
+test('events: public, with subscribe links, no counts, and CORS for the site only', async () => {
   const { r, status, data } = await call('GET', '/chorus/events');
   assert.equal(status, 200);
   assert.equal(r.headers.get('Access-Control-Allow-Origin'), SITE);
   assert.equal(r.headers.get('Cache-Control'), 'no-store');
   assert.deepEqual(data.events.map((e) => e.title), ['Wood stacking', 'Song walk', 'Singing row']);
-  assert.equal(data.events[0].count, 0);
+  assert.equal(data.events.some((e) => 'count' in e), false, 'no event carries a count');
   assert.equal(data.events[0].where, 'Quill\'s End Farm, Penobscot');
   assert.equal(data.events[0].note, 'Bring gloves.');
   assert.equal(data.events[2].link, 'https://www.atlanticchallengeusa.org/harbor-rows.html');
-  assert.equal('count' in data.events[2], false);
   assert.ok(data.subscribe.google.includes(encodeURIComponent(CALENDAR_ID)));
   assert.ok(data.subscribe.ical.startsWith('webcal://calendar.google.com/calendar/ical/'));
   assert.equal(JSON.stringify(data).includes('example.com'), false, 'no member details in the public list');
@@ -272,10 +271,10 @@ test('join: a save that drops one of the member\'s other labels is an error', as
   assert.equal((await call('POST', '/chorus/join', { as: 'ann' })).status, 502);
 });
 
-test('rsvp: the first "I\'m coming" joins the chorus, and the count follows', async () => {
+test('rsvp: the first "I\'m coming" joins the chorus', async () => {
   const wood = await eventNamed('Wood stacking');
   const yes = await call('POST', '/chorus/rsvp', { as: 'bo', body: { event: wood.key, going: true } });
-  assert.deepEqual(yes.data, { ok: true, event: wood.key, going: true, count: 1, joined: true });
+  assert.deepEqual(yes.data, { ok: true, event: wood.key, going: true, joined: true });
   assert.deepEqual(labelsOf(UUID.bo), ['Chorus']);
 
   // Stored without a name or an email, and set to expire 45 days after the event ends.
@@ -285,17 +284,32 @@ test('rsvp: the first "I\'m coming" joins the chorus, and the count follows', as
   assert.equal(/Bo|example/.test(kv.m.get(key).v), false);
 
   await call('POST', '/chorus/rsvp', { as: 'ann', body: { event: wood.key, going: true } });
-  assert.equal((await eventNamed('Wood stacking')).count, 2);
   assert.deepEqual((await call('GET', '/chorus/me', { as: 'bo' })).data.rsvps, [wood.key]);
 
   const no = await call('POST', '/chorus/rsvp', { as: 'bo', body: { event: wood.key, going: false } });
-  assert.deepEqual(no.data, { ok: true, event: wood.key, going: false, count: 1 });
-  assert.equal((await eventNamed('Wood stacking')).count, 1);
+  assert.deepEqual(no.data, { ok: true, event: wood.key, going: false });
   assert.deepEqual((await call('GET', '/chorus/me', { as: 'bo' })).data.rsvps, []);
   assert.deepEqual(labelsOf(UUID.bo), ['Chorus'], 'still in the chorus');
-  // Saying yes twice counts once.
+  // Saying yes twice is one RSVP.
   await call('POST', '/chorus/rsvp', { as: 'ann', body: { event: wood.key, going: true } });
-  assert.equal((await eventNamed('Wood stacking')).count, 1);
+  assert.deepEqual([...kv.m.keys()].filter((k) => k.startsWith('chorus:rsvp:')), ['chorus:rsvp:' + wood.key + ':' + UUID.ann]);
+});
+
+test('nobody but a leader learns who is coming, or how many', async () => {
+  // Bennett, Dec 6, 2026: the page does not say how many are coming.
+  const quiet = (await call('GET', '/chorus/events')).data;
+  const wood = quiet.events.find((e) => e.title === 'Wood stacking');
+  for (const who of ['ann', 'bo']) await call('POST', '/chorus/rsvp', { as: who, body: { event: wood.key, going: true } });
+  // The public list reads the same with two people coming as with none.
+  assert.deepEqual((await call('GET', '/chorus/events')).data, quiet);
+  // A reply to one member says nothing of the other.
+  const again = await call('POST', '/chorus/rsvp', { as: 'bo', body: { event: wood.key, going: true } });
+  assert.equal(/count|ann|11111111/i.test(JSON.stringify(again.data)), false);
+  assert.deepEqual((await call('GET', '/chorus/me', { as: 'bo' })).data, { ok: true, joined: true, leader: false, rsvps: [wood.key] });
+  assert.equal((await call('GET', '/chorus/roster', { as: 'bo' })).status, 403);
+  // Nothing is stored but the calendar copy and one key per RSVP: no tally to leak.
+  assert.deepEqual([...new Set(kv.puts.map(([k]) => k.split(':').slice(0, 2).join(':')))].sort(), ['chorus:events', 'chorus:rsvp']);
+  assert.equal((await call('GET', '/chorus/roster', { as: 'lead' })).data.events[wood.key].length, 2);
 });
 
 test('rsvp: lists no keys, and a tap that changes nothing writes nothing', async () => {
@@ -305,30 +319,17 @@ test('rsvp: lists no keys, and a tap that changes nothing writes nothing', async
   const before = kv.puts.length;
   await call('POST', '/chorus/rsvp', { as: 'bo', body: { event: wood.key, going: true } });
   assert.equal(kv.lists, lists, 'KV allows 1,000 lists a day: an RSVP spends none');
-  assert.deepEqual(kv.puts.slice(before).map(([k]) => k.replace(/:ev_.*/, '')), ['chorus:rsvp', 'chorus:counts'], 'one write for the RSVP, one for the tally');
+  assert.deepEqual(kv.puts.slice(before).map(([k]) => k.replace(/:ev_.*/, '')), ['chorus:rsvp'], 'one write, the RSVP itself');
   // The same answer again: nothing to write.
   const writes = kv.puts.length;
   const again = await call('POST', '/chorus/rsvp', { as: 'bo', body: { event: wood.key, going: true } });
-  assert.deepEqual(again.data, { ok: true, event: wood.key, going: true, count: 1, joined: true });
+  assert.deepEqual(again.data, { ok: true, event: wood.key, going: true, joined: true });
   assert.equal(kv.puts.length, writes);
   // A no from someone who never said yes: nothing to write either.
   const no = await call('POST', '/chorus/rsvp', { as: 'ann', body: { event: wood.key, going: false } });
-  assert.deepEqual(no.data, { ok: true, event: wood.key, going: false, count: 1 });
+  assert.deepEqual(no.data, { ok: true, event: wood.key, going: false });
   assert.equal(kv.puts.length, writes);
   assert.equal(kv.lists, lists);
-});
-
-test('rsvp: when the tally cannot be read or saved, the RSVP still stands', async () => {
-  const wood = await eventNamed('Wood stacking');
-  const get = kv.get.bind(kv);
-  kv.get = async (k) => { if (k === 'chorus:counts') throw new Error('KV GET failed'); return get(k); };
-  const r = await call('POST', '/chorus/rsvp', { as: 'bo', body: { event: wood.key, going: true } });
-  assert.equal(r.status, 200);
-  assert.equal('count' in r.data, false, 'no count to give, so the page keeps its own');
-  assert.ok(kv.m.has('chorus:rsvp:' + wood.key + ':' + UUID.bo));
-  kv.get = get;
-  // The worker counted the keys in full behind the reply, so the public list has Bo.
-  assert.equal((await eventNamed('Wood stacking')).count, 1);
 });
 
 test('me: an RSVP shows even when the Chorus label was taken off by hand', async () => {
@@ -368,15 +369,14 @@ test('rsvp: an event that is over takes no new yes, but a no still clears', asyn
   assert.equal((await call('POST', '/chorus/rsvp', { as: 'bo', body: { event: row.key, going: false } })).status, 200);
 });
 
-test('leave: drops the member\'s RSVPs and fixes the counts', async () => {
+test('leave: drops the member\'s RSVPs and nobody else\'s', async () => {
   const wood = await eventNamed('Wood stacking');
   const walk = await eventNamed('Song walk');
   for (const who of ['ann', 'bo']) await call('POST', '/chorus/rsvp', { as: who, body: { event: wood.key, going: true } });
   await call('POST', '/chorus/rsvp', { as: 'ann', body: { event: walk.key, going: true } });
   await call('POST', '/chorus/leave', { as: 'ann' });
-  assert.equal((await eventNamed('Wood stacking')).count, 1);
-  assert.equal((await eventNamed('Song walk')).count, 0);
   assert.deepEqual([...kv.m.keys()].filter((k) => k.startsWith('chorus:rsvp:')), ['chorus:rsvp:' + wood.key + ':' + UUID.bo]);
+  assert.deepEqual((await call('GET', '/chorus/roster', { as: 'lead' })).data.events, { [wood.key]: [{ name: 'Bo Stacker', email: 'bo@example.com' }] });
 });
 
 test('leave: an RSVP for an event that has since changed goes too', async () => {
@@ -566,18 +566,6 @@ test('rate limits: reads by address, changes by member', async () => {
   assert.equal((await call('POST', '/chorus/leave', { as: 'ann' })).status, 200);
 });
 
-test('two members answer in the same second: KV refuses the second tally, and both still count', async () => {
-  const wood = await eventNamed('Wood stacking');
-  await call('POST', '/chorus/rsvp', { as: 'ann', body: { event: wood.key, going: true } });
-  // KV takes one write a second to a key. Bo's save of the tally is the one turned away.
-  kv.refuse.add('chorus:counts');
-  const bo = await call('POST', '/chorus/rsvp', { as: 'bo', body: { event: wood.key, going: true } });
-  assert.equal(bo.status, 200);
-  assert.equal(bo.data.count, 2, 'the reply counts both');
-  assert.deepEqual(kv.refused, ['chorus:counts']);
-  assert.equal((await eventNamed('Wood stacking')).count, 2, 'and the saved tally caught up');
-});
-
 test('a tap and a second tap inside one second: the member\'s own RSVP is written on the second try', async () => {
   const wood = await eventNamed('Wood stacking');
   const key = 'chorus:rsvp:' + wood.key + ':' + UUID.bo;
@@ -587,18 +575,7 @@ test('a tap and a second tap inside one second: the member\'s own RSVP is writte
   kv.refuse.add(key);
   const no = await call('POST', '/chorus/rsvp', { as: 'bo', body: { event: wood.key, going: false } });
   assert.equal(no.status, 200);
-  assert.equal(no.data.count, 0);
   assert.equal(kv.m.has(key), false);
-});
-
-test('counts mend themselves: a stale tally is counted again', async () => {
-  const wood = await eventNamed('Wood stacking');
-  await call('POST', '/chorus/rsvp', { as: 'bo', body: { event: wood.key, going: true } });
-  // A tally that lost Bo, saved 31 minutes ago.
-  await kv.put('chorus:counts', JSON.stringify({ at: Date.now() - 31 * 60000, counts: {} }));
-  forget();
-  await call('GET', '/chorus/events'); // serves the old tally and counts again
-  assert.equal((await eventNamed('Wood stacking')).count, 1);
 });
 
 // ---------------------------------------------------------------- inside the whole worker
