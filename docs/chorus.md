@@ -71,7 +71,9 @@ The board is the members-only page movingmusic.works/chorus-board/. It is Ghost'
 
 Treat the board as public. The page is members-only, but membership is free and open, and Ghost serves a page's comments to anyone who has the page's id.
 
-The board needs Commenting on, under Settings > Membership > Access. That switch covers the whole site. If the theme's song pages have a comment box, it shows there too.
+The board needs Commenting on, under Settings > Membership > Access. That switch covers the whole site. This theme draws no comment box of its own, on songs or on pages, so the board is the only place comments show (checked on Dec 6, 2026). A theme that calls `{{comments}}` would show a box on every song.
+
+A visitor who opens the board signed out reads Ghost's stock words: "This post is for subscribers only". A theme template for the board page can say it the site's way.
 
 ## What each reader sees
 
@@ -207,7 +209,7 @@ Run both checks before the pin, and the page check once more after it: it fails 
 
 ## Going live the first time
 
-Do these in order. Each one needs Bennett's yes.
+It went live on Dec 6, 2026. The steps, for the record and for the next site:
 
 1. Make the chorus calendar public in Google Calendar: in the calendar's settings, under Access permissions for events, tick Make available to public, then choose See event details in the menu beside it. Google starts that menu at free/busy only, which hides the titles. The worker reads the public feed. On Dec 6, 2026 the feed answered within a minute. Google says it can take up to 4 hours.
 2. In the same calendar's settings, under Auto-accept invitations, choose Do not show invitations. Then put the coming events on the calendar.
@@ -217,9 +219,26 @@ Do these in order. Each one needs Bennett's yes.
 6. For the board: turn Commenting on, make the members-only page Chorus board at `/chorus-board/`, and paste `ghost/chorus-board.card.html` into it with the page's id in place of `BOARD_PAGE_ID`. Then look at a song page. If a comment box shows there and is not wanted, hide it.
 7. Check the page signed out and signed in: the list, Join, "I'm coming", Leave, the board, and Who's coming.
 
-Two things can only be checked on the live site, in step 7: the entitlement token a real member gets, and the link that adds the calendar to Google Calendar.
-
 The card has `data-board="/chorus-board/"`. Leave the attribute off until step 6 is done, and the panel shows no board link.
+
+### What was done on Dec 6, 2026
+
+- The calendar: Mighty Worksong Community Chorus, new that day, public with See event details, and set to Do not show invitations. The nine December events moved to it from the Chorus page, each with `Sign up: https://bagaducemusic.org/`. End times came from Bagaduce Music's public calendar. Bennett set the Dec 16 evening entry to 6 to 8pm, titled "Variety Show and North Atlantic Song Convention Maine song circle".
+- Pull request 68 merged, and the workflow deployed the worker.
+- The Chorus page: the card sits above the Autumn 2026 heading, the nine December lines are off the typed list, and the sign-up card carries the labels `chorus-page` and `Chorus`. The page as it was is kept as the draft page "Chorus page backup 2026-12-06 (before the calendar card)".
+- Bennett's member record (bennett@worksongs.org) has the Note `Chorus leader`.
+- Commenting is on for all members. The Chorus board page is published at `/chorus-board/`, members only.
+
+Checked on the live site:
+
+- Signed out, at laptop, small laptop and phone widths: the nine events, their Sign up links, one Next up box, no count anywhere, no script errors.
+- Signed in as Bennett: a real entitlement token (RS512, scope `members:entitlements:read`, five minutes) is accepted by the worker. The Note makes him a leader. Join put the `Chorus` label on his member record in Ghost, the board link opened the board with its comment box, and Leave took the label off again.
+
+Not checked:
+
+- Posting a comment on the board. Claude does not post as Bennett. Ghost's source says a comment on a published page is accepted.
+- "I'm coming" on a live event. Every event on the calendar that day signs up elsewhere.
+- The Google link that adds the calendar, from a Google account that does not own the calendar.
 
 ## The board's script version
 
