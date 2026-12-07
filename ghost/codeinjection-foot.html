@@ -481,3 +481,63 @@ body.home-template .cards .card,body.home-template .cards .card:hover{box-shadow
   });
 })();
 </script>
+
+<!-- Mountain Mover pre-order buttons, added Dec 7, 2026 (Bennett: pay-what-you-can checkout, the
+     full price filled in, down to half). The album page (/tag/album-mountain-mover/) gets two buttons
+     under the song count, one per Stripe payment link, and a line on paying what you can. The
+     Mountain Mover card on the Albums page gets a red line saying pre-orders are open; the card still
+     opens the album page. Stripe links: CD $20 (least $10), record $30 (least $15). The same day
+     Bennett added a Shipmate tier ($5 a month, $48 a year); the homepage price table lists tiers in
+     the order they were made, so this also sorts its rows from cheapest to dearest. To undo, delete
+     this block. Move it into the theme the next time the theme ships. -->
+<style>
+.mm-preorder{margin:16px 0 0}
+.mm-preorder-btns{display:flex;flex-wrap:wrap;gap:10px}
+.mm-preorder a.mm-preorder-btn{display:inline-block;padding:10px 16px;border-radius:2px;background:var(--mm-red,#8a2f22);color:var(--mm-card,#fbf8f2);font-family:var(--mm-sans,"Work Sans","Helvetica Neue",Arial,sans-serif);font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.02em;text-decoration:none}
+.mm-preorder a.mm-preorder-btn:hover,.mm-preorder a.mm-preorder-btn:focus-visible{background:#6f251b}
+.mm-preorder a.mm-preorder-btn:focus-visible{outline:2px solid var(--mm-red,#8a2f22);outline-offset:2px}
+.mm-preorder-note{max-width:34em;margin:10px 0 0;font-family:var(--mm-serif,"EB Garamond",Georgia,serif);font-style:italic;font-size:16.8px;line-height:1.4;color:#5a5248}
+.mm-album-preorder{display:block;margin-top:10px;font-family:var(--mm-sans,"Work Sans","Helvetica Neue",Arial,sans-serif);font-size:13.5px;font-weight:600;letter-spacing:.02em;color:var(--mm-red,#8a2f22)}
+</style>
+<script>
+(function () {
+  var CD = 'https://buy.stripe.com/eVqfZa4tmdqAbcsbjH4F209';
+  var LP = 'https://buy.stripe.com/5kQ7sEbVOgCM1BScnL4F20a';
+  function run() {
+    var b = document.body.classList;
+    if (b.contains('tag-album-mountain-mover')) {
+      var text = document.querySelector('.mm-cover-text');
+      if (!text || text.querySelector('.mm-preorder')) return;
+      var box = document.createElement('div');
+      box.className = 'mm-preorder';
+      box.innerHTML = '<div class="mm-preorder-btns">' +
+        '<a class="mm-preorder-btn" href="' + CD + '">Pre-order the CD</a>' +
+        '<a class="mm-preorder-btn" href="' + LP + '">Pre-order the record</a></div>' +
+        '<p class="mm-preorder-note">Pay what you can. Full price is $20 for the CD and $30 for the record, and half price is the least. Your copy ships when the pressing arrives.</p>';
+      text.appendChild(box);
+    } else if (b.contains('page-albums')) {
+      var card = document.querySelector('a.mm-album[href="/tag/album-mountain-mover/"] .mm-album-text');
+      if (!card || card.querySelector('.mm-album-preorder')) return;
+      var s = document.createElement('span');
+      s.className = 'mm-album-preorder';
+      s.textContent = 'Pre-order on CD or vinyl, pay what you can';
+      card.appendChild(s);
+    } else if (b.contains('home-template')) {
+      var table = document.querySelector('section.join table.prices');
+      if (!table || table.getAttribute('data-mm-sorted')) return;
+      var rows = [].slice.call(table.querySelectorAll('tr'));
+      var price = function (tr) {
+        var m = tr.querySelector('td.m');
+        return m ? parseFloat(m.textContent.replace(/[^0-9.]/g, '')) : NaN;
+      };
+      if (rows.some(function (tr) { return isNaN(price(tr)); })) return;
+      rows.sort(function (x, y) { return price(x) - price(y); });
+      var body = rows[0].parentNode;
+      rows.forEach(function (tr) { body.appendChild(tr); });
+      table.setAttribute('data-mm-sorted', '1');
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
+</script>
