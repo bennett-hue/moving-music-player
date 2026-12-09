@@ -720,9 +720,9 @@ body { background: var(--paper); color: var(--ink); }
 .wm-info a.vid-play:hover svg.mm-play { opacity: 0.9; }
 .wm-info .send-to-player { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: baseline; }
 .wm-info .send-to-player button { font: inherit; font-size: 10px; padding: 1px 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 4px; cursor: pointer; line-height: 1.4; font-family: var(--sans); }
-.wm-info .send-to-player button:hover { background: #2A8C82; color: #fff; border-color: #2A8C82; }
-.wm-info .send-to-player button.playnow { background: #2A8C82; color: #fff; border-color: #2A8C82; }
-.wm-info .send-to-player button.playnow:hover { background: #1f6b63; border-color: #1f6b63; }
+.wm-info .send-to-player button:hover { background: #1f6b63; color: #fff; border-color: #1f6b63; }
+.wm-info .send-to-player button.playnow { background: #1f6b63; color: #fff; border-color: #1f6b63; }
+.wm-info .send-to-player button.playnow:hover { background: #17544e; border-color: #17544e; }
 /* One line per video, as in the Scroll's left column (Bennett, Nov 30, 2026, making the site
    less busy). A long title ends in an ellipsis and shows whole on hover. What a video shows
    becomes a colored dot after it; the filter pills name the colors. Play in bar and + Queue
@@ -777,7 +777,7 @@ body { background: var(--paper); color: var(--ink); }
   html.mini .grow:hover { background-color: var(--paper2); }
   html.mini .grow svg { width: 14px; height: 14px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .atlas-topnav { max-width: 1200px; margin: 12px auto 0; padding: 10px 12px; font-family: var(--sans); font-size: 14px; border-bottom: 1px solid var(--line); }
-  .atlas-topnav a { color: #2A8C82; margin-right: 24px; text-decoration: none; border-bottom: 1px solid transparent; }
+  .atlas-topnav a { color: #1f6b63; margin-right: 24px; text-decoration: none; border-bottom: 1px solid transparent; }
   .atlas-topnav a:hover { border-bottom-color: #2A8C82; }
   .atlas-topnav a.current { color: var(--ink); font-weight: 600; border-bottom: none; cursor: default; pointer-events: none; }
 </style>
@@ -791,24 +791,31 @@ body { background: var(--paper); color: var(--ink); }
 <style>
   .atlas-controls { font-family: var(--sans); max-width: 1200px; margin: 12px auto; padding: 0 12px; }
   .atlas-controls h1 { margin: 0 0 4px; font-family: var(--serif); font-size: 28px; color: var(--ink); }
+  /* The three kinds in the intro: a coloured dot, then the name in ink (Dec 9, 2026). */
+  .atlas-controls .dotword { font-weight: 600; white-space: nowrap; }
+  .atlas-controls .dotword::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 50%; vertical-align: -0.5px; background: var(--dot); }
   .atlas-controls .atlas-intro { margin: 0 0 12px; color: var(--ink); font-size: 14px; line-height: 1.5; }
   .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; align-items: baseline; }
   .filter-label { font-family: var(--label); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; flex: 0 0 60px; padding-top: 5px; }
   .fpill { padding: 3px 10px; border-radius: 999px; font-size: 12px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); cursor: pointer; user-select: none; font-family: inherit; }
   .fpill:hover { background: var(--paper2); }
   /* Delivery pills use their delivery-mode color when active */
-  .fpill[data-fam="d"].is-active[data-slug="at-work"] { background: #2A8C82; border-color: #2A8C82; color: #fff; }
-  .fpill[data-fam="d"].is-active[data-slug="shared"] { background: #a67c52; border-color: #a67c52; color: #fff; }
-  .fpill[data-fam="d"].is-active[data-slug="concert"] { background: #7b6d9a; border-color: #7b6d9a; color: #fff; }
-  .fpill[data-fam="d"].is-active[data-slug=""] { background: var(--muted); border-color: var(--muted); color: #fff; }
+  /* What a video shows: a coloured dot, then the name in ink, as the Scroll and the lists show it.
+     White on the tag colours was under text contrast (Bennett chose the dot, Dec 9, 2026). The grey is the map's own. */
+  .fpill[data-fam="d"]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; vertical-align: -0.5px; }
+  .fpill[data-fam="d"][data-slug="at-work"]::before { background: #2A8C82; }
+  .fpill[data-fam="d"][data-slug="shared"]::before { background: #a67c52; }
+  .fpill[data-fam="d"][data-slug="concert"]::before { background: #7b6d9a; }
+  .fpill[data-fam="d"][data-slug=""]::before { background: #bbb; }
+  .fpill[data-fam="d"].is-active { border-color: var(--ink); }
   .fpill[data-fam="d"]:not(.is-active) { opacity: 0.55; }
   /* Use & Region pills: neutral charcoal active state (doesn't compete with semantic delivery colors) */
   .fpill[data-fam="u"].is-active, .fpill[data-fam="r"].is-active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .fpill[data-fam="u"]:not(.is-active), .fpill[data-fam="r"]:not(.is-active) { opacity: 0.55; }
   .atlas-links { margin-top: 10px; font-size: 13px; }
-  .atlas-links a { color: #2A8C82; margin-right: 16px; text-decoration: none; border-bottom: 1px solid #2A8C82; }
+  .atlas-links a { color: #1f6b63; margin-right: 16px; text-decoration: none; border-bottom: 1px solid #1f6b63; }
   .popup-badge { display: inline-block; padding: 1px 6px; margin-left: 4px; border-radius: 999px; font-size: 9px; font-weight: 600; color: #fff; text-transform: lowercase; letter-spacing: 0.02em; vertical-align: baseline; }
-  .wm-info a { color: #2A8C82; text-decoration: none; border-bottom: 1px solid #2A8C82; }
+  .wm-info a { color: #1f6b63; text-decoration: none; border-bottom: 1px solid #1f6b63; }
   .wm-info a:hover { opacity: 0.75; }
   .wm-info .tv-row { margin-top: 8px; }
   .wm-info a.tv-link { color: #8A2F22; border-bottom-color: #8A2F22; font-weight: 600; }
@@ -841,7 +848,7 @@ body { background: var(--paper); color: var(--ink); }
 </style>
 <div class="atlas-controls">
   <h1 style="display:none">The Worksong Atlas</h1>
-  <p class="atlas-intro">A living map of musical labor traditions around the world. Each colored dot marks a tradition; click it for a short description and video citations. The color says what the first video shows: <span style="color:#2A8C82;font-weight:600">Working and moving</span> (people sing while they work or move), <span style="color:#a67c52;font-weight:600">Showing and teaching</span> (an interview, workshop, or demonstration, away from the work), or <span style="color:#7b6d9a;font-weight:600">In concert</span> (a staged performance for an audience). Grey dots are traditions still seeking a video or recording.</p>
+  <p class="atlas-intro">A living map of musical labor traditions around the world. Each colored dot marks a tradition; click it for a short description and video citations. The color says what the first video shows: <span class="dotword" style="--dot:#2A8C82">Working and moving</span> (people sing while they work or move), <span class="dotword" style="--dot:#a67c52">Showing and teaching</span> (an interview, workshop, or demonstration, away from the work), or <span class="dotword" style="--dot:#7b6d9a">In concert</span> (a staged performance for an audience). Grey dots are traditions still seeking a video or recording.</p>
 <div style="font-size:11px;color:var(--muted);margin-top:6px;margin-bottom:14px;font-style:italic">Click a pill to solo it (see just that group). Click again to restore all. Shift-click or long-press to add to selection.</div>
   <div class="filter-row">
     <span class="filter-label">video shows</span>

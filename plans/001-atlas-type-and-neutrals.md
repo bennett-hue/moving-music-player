@@ -43,7 +43,7 @@ Do not touch the data (`var D`), the map picture, the Scroll (`tv/template.html`
 - `node scripts/check_scroll_order.js`: 2140 checks passed. `python3 scripts/build_atlas_pages.py --check`: OK.
 - Before and after screenshots of By Activity (list and popup) at 1280 and 390 px, and of the Map inside the Scroll.
 - Contrast after: legend notes and the filter hint 7.2:1 (were 3.3:1 and 2.7:1), the "Seeking video or recording" pill 5.9:1 (was 2.9:1), the search field's edge 3.7:1 (was 1.4:1).
-- List height on a 390 px phone: 46,254 px before, 47,488 px after (+2.7%), because Work Sans sets wider than the system font.
+- List height on a 390 px phone: 46,254 px before, 47,488 px after this plan (+2.7%), because Work Sans sets wider than the system font; 48,022 px (+3.8%) with plan 002 as well.
 - Not covered: List By Place by eye (built by the same code), Windows and Android rendering.
 
 ## After merge

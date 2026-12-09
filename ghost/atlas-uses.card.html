@@ -37,33 +37,39 @@
   .wm-popup-content .wm-summary { color: var(--mm-ink, #231f1b); font-size: 13.5px; margin-top: 6px; }
   .wm-popup-content iframe.wm-embed { width: 100%; aspect-ratio: 16/9; border: 0; margin-top: 8px; border-radius: 4px; display: block; }
   .wm-popup-content .vid-item { margin-top: 4px; }
-  .wm-popup-content a.vid-swap { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; color: #2A8C82; font-weight: 600; }
+  .wm-popup-content a.vid-swap { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; color: #1f6b63; font-weight: 600; }
   .wm-popup-content a.vid-swap svg.mm-play { width: 11px; height: 11px; fill: currentColor; opacity: 0.55; flex-shrink: 0; }
   .wm-popup-content a.vid-swap[data-current="1"] { color: var(--mm-ink, #231f1b); }
   .wm-popup-content a.vid-swap[data-current="1"] svg.mm-play { fill: #2A8C82; opacity: 1; }
-  .wm-popup-content a.vid-ext { color: #2A8C82; }
-  .wm-popup-content a.wm-map { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px solid #2A8C82; border-radius: 4px; font-size: 11px; font-weight: 600; line-height: 1.5; color: #2A8C82; text-decoration: none; vertical-align: baseline; white-space: nowrap; }
-  .wm-popup-content a.wm-map:hover { background: #2A8C82; color: #fff; }
+  .wm-popup-content a.vid-ext { color: #1f6b63; }
+  .wm-popup-content a.wm-map { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px solid #1f6b63; border-radius: 4px; font-size: 11px; font-weight: 600; line-height: 1.5; color: #1f6b63; text-decoration: none; vertical-align: baseline; white-space: nowrap; }
+  .wm-popup-content a.wm-map:hover { background: #1f6b63; color: #fff; }
   .wm-popup-content .share-url { display: block; margin: 3px 0 2px; font-size: 11px; word-break: break-all; user-select: all; color: var(--mm-ink-2, #5a5248); }
-  .wm-popup-content .popup-badge { display: inline-block; padding: 1px 6px; margin-left: 4px; border-radius: 999px; font-size: 9px; font-weight: 600; color: #fff; text-transform: none; vertical-align: baseline; }
+  .wm-popup-content .popup-badge { display: inline-block; padding: 0; margin-left: 4px; font-size: 11px; font-weight: 600; color: var(--mm-ink-2, #5a5248); text-transform: none; vertical-align: baseline; white-space: nowrap; }
+  .wm-popup-content .popup-badge::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 50%; vertical-align: -0.5px; background: var(--dot, #bbb); }
   .wm-popup-content .send-to-player { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: baseline; }
   .wm-popup-content .send-to-player button { font: inherit; font-size: 10px; padding: 1px 6px; border: 1px solid var(--mm-rule, #cbbfa6); background: var(--mm-paper, #f3ede1); color: var(--mm-ink, #231f1b); border-radius: 4px; cursor: pointer; line-height: 1.4; }
-  .wm-popup-content .send-to-player button:hover { background: #2A8C82; color: #fff; border-color: #2A8C82; }
-  .wm-popup-content .send-to-player button.playnow { background: #2A8C82; color: #fff; border-color: #2A8C82; }
-  .wm-popup-content .send-to-player button.playnow:hover { background: #1f6b63; border-color: #1f6b63; }
+  .wm-popup-content .send-to-player button:hover { background: #1f6b63; color: #fff; border-color: #1f6b63; }
+  .wm-popup-content .send-to-player button.playnow { background: #1f6b63; color: #fff; border-color: #1f6b63; }
+  .wm-popup-content .send-to-player button.playnow:hover { background: #17544e; border-color: #17544e; }
   .atlas-page .popup-trigger { background: none; border: 0; padding: 0; font: inherit; font-family: var(--mm-serif, "EB Garamond", Georgia, serif); font-size: 16px; color: var(--mm-ink, #231f1b); font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: #2A8C82; text-underline-offset: 2px; text-align: left; }
-  .atlas-page .popup-trigger:hover { color: #2A8C82; }
+  .atlas-page .popup-trigger:hover { color: #1f6b63; }
   .atlas-page .popup-trigger .own { font-weight: 400; font-style: italic; }
   .wm-popup-content .wm-own { font-family: var(--mm-serif, "EB Garamond", Georgia, serif); font-size: 18px; font-style: italic; color: var(--mm-ink-2, #5a5248); }
   .atlas-page .entry-place-link { color: var(--mm-ink-2, #5a5248); font-size: 12px; margin-left: 4px; text-decoration: none; border-bottom: 1px dotted var(--mm-rule-dark, #8d8068); }
-  .atlas-page .entry-place-link:hover { color: #2A8C82; border-bottom-color: #2A8C82; }
+  .atlas-page .entry-place-link:hover { color: #1f6b63; border-bottom-color: #1f6b63; }
   .atlas-page .filter-pill { background: var(--mm-paper-2, #e8dec9); color: var(--mm-ink, #231f1b); border: 0; padding: 1px 7px; margin-left: 4px; font-size: 11px; border-radius: 999px; cursor: pointer; font-family: inherit; transition: opacity 0.15s; }
   .atlas-page .filter-pill:hover { background: var(--mm-rule, #cbbfa6); }
-  .atlas-page .filter-pill.delivery-pill { color: #fff; }
-  .atlas-page .filter-pill.delivery-pill.at-work { background: #2A8C82; }
-  .atlas-page .filter-pill.delivery-pill.shared { background: #a67c52; }
-  .atlas-page .filter-pill.delivery-pill.concert { background: #7b6d9a; }
+  /* What a video shows: a coloured dot, then the short name in ink, as the Scroll and the legend show it.
+     White on the tag colours was under text contrast (Bennett chose the dot, Dec 9, 2026). */
+  .atlas-page .filter-pill.delivery-pill { background: none; color: var(--mm-ink, #231f1b); padding: 1px 6px 1px 3px; border-radius: 6px; }
+  .atlas-page .filter-pill.delivery-pill::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 50%; vertical-align: -0.5px; }
+  .atlas-page .filter-pill.delivery-pill.at-work::before { background: #2A8C82; }
+  .atlas-page .filter-pill.delivery-pill.shared::before { background: #a67c52; }
+  .atlas-page .filter-pill.delivery-pill.concert::before { background: #7b6d9a; }
+  .atlas-page .filter-pill.delivery-pill:hover { background: rgba(35,31,27,.06); }
   .atlas-page .filter-pill.is-active { box-shadow: 0 0 0 2px #2A8C82; }
+  .atlas-page .filter-pill.delivery-pill.is-active { box-shadow: inset 0 0 0 1px rgba(35,31,27,.55); background: rgba(35,31,27,.05); }
   .atlas-search-wrap { margin: 0 0 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .atlas-search-wrap input { flex: 1 1 300px; padding: 8px 12px; font-size: 14px; color: var(--mm-ink, #231f1b); border: 1px solid var(--mm-rule-dark, #8d8068); border-radius: 6px; font-family: inherit; background: var(--mm-card, #fbf8f2); }
   .atlas-search-wrap input:focus { outline: none; border-color: #2A8C82; }
@@ -81,7 +87,7 @@
   @media (max-width: 640px) { .atlas-page .atlas-list { grid-template-columns: 1fr; gap: 4px; } .atlas-page .atlas-list .nation, .atlas-page .atlas-list .movement { margin-top: 8px; } .wm-popup-modal { padding: 16px 8px; } .wm-popup-content { padding: 20px 16px 14px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); } }
 </style><div class="atlas-page"><style>
   .atlas-topnav { max-width: 1200px; margin: 12px auto 0; padding: 10px 12px; font-family: var(--mm-sans, "Work Sans", "Helvetica Neue", Arial, sans-serif); font-size: 14px; border-bottom: 1px solid var(--mm-rule, #cbbfa6); text-align: center; }
-  .atlas-topnav a { color: #2A8C82; margin: 0 12px; text-decoration: none; border-bottom: 1px solid transparent; }
+  .atlas-topnav a { color: #1f6b63; margin: 0 12px; text-decoration: none; border-bottom: 1px solid transparent; }
   .atlas-topnav a:hover { border-bottom-color: #2A8C82; }
   .atlas-topnav a.current { color: var(--mm-ink, #231f1b); font-weight: 600; pointer-events: none; }
 </style><div class="atlas-topnav"><a href="https://movingmusic.works/atlas/">Map</a><a href="https://movingmusic.works/atlas-regions/">List By Place</a><a class="current" href="#">List By Activity</a></div><p class="atlas-intro">A living atlas of musical labor traditions around the world, grouped by the movement or coordinated labor the song accompanies. A tradition with several uses appears under each one. Click a tradition name for a short description and videos. Click a place to jump to it on the map. Click any pill to filter. Pill colors show what each video captures:</p><div class="legend" role="group" aria-label="Show only one kind of video">
@@ -144,7 +150,7 @@ window.ATLAS_LINKS = {"map": "https://movingmusic.works/atlas/#tradition=", "sha
     var PLAY = '<svg class="mm-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
     var vids = (e.videos||[]).map(function(x, i){
       var d0 = (typeof x.delivery === 'string') ? x.delivery : ((x.delivery && x.delivery.length) ? x.delivery[0] : '');
-      var badge = d0 ? '<span class="popup-badge" style="background:'+DELIVERY_COLOR[d0]+'" title="'+esc(DELIVERY_LABEL[d0])+'">'+esc(DELIVERY_SHORT[d0] || DELIVERY_LABEL[d0])+'</span>' : '';
+      var badge = d0 ? '<span class="popup-badge" style="--dot:'+DELIVERY_COLOR[d0]+'" title="'+esc(DELIVERY_LABEL[d0])+'">'+esc(DELIVERY_SHORT[d0] || DELIVERY_LABEL[d0])+'</span>' : '';
       var emb = yt(x.url);
       var vid = ytId(x.url);
       var vst = ytStartSec(x.url);

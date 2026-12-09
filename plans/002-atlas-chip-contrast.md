@@ -1,8 +1,8 @@
 # 002 Atlas chip contrast
 
-Status: open. Blocking: REQUIRES-APPROVAL.
+Status: executed on branch `claude/unslop-atlas-type-color-2026-12-09`. Bennett chose route 1 on Dec 9, 2026.
 
-## Decision for Bennett
+## Decision for Bennett (closed)
 
 The coloured tag chips fail text contrast. Pick one route:
 
@@ -39,3 +39,10 @@ Do not change the tag colours themselves, the chip text, or the region chips.
 ## Verification
 
 Contrast of every chip label at 4.5:1 or more, measured in the browser; screenshots of By Activity and the Map before and after; the list height on a phone.
+
+## What was done
+
+- Route 1 on the list chips, the popups' tag badges (white on colour at 9px before) and the Map's "Video shows" filters, whose grey dot is the map's own `#bbb`. The Map's standalone intro shows the three kinds the same way.
+- Within the same contrast fix, not a choice Bennett made: teal text and white-on-teal buttons measured 3.5:1 to 4.1:1 (video titles and See on map in popups, Play in bar, the Map panel's links). They now use the Atlas's own darker teal, `#1f6b63`, already its pressed shade: 5.9:1 on the card, 6.3:1 under white text. Dots, the active ring and focus edges keep `#2A8C82`.
+- Measured after: no text under its contrast threshold on By Activity, By Place, the Map inside the Scroll or the Map on its own, at 1280 and 390 px. Before: 402 on By Activity, 4 on By Place, 10 on the Map.
+- List height on a 390 px phone: 48,022 px, +3.8% over the live list.

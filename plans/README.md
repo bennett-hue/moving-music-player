@@ -14,7 +14,7 @@ Fix plans from an unslop audit of movingmusic.works and the Worksong Atlas, Dec 
 | Plan | Status | Blocking | Notes |
 |---|---|---|---|
 | [001 Atlas type and neutral colours](001-atlas-type-and-neutrals.md) | Executed on branch `claude/unslop-atlas-type-color-2026-12-09` | none | TOUCHES-DS (uses the theme's tokens) |
-| [002 Atlas chip contrast](002-atlas-chip-contrast.md) | Open | REQUIRES-APPROVAL | |
+| [002 Atlas chip contrast](002-atlas-chip-contrast.md) | Executed on the same branch | none (Bennett chose route 1, Dec 9) | |
 | [003 Atlas small text](003-atlas-small-text.md) | Open | REQUIRES-APPROVAL | |
 | [004 Atlas tap targets on phones](004-atlas-touch-targets.md) | Open | REQUIRES-APPROVAL | |
 | [005 Header sticker text](005-theme-sticker-text.md) | Open | REQUIRES-APPROVAL | TOUCHES-DS; needs the theme's source |
