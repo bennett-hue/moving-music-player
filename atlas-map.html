@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Worksong traditions map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* required styles */
 
@@ -676,6 +679,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
    sits beside the map on a wide frame and under it on a narrow one. Inside the Scroll
    on a wide window, the Scroll's left column shows the info instead, and this panel
    stays shut (HOSTED in the script). */
+/* Type and neutral colours from the Scroll (tv/template.html :root), which frames this map: EB Garamond
+   for names, Work Sans for the rest, Alegreya Sans for the small capital labels, ink and paper for the
+   greys and whites (unslop audit, Dec 9, 2026). The three tag colours stay as Bennett chose them. */
+:root {
+  --paper: #F3EDE1; --paper2: #ebe2d1; --ink: #231F1B; --muted: #6e6359; --line: #d6c9b3; --brick: #8A2F22;
+  --rule-dark: #8d8068; /* the theme's --mm-rule-dark: a field edge that shows (3:1) */
+  --serif: 'EB Garamond', Georgia, serif; --sans: 'Work Sans', 'Helvetica Neue', Arial, sans-serif;
+  --label: 'Alegreya Sans', 'Work Sans', sans-serif;
+}
+body { background: var(--paper); color: var(--ink); }
+.leaflet-container { font-family: var(--sans); }
+.leaflet-bar a, .leaflet-bar a:hover, .leaflet-bar a:focus { background-color: var(--paper); color: var(--ink); border-bottom-color: var(--line); }
+.leaflet-bar a:hover, .leaflet-bar a:focus { background-color: var(--paper2); }
+.leaflet-bar a.leaflet-disabled { background-color: var(--paper); color: var(--muted); }
 #mapbox { display: flex; height: 560px; }
 #worksong-map { flex: 1 1 auto; min-width: 0; min-height: 0; width: 100%; background: #ebe2d1; }
 .info { flex: 0 0 340px; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 18px; background: #F3EDE1; border-left: 1px solid #d6c9b3; color: #231F1B; }
@@ -685,27 +702,27 @@ svg.leaflet-image-layer.leaflet-interactive path {
   #worksong-map { min-height: 150px; }
   .info { flex: 0 1 auto; max-height: 58%; border-left: 0; border-top: 1px solid #d6c9b3; box-shadow: 0 -4px 12px rgba(35,31,27,.12); }
 }
-.wm-info { position: relative; font-family: system-ui, -apple-system, sans-serif; font-size: 13.5px; line-height: 1.45; }
+.wm-info { position: relative; font-family: var(--sans); font-size: 13.5px; line-height: 1.45; }
 .wm-info .wi-x { position: absolute; top: -8px; right: -10px; width: 34px; height: 34px; padding: 0; border: 0; background: none; font-size: 26px; line-height: 1; color: #6e6359; cursor: pointer; }
 .wm-info .wi-x:hover { color: #8A2F22; }
-.wm-info .wi-n { font-family: Georgia, serif; font-weight: 600; font-size: 19px; line-height: 1.2; margin: 0 26px 2px 0; }
-.wm-info .wi-p { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6e6359; }
-.wm-info .wi-s { margin: 7px 0 0; color: #3b342d; }
+.wm-info .wi-n { font-family: var(--serif); font-weight: 600; font-size: 21px; line-height: 1.2; margin: 0 26px 2px 0; }
+.wm-info .wi-p { font-family: var(--label); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.wm-info .wi-s { margin: 7px 0 0; color: var(--ink); }
 .wm-info .wi-lead { margin: 0 26px 0 0; }
-.wm-info .wi-big { font-family: Georgia, serif; font-weight: 700; font-size: 1.6em; line-height: 1; color: #231F1B; }
+.wm-info .wi-big { font-family: var(--serif); font-weight: 700; font-size: 1.6em; line-height: 1; color: var(--ink); }
 .wm-info .wi-v { margin-top: 5px; }
-.wm-info .wi-none { color: #999; margin-top: 6px; }
-.wm-info .wi-v a { font-weight: bold; }
+.wm-info .wi-none { color: var(--muted); margin-top: 6px; }
+.wm-info .wi-v a { font-weight: 600; }
 /* A title the Scroll can play carries a play mark. The panel has no player of its own:
    the Scroll is where videos play, full size (Bennett, Nov 29, 2026). */
 .wm-info a.vid-play { display: inline-flex; align-items: center; gap: 4px; }
 .wm-info a.vid-play svg.mm-play { width: 11px; height: 11px; fill: currentColor; opacity: 0.55; flex-shrink: 0; }
 .wm-info a.vid-play:hover svg.mm-play { opacity: 0.9; }
 .wm-info .send-to-player { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: baseline; }
-.wm-info .send-to-player button { font: inherit; font-size: 10px; padding: 1px 6px; border: 1px solid #d0d0d0; background: #f8f6f0; color: #444; border-radius: 4px; cursor: pointer; line-height: 1.4; font-family: Georgia, serif; }
-.wm-info .send-to-player button:hover { background: #2A8C82; color: #fff; border-color: #2A8C82; }
-.wm-info .send-to-player button.playnow { background: #2A8C82; color: #fff; border-color: #2A8C82; }
-.wm-info .send-to-player button.playnow:hover { background: #1f6b63; border-color: #1f6b63; }
+.wm-info .send-to-player button { font: inherit; font-size: 10px; padding: 1px 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 4px; cursor: pointer; line-height: 1.4; font-family: var(--sans); }
+.wm-info .send-to-player button:hover { background: #1f6b63; color: #fff; border-color: #1f6b63; }
+.wm-info .send-to-player button.playnow { background: #1f6b63; color: #fff; border-color: #1f6b63; }
+.wm-info .send-to-player button.playnow:hover { background: #17544e; border-color: #17544e; }
 /* One line per video, as in the Scroll's left column (Bennett, Nov 30, 2026, making the site
    less busy). A long title ends in an ellipsis and shows whole on hover. What a video shows
    becomes a colored dot after it; the filter pills name the colors. Play in bar and + Queue
@@ -717,15 +734,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .wm-info .wi-v .popup-badge { flex: none; width: 9px; height: 9px; margin: 0; padding: 0; font-size: 0; overflow: hidden; }
 .wm-info .wi-v .send-to-player { display: none; flex: none; margin-left: auto; }
 .wm-info .wi-v:hover .send-to-player, .wm-info .wi-v:focus-within .send-to-player, .wm-info .wi-v.open .send-to-player { display: inline-flex; }
-.wm-info .wi-v .vmore { display: none; flex: none; margin-left: auto; padding: 0 4px 0 8px; border: 0; background: none; font: inherit; font-size: 18px; font-weight: 700; line-height: 1; color: #6e6359; cursor: pointer; }
+.wm-info .wi-v .vmore { display: none; flex: none; margin-left: auto; padding: 0 4px 0 8px; border: 0; background: none; font: inherit; font-size: 18px; font-weight: 600; line-height: 1; color: var(--muted); cursor: pointer; }
 @media (hover: none) {
   .wm-info .wi-v .vmore { display: inline-block; }
   .wm-info .wi-v:hover .send-to-player { display: none; }
   .wm-info .wi-v.open .send-to-player { display: inline-flex; }
   .wm-info .wi-v.open .vmore { display: none; }
 }
-.leaflet-tooltip.wm-tooltip { font-family: Georgia, serif; font-size: 12px; color: #222; background: #fff; border: 1px solid #d8d4cc; border-radius: 4px; padding: 3px 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.15); pointer-events: none; }
-.leaflet-tooltip.wm-tooltip::before { border-top-color: #d8d4cc; }
+.leaflet-tooltip.wm-tooltip { font-family: var(--serif); font-size: 14px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 3px 8px; box-shadow: 0 1px 3px rgba(35,31,27,.15); pointer-events: none; }
+.leaflet-tooltip.wm-tooltip::before { border-top-color: var(--line); }
 #worksong-map .leaflet-bottom.leaflet-left { left: 0; right: 0; text-align: center; pointer-events: none; }
 #worksong-map .leaflet-bottom.leaflet-left .leaflet-control { pointer-events: auto; display: inline-block; float: none; margin: 0 auto 8px auto; }
 #worksong-map .leaflet-control-layers-expanded { max-width: 780px; padding: 6px 12px; background: rgba(255,255,255,0.92); font-size: 13px; }
@@ -756,13 +773,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
   html.mini .leaflet-left .leaflet-control { margin-left: 6px; }
   html.mini .leaflet-right .leaflet-control { margin-right: 6px; }
   .grow { display: none; }
-  html.mini .grow { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 2px solid rgba(0,0,0,.2); border-radius: 4px; background: #fff; background-clip: padding-box; cursor: pointer; }
-  html.mini .grow:hover { background-color: #f4f2ec; }
-  html.mini .grow svg { width: 14px; height: 14px; fill: none; stroke: #231F1B; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  .atlas-topnav { max-width: 1200px; margin: 12px auto 0; padding: 10px 12px; font-family: system-ui, -apple-system, sans-serif; font-size: 14px; border-bottom: 1px solid #e2ded4; }
-  .atlas-topnav a { color: #2A8C82; margin-right: 24px; text-decoration: none; border-bottom: 1px solid transparent; }
+  html.mini .grow { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 2px solid rgba(0,0,0,.2); border-radius: 4px; background: var(--paper); background-clip: padding-box; cursor: pointer; }
+  html.mini .grow:hover { background-color: var(--paper2); }
+  html.mini .grow svg { width: 14px; height: 14px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .atlas-topnav { max-width: 1200px; margin: 12px auto 0; padding: 10px 12px; font-family: var(--sans); font-size: 14px; border-bottom: 1px solid var(--line); }
+  .atlas-topnav a { color: #1f6b63; margin-right: 24px; text-decoration: none; border-bottom: 1px solid transparent; }
   .atlas-topnav a:hover { border-bottom-color: #2A8C82; }
-  .atlas-topnav a.current { color: #444; font-weight: 700; border-bottom: none; cursor: default; pointer-events: none; }
+  .atlas-topnav a.current { color: var(--ink); font-weight: 600; border-bottom: none; cursor: default; pointer-events: none; }
 </style>
 <div class="atlas-topnav">
   <a href="#" class="current">Map</a>
@@ -772,60 +789,67 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
 
 <style>
-  .atlas-controls { font-family: system-ui, -apple-system, sans-serif; max-width: 1200px; margin: 12px auto; padding: 0 12px; }
-  .atlas-controls h1 { margin: 0 0 4px; font-size: 26px; color: #222; }
-  .atlas-controls .atlas-intro { margin: 0 0 12px; color: #555; font-size: 14px; line-height: 1.5; }
+  .atlas-controls { font-family: var(--sans); max-width: 1200px; margin: 12px auto; padding: 0 12px; }
+  .atlas-controls h1 { margin: 0 0 4px; font-family: var(--serif); font-size: 28px; color: var(--ink); }
+  /* The three kinds in the intro: a coloured dot, then the name in ink (Dec 9, 2026). */
+  .atlas-controls .dotword { font-weight: 600; white-space: nowrap; }
+  .atlas-controls .dotword::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 50%; vertical-align: -0.5px; background: var(--dot); }
+  .atlas-controls .atlas-intro { margin: 0 0 12px; color: var(--ink); font-size: 14px; line-height: 1.5; }
   .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; align-items: baseline; }
-  .filter-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #888; font-weight: 700; flex: 0 0 60px; padding-top: 5px; }
-  .fpill { padding: 3px 10px; border-radius: 999px; font-size: 12px; background: #f4f2ec; color: #555; border: 1px solid #d8d4cc; cursor: pointer; user-select: none; font-family: inherit; }
-  .fpill:hover { background: #e8e4dc; }
+  .filter-label { font-family: var(--label); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; flex: 0 0 60px; padding-top: 5px; }
+  .fpill { padding: 3px 10px; border-radius: 999px; font-size: 12px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); cursor: pointer; user-select: none; font-family: inherit; }
+  .fpill:hover { background: var(--paper2); }
   /* Delivery pills use their delivery-mode color when active */
-  .fpill[data-fam="d"].is-active[data-slug="at-work"] { background: #2A8C82; border-color: #2A8C82; color: #fff; }
-  .fpill[data-fam="d"].is-active[data-slug="shared"] { background: #a67c52; border-color: #a67c52; color: #fff; }
-  .fpill[data-fam="d"].is-active[data-slug="concert"] { background: #7b6d9a; border-color: #7b6d9a; color: #fff; }
-  .fpill[data-fam="d"].is-active[data-slug=""] { background: #999; border-color: #999; color: #fff; }
+  /* What a video shows: a coloured dot, then the name in ink, as the Scroll and the lists show it.
+     White on the tag colours was under text contrast (Bennett chose the dot, Dec 9, 2026). The grey is the map's own. */
+  .fpill[data-fam="d"]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; vertical-align: -0.5px; }
+  .fpill[data-fam="d"][data-slug="at-work"]::before { background: #2A8C82; }
+  .fpill[data-fam="d"][data-slug="shared"]::before { background: #a67c52; }
+  .fpill[data-fam="d"][data-slug="concert"]::before { background: #7b6d9a; }
+  .fpill[data-fam="d"][data-slug=""]::before { background: #bbb; }
+  .fpill[data-fam="d"].is-active { border-color: var(--ink); }
   .fpill[data-fam="d"]:not(.is-active) { opacity: 0.55; }
   /* Use & Region pills: neutral charcoal active state (doesn't compete with semantic delivery colors) */
-  .fpill[data-fam="u"].is-active, .fpill[data-fam="r"].is-active { background: #3a3a3a; color: #fff; border-color: #3a3a3a; }
+  .fpill[data-fam="u"].is-active, .fpill[data-fam="r"].is-active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .fpill[data-fam="u"]:not(.is-active), .fpill[data-fam="r"]:not(.is-active) { opacity: 0.55; }
   .atlas-links { margin-top: 10px; font-size: 13px; }
-  .atlas-links a { color: #2A8C82; margin-right: 16px; text-decoration: none; border-bottom: 1px solid #2A8C82; }
-  .popup-badge { display: inline-block; padding: 1px 6px; margin-left: 4px; border-radius: 999px; font-size: 9px; font-weight: 700; color: #fff; text-transform: lowercase; letter-spacing: 0.02em; vertical-align: baseline; }
-  .wm-info a { color: #2A8C82; text-decoration: none; border-bottom: 1px solid #2A8C82; }
+  .atlas-links a { color: #1f6b63; margin-right: 16px; text-decoration: none; border-bottom: 1px solid #1f6b63; }
+  .popup-badge { display: inline-block; padding: 1px 6px; margin-left: 4px; border-radius: 999px; font-size: 9px; font-weight: 600; color: #fff; text-transform: lowercase; letter-spacing: 0.02em; vertical-align: baseline; }
+  .wm-info a { color: #1f6b63; text-decoration: none; border-bottom: 1px solid #1f6b63; }
   .wm-info a:hover { opacity: 0.75; }
   .wm-info .tv-row { margin-top: 8px; }
   .wm-info a.tv-link { color: #8A2F22; border-bottom-color: #8A2F22; font-weight: 600; }
-  .wm-info .find-head { margin-top: 10px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #8A2F22; font-weight: 700; }
+  .wm-info .find-head { margin-top: 10px; font-family: var(--label); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #8A2F22; font-weight: 700; }
   .wm-info .find-row { margin-top: 3px; }
-  .wm-info .find-src { color: #888; font-size: 11px; }
+  .wm-info .find-src { color: var(--muted); font-size: 11px; }
   .wm-info .find-line { margin-top: 2px; font-style: italic; color: #8A2F22; font-size: 12.5px; line-height: 1.35; }
   /* Viewer suggestions: hidden until the worker says they are open */
   .wm-info .sg-row { display: none; margin-top: 10px; padding-top: 8px; border-top: 1px solid #d6c9b3; font-size: 12px; }
   body.sg-on .wm-info .sg-row { display: block; }
   .wm-info .sg-link { color: #8A2F22; margin-right: 12px; text-decoration: underline; border-bottom: 0; cursor: pointer; }
-  .wm-info .sg-video { font-weight: 700; }
+  .wm-info .sg-video { font-weight: 600; }
   .sg-back { position: fixed; inset: 0; z-index: 10000; background: rgba(27,24,20,.55); display: flex; align-items: center; justify-content: center; padding: 12px; }
   .sg-back[hidden] { display: none; }
-  .sg-box { position: relative; width: min(440px, 100%); max-height: calc(100% - 8px); overflow-y: auto; background: #fff; color: #231F1B; border-radius: 8px; padding: 18px 18px 14px; box-shadow: 0 6px 30px rgba(0,0,0,.35); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .sg-box h2 { font: 600 19px/1.25 Georgia, serif; margin: 2px 28px 10px 0; }
-  .sg-sub { margin: -4px 0 6px; color: #444; }
-  .sg-k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #8A2F22; font-weight: 700; }
+  .sg-box { position: relative; width: min(440px, 100%); max-height: calc(100% - 8px); overflow-y: auto; background: var(--paper); color: var(--ink); border-radius: 8px; padding: 18px 18px 14px; box-shadow: 0 6px 30px rgba(35,31,27,.35); font: 14px/1.45 var(--sans), system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .sg-box h2 { font: 600 21px/1.25 var(--serif); margin: 2px 28px 10px 0; }
+  .sg-sub { margin: -4px 0 6px; color: var(--ink); }
+  .sg-k { font-family: var(--label); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8A2F22; font-weight: 700; }
   .sg-box label { display: block; font-weight: 600; font-size: 13px; margin: 8px 0 3px; }
-  .sg-box input, .sg-box textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+  .sg-box input, .sg-box textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; color: var(--ink); background: #fff; border: 1px solid var(--rule-dark); border-radius: 4px; }
   .sg-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .sg-ts { margin-top: 10px; min-height: 65px; }
-  .sg-fine { font-size: 12px; color: #666; margin: 8px 0; }
+  .sg-fine { font-size: 12px; color: var(--muted); margin: 8px 0; }
   .sg-acts { display: flex; gap: 8px; }
-  .sg-acts button { font: 700 12.5px/1 system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; padding: 9px 14px; border-radius: 4px; border: 1px solid #231F1B; background: transparent; color: #231F1B; cursor: pointer; }
-  .sg-acts .sg-primary { background: #231F1B; color: #fff; }
+  .sg-acts button { font: 700 13px/1 var(--label); letter-spacing: .05em; text-transform: uppercase; padding: 9px 14px; border-radius: 4px; border: 1px solid #231F1B; background: transparent; color: #231F1B; cursor: pointer; }
+  .sg-acts .sg-primary { background: var(--ink); color: var(--paper); }
   .sg-acts button:disabled { opacity: .5; cursor: default; }
-  .sg-x { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: #666; }
+  .sg-x { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: var(--muted); }
   .sg-msg { color: #8A2F22; font-size: 13px; margin: 8px 0 0; min-height: 1em; }
 </style>
 <div class="atlas-controls">
   <h1 style="display:none">The Worksong Atlas</h1>
-  <p class="atlas-intro">A living map of musical labor traditions around the world. Each colored dot marks a tradition; click it for a short description and video citations. The color says what the first video shows: <span style="color:#2A8C82;font-weight:600">Working and moving</span> (people sing while they work or move), <span style="color:#a67c52;font-weight:600">Showing and teaching</span> (an interview, workshop, or demonstration, away from the work), or <span style="color:#7b6d9a;font-weight:600">In concert</span> (a staged performance for an audience). Grey dots are traditions still seeking a video or recording.</p>
-<div style="font-size:11px;color:#888;margin-top:6px;margin-bottom:14px;font-style:italic">Click a pill to solo it (see just that group). Click again to restore all. Shift-click or long-press to add to selection.</div>
+  <p class="atlas-intro">A living map of musical labor traditions around the world. Each colored dot marks a tradition; click it for a short description and video citations. The color says what the first video shows: <span class="dotword" style="--dot:#2A8C82">Working and moving</span> (people sing while they work or move), <span class="dotword" style="--dot:#a67c52">Showing and teaching</span> (an interview, workshop, or demonstration, away from the work), or <span class="dotword" style="--dot:#7b6d9a">In concert</span> (a staged performance for an audience). Grey dots are traditions still seeking a video or recording.</p>
+<div style="font-size:11px;color:var(--muted);margin-top:6px;margin-bottom:14px;font-style:italic">Click a pill to solo it (see just that group). Click again to restore all. Shift-click or long-press to add to selection.</div>
   <div class="filter-row">
     <span class="filter-label">video shows</span>
     <button class="fpill is-active" data-fam="d" data-slug="at-work">Working and moving</button>
