@@ -130,6 +130,23 @@ node scripts/check_chorus_page.mjs    # the page, in headless Chrome
 # then pin ghost/chorus.card.html to the commit that holds chorus.js. See docs/chorus.md.
 ```
 
+## The songbook cover on song pages
+
+A song's page shows one songbook: a small copy of its cover, left of the title, in place of the theme's songbook label. Bennett chose this on Dec 10, 2026. Most songs sit in two or three songbooks (60 of 97 that day), and he would rather visitors not think about that. The label named the same songbook whichever one the visitor came from.
+
+- The code is one block in `ghost/codeinjection-head.html`, "Songbook cover on song pages". It sits in the site header code so the cover is in place before the page is drawn. From the footer code, the old label showed for a frame or two first and the page jumped.
+- Which cover: the last songbook page this browser opened, if the song is in it. If not, the first of the song's songbooks in homepage order. That is the one the label named, and what a shared link shows.
+- A free member who has picked a songbook sees that one on its songs and the first songbook on the rest, so the cover agrees with the picker's starburst and its line "This song is in ...".
+- The six names, their order and their colours are in `BOOKS` in the block. Keep them the same as `PICKABLE` in `picker.js` and the cover colours in the theme's inner.css. The check compares all three.
+- The block is live only once its text is in Ghost Admin, under Settings, Code injection, Site header. Before pasting, check that the live value still matches this repository's copy. Other chats edit Ghost directly.
+
+```bash
+node scripts/check_song_cover.mjs                             # stand-in pages; nothing leaves this machine
+node scripts/check_song_cover.mjs --live --shots /tmp/cover   # the real pages, with pictures
+```
+
+To undo, delete the block from the site header code in Ghost Admin and here. The theme's label comes back.
+
 ## Roadmap
 
 - v0.1 (this) — basic queue, play/pause/skip, expanded queue, auto-advance, signup on lock
