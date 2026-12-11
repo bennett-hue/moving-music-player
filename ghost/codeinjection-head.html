@@ -1072,3 +1072,136 @@ html.mm2-wait body.home-template main.mm-home ~ .mm-foot{visibility:hidden}
   setTimeout(show, 3000);
 })();
 </script>
+
+<!-- Songbook cover on song pages, added Dec 11, 2026. Bennett (Dec 10): some songs are in more
+     than one songbook (60 of 97 that day), and he would rather people not think about that. He
+     chose "follow the path": a song page shows one songbook, the one the visitor opened the song
+     from, as a small copy of that songbook's cover to the left of the title. It takes the place
+     of the theme's songbook label, which names the same songbook whichever one the visitor came
+     from. Which cover: the last songbook page this browser opened, if the song is in it. If not,
+     the songbook the theme's label names (the first in homepage order), which is also what a
+     shared link shows. A free member who has picked a songbook sees that one on its songs and
+     the label's songbook on the rest, so the cover agrees with picker.js: its starburst, and its
+     line "This song is in ...". This sits in the site header code, not the footer, so the cover
+     is in place before the page is first drawn: the script watches the page arrive and moves
+     the title beside the cover as soon as the page head is whole. The footer's Share button and
+     album label then land where they did before. With scripts off, or if anything here fails,
+     the theme's label stays. To change a songbook's name or colour, edit BOOKS. After new cover
+     art, raise ART. To undo, delete this block. Move it into the theme's post template the next
+     time the theme ships. Check: node scripts/check_song_cover.mjs in the moving-music-player
+     repo. -->
+<style>
+.mm-pagehead.mm-has-book .mm-headrow{display:flex;align-items:flex-start;gap:16px}
+.mm-pagehead.mm-has-book .mm-headtext{flex:1 1 0;min-width:0}
+body.mm-inner .mm-pagehead.mm-has-book .mm-crumb{margin:10px 0 0}
+.mm-book{--pg:#f4eddd;--ln:#b9ad94;--bk:color-mix(in srgb,var(--paint,#8d8068) 68%,#000);flex:none;display:block;box-sizing:border-box;width:96px;padding:6px 6px 8px;background:var(--paint,#8d8068);color:var(--on,#fbf8f2);text-decoration:none;box-shadow:1px 1px 0 var(--pg),2px 2px 0 var(--ln),3px 3px 0 var(--bk),4px 5px 8px rgba(35,31,27,.16)}
+.mm-book img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;margin:0 0 6px}
+.mm-book span{display:block;font-family:var(--mm-serif,"EB Garamond",Georgia,serif);font-weight:var(--mm-hw,500);font-size:14px;line-height:1.15}
+.mm-book:hover span,.mm-book:focus-visible span{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+.mm-book:focus-visible{outline:2px solid var(--mm-ink,#231f1b);outline-offset:3px}
+@media (min-width:701px){
+.mm-pagehead.mm-has-book .mm-headrow{gap:22px}
+.mm-book{width:112px;padding:7px 7px 9px}
+.mm-book span{font-size:15px}
+}
+</style>
+<script>
+(function () {
+  try {
+    // Slug, name, cover colour, and the name's colour where cream would not read.
+    // Homepage order, as in picker.js and the theme's label.
+    var BOOKS = [
+      ['walking', 'Walking & Jogging', '#54748D'],
+      ['rowing', 'Rowing, Paddling & Sailing', '#4F796F'],
+      ['gathering', 'Home, Gathering & Lullabies', '#DCB970', '#231f1b'],
+      ['field-forest', 'Field & Forest', '#6A744C'],
+      ['originals', 'Original Worksongs, Bluegrass & Country', '#8E3F33'],
+      ['dance-instrumentals', 'Dance & Instrumentals', '#735C7E']
+    ];
+    var ART = '1';
+    var KEY = 'mm_last_songbook';
+    function find(slug) {
+      for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i][0] === slug) return BOOKS[i];
+      return null;
+    }
+
+    // A songbook's own page: remember it.
+    var on = /^\/tag\/([^\/]+)\//.exec(location.pathname);
+    if (on) {
+      if (find(on[1])) { try { localStorage.setItem(KEY, on[1]); } catch (e) {} }
+      return;
+    }
+
+    // A song's page: one cover, in place of the label. True once there is nothing left to do.
+    function build() {
+      var body = document.body;
+      if (!body) return false;
+      var cl = body.classList;
+      if (!cl.contains('mm-song')) return true;
+      var head = document.querySelector('.mm-pagehead');
+      var title = head && (head.querySelector('.mm-titlerow') || head.querySelector('h1'));
+      // Wait for the whole page head: its title is in, and the page has gone on past it.
+      if (!title || (!head.nextElementSibling && document.readyState === 'loading')) return false;
+      var crumb = head.querySelector('.mm-crumb');
+      if (!crumb || head.querySelector('.mm-book')) return true;
+      var mine = BOOKS.filter(function (b) { return cl.contains('tag-' + b[0]); });
+      if (!mine.length) return true;
+      function has(slug) { return mine.some(function (b) { return b[0] === slug; }); }
+
+      var label = crumb.querySelector('.mm-kicker:not(.mm-kicker--album)');
+      var named = label && /\/tag\/([^\/]+)\/?$/.exec(label.getAttribute('href') || '');
+      var first = named && has(named[1]) ? named[1] : mine[0][0];
+      var last = null, pick = null;
+      try {
+        last = localStorage.getItem(KEY);
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf('mm_pick_') === 0) { pick = localStorage.getItem(k); break; }
+        }
+      } catch (e) {}
+      var slug = pick ? (has(pick) ? pick : first) : (last && has(last) ? last : first);
+      var book = find(slug);
+
+      var a = document.createElement('a');
+      a.className = 'mm-book';
+      a.href = '/tag/' + slug + '/';
+      a.setAttribute('data-songbook', slug);
+      a.setAttribute('aria-label', book[1] + ' songbook');
+      a.style.setProperty('--paint', book[2]);
+      if (book[3]) a.style.setProperty('--on', book[3]);
+      var img = document.createElement('img');
+      img.src = '/assets/images/mm/pc-' + slug + '.jpg?v=' + ART;
+      img.alt = '';
+      var name = document.createElement('span');
+      name.textContent = book[1];
+      a.appendChild(img);
+      a.appendChild(name);
+      var row = document.createElement('div');
+      row.className = 'mm-headrow';
+      var text = document.createElement('div');
+      text.className = 'mm-headtext';
+
+      title.parentNode.insertBefore(row, title);
+      text.appendChild(title);
+      text.appendChild(crumb);
+      row.appendChild(a);
+      row.appendChild(text);
+      if (label) label.parentNode.removeChild(label);
+      head.classList.add('mm-has-book');
+      return true;
+    }
+
+    if (build()) return;
+    var watch = new MutationObserver(function () {
+      var done = true;
+      try { done = build(); } catch (e) {}
+      if (done) watch.disconnect();
+    });
+    watch.observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener('DOMContentLoaded', function () {
+      try { build(); } catch (e) {}
+      watch.disconnect();
+    });
+  } catch (e) {}
+})();
+</script>

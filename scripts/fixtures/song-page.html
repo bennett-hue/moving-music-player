@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- A stand-in for a movingmusic.works page, for scripts/check_song_cover.mjs.
+     It has a song page's head as the theme (mm-inner) wrote it on Dec 11, 2026, and none of the theme's CSS:
+     the check that uses it looks at which songbook cover the footer code puts beside the title, not at how
+     it looks. For looks, run the check with --live. The check fills the marks in curly braces: the page's
+     address and title, the body's classes, the line above the title (the songbook label and the date), and
+     the site header and footer code (ghost/codeinjection-head.html and ghost/codeinjection-foot.html),
+     which sit where Ghost prints them. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="canonical" href="https://movingmusic.works{{PATH}}">
+{{HEAD}}
+</head>
+<body class="{{BODY}}">
+<header class="mm-head">
+    <div class="mm-wrap mm-head-inner">
+        <nav class="mm-nav" aria-label="Main"><a class="menu" href="/songbooks/">Songbooks</a></nav>
+    </div>
+</header>
+<div class="site-content">
+    <header class="mm-pagehead">
+        <div class="mm-wrap">
+            {{CRUMB}}
+            <h1 class="mm-title">{{TITLE}}</h1>
+
+        </div>
+    </header>
+
+    <div class="mm-wrap mm-song-grid">
+        <div class="mm-island mm-song-main">
+            <div class="gh-content mm-prose">
+                <p>A stand-in page. It has no words of its own.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{{FOOT}}
+</body>
+</html>
