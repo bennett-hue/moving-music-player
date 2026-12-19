@@ -20,8 +20,9 @@ Fix plans from an unslop audit of movingmusic.works and the Worksong Atlas, Dec 
 | [005 Header sticker text](005-theme-sticker-text.md) | Open | REQUIRES-APPROVAL | TOUCHES-DS; needs the theme's source |
 | [006 Reduced motion in the theme](006-theme-reduced-motion.md) | Open | none | TOUCHES-DS; needs the theme's source |
 | [007 Font smoothing in the theme](007-theme-font-smoothing.md) | Open | none | TOUCHES-DS; needs the theme's source; soft rule |
+| [008 Faded text on the Songbooks page and the songbook covers](008-theme-faded-text.md) | Written as site header code on branch `claude/fade-contrast-2026-12-19`; not live; the theme's own two values still to change | REQUIRES-APPROVAL (the dim's strength is Bennett's call, and so is going live) | TOUCHES-DS; needs the theme's source for the last step; not from the unslop audit, found Dec 19, 2026 |
 
-Theme plans (005 to 007) wait until the theme's source has a home that changes go through.
+Theme plans (005 to 007) wait until the theme's source has a home that changes go through. Plan 008 covers the same ground with a block in the site header code until then.
 
 ## Checked and left alone
 
