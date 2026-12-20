@@ -1,6 +1,6 @@
 # 008 Song counts on the songbook covers
 
-Status: written as site header code on branch `claude/fade-contrast-2026-12-19`. Bennett approved it on Dec 20, 2026. Open: the theme's own rule still to delete. TOUCHES-DS: the theme's inner.css. The last step needs the theme's source.
+Status: live since Dec 20, 2026, as a block in the site header code. Bennett approved it that day. Open: the theme's own rule still to delete. TOUCHES-DS: the theme's inner.css. The last step needs the theme's source.
 
 Not from the unslop audit. Found on Dec 19, 2026, when the live site was measured against a list of "AI look" tells Bennett sent.
 
@@ -30,9 +30,11 @@ The cover's song count at full strength, the same as the title:
 | Original Worksongs, Bluegrass & Country | 5.41:1 | 6.81:1 |
 | Home, Gathering & Lullabies | 6.34:1 | 8.74:1 |
 
-## What is on the branch
+## What is live
 
-One block in `ghost/codeinjection-head.html`, headed "Song counts at full strength": `body.mm-inner .mm-cover--book .mm-count{opacity:1}`. It repeats the theme's own selector. The site header code prints after the theme's stylesheets, so the equal selector wins by coming later. It goes live only when the header code is saved in Ghost Admin.
+One block in `ghost/codeinjection-head.html`, headed "Song counts at full strength": `body.mm-inner .mm-cover--book .mm-count{opacity:1}`. It repeats the theme's own selector. The site header code prints after the theme's stylesheets, so the equal selector wins by coming later.
+
+Saved in Ghost Admin on Dec 20, 2026. The live site header code then measured 25,436 characters, sha256 `204cf83e1b939e59`, equal to this file.
 
 `scripts/check_song_count.mjs` reads the live pages with and without the block.
 
@@ -48,4 +50,4 @@ Only the song count on the six songbook covers. Do not change the dim on the Son
 
 ## Verification
 
-`node scripts/check_song_count.mjs`: the six songbook pages at 375 and 1280 px wide, and eight pages for what the block touches, the Songbooks page among them.
+`node scripts/check_song_count.mjs`: the six songbook pages at 375 and 1280 px wide, and eight pages for what the block touches, the Songbooks page among them. 32 checks, all pass on the live site on Dec 20, 2026, after the block went live.
