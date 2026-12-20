@@ -1,0 +1,150 @@
+{{!< mm-default}}
+
+{{!-- Homepage, Nov 2026: homepage prototype v3.79, with the songbook counts and the
+      membership prices read from Ghost. Words and images are the prototype's. --}}
+
+{{#contentFor "mm_page_css"}}<link rel="stylesheet" href="{{asset "css/mm/home.css"}}">{{/contentFor}}
+
+<main class="mm-home">
+
+{{!-- Find a song for --}}
+<section class="find">
+    <div class="wrap">
+        <h1 class="vh">Bennett's Songbook: Moving Music</h1>
+        {{!-- Phones: the free-pick sticker hangs under the cards (the header carries it above 600px). Visitors only. --}}
+        {{#if @site.members_enabled}}{{#unless @member}}{{> "mm-sticker" variant="grid"}}{{/unless}}{{/if}}
+        <div class="cards">
+            <a class="card card--walking" href="{{@site.url}}/tag/walking/">
+                <div class="art"><img src="{{asset "images/mm/pc-walking.jpg"}}" alt="Papercut: a road winding through snowy hills"></div>
+                <h3><span class="name">Walking &amp; Jogging</span> <span class="count">{{#get "tags" filter="slug:walking" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</span></h3>
+            </a>
+            <a class="card card--rowing" href="{{@site.url}}/tag/rowing/">
+                <div class="art"><img src="{{asset "images/mm/pc-rowing.jpg"}}" alt="Papercut: hands tying a bowline"></div>
+                <h3><span class="name">Rowing, Paddling &amp; Sailing</span> <span class="count">{{#get "tags" filter="slug:rowing" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</span></h3>
+            </a>
+            <a class="card card--gathering" href="{{@site.url}}/tag/gathering/">
+                <div class="art"><img src="{{asset "images/mm/pc-gathering.jpg"}}" alt="Papercut: cutting an onion"></div>
+                <h3><span class="name">Home, Gathering &amp; Lullabies</span> <span class="count">{{#get "tags" filter="slug:gathering" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</span></h3>
+            </a>
+            <a class="card card--field-forest" href="{{@site.url}}/tag/field-forest/">
+                <div class="art"><img src="{{asset "images/mm/pc-field-forest.jpg"}}" alt="Papercut: haying with a scythe"></div>
+                <h3><span class="name">Field &amp; Forest</span> <span class="count">{{#get "tags" filter="slug:field-forest" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</span></h3>
+            </a>
+            <a class="card card--originals" href="{{@site.url}}/tag/originals/">
+                <div class="art"><img src="{{asset "images/mm/pc-originals.jpg"}}" alt="Papercut: a banjo player beside a house"></div>
+                <h3><span class="name">Original Worksongs, Bluegrass &amp; Country</span> <span class="count">{{#get "tags" filter="slug:originals" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</span></h3>
+            </a>
+            <a class="card card--dance-instrumentals" href="{{@site.url}}/tag/dance-instrumentals/">
+                <div class="art"><img src="{{asset "images/mm/pc-dance-instrumentals.jpg"}}" alt="Papercut: contra dancers in a hall"></div>
+                <h3><span class="name">Dance &amp; Instrumentals</span> <span class="count">{{#get "tags" filter="slug:dance-instrumentals" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</span></h3>
+            </a>
+        </div>
+        <div class="gutter">
+            <a class="pennant" href="http://www.duckbackfarm.com/art"><span>About Bennett's papercuttings</span></a>
+            <a class="tag tag--gutter" href="{{@site.url}}/garlic/"><span class="tb"><img class="bulb" src="{{asset "images/mm/garlic-bulb-tag.png"}}" alt="" width="31" height="48"><span class="tt">Buy garlic</span></span></a>
+        </div>
+    </div>
+</section>
+
+{{!-- Featured song. Star songs in Ghost Admin (a song's settings > Feature this post) and
+      the card rotates among them: each visitor gets one starred song, picked in the browser by
+      partials/mm-featured-script.hbs, which also reads the song page's first recording and
+      the first four lines of its Lyrics section. Up to the 10 starred songs updated last take
+      part. With no song starred, the card is the prototype's Walk Along Talk Along, credit
+      line included. --}}
+<section class="feature">
+    <div class="wrap">
+        <div class="grid">
+            {{#get "posts" filter="featured:true" limit="10" order="updated_at desc"}}
+            {{#foreach posts}}
+            <div class="song" data-mm-starred="{{slug}}">
+                <div>
+                    <h2>{{title}}</h2>
+                    {{#if custom_excerpt}}<p class="from">{{custom_excerpt}}</p>{{/if}}
+                    <ul class="lines" hidden></ul>
+                </div>
+                <div class="player">
+                    <audio controls preload="metadata" hidden onerror="this.nextElementSibling.style.display='block'"></audio>
+                    <div class="fallback">Audio didn't load here. Listen on the song page.</div>
+                    <div class="links">
+                        <a href="{{url}}">Full lyrics and the story</a>
+                    </div>
+                </div>
+                {{#if access}}<template class="mm-song-src">{{content}}</template>{{/if}}
+            </div>
+            {{else}}
+            {{> "mm-featured-default"}}
+            {{/foreach}}
+            {{else}}
+            {{> "mm-featured-default"}}
+            {{/get}}
+            {{> "mm-featured-script"}}
+            <aside class="side">
+                <a class="tag tag--side" href="{{@site.url}}/garlic/"><span class="tb"><img class="bulb" src="{{asset "images/mm/garlic-bulb-tag.png"}}" alt="" width="31" height="48"><span class="tt">Buy garlic</span></span></a>
+                <a class="pcard" href="{{@site.url}}/about/">
+                    <span class="ph">
+                        <img src="{{asset "images/mm/bennett-meet.jpg"}}" alt="Bennett Konesni">
+                        <span class="lab">Meet Bennett</span>
+                    </span>
+                    <blockquote>
+                        Find your inner foghorn using songs I've collected, written, and sung over the last 30 years. If you can talk you can sing. It's good for you- and good for the world&nbsp;too!
+                        <cite>Belfast, Maine</cite>
+                    </blockquote>
+                </a>
+                <div class="acard">
+                    <a class="lab" href="{{@site.url}}/albums/">Albums</a>
+                    <a class="acard-all" href="{{@site.url}}/albums/" aria-hidden="true" tabindex="-1"></a>
+                    <a class="feat" href="{{@site.url}}/tag/album-mountain-mover/">
+                        <span class="cv">
+                            <img src="{{asset "images/mm/album-mountain-mover.jpg"}}" alt="Mountain Mover album cover">
+                            <span class="hype"><svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="100.0,2.0 116.8,15.7 137.5,9.5 147.8,28.5 169.3,30.7 171.5,52.2 190.5,62.5 184.3,83.2 198.0,100.0 184.3,116.8 190.5,137.5 171.5,147.8 169.3,169.3 147.8,171.5 137.5,190.5 116.8,184.3 100.0,198.0 83.2,184.3 62.5,190.5 52.2,171.5 30.7,169.3 28.5,147.8 9.5,137.5 15.7,116.8 2.0,100.0 15.7,83.2 9.5,62.5 28.5,52.2 30.7,30.7 52.2,28.5 62.5,9.5 83.2,15.7"/></svg><span class="t"><b>New</b></span></span>
+                        </span>
+                        <div>
+                            <p class="muted">Bluegrass<br>&amp; Country<br>Songwriting</p>
+                            <span class="go">Listen</span>
+                        </div>
+                    </a>
+                    <div class="crate">
+                        <a href="{{@site.url}}/tag/album-in-the-field/" title="In the Field In the Dusk In the Summer (2015)"><img src="{{asset "images/mm/album-in-the-field.jpg"}}" alt="In the Field In the Dusk In the Summer, 2015"></a>
+                        <a href="{{@site.url}}/tag/album-edith-and-bennett/" title="The Edith &amp; Bennett Album (2011)"><img src="{{asset "images/mm/album-edith-and-bennett.jpg"}}" alt="The Edith &amp; Bennett Album, 2011"></a>
+                        <a href="{{@site.url}}/tag/album-uncommon-kinship/" title="Uncommon Kinship (2007)"><img src="{{asset "images/mm/album-uncommon-kinship.jpg"}}" alt="Uncommon Kinship, 2007"></a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+{{!-- Join --}}
+<section class="join">
+    <div class="wrap">
+        <div class="grid">
+            <div class="panel">
+                <div class="rule-head"><span>Welcome aboard</span></div>
+                <h3>Sign up for a free account to choose your free songbook</h3>
+                <form class="form" data-members-form="signup">
+                    <input type="email" placeholder="you@example.com" aria-label="Email address" required data-members-email autocomplete="email">
+                    <button class="btn" type="submit">Sign up free</button>
+                    <p class="err" data-members-error></p>
+                </form>
+                <p class="tip form-note"><span class="ok">Thank you! Check your email for the sign-in link.</span></p>
+            </div>
+            <div class="panel">
+                <h3>Bennett's Songbook membership</h3>
+                <p>Every songbook, every song, new ones included.</p>
+                <table class="prices">
+                    {{#get "tiers" filter="type:paid+active:true" include="monthly_price,yearly_price" order="monthly_price asc"}}
+                    {{#foreach tiers}}
+                    <tr><td class="n">{{name}}</td><td class="m">{{#if monthly_price}}{{price monthly_price currency=currency}} a month{{/if}}</td><td class="y">{{#if yearly_price}}or {{price yearly_price currency=currency}} a year{{/if}}</td></tr>
+                    {{/foreach}}
+                    {{/get}}
+                </table>
+                <a class="btn red" href="#/portal/signup" data-portal="signup">Join Bennett's Songbook</a>
+                <p class="tip">Or <a href="#/portal/support" data-portal="support">send a one-time tip</a>.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+</main>
+

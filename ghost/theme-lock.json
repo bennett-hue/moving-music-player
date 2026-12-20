@@ -1,0 +1,554 @@
+{
+ "theme": "movingmusic-2026-11-09-inner",
+ "package": {
+  "name": "movingmusic",
+  "version": "2.3.0"
+ },
+ "from_ghost": "2026-12-20",
+ "zip": {
+  "bytes": 1219381,
+  "sha256": "4ef8bc842b9bafa6c302c72a0a8cb4b15b63e9af3d029ab57f5c04b7a7c2c209"
+ },
+ "files": {
+  "LICENSE": {
+   "bytes": 1065,
+   "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
+  },
+  "MOVINGMUSIC.md": {
+   "bytes": 7282,
+   "sha256": "d3b5fba026810b7d44c1d22f7f4bf397c1f2119b872a78755b711e224a5a04ae"
+  },
+  "README.md": {
+   "bytes": 1320,
+   "sha256": "c463c103daffda36fc9c266fa7af095c33d4da08745f2bed9cb0d992cfaa1ae4"
+  },
+  "assets/built/main.min.js": {
+   "bytes": 84610,
+   "sha256": "d933072b3c14dc063721856941c5ef8a039b1df4157ed69d63c22031992f4212"
+  },
+  "assets/built/screen.css": {
+   "bytes": 50569,
+   "sha256": "31b7da9ad5c6213af42478c6c5efbdca33989f0201ab40bdf726725e2d4a8689"
+  },
+  "assets/css/blog/author.css": {
+   "bytes": 946,
+   "sha256": "33dcb97965de31a67854fc5a01cdf07c5714ec061e98978cd90ffbd000594a46"
+  },
+  "assets/css/blog/featured.css": {
+   "bytes": 838,
+   "sha256": "a654060e6fde8412e90751e2080946e495144f5fcd4b4866b5981e149b0af8f0"
+  },
+  "assets/css/blog/feed.css": {
+   "bytes": 5104,
+   "sha256": "23d681b06a44ed96e05ec7250ef346aefbda724e6c41dfec0edf53c8937a0126"
+  },
+  "assets/css/blog/navigation.css": {
+   "bytes": 319,
+   "sha256": "2016276f8dd994cace5714297d8809a96baf03b29d79c62c4a6c06f2882de86c"
+  },
+  "assets/css/blog/pagination.css": {
+   "bytes": 85,
+   "sha256": "746dc4286c90558790ea1904d332b84af8cd6c5a3511a845cb50223dd61eb93a"
+  },
+  "assets/css/blog/related.css": {
+   "bytes": 238,
+   "sha256": "2e39cfe5f1fe3b1b68d35746ffc586f57bd5bc44a87f966cf6415e7f62afe1f5"
+  },
+  "assets/css/blog/share.css": {
+   "bytes": 1156,
+   "sha256": "a6cac1dec2968b5a5beedbd298f87146a840150a7a6aca6788c4f2a451c23dfa"
+  },
+  "assets/css/blog/single.css": {
+   "bytes": 2307,
+   "sha256": "487e57b04b186812c53812a74be2e57e4413a6fa59c83b5bd21db2236d3592ca"
+  },
+  "assets/css/blog/taxonomy.css": {
+   "bytes": 149,
+   "sha256": "b344ecdb60d29331937dbead5547c2e3628a2814c69a15b8e377e6e71e50532f"
+  },
+  "assets/css/general/basics.css": {
+   "bytes": 1092,
+   "sha256": "cd6b6e0f8d673335fe2e7c732dd27e5713c3bc234b94ad7aa515b2fd5655acc2"
+  },
+  "assets/css/general/button.css": {
+   "bytes": 1098,
+   "sha256": "b7a437826a09755632434f90ca03298d48bb691f7006bbe71d057f835992e3f9"
+  },
+  "assets/css/general/fonts.css": {
+   "bytes": 2052,
+   "sha256": "25fbee1c7d941133fa68d2517f8b3307c628851ae965fcac60ad136e9fbe04d1"
+  },
+  "assets/css/general/form.css": {
+   "bytes": 1715,
+   "sha256": "f729a19f540f08ba57a08c40cea1ef82154ae0d23716410be7e9213902602bee"
+  },
+  "assets/css/general/icons.css": {
+   "bytes": 123,
+   "sha256": "62dcf313ac3b5e48139a9f8a56ea3dc9f2bc7617f7a60ad5df2769a9f963844c"
+  },
+  "assets/css/misc/animations.css": {
+   "bytes": 795,
+   "sha256": "9478e9f929d2379b731404991adb1a6ac7f438fffd5b01c9d511b2106d3a0505"
+  },
+  "assets/css/misc/portal.css": {
+   "bytes": 127,
+   "sha256": "ae50d63a5a612509062b54bd62bc852fbcbd95f8a93d35846dc13c2c54f4cee6"
+  },
+  "assets/css/misc/tiny-slider.css": {
+   "bytes": 3421,
+   "sha256": "7a3177f0cbe3322c6afc8c5038d9cf7559ff38ae765699eb03be6e7143db4b89"
+  },
+  "assets/css/misc/utils.css": {
+   "bytes": 622,
+   "sha256": "2cfb8567b6c4b46c422c5a1724e19c1eb3fec016c9852a3b87b61817b957f02f"
+  },
+  "assets/css/mm/base.css": {
+   "bytes": 2589,
+   "sha256": "62d9339ae0d60e11a4a6b40f43de716f3b4c146e13b52aba70cee97dd585c0c0"
+  },
+  "assets/css/mm/chrome.css": {
+   "bytes": 8134,
+   "sha256": "b2dd02e451a3ca299ecd0290af43493b71227f537797fc4b492e3a4733f7353e"
+  },
+  "assets/css/mm/garlic.css": {
+   "bytes": 3302,
+   "sha256": "e08c0284d977388e0b3bbdda8cdb4728fed5797ae04d2b54767a0f9121ee80e1"
+  },
+  "assets/css/mm/home.css": {
+   "bytes": 14481,
+   "sha256": "800afce92494b5989ec595ed3352fc23f3b793aa1e748bfeb70e0287ab5e6878"
+  },
+  "assets/css/mm/inner.css": {
+   "bytes": 44212,
+   "sha256": "adc7c6ac5b559833de2a07458fb86ec0474c9ff77fe08f13ceb432e5aea4568e"
+  },
+  "assets/css/mm/player.css": {
+   "bytes": 9305,
+   "sha256": "6a411c8e4e10f3c023746e49097684a169d2cb8e6a914522a213fda72efe4ab5"
+  },
+  "assets/css/mm/portal.css": {
+   "bytes": 7637,
+   "sha256": "8df788f1bfa66ae83220f42628dc6d38acec36188cea0802b0742340c083cbe3"
+  },
+  "assets/css/screen.css": {
+   "bytes": 661,
+   "sha256": "53d193378923b8864f3f17fd35f6784449bed4b2ff558202b911176f1e56b48d"
+  },
+  "assets/css/site/cover.css": {
+   "bytes": 2128,
+   "sha256": "f1fda544d1aca67eca6e74577aa2d66d16299ff15022059bb881936a63607974"
+  },
+  "assets/css/site/header.css": {
+   "bytes": 352,
+   "sha256": "7224941e438759270934792ca8cd12fb39ec36aa6ec8592180cede5c4f5ed130"
+  },
+  "assets/css/site/homepage.css": {
+   "bytes": 50257,
+   "sha256": "8a24955c1eed33a6441c2981b6f915b518514612c7098bc77e653dd01c9de7a7"
+  },
+  "assets/css/site/layout.css": {
+   "bytes": 264,
+   "sha256": "f39bdc27138c7c13dd2009ab12a5430e3b953898c82613dc56dea87e800ce245"
+  },
+  "assets/fonts/lora-v23-latin-700.woff": {
+   "bytes": 23352,
+   "sha256": "8aa8d08560aeb088e8d2dd8d1dd7b8eb233e3ca9251d1a0d01dd6ef603c5950a"
+  },
+  "assets/fonts/lora-v23-latin-700.woff2": {
+   "bytes": 19124,
+   "sha256": "a5d9bb5c1067545ab7bc5ec13a1bf70b5e58d858343a06bcef6b6dd74dfa935c"
+  },
+  "assets/fonts/lora-v23-latin-700italic.woff": {
+   "bytes": 24824,
+   "sha256": "f7cfca31b3d47c810ea9e9b6c88b2aa82e90a939ec956425ba510d7f46480c84"
+  },
+  "assets/fonts/lora-v23-latin-700italic.woff2": {
+   "bytes": 20360,
+   "sha256": "12143b4a2f443a772acf8c69274bd4b8bee08deffe31679a4101727e919ec7d1"
+  },
+  "assets/fonts/lora-v23-latin-italic.woff": {
+   "bytes": 25384,
+   "sha256": "d84129d1c864c04962c93aa4d9ed296808734c0dcfae7a5b1b82b85d7578846c"
+  },
+  "assets/fonts/lora-v23-latin-italic.woff2": {
+   "bytes": 20688,
+   "sha256": "2ad4f70d8df9c5982ea15ee0bff6a3f8dff29e1d4028f907cbf667821952d40c"
+  },
+  "assets/fonts/lora-v23-latin-regular.woff": {
+   "bytes": 23244,
+   "sha256": "04d0075c9cd289225866ad57eab82f9f08b44802dbb7c630faad6e7b4607f739"
+  },
+  "assets/fonts/lora-v23-latin-regular.woff2": {
+   "bytes": 19024,
+   "sha256": "b11ee4fcbe58eec547cd278229b67c1093e8961e3e2d9f200b8b0facc73df274"
+  },
+  "assets/fonts/mulish-v10-latin-700.woff": {
+   "bytes": 14084,
+   "sha256": "cd8c6a9931fb32175cd7ceffb1cb9197664e200a7617a6f31598511f54890150"
+  },
+  "assets/fonts/mulish-v10-latin-700.woff2": {
+   "bytes": 11136,
+   "sha256": "6d13eae29980e2a249cff3890704f5242cb8a5f975acf097e584bd87a1d8660d"
+  },
+  "assets/fonts/mulish-v10-latin-700italic.woff": {
+   "bytes": 14980,
+   "sha256": "185d62073e51130ac5557b877ffa56bb2448b4cc3b2abf54631f98fc52c3e9be"
+  },
+  "assets/fonts/mulish-v10-latin-700italic.woff2": {
+   "bytes": 11832,
+   "sha256": "106d094ed2d53956585b86f706cca5f626c80771b5c21653703e3d42802babe8"
+  },
+  "assets/fonts/mulish-v10-latin-800.woff": {
+   "bytes": 14220,
+   "sha256": "3de1b22789456f572544f694fc924691f4cd97c01eea668acbce62751c760afa"
+  },
+  "assets/fonts/mulish-v10-latin-800.woff2": {
+   "bytes": 11272,
+   "sha256": "d716702817248ee7ce11a3deb564cf986bc7bd6c8e52b6d08438055667af442e"
+  },
+  "assets/fonts/mulish-v10-latin-italic.woff": {
+   "bytes": 15164,
+   "sha256": "1516b3145aaaa2477b06f32d94ec820cbc362875a029d53bb19e3b8bd7798fdb"
+  },
+  "assets/fonts/mulish-v10-latin-italic.woff2": {
+   "bytes": 11908,
+   "sha256": "cc5090e717c0bdb0f1436bcc464ff21d0c6cff20ace265c013229ef6610ebf3b"
+  },
+  "assets/fonts/mulish-v10-latin-regular.woff": {
+   "bytes": 14236,
+   "sha256": "604f276287f3f99c3cb0838730ae93f4858229f6cd62911c464e65975bc81638"
+  },
+  "assets/fonts/mulish-v10-latin-regular.woff2": {
+   "bytes": 11152,
+   "sha256": "b00cc37bebabd4ff71a567f5c7502f1be92a4997160b4a46fa574b4fc6cac4ee"
+  },
+  "assets/images/default-skin.png": {
+   "bytes": 547,
+   "sha256": "fd2d3fed8d73fb4a3265475c444817343f3383348c254428f85e7b4b076c7dcf"
+  },
+  "assets/images/default-skin.svg": {
+   "bytes": 1554,
+   "sha256": "6dc726bc8f137fa9051f66fbed7b89480c64986e67253879e9d85bb1a8e2677c"
+  },
+  "assets/images/mm/album-edith-and-bennett.jpg": {
+   "bytes": 12077,
+   "sha256": "25bb7f2e1734982748a39195b05cf06befb13f462e98dc4bff8886b715ad3ae9"
+  },
+  "assets/images/mm/album-in-the-field.jpg": {
+   "bytes": 14601,
+   "sha256": "f219bb457b52f27d0fd14236b54c1800853523aef38e6545066134907891e9fb"
+  },
+  "assets/images/mm/album-mountain-mover.jpg": {
+   "bytes": 36085,
+   "sha256": "be430f55d2bef92ad361f4d5a0cc5d9541c1d376f2bf6474ba8bfcf1d1630fe2"
+  },
+  "assets/images/mm/album-uncommon-kinship.jpg": {
+   "bytes": 11544,
+   "sha256": "8c98e37c47f86f2abfa8c632d3d66284b49184266fe906977e606c7bbbe775e2"
+  },
+  "assets/images/mm/bennett-meet.jpg": {
+   "bytes": 61895,
+   "sha256": "c25506e77b47e140593ffbc0af7b41ac2759c760f0553a401847e808e803800d"
+  },
+  "assets/images/mm/garlic-bulb-tag.png": {
+   "bytes": 5058,
+   "sha256": "0cc0b00cd3b36512838a6ccface703e1ff45dfd4dd8617bdae25804a4036d4c8"
+  },
+  "assets/images/mm/pc-dance-instrumentals.jpg": {
+   "bytes": 55429,
+   "sha256": "4aa86d1db6904703fa86c39dd378b1191601dabea271f1da451f36e046a3f087"
+  },
+  "assets/images/mm/pc-field-forest.jpg": {
+   "bytes": 154738,
+   "sha256": "4fe5352e0e0a2c05c1373d78fe3a527e83b57f347be74c794f85bf5f76df8845"
+  },
+  "assets/images/mm/pc-gathering.jpg": {
+   "bytes": 70011,
+   "sha256": "dc5241e29786441b799f97d284a1846b5567c4eb609a7b6c85872cf1b6e9de33"
+  },
+  "assets/images/mm/pc-originals.jpg": {
+   "bytes": 145994,
+   "sha256": "6657a595cf3d13921b1cd4a3902d1861e704ecab58047d05a4c1b489c589626c"
+  },
+  "assets/images/mm/pc-rowing.jpg": {
+   "bytes": 70533,
+   "sha256": "2b5a165b50ed0fe8dbbef89b2ddf70778cecb35938a68ca19d1e8a718bd1d3fd"
+  },
+  "assets/images/mm/pc-walking.jpg": {
+   "bytes": 105812,
+   "sha256": "517506bf23013f3c22328c50621876abaf6c587c3a734803848ca3b279359766"
+  },
+  "assets/images/preloader.gif": {
+   "bytes": 866,
+   "sha256": "80d7ed3f3f4b50628f219778db814955e7d2007c05be88556778f90ee290715c"
+  },
+  "assets/js/lib/tiny-slider.js": {
+   "bytes": 111528,
+   "sha256": "b285d5bfe1a11cefc471642e121ee11f8d12c970cb01aa79cdbf7e2041e2e29b"
+  },
+  "assets/js/main.js": {
+   "bytes": 2116,
+   "sha256": "2c8dd5b7e2f7d99fb61a55e66c05be818ce496b55c370d06d110e77bf4110e70"
+  },
+  "assets/js/mm/portal-skin.js": {
+   "bytes": 1879,
+   "sha256": "39586a1b9b23a9e0292998886edd35cb0e170c999d76f4b458a54104fa059c5f"
+  },
+  "assets/js/picker.js": {
+   "bytes": 20432,
+   "sha256": "12ccc018c5b1046c37c996a53c02bd5fc224a4e5d48027e92617ae36f2801b92"
+  },
+  "author.hbs": {
+   "bytes": 3986,
+   "sha256": "705e58f1644af601bfa660287759f8db9b299aa52cf82034498b5151dd4bfc9c"
+  },
+  "custom-full-feature-image.hbs": {
+   "bytes": 463,
+   "sha256": "92baef896daa80f247a7616c2991cf7e249ce0591562438bdb7ca19c7642c69e"
+  },
+  "custom-narrow-feature-image.hbs": {
+   "bytes": 465,
+   "sha256": "42e01bc63c9b5a29ad4e5135736e88e811145e8dc1625a0406d4ff94ff97fa07"
+  },
+  "custom-no-feature-image.hbs": {
+   "bytes": 461,
+   "sha256": "d45f94e8cac24be7ecd561b7de0a11b9f7a4edef9bcf79909542d5552655770c"
+  },
+  "default.hbs": {
+   "bytes": 1888,
+   "sha256": "a1739bcf5c11d2edbe9d47a58defa1df8df1cc06e30d98722b843dac1a368194"
+  },
+  "gulpfile.js": {
+   "bytes": 2567,
+   "sha256": "14319cf742611c7671b22562709f091be96685fba6bc767ac5e1a0273874ea8c"
+  },
+  "home.hbs": {
+   "bytes": 10657,
+   "sha256": "dece1a2d82d6c6515e8f8ff81c1dbca83d01fc8c84be4b9dfead5dea671b1bd7"
+  },
+  "index.hbs": {
+   "bytes": 852,
+   "sha256": "22e640083f51d80c7fa804ce2bb68756759b31e765c1c9f96f83be6365f47ee0"
+  },
+  "mm-default.hbs": {
+   "bytes": 1055,
+   "sha256": "e94c5d98f64f5b29b699bde673eef0b989352517d4e52c22a59e49e3f6771b7b"
+  },
+  "mm-inner.hbs": {
+   "bytes": 1310,
+   "sha256": "98624067d4c2027f3dcff4926a97734f3aa2280dbc1ee92f2617d3ba72e2aa8d"
+  },
+  "package.json": {
+   "bytes": 2400,
+   "sha256": "3aa076a956738e554cd72afb2a3d67c54c1aad649ab6956656307fdec8b06404"
+  },
+  "page-about.hbs": {
+   "bytes": 1882,
+   "sha256": "c03f774cb3c515f8a5a3c881240c0c8799ca7fb4c75563e31c0b5f4fee0c3529"
+  },
+  "page-albums.hbs": {
+   "bytes": 2109,
+   "sha256": "81ed4d2f480a041bca8b881d3a1b7a39e46d0153b0601f1b94f9d7aca4e1b6ba"
+  },
+  "page-chorus.hbs": {
+   "bytes": 6236,
+   "sha256": "5675e80130bab5b28d2d4594c2799cd8c4bb89c9e0f7bd66b704a4c4d4e6157d"
+  },
+  "page-garlic.hbs": {
+   "bytes": 649,
+   "sha256": "91515e604957d3795c4049ca5e9af07f4ec10b5852a7e93bbe4dc6646da09ff2"
+  },
+  "page-songbooks.hbs": {
+   "bytes": 1294,
+   "sha256": "bd6adccafc1251001a2f75609ef642f421244013386b80e28af0a794423ceb27"
+  },
+  "page.hbs": {
+   "bytes": 395,
+   "sha256": "b1969757e6191c98390742bb03533bbc2229bcbf8696835098a00a434ab2fd7a"
+  },
+  "partials/content-cta.hbs": {
+   "bytes": 806,
+   "sha256": "7420c0c5bb7098c0fae99bbdd5b84a87cc06d72bf84272f750d6e20f3cd62f42"
+  },
+  "partials/icons/arrow-left.hbs": {
+   "bytes": 197,
+   "sha256": "62949395f9f6e5b572fd6ea9d62ca5c804e901a45dc8753f50ccf1cf76910f42"
+  },
+  "partials/icons/arrow-right.hbs": {
+   "bytes": 195,
+   "sha256": "9c2ec85c1a71a467802bd2aa599cce0aa5a8038a706354a94561aeaafcd3249c"
+  },
+  "partials/icons/avatar.hbs": {
+   "bytes": 308,
+   "sha256": "d7537965ac13850fb5b3e80c5a10feb602c9ba723ae35ff305493712d1e2b167"
+  },
+  "partials/icons/bluesky.hbs": {
+   "bytes": 757,
+   "sha256": "049ea504a272062ad09249e9387a79a14481407aa8d8f3f4db06e2b8efe1e764"
+  },
+  "partials/icons/caret-down.hbs": {
+   "bytes": 332,
+   "sha256": "4fa928eff0fa7e4036059aacbbe452b961a4ca77b059b87ff10f95fb10b73a61"
+  },
+  "partials/icons/chevron-right.hbs": {
+   "bytes": 167,
+   "sha256": "a28637a708f0f5880296d0fd0f083e5ea2b83893bfc9b208fa3a2495615cce1b"
+  },
+  "partials/icons/facebook.hbs": {
+   "bytes": 511,
+   "sha256": "d9275d6a352bca1e45a6dfbf1bd1021153f9a77894e5a679e7b474544c671987"
+  },
+  "partials/icons/instagram.hbs": {
+   "bytes": 3310,
+   "sha256": "b83fde9e60e03387f12dcb4b5ef6ce1999cbea404f7264c12f02388a2943cc0a"
+  },
+  "partials/icons/linkedin.hbs": {
+   "bytes": 1383,
+   "sha256": "b3860605497cc7822f8cee9c9910196a724e7cbfba76704ee14893e531959d49"
+  },
+  "partials/icons/loader.hbs": {
+   "bytes": 767,
+   "sha256": "327777a9412f9f53c3ab95def24634a2d3f774faaec115a67ec05b4a8934fd0b"
+  },
+  "partials/icons/mastodon.hbs": {
+   "bytes": 1518,
+   "sha256": "6dbf17cc7dc24af592ae5c106728427310740b1697e9e50cb0df9ae8e03573c5"
+  },
+  "partials/icons/search.hbs": {
+   "bytes": 248,
+   "sha256": "0e7a133da0ce8cf814703487aa7c1d5d35fac6c5343565a23749135b69c5b1d4"
+  },
+  "partials/icons/star.hbs": {
+   "bytes": 224,
+   "sha256": "70c293a758bc094a785e9dc52ac7cb6752920b6922b2cd27672c737087db9c90"
+  },
+  "partials/icons/threads.hbs": {
+   "bytes": 1936,
+   "sha256": "bd849046c2e157f85b3cee907e14fc488aa02c271b590c40ca57611e949a00de"
+  },
+  "partials/icons/tiktok.hbs": {
+   "bytes": 1197,
+   "sha256": "80b339199079a511352233fa0e325896fe8e764d0e369cfc583e0029bd1852fb"
+  },
+  "partials/icons/twitter.hbs": {
+   "bytes": 315,
+   "sha256": "3feefbcc149688dc15a3b28797c1a20846c0517d53d12ac6ab59240e4a257acc"
+  },
+  "partials/icons/youtube.hbs": {
+   "bytes": 622,
+   "sha256": "78006c669d2b3f2dbae05f28cf3a787337b72c4efac1ee5ddc0a08f67258eb93"
+  },
+  "partials/loop.hbs": {
+   "bytes": 1960,
+   "sha256": "51510650cddfcb5ddb994bd1f2c228538f63bd010afb5551d4146bbd03b3fb42"
+  },
+  "partials/mm-album-card.hbs": {
+   "bytes": 914,
+   "sha256": "187941846cd7c011241e9a096f5e38229995a27b39f4bded8d4874e81cf47129"
+  },
+  "partials/mm-cover-book.hbs": {
+   "bytes": 517,
+   "sha256": "94f4c4d9d807c17acdc09469db822fd515bb673bdeb4032b725e311d9fd53196"
+  },
+  "partials/mm-cover-plain.hbs": {
+   "bytes": 565,
+   "sha256": "f51d885684bb7005784d72cc4f959e8a2927a4e76da8d379ee200eac09326654"
+  },
+  "partials/mm-featured-default.hbs": {
+   "bytes": 1291,
+   "sha256": "c4df9f45d1e65d929904414c193db2af0f61a97b4318c5bd0c09bec929fe8546"
+  },
+  "partials/mm-featured-script.hbs": {
+   "bytes": 3093,
+   "sha256": "03eceda57495a2ddb2956d96c82552ad6e5986ce15e8dc173718237d306a2ad4"
+  },
+  "partials/mm-fonts.hbs": {
+   "bytes": 389,
+   "sha256": "13afd5a59614fef5c2eca0d740c923b5960163deb1357910dcc82b6f21a7518e"
+  },
+  "partials/mm-footer.hbs": {
+   "bytes": 451,
+   "sha256": "7bb73ecddedb12db16c1b894b7b80708385f561a41473d300f94f1df0529f703"
+  },
+  "partials/mm-header.hbs": {
+   "bytes": 3158,
+   "sha256": "c2bb3d69bb858d924267ffddba3f11482ec54ff4e9e6ca9e21f01da9aaf7b522"
+  },
+  "partials/mm-join-band.hbs": {
+   "bytes": 661,
+   "sha256": "8c8c1f6c3e115058985ae05d7f2b569e1d8df6b2a936198bc457fcf5c99587c7"
+  },
+  "partials/mm-more-list.hbs": {
+   "bytes": 309,
+   "sha256": "adeb0938a5e0c9a577b00f541cfa847648cd34d2bce56c222d5ab3dd235a6dd6"
+  },
+  "partials/mm-page-body.hbs": {
+   "bytes": 623,
+   "sha256": "4d31c1f98062b2c8c2b3553698ff99139782c7f71bc84ca7e9608ee91c41f087"
+  },
+  "partials/mm-post-body.hbs": {
+   "bytes": 2142,
+   "sha256": "a5769f5cc9df462c530f2bd74d0d2cc0e10312ab1cdebb00f8e94ee685071153"
+  },
+  "partials/mm-row.hbs": {
+   "bytes": 940,
+   "sha256": "5e32ee6ba6f7fcd69ac4f938ecb1864936bc6063fef1c0e20d1b22ff536a960a"
+  },
+  "partials/mm-song-chip.hbs": {
+   "bytes": 1460,
+   "sha256": "61c7174a9a1a6f3925600bb9f6fa11fbb513b43d507f22ec2678b9a167db4420"
+  },
+  "partials/mm-song-more.hbs": {
+   "bytes": 867,
+   "sha256": "6cbf771dfdddda5b328f99e40794774520e432a6d6b545bca0b34fbba7d82b78"
+  },
+  "partials/mm-songbook-cards.hbs": {
+   "bytes": 3227,
+   "sha256": "9bdefcb8718ed52e90528c84d3862595d45da925691840498b4db6a6173c2d75"
+  },
+  "partials/mm-sticker.hbs": {
+   "bytes": 622,
+   "sha256": "3bf29425651db9b77f74b46f6870c4fa3a25d7115de5f478f4f3fa5624fe6850"
+  },
+  "partials/mm-tag-count.hbs": {
+   "bytes": 173,
+   "sha256": "dac048716337fc0853bc23efe53ab1d9be6f3a9724cf9579beb57766b05e9cbc"
+  },
+  "partials/mm-tag-cover.hbs": {
+   "bytes": 1169,
+   "sha256": "4a74e0a441684e716569fb4dbd687b1d7be2d4260e0be427722a798e86a450e7"
+  },
+  "partials/mm-tag-rows.hbs": {
+   "bytes": 951,
+   "sha256": "71b2ef07e8f344fc692b8c9752e84d12995a33f9a6663428e3c44e065d0cb950"
+  },
+  "partials/navigation.hbs": {
+   "bytes": 602,
+   "sha256": "2b7ea6847518697a41760b4cd8e5526bb00d1ad657f9c1388fbed1941503c09b"
+  },
+  "partials/pagination.hbs": {
+   "bytes": 105,
+   "sha256": "495ceb9833279a6dc53dac08ac784512d2836dcd90a257215558099078877ec3"
+  },
+  "partials/pswp.hbs": {
+   "bytes": 1692,
+   "sha256": "fac32039620932194df919c6f336b2e270f4a4210a8628bf4d5b0ffbcb091a8b"
+  },
+  "partials/srcset.hbs": {
+   "bytes": 164,
+   "sha256": "385c8480972e8d042cdf26d74a3ce35ef6b9943f8f3fc5f6a7522e7aaea79932"
+  },
+  "post.hbs": {
+   "bytes": 801,
+   "sha256": "b374a26ada05117ed79502857413dfeaffe40172af681a61a50b9ec62bacfcf9"
+  },
+  "tag-library.hbs": {
+   "bytes": 1152,
+   "sha256": "5a69ced737371457a0a71abaee93b732da04bfc48bac7b5c5fa8c26a5ccce747"
+  },
+  "tag.hbs": {
+   "bytes": 872,
+   "sha256": "37ee0bb344a1555e9f6a39df0449fc665fe50db167861361e8e922f91bf935e0"
+  }
+ }
+}

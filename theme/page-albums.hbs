@@ -1,0 +1,37 @@
+{{!< mm-inner}}
+{{!-- Albums, Nov 9, 2026 (Bennett): every album, newest first, with its cover, name, song count,
+      and the album tag's own description, each linking to the album page. The four albums so far use
+      the covers in the theme (the homepage album crate's). A new album tag, slug starting album-,
+      shows at the top with the tag's image, no theme change needed. Not in the menu; the homepage
+      album crate links here. Text written on the Ghost page shows above the list. --}}
+{{#contentFor "body_class"}} mm-pagebody mm-albums-page{{/contentFor}}
+
+{{#post}}
+<header class="mm-pagehead">
+    <div class="mm-wrap">
+        <h1 class="mm-title">{{title}}</h1>
+        {{#if custom_excerpt}}<p class="mm-from">{{custom_excerpt}}</p>{{/if}}
+    </div>
+</header>
+
+<section class="mm-pagewrap">
+    <div class="mm-wrap">
+        {{#if html}}
+        <div class="mm-island mm-page-island mm-albums-intro">
+            <div class="gh-content mm-prose mm-page-prose">
+                {{content}}
+            </div>
+        </div>
+        {{/if}}
+        <div class="mm-albums">
+            {{#get "tags" filter="slug:~^'album-'+slug:-[album-mountain-mover,album-in-the-field,album-edith-and-bennett,album-uncommon-kinship]" include="count.posts" limit="20" order="created_at desc"}}{{#foreach tags}}{{> "mm-album-card"}}{{/foreach}}{{/get}}
+            {{#get "tags" filter="slug:album-mountain-mover" include="count.posts" limit="1"}}{{#foreach tags}}{{> "mm-album-card" theme_cover=true}}{{/foreach}}{{/get}}
+            {{#get "tags" filter="slug:album-in-the-field" include="count.posts" limit="1"}}{{#foreach tags}}{{> "mm-album-card" theme_cover=true}}{{/foreach}}{{/get}}
+            {{#get "tags" filter="slug:album-edith-and-bennett" include="count.posts" limit="1"}}{{#foreach tags}}{{> "mm-album-card" theme_cover=true}}{{/foreach}}{{/get}}
+            {{#get "tags" filter="slug:album-uncommon-kinship" include="count.posts" limit="1"}}{{#foreach tags}}{{> "mm-album-card" theme_cover=true}}{{/foreach}}{{/get}}
+        </div>
+    </div>
+</section>
+{{/post}}
+
+{{> "mm-join-band"}}

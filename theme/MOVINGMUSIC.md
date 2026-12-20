@@ -1,0 +1,44 @@
+# Moving Music theme, Nov 9, 2026 (v2.2.0)
+
+Edition underneath. The homepage, the garlic page, and (from v2.2.0) every song, tag, and page are built from the prototype, with the new header and footer on every page.
+
+## What changed from Takt's Nov 9 draft
+
+- `mm-default.hbs`: a new layout for the homepage and the garlic page. It loads the prototype's fonts, `css/mm/base.css`, `css/mm/chrome.css`, and the page's own CSS. It loads no Edition CSS or JS, so nothing fights the prototype's styles.
+- `home.hbs`: the homepage prototype (v3.79), markup and words unchanged except the six songbooks. Songbook counts and membership prices come from Ghost.
+- The six songbooks (Bennett, Nov 9): Walking & Jogging; Rowing, Paddling & Sailing; Home, Gathering & Lullabies (tag `gathering`, Cutting an Onion, gold); Field & Forest; Original Worksongs, Bluegrass & Country (tag `originals`, Freedom to Plunk, red); Dance & Instrumentals. Home & Kitchen is no longer a songbook. Card images are named by tag slug, so `pc-gathering.jpg` is now the onion and `pc-originals.jpg` the banjo. `picker.js` and the Worker list the same six at commit `493ce5d` of moving-music-player. After a signup, the Join form says "Thank you! Check your email for the sign-in link."
+- Featured song: star songs in Ghost Admin (a song's settings > Feature this post) and the homepage card rotates among them, one per visit: title, its Excerpt as the note, the first four lines of its Lyrics section (bold lines in red), and its first recording, read by `partials/mm-featured-script.hbs`. Up to the 10 starred songs updated last take part. With no song starred, the card is the prototype's Walk Along Talk Along (`partials/mm-featured-default.hbs`), credit line included. A starred members-only song shows visitors only its title, note, and link.
+- `page-garlic.hbs` and `css/mm/garlic.css`: the garlic prototype's look applied to the HTML card already in the Ghost page (its `mm-garlic-*` classes). The words, photos, prices, and the seven Stripe links stay in Ghost.
+- `partials/mm-header.hbs`, `partials/mm-footer.hbs`, `css/mm/chrome.css`: the prototype's header and footer, on every page. `default.hbs` (every Edition page) now uses them in place of Edition's header and footer.
+- `partials/navigation.hbs`: menus print as plain links. The header menu comes from Settings > Navigation; if that is empty, the four prototype items show. The footer comes from Secondary navigation.
+- Removed: `assets/css/site/homepage-rebuild.css`, `assets/css/site/garlic.css`, `partials/cover.hbs`, `partials/featured-posts.hbs`, `assets/images/mm/bennett-meet.png` (replaced by a 62 KB JPEG), and three unused custom settings.
+
+## v2.2.0: the inner pages (Nov 9, 2026)
+
+Built from the inner-page prototype (v3, Nov 9). The words on every page are the ones in Ghost; the templates change only the look, and the prototype's new lines were left out until Bennett approves them.
+
+- `mm-inner.hbs`: the layout for every song, tag, and page. It keeps Edition's `built/screen.css` (Ghost's content cards, the gallery viewer) and `built/main.min.js` (responsive video embeds), and adds `css/mm/chrome.css` and `css/mm/inner.css`. Edition sets the root font size to 62.5%, so `inner.css` sizes everything in px.
+- Song pages (`post.hbs`, `partials/mm-post-body.hbs`): the songbook chip and date, the title, the Excerpt under it, the post on a card, Sources and More songs beside it, the Join band for visitors. A short script colors the bold lines of the Lyrics section red and moves the Sources section into the side panel. The songbook is the first of the six the song is tagged with, in homepage order, read from the post's tag classes (Ghost's `has` helper matches tag names, and some names hold commas). The row of tag pills under the title is gone, as in the prototype.
+- Tag pages (`tag.hbs`, `partials/mm-tag-cover.hbs`, `mm-cover-book.hbs`, `mm-cover-plain.hbs`, `mm-row.hbs`, `mm-tag-rows.hbs`): the six songbooks open into a painted cover with their papercut; other tags get a plain head with the tag's image if it has one. Songs list in two columns. Lists read up to 500 songs per tag.
+- The Index (`tag-library.hbs`): three columns with letter heads drawn by CSS from each row's `data-t`, so they hold when the code injection re-sorts the list.
+- Pages: `page.hbs` (any page), `page-about.hbs` (the "Support the work" section moves to a panel beside the story), `page-chorus.hbs` (each dated list becomes a season card with the day and time set apart, months named, past events faded, and the next event from today on at the top under "Next up"; sections without a list, such as the sign-up, move to a side panel; a line the script can't read stays as written), `page-songbooks.hbs` (the six painted cards, then the page's groupings as paper panels; the page's own "The six songbooks" list is hidden because the cards replace it).
+- The `custom-*.hbs` templates render like any song or page.
+- Every Edition hook the player, the picker, and the code injection read is still there: `.post-feed`, `article.feed` with the tag classes, `.feed-title`, `a.u-permalink`, `.feed-visibility-*`, `time.feed-date`, `.gh-content`.
+- Two picker fixes in the theme: the picker's pop-up and its Join box are sized in px on these pages (they were at about 60%), and a locked song hides the player's play row along with Ghost's audio card.
+- Still on Edition's layout (`default.hbs`): `index.hbs` (/page/2/ and on) and `author.hbs`.
+
+## The Albums page (Nov 9, 2026, added to v2.2.0)
+
+- `page-albums.hbs` and `partials/mm-album-card.hbs`: the page at /albums/, for a Ghost page with the slug `albums` (published, not in the menu). It lists Mountain Mover, In The Field, The Edith & Bennett Album, and Uncommon Kinship, in that order. Each card shows the album's cover from the theme (`images/mm/<tag slug>.jpg`, the homepage's covers), the tag's name, its song count, and the tag's description with its line breaks, and opens the album's tag page. Any text in the Ghost page shows above the list.
+- A tag whose slug starts with `album-` and isn't one of the four lists above them, newest first, with the tag's own image as its cover. To give a new album a fixed place and a theme cover, add a `get` for it in `page-albums.hbs` and its cover to `images/mm/`.
+- Homepage (`home.hbs`, `css/mm/home.css`): in the album card, the "Albums" tape and the card's empty space open /albums/. Each cover and Listen still open their own album.
+- The album styles are at the end of `css/mm/inner.css`.
+- Tested on the local Ghost and live at 1280 and 390 px: no sideways scroll, no script errors, and each click target opens the right page.
+
+## Tested on a local Ghost 6.75 with the step 8 code injection
+
+Homepage, garlic, a song, a tag page, and the Chorus page at 1280, 1000, 820, and 390 px: no sideways scroll, all four fonts load, no new script errors. Signed in as a free member: Account in the header, no sticker. Also renders correctly with the Nov 8 code injection still in place.
+
+## Install
+
+Settings > Design > Change theme > Upload theme > this zip (v2.2.0 is `movingmusic-2026-11-09-inner.zip`). The zip's file name becomes the theme's name, so it does not replace the theme that is live now. Rollback: activate the previous theme again.

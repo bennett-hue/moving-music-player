@@ -1,0 +1,8 @@
+{{!-- Every post in the tag, by title. Ghost caps a single {{#get}} at 100 posts, so the
+      list reads up to five pages of 100: room for 500 songs in one tag before this needs
+      another line. Used inside {{#tag}}. --}}
+{{#get "posts" filter="tag:{{slug}}" limit="100" page="1" order="title asc" include="tags"}}{{#foreach posts}}{{> "mm-row"}}{{/foreach}}{{/get}}
+{{#get "posts" filter="tag:{{slug}}" limit="100" page="2" order="title asc" include="tags"}}{{#foreach posts}}{{> "mm-row"}}{{/foreach}}{{/get}}
+{{#get "posts" filter="tag:{{slug}}" limit="100" page="3" order="title asc" include="tags"}}{{#foreach posts}}{{> "mm-row"}}{{/foreach}}{{/get}}
+{{#get "posts" filter="tag:{{slug}}" limit="100" page="4" order="title asc" include="tags"}}{{#foreach posts}}{{> "mm-row"}}{{/foreach}}{{/get}}
+{{#get "posts" filter="tag:{{slug}}" limit="100" page="5" order="title asc" include="tags"}}{{#foreach posts}}{{> "mm-row"}}{{/foreach}}{{/get}}

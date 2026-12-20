@@ -1,0 +1,12 @@
+{{!< mm-inner}}
+{{!-- Song page, from the prototype (walk-along-talk-along.html, Nov 9, 2026): the songbook
+      chip and date, the title, the Excerpt as the note; the post in a card; Sources and
+      More songs beside it; the Join band for visitors. The content keeps .gh-content and
+      Ghost's own cards, so the player, the picker's gating, and the footer code injection
+      work as before.
+      A public song also gets the body class tag-free, one of the picker's open tags (picker.js OPEN_TAGS),
+      so a signed-in free member can open every song a visitor can; without it the picker locked public
+      songs outside the member's songbook. --}}
+{{#contentFor "body_class"}} mm-song{{#post}}{{#match visibility "public"}} tag-free{{/match}}{{/post}}{{/contentFor}}
+
+{{> "mm-post-body"}}

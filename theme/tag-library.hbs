@@ -1,0 +1,29 @@
+{{!< mm-inner}}
+{{!-- The Index, Nov 9, 2026 (prototype library.html): every song, set like the index at
+      the back of a songbook, in three columns with letter heads. The letter heads come
+      from CSS on each row's data-t, so they hold after the code injection re-sorts the
+      list. Name and description are the library tag's own. --}}
+{{#contentFor "body_class"}} mm-taglist mm-index{{/contentFor}}
+
+{{#tag}}
+<header class="mm-pagehead">
+    <div class="mm-wrap">
+        <p class="mm-label">Index</p>
+        <h1 class="mm-title">{{name}}</h1>
+        {{#if description}}<p class="mm-from">{{description}}</p>{{/if}}
+    </div>
+</header>
+
+<section class="mm-toc">
+    <div class="mm-wrap">
+        <p class="mm-count mm-count--index">{{#get "tags" filter="slug:{{slug}}" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs and tunes"}}{{/foreach}}{{/get}}</p>
+        <div class="mm-island mm-listwrap">
+            <div class="post-feed mm-rows mm-idx">
+                {{> "mm-tag-rows"}}
+            </div>
+        </div>
+    </div>
+</section>
+{{/tag}}
+
+{{> "mm-join-band"}}

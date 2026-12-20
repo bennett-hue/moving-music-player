@@ -1,0 +1,19 @@
+{{!< mm-default}}
+
+{{!-- Garlic page (/garlic/), Nov 2026: the look of the garlic page prototype. The words,
+      photos, prices, "20 pounds left", and the seven Stripe Buy links all live in the
+      Ghost page's HTML card, so Bennett edits them in Ghost Admin; this template only
+      lays them out (css/mm/garlic.css styles the card's mm-garlic-* classes). --}}
+
+{{#contentFor "mm_page_css"}}<link rel="stylesheet" href="{{asset "css/mm/garlic.css"}}">{{/contentFor}}
+
+<main class="mm-garlic-page">
+{{#post}}
+<section class="garlic">
+    <div class="wrap">
+        <h1>{{title}}</h1>
+        {{content}}
+    </div>
+</section>
+{{/post}}
+</main>

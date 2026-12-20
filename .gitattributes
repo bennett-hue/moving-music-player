@@ -1,0 +1,2 @@
+# The theme is kept byte for byte as Ghost holds it (docs/theme.md). No line-ending changes.
+theme/** -text

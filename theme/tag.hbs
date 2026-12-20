@@ -1,0 +1,24 @@
+{{!< mm-inner}}
+{{!-- Tag pages, Nov 9, 2026 (prototype songbook-walking.html). The six songbooks open
+      into a painted cover with their papercut; every other tag gets a plain head. Then the
+      songs in two columns on a card, and the Join band for visitors. The list keeps
+      .post-feed and article.feed, so the player's Add all and Show tags row, its + buttons,
+      the picker's gating line, and the code injection's tags and sorting all still work.
+      The Index has its own template, tag-library.hbs. --}}
+{{#contentFor "body_class"}} mm-taglist{{/contentFor}}
+
+{{#tag}}
+{{> "mm-tag-cover"}}
+
+<section class="mm-toc">
+    <div class="mm-wrap">
+        <div class="mm-island mm-listwrap">
+            <div class="post-feed mm-rows">
+                {{> "mm-tag-rows"}}
+            </div>
+        </div>
+    </div>
+</section>
+{{/tag}}
+
+{{> "mm-join-band"}}

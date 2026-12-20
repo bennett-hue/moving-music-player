@@ -1,0 +1,10 @@
+{{!< mm-inner}}
+{{!-- Edition's "No feature image" template, kept so a post or page that chose it in Ghost still opens.
+      Since Nov 9, 2026 it renders like every other song or page (post.hbs, page.hbs). --}}
+{{#is "page"}}
+{{#contentFor "body_class"}} mm-pagebody{{/contentFor}}
+{{> "mm-page-body"}}
+{{else}}
+{{#contentFor "body_class"}} mm-song{{#post}}{{#match visibility "public"}} tag-free{{/match}}{{/post}}{{/contentFor}}
+{{> "mm-post-body"}}
+{{/is}}

@@ -1,0 +1,60 @@
+{{!-- The song page body, shared by post.hbs and the custom-*.hbs templates. --}}
+{{#post}}
+<article class="mm-song-article {{post_class}}">
+
+    <header class="mm-pagehead">
+        <div class="mm-wrap">
+            <p class="mm-crumb">{{> "mm-song-chip"}}<time class="mm-meta" datetime="{{date format="YYYY-MM-DD"}}">{{date published_at format="D MMM YYYY"}}</time></p>
+            <h1 class="mm-title">{{title}}</h1>
+            {{#if custom_excerpt}}<p class="mm-from">{{custom_excerpt}}</p>{{/if}}
+        </div>
+    </header>
+
+    <div class="mm-wrap mm-song-grid">
+        <div class="mm-island mm-song-main">
+            <div class="gh-content mm-prose">
+                {{content}}
+            </div>
+        </div>
+        <aside class="mm-side">
+            <div class="mm-panel mm-side-sources" hidden><p class="mm-label">Sources</p></div>
+            {{> "mm-song-more"}}
+        </aside>
+    </div>
+
+</article>
+{{/post}}
+
+{{> "mm-join-band"}}
+
+<script>
+/* Song page helpers. Lyrics: lines in the Lyrics section get the lyric type, so the
+   bold response lines show in red. Sources: the Sources section moves beside the song,
+   as in the prototype. Without script, both stay in place. */
+(function () {
+  var c = document.querySelector('.mm-song .gh-content');
+  if (!c) return;
+  var heads = Array.prototype.filter.call(c.children, function (e) { return e.tagName === 'H2'; });
+  heads.forEach(function (h) {
+    var t = (h.textContent || '').trim().toLowerCase();
+    if (t === 'lyrics') {
+      for (var n = h.nextElementSibling; n && n.tagName !== 'H2'; n = n.nextElementSibling) {
+        if (n.tagName === 'P') n.classList.add('mm-lyr');
+      }
+    }
+  });
+  var side = document.querySelector('.mm-side-sources');
+  heads.forEach(function (h) {
+    var t = (h.textContent || '').trim().toLowerCase();
+    if (t !== 'sources' || !side) return;
+    var moved = 0, n = h.nextElementSibling;
+    while (n && n.tagName !== 'H2') {
+      var next = n.nextElementSibling;
+      side.appendChild(n);
+      moved++;
+      n = next;
+    }
+    if (moved) { h.parentNode.removeChild(h); side.hidden = false; }
+  });
+})();
+</script>

@@ -1,0 +1,1 @@
+{{#get "tags" filter="slug:{{slug}}" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}

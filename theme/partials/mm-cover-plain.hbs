@@ -1,0 +1,11 @@
+<section class="mm-cover mm-cover--plain">
+    <div class="mm-wrap mm-cover-in">
+        {{#if feature_image}}<div class="mm-plate"><img src="{{img_url feature_image size="m"}}" alt="{{name}}"></div>{{/if}}
+        <div class="mm-cover-text">
+            {{#if label}}<p class="mm-label">{{label}}</p>{{/if}}
+            <h1 class="mm-title">{{name}}</h1>
+            {{#if description}}<p class="mm-desc">{{description}}</p>{{/if}}
+            {{#match slug "!=" "media"}}<p class="mm-count">{{> "mm-tag-count"}}</p>{{/match}}
+        </div>
+    </div>
+</section>

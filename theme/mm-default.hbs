@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="{{@site.locale}}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{meta_title}}</title>
+    <script>document.documentElement.className += " mm-js";</script>
+
+    {{!-- Layout for the pages built from the prototype (home.hbs, page-garlic.hbs), Nov 2026.
+          No Edition CSS or JS here: the prototype's fonts, base.css, the shared header and
+          footer (chrome.css), and the page's own CSS from its "mm_page_css" block. --}}
+    {{> "mm-fonts"}}
+    <link rel="stylesheet" href="{{asset "css/mm/base.css"}}">
+    <link rel="stylesheet" href="{{asset "css/mm/chrome.css"}}">
+    <link rel="stylesheet" href="{{asset "css/mm/player.css"}}">
+    {{{block "mm_page_css"}}}
+
+    {{ghost_head}}
+</head>
+<body class="{{body_class}} mm-page{{{block "body_class"}}}">
+
+{{> "mm-header"}}
+
+{{{body}}}
+
+{{> "mm-footer"}}
+
+<script src="{{asset "js/mm/portal-skin.js"}}" data-css="{{asset "css/mm/portal.css"}}" defer></script>
+{{ghost_foot}}
+
+</body>
+</html>

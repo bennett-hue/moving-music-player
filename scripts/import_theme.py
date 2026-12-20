@@ -6,8 +6,8 @@ repo, byte for byte, so the theme has a home that changes go through:
 
     python3 scripts/import_theme.py ~/Downloads/movingmusic-2026-11-09-inner.zip
 
-Get the zip from Ghost Admin: Settings, Design & branding, Change theme, the three dots beside
-the active theme, Download. The name of the zip is the theme's name in Ghost.
+Get the zip from Ghost Admin: Settings, Theme, Change theme, Installed, the menu beside the
+active theme, Download. The name of the zip is the theme's name in Ghost.
 
 What it does:
   1. Reads the zip without unpacking anything outside theme/. It refuses a zip with absolute
