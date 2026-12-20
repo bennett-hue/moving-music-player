@@ -35,6 +35,16 @@ Built from the inner-page prototype (v3, Nov 9). The words on every page are the
 - The album styles are at the end of `css/mm/inner.css`.
 - Tested on the local Ghost and live at 1280 and 390 px: no sideways scroll, no script errors, and each click target opens the right page.
 
+## v2.4.0: the locked-song box (Dec 20, 2026)
+
+Bennett chose the words on Dec 20, 2026. The stock box said "This post is for subscribers only" with a Subscribe now button, in a bordered box inside the song's card.
+
+- `partials/content-cta.hbs`: one sentence and one button, then "Already have an account? Sign in" for a reader who is signed out. For a song in a songbook: "Sign up for a free account and choose Walking & Jogging as your free songbook." with Sign up free. The sentence names one songbook, the first in homepage order, the same one the chip above the title names. A song page never says that a song sits in more than one songbook.
+- Two more sentences, for songs that sentence would be wrong for. They are drafts until Bennett approves them. A song with an open tag (`free`, `courage`, `nasc`): "Sign up for a free account to see this song." A song in no songbook, a paid song, or a signed-in member without access: "This song comes with a membership." with Join Bennett's Songbook.
+- `partials/mm-cta-line.hbs`: the sentence and the button, so each case in `content-cta.hbs` is one line.
+- `assets/css/mm/inner.css`: the box has no border, background or padding, so there is no box inside the song's card. The sentence is set in the song's own type (EB Garamond 19.2px). The button is at least 44px tall.
+- Tested on a local Ghost 6.84.2: `node scripts/check_locked_song.mjs`. See `docs/theme.md` in the repo.
+
 ## Tested on a local Ghost 6.75 with the step 8 code injection
 
 Homepage, garlic, a song, a tag page, and the Chorus page at 1280, 1000, 820, and 390 px: no sideways scroll, all four fonts load, no new script errors. Signed in as a free member: Account in the header, no sticker. Also renders correctly with the Nov 8 code injection still in place.

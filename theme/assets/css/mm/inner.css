@@ -116,14 +116,14 @@ body.mm-inner .mm-island .gh-content.mm-prose > p.mm-lyr + p.mm-lyr{margin-top:1
 body.mm-inner .mm-island .gh-content.mm-prose > p.mm-lyr strong,
 body.mm-inner .mm-island .gh-content.mm-prose > p.mm-lyr b{color:var(--mm-red);font-weight:var(--mm-hw)}
 
-/* Ghost's sign-up box on members-only songs, for visitors */
-body.mm-inner .gh-content .single-cta{margin-top:24px!important;padding:22px 24px 24px;border:1px solid var(--mm-rule);background:var(--mm-paper);text-align:left}
-body.mm-inner .gh-content .single-cta-title{margin:0 0 14px!important;font-family:var(--mm-serif);font-style:normal;font-weight:var(--mm-hw);font-size:24px;line-height:1.2;letter-spacing:0;color:var(--mm-ink)}
-body.mm-inner .gh-content .single-cta .button.single-cta-button{display:inline-block;height:auto;margin:0 0 10px;padding:11.2px 20px;border:1px solid var(--mm-red);border-radius:2px;background:var(--mm-red);color:var(--mm-white);font-family:var(--mm-sans);font-size:16px;font-weight:700!important;letter-spacing:0;line-height:1.1;text-transform:none}
+/* In place of a song the reader cannot open (partials/content-cta.hbs): one sentence in the song's
+   own type and one button. No border, background or padding, so there is no box inside the song's card. */
+body.mm-inner .gh-content .single-cta{margin-top:24px!important;padding:0;border:0;background:none;text-align:left}
+body.mm-inner .gh-content .single-cta-line{margin:0 0 18px!important;max-width:680px;font-family:var(--mm-serif);font-style:normal;font-weight:400;font-size:19.2px;line-height:1.5;letter-spacing:0;color:var(--mm-ink)}
+body.mm-inner .gh-content .single-cta .button.single-cta-button{display:inline-block;height:auto;min-height:44px;margin:0 0 10px;padding:11.2px 20px;border:1px solid var(--mm-red);border-radius:2px;background:var(--mm-red);color:var(--mm-white);font-family:var(--mm-sans);font-size:16px;font-weight:700!important;letter-spacing:0;line-height:1.1;text-transform:none}
 body.mm-inner .gh-content .single-cta .button.single-cta-button:hover{background:var(--mm-red-dark);border-color:var(--mm-red-dark)}
 body.mm-inner .gh-content .single-cta .button-text.single-cta-footer{padding:0;border:0;background:none;cursor:pointer;font-family:var(--mm-sans);font-size:15px;font-weight:400!important;letter-spacing:0;color:var(--mm-ink-2);text-decoration:underline;text-underline-offset:2px}
 body.mm-inner .gh-content .single-cta .button-text.single-cta-footer:hover{color:var(--mm-red)}
-body.mm-inner .gh-content .single-cta br{display:none}
 body.mm-inner .gh-content > .single-cta:first-child{margin-top:0!important}
 body.mm-inner .gh-content .single-cta .single-cta-footer{display:block}
 
