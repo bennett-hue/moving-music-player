@@ -1052,27 +1052,17 @@
      or the header partial the next time the theme ships. -->
 <style>.mm-head .mm-lockup .l2{display:none}</style>
 
-<!-- Faded text made readable, added Dec 19, 2026. Two fades in the theme put small text under
-     4.5:1, the contrast small text needs against its ground.
-     1. Songbook pages: the song count under the title was at 85% strength. On the Walking, Rowing
-        and Field & Forest covers that measured 3.8 to 3.9:1. Now it is at full strength, the same
-        as the title: 4.6:1 or better on all six covers.
-     2. The Songbooks page: the dim on rows a visitor cannot open in full was 55%, which measured
-        2.55:1 for the song count and the line under the name, and 2.8:1 for the name. Now it is
-        82%: 4.6:1 and 5.2:1. That is about as strong as a dim can be and still pass (81% reads
-        4.51:1). The dim still carries the access signal, and the labels still show only on hover
-        or focus (Bennett, Oct 17, 2026).
-     Each rule repeats the theme's own selector, so it wins by coming later. To undo, delete this
-     block. The next time the theme ships, change the two values in inner.css
-     (plans/008-theme-faded-text.md) and delete this block.
-     Check with: node scripts/check_faded_text.mjs -->
-<style>
-body.mm-inner .mm-cover--book .mm-count{opacity:1}
-body.mm-inner:not(.mm-paid) .mm-pagewrap .gh-content.mm-shelves .route.tier-paid h3 > a:not(.mm-tier-link),
-body.mm-inner:not(.mm-paid) .mm-pagewrap .gh-content.mm-shelves .route.tier-paid > p,
-body.mm-inner:not(.mm-paid) .mm-pagewrap .gh-content.mm-shelves .route.tier-free h3 > a:not(.mm-tier-link),
-body.mm-inner:not(.mm-paid) .mm-pagewrap .gh-content.mm-shelves .route.tier-free > p{opacity:.82}
-</style>
+<!-- Song counts at full strength, added Dec 20, 2026. On a songbook page the song count under
+     the title was at 85% strength. On the Walking, Rowing and Field & Forest covers that measured
+     3.8 to 3.9:1, under the 4.5:1 that small text needs against its ground. Now it is at full
+     strength, the same as the title: 4.6:1 or better on all six covers.
+     The rule repeats the theme's own selector, so it wins by coming later. To undo, delete this
+     block. The next time the theme ships, delete the theme's own rule in inner.css
+     (plans/008-theme-song-count.md) and delete this block.
+     This leaves the dim on the Songbooks page alone. Bennett chose on Dec 20, 2026 to keep it
+     at 55%.
+     Check with: node scripts/check_song_count.mjs -->
+<style>body.mm-inner .mm-cover--book .mm-count{opacity:1}</style>
 
 <!-- Two doors on the homepage, part 1 of 2, added Nov 28, 2026. On the homepage this hides
      everything under the header while the page loads, so nobody sees the cards jump into the two
