@@ -8,15 +8,17 @@ The theme exactly as Ghost holds it, byte for byte.
 
 | | |
 |---|---|
-| Name in Ghost | `movingmusic-2026-11-09-inner` |
-| Package | `movingmusic` 2.3.0, Edition underneath (MIT, Ghost Foundation) |
-| Came out of Ghost | Dec 20, 2026, as the active theme |
-| The zip | 1,219,381 bytes, sha256 `4ef8bc842b9bafa6c302c72a0a8cb4b15b63e9af3d029ab57f5c04b7a7c2c209` |
-| Files | 135, 1,583,370 bytes |
+| Name in Ghost | `movingmusic-2026-12-21` |
+| Package | `movingmusic` 2.5.0, Edition underneath (MIT, Ghost Foundation) |
+| Went into Ghost | Dec 21, 2026, from `main` at `9d5b52b`, and was activated at 12:58 Eastern |
+| The zip | 1,617,916 bytes, sha256 `865a74147ddb32e4bceee42846f4f4c86e1c481619518c86da7cc1e622aa3923` |
+| Files | 135, 1,600,466 bytes |
 
-`ghost/theme-lock.json` records the zip and the sha256 of every file.
+`ghost/theme-lock.json` records the zip and the sha256 of every file. The zip is the one that was uploaded. After the upload the theme was read back from Ghost: 135 files, each with the sha256 in the lock.
 
-The theme carries its own notes in `theme/MOVINGMUSIC.md`. They were written for version 2.2.0. Nothing in the zip says what 2.3.0 changed.
+The theme before it, `movingmusic-2026-11-09-inner` (2.3.0), is still installed in Ghost. Activating it is the way back.
+
+The theme carries its own notes in `theme/MOVINGMUSIC.md`. They cover 2.2.0, 2.4.0 and 2.5.0. Nothing says what 2.3.0 changed.
 
 ## Where things are
 
@@ -42,7 +44,7 @@ python3 scripts/check_theme.py
 It checks three things:
 
 1. `theme/` holds exactly the files the lock lists, each with the recorded sha256.
-2. Every file under `theme/assets/` equals what movingmusic.works serves for it, byte for byte.
+2. Every file under `theme/assets/` equals what movingmusic.works serves for it, byte for byte. It asks for each file with a one-time `?v=` value. The site's cache keeps a file at its plain address for up to a year, and on Dec 21, 2026 that made this check read the theme that had just been replaced.
 3. Every theme stylesheet, script and image the live pages load is in `theme/assets/`.
 
 The templates and `package.json` are not public, so only the first check covers them.
@@ -57,17 +59,32 @@ If the second or third check fails, the live theme is not this one. Bring the li
 
 Merging does not publish a theme. Only `worker/**` deploys on merge.
 
-For now the last step is done by hand in Ghost Admin:
+A theme goes live when its zip is uploaded and activated in Ghost Admin, and Bennett says when.
 
 1. Change files in `theme/` on a branch and open a pull request. Raise the version in `theme/package.json`. Test the change on a local Ghost first (see below).
-2. After the merge, zip the contents of `theme/`, with `package.json` at the top level of the zip. Give the zip a new name, such as `movingmusic-2026-12-27.zip`. The zip's file name becomes the theme's name in Ghost, so a new name leaves the live theme in place as the way back.
-3. In Ghost Admin, open Settings, Theme, Change theme, Upload theme. Upload the zip and activate it.
-4. Download that theme from Ghost and run `scripts/import_theme.py` on it, so the lock records what is live. Run `scripts/check_theme.py`.
+2. After the merge, run `python3 scripts/theme_zip.py --out /tmp/<name>.zip`. It reads `theme/` from `origin/main`, writes the zip, and prints the commit, the file count and the manifest's sha256. Give the zip a new name, such as `movingmusic-2026-12-27.zip`. The zip's file name becomes the theme's name in Ghost, so a new name leaves the live theme installed as the way back.
+3. Upload and activate. There are two ways.
+   - Through a signed-in Ghost Admin tab: put the commit, the manifest's sha256 and the name into `scripts/ghost_admin_theme_upload.js` and run it in the tab, one step at a time: `build`, `upload`, `activate`, `readBack`. Claude does this through Bennett's Chrome when he says publish. The script reads the commit's files from GitHub, checks them against the manifest, uploads them, and reads the theme back from Ghost. It needs no key and no password.
+   - By hand: in Ghost Admin, open Settings, Theme, Change theme, Upload theme. Upload the zip from step 2 and activate it.
+4. Run `python3 scripts/import_theme.py /tmp/<name>.zip`, so the lock records what went into Ghost, then `python3 scripts/check_theme.py`. Commit `ghost/theme-lock.json`.
 5. To go back, activate the previous theme.
 
 Between the change and the upload, `theme/` is ahead of the live theme. `scripts/check_theme.py` fails then, and names the files the change touched. Any other file in its list means the live theme has moved: bring it in first.
 
-Not built yet: a script that makes the zip from `theme/`, and a set way to upload it. Two routes are open and the choice is Bennett's. Claude uploads the zip through his signed-in browser when he says publish, as it saves code injection today. Or a GitHub Action uploads on merge, with a Ghost Admin key that Bennett creates and stores as a repository secret.
+Not built: a GitHub Action that uploads on merge. It needs a Ghost Admin key that Bennett creates and stores as a repository secret.
+
+## What went live on Dec 21, 2026
+
+Bennett said to merge and go live. Pull requests 74, 75 and 76 were merged, and theme 2.5.0 was uploaded and activated through his signed-in Chrome.
+
+- The theme: the simpler header and front page (2.5.0) and the locked-song box (2.4.0), with the two sentences Bennett approved that day.
+- Settings, Navigation, primary: Songbooks, Albums, Atlas, Index, Chorus, About. Chorus was first before.
+- Secondary (the footer): Chorus, Index, About, Media, Teachers' Kit, Garlic, Papercuttings, Instagram. Teachers' Kit, Garlic and Papercuttings are new.
+- The code injection was not changed.
+
+Checked on the live site after the switch, as a visitor: the front page on a phone, a tablet and a computer, the Songbooks list, the header on five other pages, twelve widths from 320px to 1600px, three locked songs, and 24 more pages (14 songs picked at random, eight tag pages, the TV page and the author page). The front page equals the pictures from the test site, pixel for pixel, apart from the audio player's progress bar. The Atlas page shows no site header, as before: that page hides it on purpose.
+
+Still to do, when Bennett says so: delete the ten code injection blocks that theme 2.5.0 holds or retires. `theme/MOVINGMUSIC.md` lists them.
 
 ## Test a theme change on a local Ghost
 
@@ -124,7 +141,7 @@ These were waiting for the theme's source to have a home.
 - Plans 006 and 007 in `plans/`: reduced motion, and font smoothing. Plan 005, the header sticker's text size, is settled by theme 2.5.0: the sticker is gone and its words are a line under the songbooks.
 - Plan 008: the song count on the songbook covers. The theme's rule is `body.mm-inner .mm-cover--book .mm-count{opacity:.85}` in `assets/css/mm/inner.css`.
 - The dated blocks in `ghost/codeinjection-head.html` and `ghost/codeinjection-foot.html` whose notes name the theme as their home: the Chorus type scale and sign-up badge (Nov 11), the sign-up notice (Nov 12), and the Share button (Dec 1).
-- Theme 2.5.0 holds or retires ten more blocks: the header line (Dec 1), the two doors on the homepage, both parts (Nov 28), Chart your course, the homepage spacing and the wide-screen proportions (Nov 9), the signed-in header and the Albums card at 901px and up (Nov 12), the Teachers' Kit pennant (Nov 14), and the book pages (Dec 1). Delete them from Ghost and from the repo copies once 2.5.0 is live. `theme/MOVINGMUSIC.md` has the list.
+- Theme 2.5.0, live since Dec 21, 2026, holds or retires ten more blocks: the header line (Dec 1), the two doors on the homepage, both parts (Nov 28), Chart your course, the homepage spacing and the wide-screen proportions (Nov 9), the signed-in header and the Albums card at 901px and up (Nov 12), the Teachers' Kit pennant (Nov 14), and the book pages (Dec 1). They can be deleted from Ghost and from the repo copies. `theme/MOVINGMUSIC.md` has the list.
 
 Move one block at a time. When a rule moves into the theme and the theme is live, delete its block from the code injection in Ghost and from the repo copy in the same change.
 
