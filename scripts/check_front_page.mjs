@@ -54,11 +54,9 @@ const SITE = 'http://localhost:2368'; // the address the local Ghost writes into
 const DIR = process.env.GHOST_LOCAL_DIR || path.join(os.homedir(), 'ghost-local');
 const STATE = path.join(DIR, 'test-site.json');
 const MIN = 4.5;
-// The smallest text allowed at a screen width. Two bands are lower. Under 340px the menu words
-// shrink to 11.6px to stay on one row. And with the code injection, its own wide-screen block
-// still sets the song counts as small as 11.2px between 901px and 1090px; the theme's copy of
-// that block starts at 13px and takes over once the block is deleted in Ghost Admin.
-const smallest = (width) => (width < 340 ? 11.6 : CODE && width > 900 && width < 1100 ? 11.2 : 12.5);
+// The smallest text allowed at a screen width. Under 340px the menu words shrink to 11.6px to
+// stay on one row.
+const smallest = (width) => (width < 340 ? 11.6 : 12.5);
 const argAfter = (flag) => { const at = process.argv.indexOf(flag); return at > -1 ? process.argv[at + 1] : null; };
 const SHOTS = argAfter('--shots');
 const CODE_DIR = argAfter('--with-code');
