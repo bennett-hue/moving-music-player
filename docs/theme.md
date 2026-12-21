@@ -93,6 +93,15 @@ Theme 2.5.0 holds or retires ten blocks of the site's code injection. Bennett sa
 
 The header code went from 25,436 to 23,872 characters, and the footer code from 34,867 to 16,726. The deleted text is in this repo's history, byte for byte: `git show f959dc9:ghost/codeinjection-head.html` and `git show f959dc9:ghost/codeinjection-foot.html`.
 
+What Ghost holds now, to compare with before you paste anything into it:
+
+| | Characters | sha256 |
+|---|---|---|
+| Site header | 23,872 | `32f3df95bf7682b3704ed41f0f8828904071c865df9a62d3bd6a77873a5304db` |
+| Site footer | 16,726 | `9ce2a356a2bbbfb497956d49eb1c346260e81946b4b59b6c8881b5341e41a4f6` |
+
+`ghost/codeinjection-head.html` equals the live header code. `ghost/codeinjection-foot.html` lacks one live block, the Mountain Mover pre-order buttons (Dec 7), which pull request 70 holds. With that merged it equals the live footer code.
+
 One thing changed for readers. On the front page, in windows from 901px to about 1090px wide, the songbook names, the song counts and "Belfast, Maine" in the Meet Bennett box are a little larger. The deleted wide-screen block let them shrink at 901px: the names to 14.9px, beside 16px at 900px, and the counts to 11.2px, beside 13px. The theme's copy of that block starts at 16px, 13px and 12.8px. At 901px the page is 5px taller. At 1000px only the counts (12px to 13px) and "Belfast, Maine" (12.3px to 12.8px) change. From 1120px up, and at 900px and under, nothing changed.
 
 How it was checked:
