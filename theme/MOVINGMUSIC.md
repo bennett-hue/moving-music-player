@@ -45,6 +45,32 @@ Bennett chose the words on Dec 20, 2026. The stock box said "This post is for su
 - `assets/css/mm/inner.css`: the box has no border, background or padding, so there is no box inside the song's card. The sentence is set in the song's own type (EB Garamond 19.2px). The button is at least 44px tall.
 - Tested on a local Ghost 6.84.2: `node scripts/check_locked_song.mjs`. See `docs/theme.md` in the repo.
 
+## v2.5.0: a simpler front page and header (Dec 21, 2026)
+
+Bennett asked on Dec 20, 2026 for "a new front page that is simpler, somehow": no links under the site name, "because the songbooks themselves tell that story", Chorus to the left of About, and Index and Contents as a list under Songbooks. He approved the mock on Dec 21.
+
+- `partials/mm-header.hbs`: the site name, the menu and the account buttons, on every page. The four links under the name are gone, and so is the homepage's sign-up sticker (`partials/mm-sticker.hbs` is deleted). The homepage has Log in and Sign up like every other page.
+- `partials/navigation.hbs`: the menu keeps the order set in Ghost. The item that opens `/songbooks/` is a word that opens a short list: Contents (the page at `/songbooks/`), then the item that opens `/tag/library/` (Index). The list is a `<details>`, so a tap, a click or Enter opens it with no script. A short script in the header closes it on Escape, on a tap elsewhere and when the keyboard moves on. With no Songbooks item in the menu, Index shows in the row like any other word.
+- `home.hbs`, `assets/css/mm/home.css`: the six songbooks in one grid, three across and two on a phone. Under them, for visitors, one line with an email box: "Sign up for a free account and get one of these six songbooks." (the sticker's words). Then a song with Meet Bennett and the Albums box beside it, and the membership in one panel. A paid member does not see the membership. For a free member its button opens the paid plans.
+- Gone from the front page: the two panels with their headings, the Worksong Atlas cover, the Teachers' Kit and papercuttings pennants and the garlic tag. Atlas and Albums are in the menu. The other three can go in the footer (see below). `assets/images/mm/garlic-bulb-tag.png` is still in the theme and no template uses it.
+- The songbooks' section is `section.books`. It was `section.find`. Four blocks of the site footer code injection look for `section.find` and rebuild the old page there: Chart your course, Homepage spacing, the Teachers' Kit pennant and the two doors. With no `section.find` they do nothing, so this theme can go live while those blocks are still saved in Ghost.
+- Moved into `home.css` from the footer code injection, with their dates: the wide-screen proportions (Nov 9), the space over the songbooks (Nov 9), the Albums box at 901px and up (Nov 12) and the book pages (Dec 1). The values are the same, except three smallest sizes between 901px and 1090px: songbook names start at 16px (was 14.9px), song counts at 13px (was 11.2px) and the place line on the Meet Bennett card at 12.8px (was 11.8px). The code injection's values win while its blocks are still saved in Ghost.
+- `assets/css/mm/chrome.css`: one row from 1121px wide; under that, the name and the buttons on the first row and the menu on the second. Every menu word is 44px tall. The signed-in header of Nov 12 is kept as it was: plain blue Account for a paid member, plain blue Free Account and the red Support the songbook for a free member.
+- The Sign up free and Join Bennett's Songbook buttons on the front page are 44px tall. They were 42px.
+
+Set in Ghost Admin when this theme goes live (Settings > Navigation). The theme works with the menus as they are, so the order of these steps does not matter.
+
+- Primary: Songbooks, Albums, Atlas, Index, Chorus, About. Today Chorus is first.
+- Secondary (the footer), if Bennett wants the three links that left the front page: add Teachers' Kit (`/teachers/`), Garlic (`/garlic/`) and Papercuttings (`http://www.duckbackfarm.com/art`) before Instagram.
+
+Then these code injection blocks can be deleted in Ghost Admin and in `ghost/codeinjection-head.html` and `ghost/codeinjection-foot.html`. The front page looks the same with them and without them.
+
+- Head: Header line removed (Dec 1); Two doors on the homepage, part 1 of 2 (Nov 28).
+- Foot: "Chart your course" ribbon (Nov 9); Homepage spacing (Nov 9); Wide-screen homepage proportions (Nov 9); Signed-in header (Nov 12); Albums card at 901px and up (Nov 12); "Teachers' Kit" pennant (Nov 14); Two doors on the homepage (Nov 28); Book pages on the homepage (Dec 1).
+- Keep: the picker, the Sign-up notice, the Share button, the Mountain Mover pre-order buttons and every block for other pages.
+
+Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
+
 ## Tested on a local Ghost 6.75 with the step 8 code injection
 
 Homepage, garlic, a song, a tag page, and the Chorus page at 1280, 1000, 820, and 390 px: no sideways scroll, all four fonts load, no new script errors. Signed in as a free member: Account in the header, no sticker. Also renders correctly with the Nov 8 code injection still in place.

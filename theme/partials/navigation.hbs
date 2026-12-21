@@ -1,13 +1,33 @@
-{{!-- Menus as plain links in the prototype's markup (Nov 2026).
-      Header: <a class="menu">, marked aria-current on the page it opens.
-      Footer (secondary): plain links. data-ig-set="1" tells the code-injection igIcon()
-      script to leave the Instagram link as the word Instagram, as the prototype shows it. --}}
+{{!-- Menus, from Settings > Navigation.
+      Footer (Secondary navigation): plain links. data-ig-set="1" tells the code-injection
+      igIcon() script to leave the Instagram link as the word Instagram.
+      Header: <a class="menu">, marked aria-current on the page it opens, in the order set in
+      Ghost. Two addresses are drawn differently (Dec 21, 2026):
+        - the item that opens /songbooks/ becomes a word that opens a short list. Its label is
+          the word (Songbooks). The list's first link, Contents, opens /songbooks/.
+        - the item that opens /tag/library/ (Index) is drawn inside that list, under Contents.
+          It is also printed in the row with menu--in-drop, which chrome.css hides when the
+          menu has a Songbooks item, so Index never goes missing if Songbooks is taken out.
+      The list is a <details>, so it opens and closes without script; the script in
+      partials/mm-header.hbs closes it on Escape or a tap elsewhere. --}}
 {{#if isSecondary}}
 {{#foreach navigation}}
 <a href="{{url absolute="true"}}" data-ig-set="1">{{label}}</a>
 {{/foreach}}
 {{else}}
 {{#foreach navigation}}
+{{#match url "~$" "/songbooks/"}}
+<details class="mm-drop">
+    <summary class="menu{{#if current}} is-current{{/if}}{{#foreach ../navigation}}{{#match url "~$" "/tag/library/"}}{{#if current}} is-current{{/if}}{{/match}}{{/foreach}}">{{label}}<svg class="mm-drop-arrow" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M1 1l4 4 4-4"/></svg></summary>
+    <div class="mm-drop-list">
+        <a class="menu" href="{{url absolute="true"}}"{{#if current}} aria-current="page"{{/if}}>Contents</a>
+        {{#foreach ../navigation}}{{#match url "~$" "/tag/library/"}}<a class="menu" href="{{url absolute="true"}}"{{#if current}} aria-current="page"{{/if}}>{{label}}</a>{{/match}}{{/foreach}}
+    </div>
+</details>
+{{else match url "~$" "/tag/library/"}}
+<a class="menu menu--in-drop" href="{{url absolute="true"}}"{{#if current}} aria-current="page"{{/if}}>{{label}}</a>
+{{else}}
 <a class="menu" href="{{url absolute="true"}}"{{#if current}} aria-current="page"{{/if}}>{{label}}</a>
+{{/match}}
 {{/foreach}}
 {{/if}}

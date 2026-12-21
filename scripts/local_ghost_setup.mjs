@@ -1,15 +1,19 @@
 #!/usr/bin/env node
 // Fills a local Ghost with what a theme test needs: an owner, the theme from this repo made
-// active, the six songbook tags and the open tags, one test song for each kind of locked
-// song, and two members (one free, one with a complimentary membership).
+// active, the menus, the four paid tiers with the live site's names and prices, the pages
+// the menus open, the six songbook tags and the open tags, one test song for each kind of
+// locked song, and two members (one free, one with a complimentary membership).
 //
 // It talks only to the local Ghost at http://127.0.0.1:2368. It never touches movingmusic.works.
 // docs/theme.md, "Test a theme change on a local Ghost", has the steps that come before this one.
 //
-//     node scripts/local_ghost_setup.mjs
+//     node scripts/local_ghost_setup.mjs                 # the menus theme 2.5.0 is built for
+//     node scripts/local_ghost_setup.mjs --menu=today    # the live menus of Dec 21, 2026
 //
 // Run it once after the local Ghost first starts. It is safe to run again: it adds only what
-// is missing, and it makes fresh sign-in links for the two members (they last 24 hours).
+// is missing, sets the menus again, and makes fresh sign-in links for the two members. Ghost
+// lets a link work for 24 hours until its first use, then for ten minutes and seven uses, so
+// run this again before a check that signs in.
 //
 // The owner's password is made up here at random and kept, with the members' sign-in links,
 // in $GHOST_LOCAL_DIR/test-site.json (default ~/ghost-local), readable by you alone. Nothing
@@ -77,12 +81,53 @@ const t = act.json.themes[0];
 console.log(`theme ${t.name} is active: ${(t.errors || []).length} errors, ${(t.warnings || []).length} warnings`);
 for (const w of t.warnings || []) console.log(`  warning: ${w.rule || w.code}${w.failures ? ' (' + w.failures.map((f) => f.ref).join(', ') + ')' : ''}`);
 
-// The live site's menus, so the header and footer read like the real ones.
+// The menus (Settings > Navigation). "new" is what theme 2.5.0, the simpler front page, is built
+// for: Songbooks first, Chorus left of About, and three more footer links for what left the
+// front page. "today" is the live site's menus as they stood on Dec 21, 2026; the theme has to
+// read well with those too, in case it goes live before the menus change.
+const FOOT = [['Chorus', '/chorus/'], ['Index', '/tag/library/'], ['About', '/about/'], ['Media', '/tag/media/'], ['Instagram', 'https://www.instagram.com/work_songs/']];
+const MENUS = {
+  new: {
+    navigation: [['Songbooks', '/songbooks/'], ['Albums', '/albums/'], ['Atlas', '/atlas/'], ['Index', '/tag/library/'], ['Chorus', '/chorus/'], ['About', '/about/']],
+    secondary_navigation: [...FOOT.slice(0, 4), ["Teachers' Kit", '/teachers/'], ['Garlic', '/garlic/'], ['Papercuttings', 'http://www.duckbackfarm.com/art'], FOOT[4]],
+  },
+  today: {
+    navigation: [['Chorus', '/chorus/'], ['Songbooks', '/songbooks/'], ['Albums', '/albums/'], ['Atlas', '/atlas/'], ['Index', '/tag/library/'], ['About', '/about/']],
+    secondary_navigation: FOOT,
+  },
+};
+const menuArg = process.argv.find((a) => a.startsWith('--menu='));
+const menu = menuArg ? menuArg.slice(7) : 'new';
+if (!MENUS[menu]) throw new Error(`--menu takes "new" or "today", not "${menu}".`);
+const links = (list) => JSON.stringify(list.map(([label, url]) => ({ label, url })));
 await api('PUT', '/settings/', { settings: [
   { key: 'title', value: "Bennett's Songbook" },
-  { key: 'navigation', value: JSON.stringify([['Chorus', '/chorus/'], ['Songbooks', '/songbooks/'], ['Albums', '/albums/'], ['Atlas', '/atlas/'], ['Index', '/tag/library/'], ['About', '/about/']].map(([label, url]) => ({ label, url }))) },
-  { key: 'secondary_navigation', value: JSON.stringify([['Chorus', '/chorus/'], ['Index', '/tag/library/'], ['About', '/about/'], ['Media', '/tag/media/'], ['Instagram', 'https://www.instagram.com/work_songs/']].map(([label, url]) => ({ label, url }))) },
+  { key: 'navigation', value: links(MENUS[menu].navigation) },
+  { key: 'secondary_navigation', value: links(MENUS[menu].secondary_navigation) },
 ] });
+console.log(`menus: ${menu} (${MENUS[menu].navigation.map((x) => x[0]).join(', ')})`);
+
+// The four paid tiers, with the live site's names and prices in cents. A fresh Ghost has one
+// paid tier; it becomes Friend, as on the live site. The other three are added dearest first,
+// so the front page's price table has to put them in order itself.
+const TIERS = [['Friend', 1000, 9600], ['Patron', 10000, 96000], ['Supporter', 2500, 24000], ['Shipmate', 500, 4800]];
+const paidNow = (await api('GET', '/tiers/?limit=all')).tiers.filter((x) => x.type === 'paid');
+if (!paidNow.find((x) => x.name === 'Friend')) {
+  const [name, monthly_price, yearly_price] = TIERS[0];
+  await api('PUT', `/tiers/${paidNow[0].id}/`, { tiers: [{ name, monthly_price, yearly_price, currency: 'usd' }] });
+}
+for (const [name, monthly_price, yearly_price] of TIERS.slice(1)) {
+  if (paidNow.find((x) => x.name === name)) continue;
+  await api('POST', '/tiers/', { tiers: [{ name, type: 'paid', active: true, visibility: 'public', currency: 'usd', monthly_price, yearly_price }] });
+}
+
+// The pages the menus open, so each link lands on a page and the header can be read there.
+const PAGES = [['songbooks', 'Songbooks'], ['albums', 'Albums'], ['atlas', 'Worksong Atlas'], ['chorus', 'Chorus'], ['about', 'About'], ['teachers', "Teachers' Kit"], ['garlic', 'Garlic']];
+const havePages = (await api('GET', '/pages/?limit=all&fields=id,slug')).pages;
+for (const [slug, title] of PAGES) {
+  if (havePages.find((x) => x.slug === slug)) continue;
+  await api('POST', '/pages/?source=html', { pages: [{ slug, title, html: `<p>A test page that stands in for ${title}.</p>`, status: 'published' }] });
+}
 
 // Tags, with the live site's slugs and names.
 const TAGS = [

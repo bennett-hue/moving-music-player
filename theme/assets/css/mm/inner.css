@@ -34,7 +34,7 @@ body.mm-inner{
 body.mm-inner .site{min-height:100vh}
 body.mm-inner .site-content{padding:0;flex-grow:0}
 body.mm-inner [hidden]{display:none!important}
-body.mm-inner a:focus-visible,body.mm-inner button:focus-visible{outline:2px solid var(--mm-red);outline-offset:2px}
+body.mm-inner a:focus-visible,body.mm-inner button:focus-visible,body.mm-inner summary:focus-visible{outline:2px solid var(--mm-red);outline-offset:2px}
 
 /* Page heads: a small italic label, the title, and an italic line under it */
 body.mm-inner .mm-pagehead{padding:28px 0 0}
