@@ -25,7 +25,7 @@ The theme carries its own notes in `theme/MOVINGMUSIC.md`. They were written for
 - `default.hbs`: Edition's layout, still used by `index.hbs` (page 2 and on) and `author.hbs`.
 - `home.hbs`, `post.hbs`, `tag.hbs`, `tag-library.hbs`, `page.hbs`, `page-about.hbs`, `page-albums.hbs`, `page-chorus.hbs`, `page-garlic.hbs`, `page-songbooks.hbs`: one template per kind of page.
 - `partials/mm-*.hbs`: the header, footer, sticker, covers, rows and cards.
-- `partials/content-cta.hbs`: the box a visitor sees on a locked song ("This post is for subscribers only"). It is Edition's stock partial.
+- `partials/content-cta.hbs` and `partials/mm-cta-line.hbs`: the sentence and button a reader sees in place of a song they cannot open. `content-cta.hbs` holds one line for each case.
 - `assets/css/mm/`: the site's own styles. They load as they are, with no build step.
 - `assets/built/`: Edition's CSS and JS, built by gulp from `assets/css/screen.css` and `assets/js/`. Changing a file under `assets/css/blog`, `general`, `misc` or `site`, or `assets/js/main.js`, needs a build before it shows: `yarn`, then `npx gulp build`. The packages the build needs are named in `package.json` and are not in the zip.
 - `assets/images/mm/`: the six songbook covers, the four album covers, the photo of Bennett and the garlic tag.
@@ -58,13 +58,53 @@ Merging does not publish a theme. Only `worker/**` deploys on merge.
 
 For now the last step is done by hand in Ghost Admin:
 
-1. Change files in `theme/` on a branch and open a pull request. Raise the version in `theme/package.json`.
+1. Change files in `theme/` on a branch and open a pull request. Raise the version in `theme/package.json`. Test the change on a local Ghost first (see below).
 2. After the merge, zip the contents of `theme/`, with `package.json` at the top level of the zip. Give the zip a new name, such as `movingmusic-2026-12-27.zip`. The zip's file name becomes the theme's name in Ghost, so a new name leaves the live theme in place as the way back.
 3. In Ghost Admin, open Settings, Theme, Change theme, Upload theme. Upload the zip and activate it.
 4. Download that theme from Ghost and run `scripts/import_theme.py` on it, so the lock records what is live. Run `scripts/check_theme.py`.
 5. To go back, activate the previous theme.
 
+Between the change and the upload, `theme/` is ahead of the live theme. `scripts/check_theme.py` fails then, and names the files the change touched. Any other file in its list means the live theme has moved: bring it in first.
+
 Not built yet: a script that makes the zip from `theme/`, and a set way to upload it. Two routes are open and the choice is Bennett's. Claude uploads the zip through his signed-in browser when he says publish, as it saves code injection today. Or a GitHub Action uploads on merge, with a Ghost Admin key that Bennett creates and stores as a repository secret.
+
+## Test a theme change on a local Ghost
+
+Try a theme change on a Ghost of your own before it goes near the live site. The local Ghost runs the theme from this repo with test songs and two test members. It has none of the live site's songs, members or code injection, so `picker.js` does not run there.
+
+It needs Node 22, pnpm (through corepack) and about 600 MB of disk.
+
+1. Install Ghost, in the version the live site runs. On Dec 20, 2026 that was 6.84. `npm install ghost` fails, because the package carries some of its own parts as files, so unpack it and let pnpm install the rest:
+
+   ```
+   mkdir -p ~/ghost-local && cd ~/ghost-local
+   npm pack ghost@6.84.2 && tar xzf ghost-6.84.2.tgz
+   cd package && NODE_ENV=production pnpm install --prod --frozen-lockfile
+   ```
+
+2. Copy the theme in and start Ghost. It answers at http://127.0.0.1:2368 and keeps its site in `content/data/ghost-dev.db`.
+
+   ```
+   rm -rf content/themes/movingmusic && cp -r /path/to/this/repo/theme content/themes/movingmusic
+   NODE_ENV=development node index.js
+   ```
+
+3. In another terminal, from this repo, fill the local site and run the check for what you changed:
+
+   ```
+   node scripts/local_ghost_setup.mjs
+   node scripts/check_locked_song.mjs
+   ```
+
+   `local_ghost_setup.mjs` makes an owner, switches to the theme, and adds the songbook tags, one test song for each kind of locked song, a free member and a paid member. Ghost checks the theme as it switches, and the script prints any errors and warnings. The owner's password and the members' sign-in links go into `~/ghost-local/test-site.json`, outside the repo. Open a member's link in a browser to see the site signed in.
+
+4. After another change to `theme/`: copy the theme in again and run the check again. A changed template shows on the next page load. If a new file does not show, stop Ghost and start it again, then run `local_ghost_setup.mjs` once more.
+
+To start over with an empty site, stop Ghost and delete `content/data/ghost-dev.db` and `~/ghost-local/test-site.json`.
+
+The checks that need the local Ghost:
+
+- `scripts/check_locked_song.mjs`: what a reader sees in place of a song they cannot open, for every kind of locked song, signed out, as a free member and as a paid member.
 
 ## What can move into the theme now
 

@@ -1,20 +1,45 @@
 {{{html}}}
 
+{{!-- What a reader sees in place of a song they cannot open (Dec 20, 2026): one sentence and
+      one button, in the song's own type, with no box inside the song's card. Ghost draws this
+      partial wherever {{content}} is called for a post the reader has no access to.
+
+      Signed out, on a members-only song (nearly every locked song is one):
+        - the song carries an open tag (free, courage, nasc: OPEN_TAGS in picker.js):
+          any free account opens it
+        - else the song is in a songbook: a free account that picks that songbook opens it.
+          The sentence names one songbook only, the first in homepage order, the same one
+          the chip above the title names. A song page never says that a song sits in more
+          than one songbook. Keep this order in step with partials/mm-song-chip.hbs.
+        - else: only a membership opens it
+      Signed out, on a paid or tier-only song (none today): the membership.
+      Signed in without access (a free member on a paid or tier-only song): the membership.
+
+      A signed-in free member on a members-only song has access as far as Ghost knows, so
+      this partial does not run there. picker.js draws its own line for a song outside the
+      member's songbook.
+
+      The classes are Edition's (single-cta, single-cta-button, single-cta-footer), styled in
+      assets/css/mm/inner.css. --}}
 <section class="single-cta">
-    {{#has visibility="paid"}}
-        <h2 class="single-cta-title">This post is for paying subscribers only</h2>
-    {{/has}}
-    {{#has visibility="members"}}
-        <h2 class="single-cta-title">This post is for subscribers only</h2>
-    {{/has}}
-    {{#has visibility="filter"}}
-        <h2 class="single-cta-title">This post is for subscribers on the {{tiers}} only</h2>
-    {{/has}}
     {{#if @member}}
-        <button class="button single-cta-button" data-portal="account/plans">Upgrade now</button>
+        {{> "mm-cta-line" line="This song comes with a membership." button="Join Bennett's Songbook" portal="account/plans"}}
     {{else}}
-        <button class="button single-cta-button" data-portal="signup">Subscribe now</button>
-        <br>
+        {{#has visibility="members"}}
+            {{#match (concat " " (post_class) " ") "~" " tag-free "}}{{> "mm-cta-line" line="Sign up for a free account to see this song." button="Sign up free" portal="signup"}}
+            {{else match (concat " " (post_class) " ") "~" " tag-courage "}}{{> "mm-cta-line" line="Sign up for a free account to see this song." button="Sign up free" portal="signup"}}
+            {{else match (concat " " (post_class) " ") "~" " tag-nasc "}}{{> "mm-cta-line" line="Sign up for a free account to see this song." button="Sign up free" portal="signup"}}
+            {{else match (concat " " (post_class) " ") "~" " tag-walking "}}{{> "mm-cta-line" line="Sign up for a free account and choose Walking & Jogging as your free songbook." button="Sign up free" portal="signup"}}
+            {{else match (concat " " (post_class) " ") "~" " tag-rowing "}}{{> "mm-cta-line" line="Sign up for a free account and choose Rowing, Paddling & Sailing as your free songbook." button="Sign up free" portal="signup"}}
+            {{else match (concat " " (post_class) " ") "~" " tag-gathering "}}{{> "mm-cta-line" line="Sign up for a free account and choose Home, Gathering & Lullabies as your free songbook." button="Sign up free" portal="signup"}}
+            {{else match (concat " " (post_class) " ") "~" " tag-field-forest "}}{{> "mm-cta-line" line="Sign up for a free account and choose Field & Forest as your free songbook." button="Sign up free" portal="signup"}}
+            {{else match (concat " " (post_class) " ") "~" " tag-originals "}}{{> "mm-cta-line" line="Sign up for a free account and choose Original Worksongs, Bluegrass & Country as your free songbook." button="Sign up free" portal="signup"}}
+            {{else match (concat " " (post_class) " ") "~" " tag-dance-instrumentals "}}{{> "mm-cta-line" line="Sign up for a free account and choose Dance & Instrumentals as your free songbook." button="Sign up free" portal="signup"}}
+            {{else}}{{> "mm-cta-line" line="This song comes with a membership." button="Join Bennett's Songbook" portal="signup"}}
+            {{/match}}
+        {{else}}
+            {{> "mm-cta-line" line="This song comes with a membership." button="Join Bennett's Songbook" portal="signup"}}
+        {{/has}}
         <button class="button-text single-cta-footer" data-portal="signin">Already have an account? Sign in</button>
     {{/if}}
 </section>
