@@ -1043,3 +1043,15 @@
 
 
 <!-- css moved to homepage.css (block 31, 109 chars) -->
+
+<!-- Song counts at full strength, added Dec 20, 2026. On a songbook page the song count under
+     the title was at 85% strength. On the Walking, Rowing and Field & Forest covers that measured
+     3.8 to 3.9:1, under the 4.5:1 that small text needs against its ground. Now it is at full
+     strength, the same as the title: 4.6:1 or better on all six covers.
+     The rule repeats the theme's own selector, so it wins by coming later. To undo, delete this
+     block. The next time the theme ships, delete the theme's own rule in inner.css
+     (plans/008-theme-song-count.md) and delete this block.
+     This leaves the dim on the Songbooks page alone. Bennett chose on Dec 20, 2026 to keep it
+     at 55%.
+     Check with: node scripts/check_song_count.mjs -->
+<style>body.mm-inner .mm-cover--book .mm-count{opacity:1}</style>
