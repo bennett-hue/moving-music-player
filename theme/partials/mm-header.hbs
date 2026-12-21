@@ -1,52 +1,61 @@
-{{!-- Site header, Nov 2026 (homepage prototype v3.79), on every page.
-      Menu: Settings > Navigation, drawn by partials/navigation.hbs. Until that menu is
-      set, the four prototype items show, so the header is never empty during the
-      switch-over. Visitors get Log in plus Sign up, or the free-pick sticker on the
-      homepage. Signed-in free members get an outlined Free Account (their Portal account)
-      plus a red Support the songbook (Portal's paid plans), the same pair visitors see
-      (Bennett, Nov 9, 2026). Paid and comped members get Account. --}}
-<header class="mm-head{{#is "home"}}{{#if @site.members_enabled}}{{#unless @member}} mm-head--sticker{{/unless}}{{/if}}{{/is}}{{#if @member}}{{#unless @member.paid}} mm-head--free{{/unless}}{{/if}}">
+{{!-- Site header, on every page. Dec 21, 2026 (Bennett): the four links under the name are gone,
+      "because the songbooks themselves tell that story"; the menu reads Songbooks (which opens
+      Contents and Index), Albums, Atlas, Chorus, About; and the homepage has the same account
+      buttons as every other page, in place of the sign-up sticker.
+
+      Left: the site name. Middle: the menu, from Settings > Navigation, drawn by
+      partials/navigation.hbs. Until that menu is set in Ghost, the five words below show, so
+      the header is never empty. Right: the account buttons.
+        signed out:                    Log in, and a red Sign up
+        a free member:                 Free Account (their Portal account), and a red
+                                       Support the songbook (Portal's paid plans)
+        a paid or complimentary member: Account
+
+      mm-nav--drop marks a menu that holds a Songbooks item, so chrome.css can keep Index
+      inside the Songbooks list and out of the row. Without a Songbooks item, Index shows in
+      the row like any other word. --}}
+<header class="mm-head{{#if @member}}{{#unless @member.paid}} mm-head--free{{/unless}}{{/if}}">
     <div class="mm-wrap mm-head-inner">
         <div class="mm-brand">
-            <a class="mm-lockup" href="{{@site.url}}/"><span class="l1">BENNETT'S SONGBOOK</span><span class="l2">Moving Music</span></a>
-            <div class="mm-strap">
-                <a href="{{@site.url}}/tag/worksongs/">Worksongs</a><span class="sep">·</span>
-                <a href="{{@site.url}}/tag/originals/">Original Songwriting</a><span class="sep">·</span>
-                <a href="{{@site.url}}/tag/courage/">Songs of Courage</a><span class="sep">·</span>
-                <a href="{{@site.url}}/tag/tunes/">Dance Tunes</a>
-            </div>
+            <a class="mm-lockup" href="{{@site.url}}/"><span class="l1">BENNETT'S SONGBOOK</span></a>
         </div>
-        <nav class="mm-nav" aria-label="Main">
+        <nav class="mm-nav{{#foreach @site.navigation}}{{#match url "~$" "/songbooks/"}} mm-nav--drop{{/match}}{{/foreach}}" aria-label="Main">
             {{#if @site.navigation}}
                 {{navigation}}
             {{else}}
-                <a class="menu" href="{{@site.url}}/chorus/">Chorus</a>
                 <a class="menu" href="{{@site.url}}/songbooks/">Songbooks</a>
-                <a class="menu" href="{{@site.url}}/tag/library/">Index</a>
+                <a class="menu" href="{{@site.url}}/albums/">Albums</a>
+                <a class="menu" href="{{@site.url}}/atlas/">Atlas</a>
+                <a class="menu" href="{{@site.url}}/chorus/">Chorus</a>
                 <a class="menu" href="{{@site.url}}/about/">About</a>
             {{/if}}
-            {{#if @site.members_enabled}}{{#unless @member}}
-                <a class="mm-login mm-login--nav" href="#/portal/signin" data-portal="signin">Log in</a>
-            {{else}}{{#unless @member.paid}}
-                <a class="mm-login mm-login--nav" href="#/portal/account" data-portal="account">Free Account</a>
-            {{/unless}}{{/unless}}{{/if}}
         </nav>
         {{#if @site.members_enabled}}
             {{#if @member}}
                 {{#if @member.paid}}
                     <a class="mm-sub" href="#/portal/account" data-portal="account">Account</a>
                 {{else}}
-                    <a class="mm-login mm-login--head" href="#/portal/account" data-portal="account">Free Account</a>
+                    <a class="mm-login" href="#/portal/account" data-portal="account">Free Account</a>
                     <a class="mm-sub" href="#/portal/account/plans" data-portal="account/plans">Support the songbook</a>
                 {{/if}}
             {{else}}
-                <a class="mm-login mm-login--head" href="#/portal/signin" data-portal="signin">Log in</a>
-                {{#is "home"}}
-                    {{> "mm-sticker" variant="head"}}
-                {{else}}
-                    <a class="mm-sub" href="#/portal/signup" data-portal="signup">Sign up</a>
-                {{/is}}
+                <a class="mm-login" href="#/portal/signin" data-portal="signin">Log in</a>
+                <a class="mm-sub" href="#/portal/signup" data-portal="signup">Sign up</a>
             {{/if}}
         {{/if}}
     </div>
 </header>
+<script>
+/* The Songbooks list opens and closes on a tap or a click without any script. This adds three
+   ways to close it: Escape, a tap anywhere else, and the keyboard's focus moving on. It also
+   closes the list when a reader comes back to the page with the browser's Back button. */
+(function () {
+  var d = document.querySelector('.mm-head details.mm-drop');
+  if (!d) return;
+  var s = d.querySelector('summary');
+  document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; s.focus(); } });
+  d.addEventListener('focusout', function (e) { if (d.open && e.relatedTarget && !d.contains(e.relatedTarget)) d.open = false; });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) d.open = false; });
+})();
+</script>

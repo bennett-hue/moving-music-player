@@ -1,0 +1,395 @@
+#!/usr/bin/env node
+// Checks the site header and the front page on a local Ghost that runs the theme from this repo:
+// theme/partials/mm-header.hbs, theme/partials/navigation.hbs, theme/home.hbs and their styles
+// (assets/css/mm/chrome.css, assets/css/mm/home.css).
+//
+//     node scripts/check_front_page.mjs                       # the checks
+//     node scripts/check_front_page.mjs --shots /tmp/front    # and pictures
+//     node scripts/check_front_page.mjs --with-code ghost     # the same, with the site's code injection in every page
+//
+// Before it: start the local Ghost and run scripts/local_ghost_setup.mjs. The steps are in
+// docs/theme.md, "Test a theme change on a local Ghost". Nothing here touches movingmusic.works.
+//
+// It opens the front page as a visitor, as a free member and as a paid member, on a phone
+// (390px), a tablet (820px) and a computer (1280px), and checks:
+//   - the header: the site name, no links under it, the menu in the order set in Ghost on one
+//     row, Index inside the Songbooks list and not in the row, the account buttons for that
+//     reader, and nothing left of the sign-up sticker
+//   - the Songbooks list: closed at first; a tap or Enter opens it; it holds Contents and
+//     Index; Escape, a tap elsewhere and the keyboard moving on close it
+//   - the six songbooks: the homepage order, one size, three across (two on a phone), each a
+//     link to its songbook with its picture and its song count
+//   - the free account line and its email box: there for a visitor, gone for a member
+//   - the song, Meet Bennett and the Albums box
+//   - the membership: four prices, cheapest first; the button opens the sign-up for a visitor
+//     and the paid plans for a free member; a paid member does not see it
+//   - the look: no text under 12.5px (11.6px for the menu on a 320px phone), 4.5:1 contrast
+//     for the new words, menu words and buttons tall enough to tap, every picture loaded, no
+//     sideways scroll from 320px to 1600px
+// Then it reads the header on a song, on the Songbooks page, on Index, on About and on the
+// garlic page.
+//
+// --with-code <folder> puts <folder>/codeinjection-head.html and codeinjection-foot.html into
+// every page where Ghost puts them (the end of <head>, the end of <body>), to show that the
+// code still saved in Ghost Admin leaves the new header and front page alone. Use the repo's
+// ghost/ folder, or a folder holding a fresh copy of the live values. That code loads
+// picker.js and player.js, which talk to the live site and its worker. Here those calls are
+// stopped before they leave this computer, and the one question the picker asks the worker
+// (which songbook did this free member pick?) is answered here with "walking", so the
+// "Your free songbook" mark can be checked on the new cards.
+//
+// Needs Playwright (npm i -g playwright, or NODE_PATH pointing at it) and Chrome. Set CHROME
+// to the browser's path if Playwright has none of its own.
+
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const BASE = 'http://127.0.0.1:2368';
+const SITE = 'http://localhost:2368'; // the address the local Ghost writes into its links
+const DIR = process.env.GHOST_LOCAL_DIR || path.join(os.homedir(), 'ghost-local');
+const STATE = path.join(DIR, 'test-site.json');
+const MIN = 4.5;
+// The smallest text allowed at a screen width. Two bands are lower. Under 340px the menu words
+// shrink to 11.6px to stay on one row. And with the code injection, its own wide-screen block
+// still sets the song counts as small as 11.2px between 901px and 1090px; the theme's copy of
+// that block starts at 13px and takes over once the block is deleted in Ghost Admin.
+const smallest = (width) => (width < 340 ? 11.6 : CODE && width > 900 && width < 1100 ? 11.2 : 12.5);
+const argAfter = (flag) => { const at = process.argv.indexOf(flag); return at > -1 ? process.argv[at + 1] : null; };
+const SHOTS = argAfter('--shots');
+const CODE_DIR = argAfter('--with-code');
+if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+if (!fs.existsSync(STATE)) { console.error(`No ${STATE}. Run scripts/local_ghost_setup.mjs first.`); process.exit(2); }
+const members = JSON.parse(fs.readFileSync(STATE, 'utf8')).members;
+const CODE = CODE_DIR ? {
+  head: fs.readFileSync(path.join(CODE_DIR, 'codeinjection-head.html'), 'utf8'),
+  foot: fs.readFileSync(path.join(CODE_DIR, 'codeinjection-foot.html'), 'utf8'),
+} : null;
+
+const SIZES = { phone: [390, 844], tablet: [820, 1180], computer: [1280, 900] };
+const BOOKS = [
+  ['walking', 'Walking & Jogging'], ['rowing', 'Rowing, Paddling & Sailing'], ['gathering', 'Home, Gathering & Lullabies'],
+  ['field-forest', 'Field & Forest'], ['originals', 'Original Worksongs, Bluegrass & Country'], ['dance-instrumentals', 'Dance & Instrumentals'],
+];
+const PRICES = ['Shipmate $5 a month or $48 a year', 'Friend $10 a month or $96 a year', 'Supporter $25 a month or $240 a year', 'Patron $100 a month or $960 a year'];
+const BUTTONS = {
+  visitor: [['Log in', 'signin'], ['Sign up', 'signup']],
+  free: [['Free Account', 'account'], ['Support the songbook', 'account/plans']],
+  paid: [['Account', 'account']],
+};
+const FREE_LINE = 'Sign up for a free account and get one of these six songbooks.';
+const GONE = '.mm-strap, .mm-lockup .l2, .mm-sticker, .gutter, .pennant, .tag--gutter, .tag--side, section.find, .mm-arc, .mm-pennant, [class*="mm2-door"]';
+
+let pass = 0, fail = 0;
+function ok(name, cond, extra = '') {
+  if (cond) pass++; else fail++;
+  console.log((cond ? '  ok    ' : '  FAIL  ') + name + (!cond && extra ? '\n          ' + extra : ''));
+}
+const note = (words) => console.log('  note  ' + words);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME || (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined),
+  args: ['--no-sandbox'],
+  proxy: proxy ? { server: proxy, bypass: '127.0.0.1,localhost' } : undefined,
+});
+
+// One sign-in for each member, kept for the whole run. Ghost lets a sign-in link work seven
+// times, and for ten minutes after its first use; after that the setup script makes a new one.
+const sessions = {};
+async function session(who) {
+  if (who === 'visitor') return undefined;
+  if (sessions[who]) return sessions[who];
+  const ctx = await browser.newContext();
+  const p = await ctx.newPage();
+  await p.goto(members[who].url.replace(SITE, BASE), { waitUntil: 'load' });
+  const res = await ctx.request.get(BASE + '/members/api/member/');
+  if (res.status() !== 200) {
+    console.error(`The ${who} member's sign-in link has run out (it works for ten minutes after its first use). Run scripts/local_ghost_setup.mjs again for a new one.`);
+    process.exit(2);
+  }
+  sessions[who] = await ctx.storageState();
+  await ctx.close();
+  return sessions[who];
+}
+
+// A browser for one reader. who: 'visitor', 'free' or 'paid'.
+async function reader(size, who, width) {
+  const [w, h] = SIZES[size];
+  const ctx = await browser.newContext({ viewport: { width: width || w, height: h }, deviceScaleFactor: SHOTS ? 2 : 1, storageState: await session(who) });
+  // Stripe and the member event calls are not needed, and nothing may reach the live site or its worker.
+  await ctx.route('**/*', (route) => (/workers\.dev|ghost\.io|movingmusic\.works|stripe\.com|\/members\/api\/(events|feedback)/.test(route.request().url()) ? route.abort() : route.continue()));
+  if (CODE) {
+    // The picker's one question to the worker, answered here. Nothing is sent.
+    await ctx.route(/workers\.dev\/pick\?/, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"pick":"walking"}' }));
+    // The site's code injection, where Ghost puts it.
+    await ctx.route((url) => url.origin === BASE, async (route) => {
+      if (route.request().resourceType() !== 'document') return route.fallback();
+      const res = await route.fetch();
+      if (!(res.headers()['content-type'] || '').includes('text/html')) return route.fulfill({ response: res });
+      let html = await res.text();
+      html = html.replace('</head>', () => CODE.head + '\n</head>');
+      const at = html.lastIndexOf('</body>');
+      if (at > -1) html = html.slice(0, at) + CODE.foot + '\n' + html.slice(at);
+      await route.fulfill({ response: res, body: html });
+    });
+  }
+  return ctx;
+}
+
+async function open(ctx, route) {
+  const page = await ctx.newPage();
+  const errors = [];
+  // With the code injection, the calls to the live site that this script stops fail inside the
+  // page ("Failed to fetch"). Those are this script's doing and are not counted.
+  page.on('pageerror', (e) => { const line = String(e).split('\n')[0].slice(0, 160); if (!(CODE && /Failed to fetch/.test(line))) errors.push(line); });
+  const res = await page.goto(BASE + route, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  // Portal marks the buttons it has wired; wait for that, then let the page settle.
+  await page.waitForSelector('.mm-head [data-portal].gh-portal-close', { timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(CODE ? 2500 : 700);
+  return { page, status: res.status(), errors };
+}
+
+// The menus as the local Ghost holds them, read through its own public settings.
+async function menus(page) {
+  const key = await page.evaluate(() => (document.querySelector('script[data-ghost][data-key]') || { dataset: {} }).dataset.key || null);
+  if (!key) throw new Error('The page has no Portal script with a content key; is the members feature on?');
+  const s = (await (await fetch(`${BASE}/ghost/api/content/settings/?key=${key}`)).json()).settings;
+  const nav = s.navigation.map((n) => ({ label: n.label, path: n.url.replace(/^https?:\/\/[^/]+/, '') }));
+  const book = nav.find((n) => n.path.endsWith('/songbooks/'));
+  const drop = !!book;
+  const row = nav.filter((n) => !(drop && n.path.endsWith('/tag/library/'))).map((n) => n.label);
+  return {
+    row,
+    drop,
+    word: drop ? book.label : null,                              // the word that opens the list
+    next: drop ? row[row.indexOf(book.label) + 1] || null : null, // the menu word after it
+    list: drop ? [['Contents', '/songbooks/'], ...nav.filter((n) => n.path.endsWith('/tag/library/')).map((n) => [n.label, n.path])] : [],
+    foot: s.secondary_navigation.map((n) => n.label),
+    order: nav.map((n) => n.label),
+  };
+}
+
+// Everything the checks need from a page, read in the page.
+function collect(args) {
+  const { GONE, SITE } = args;
+  const vis = (el) => { if (!el) return false; const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+  const box = (el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height), r: Math.round(r.right) }; };
+  const text = (el) => (el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : null); // the words as written; CSS upper-cases the menu
+  const local = (href) => (href || '').replace(SITE, '').replace(location.origin, '');
+  const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
+  const lum = (c) => c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ground = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length && (c.length < 4 || c[3] > 0.9)) return c; } return [255, 255, 255]; };
+  const contrast = (el, own) => { if (!el) return null; const [x, y] = [lum(rgb(getComputedStyle(el).color)), lum(own ? rgb(getComputedStyle(el).backgroundColor) : ground(el))].sort((p, q) => q - p); return +((x + 0.05) / (y + 0.05)).toFixed(2); };
+
+  const head = document.querySelector('header.mm-head');
+  const d = { heads: document.querySelectorAll('header.mm-head').length, gone: [...document.querySelectorAll(GONE)].map((e) => e.tagName.toLowerCase() + '.' + String(e.className).trim().split(/\s+/).join('.')) };
+  d.sideways = document.documentElement.scrollWidth > innerWidth;
+  d.wait = document.documentElement.classList.contains('mm2-wait');
+  if (!head) return d;
+  const name = head.querySelector('.mm-lockup');
+  d.name = { text: text(name), to: local(name.getAttribute('href')), kids: name.children.length };
+  d.headH = box(head).h;
+  const words = [...head.querySelectorAll('.mm-nav > a.menu, .mm-nav > details.mm-drop > summary')].filter(vis);
+  d.row = words.map((e) => ({ t: text(e), y: box(e).y, h: box(e).h, to: e.tagName === 'A' ? local(e.getAttribute('href')) : null, current: e.getAttribute('aria-current') === 'page' || e.classList.contains('is-current'), contrast: contrast(e) }));
+  const drop = head.querySelector('.mm-nav details.mm-drop');
+  d.drop = drop ? { open: drop.open, summary: text(drop.querySelector('summary')), list: [...drop.querySelectorAll('.mm-drop-list a')].map((a) => [text(a), local(a.getAttribute('href')), a.getAttribute('aria-current') === 'page']) } : null;
+  d.buttons = [...head.querySelectorAll('.mm-login, .mm-sub')].filter(vis).map((e) => {
+    const cs = getComputedStyle(e), clear = (c) => c === 'transparent' || /, 0\)$/.test(c);
+    const filled = !clear(cs.backgroundColor), outlined = parseFloat(cs.borderTopWidth) > 0 && !clear(cs.borderTopColor);
+    return { t: text(e), portal: e.dataset.portal, wired: e.classList.contains('gh-portal-close'), h: box(e).h, r: box(e).r, plain: !filled && !outlined, contrast: contrast(e, filled) };
+  });
+  d.foot = [...document.querySelectorAll('.mm-foot-links a')].map((a) => text(a));
+  d.footShown = vis(document.querySelector('.mm-foot'));
+
+  const main = document.querySelector('main.mm-home');
+  if (!main) return d;
+  d.sections = [...main.children].filter((e) => e.tagName === 'SECTION').map((e) => e.className);
+  d.h1 = text(main.querySelector('h1'));
+  d.cards = [...main.querySelectorAll('.books .cards > a.card')].map((a) => ({
+    slug: (a.className.match(/card--([a-z-]+)/) || [])[1], to: local(a.getAttribute('href')), name: text(a.querySelector('h3 .name')), count: text(a.querySelector('h3 .count')),
+    img: !!(a.querySelector('img') && a.querySelector('img').complete && a.querySelector('img').naturalWidth > 0), art: box(a.querySelector('.art img')).w, mark: !!a.querySelector('.mm-free-burst'), ...box(a),
+  }));
+  const free = main.querySelector('.books .free');
+  d.free = free ? {
+    line: text(free.querySelector('.free-line')), lineBox: box(free.querySelector('.free-line')), contrast: contrast(free.querySelector('.free-line')),
+    form: free.querySelector('form') ? free.querySelector('form').dataset.membersForm : null, formBox: box(free.querySelector('form')),
+    email: !!free.querySelector('form input[type="email"][data-members-email][required]'), emailH: box(free.querySelector('form input')).h,
+    button: text(free.querySelector('form button')), buttonH: box(free.querySelector('form button')).h, buttonContrast: contrast(free.querySelector('form button'), true),
+    note: vis(free.querySelector('.form-note .ok')),
+  } : null;
+  const song = main.querySelector('.feature .song');
+  d.song = song ? { title: text(song.querySelector('h2')), more: [...song.querySelectorAll('.links a')].map((a) => text(a)), ...box(song) } : null;
+  const pcard = main.querySelector('.feature .side .pcard'), acard = main.querySelector('.feature .side .acard');
+  d.meet = pcard ? { to: local(pcard.getAttribute('href')), label: text(pcard.querySelector('.lab')), ...box(pcard) } : null;
+  d.albums = acard ? { to: local(acard.querySelector('a.lab').getAttribute('href')), label: text(acard.querySelector('a.lab')), covers: acard.querySelectorAll('.feat img, .crate a img').length, ...box(acard) } : null;
+  const join = main.querySelector('section.join');
+  d.join = join ? {
+    panels: join.querySelectorAll('.panel').length, title: text(join.querySelector('.panel.member h3')), line: text(join.querySelector('.member-line')),
+    prices: [...join.querySelectorAll('table.prices tr')].map((tr) => [...tr.cells].map(text).join(' ')), button: text(join.querySelector('.btn')), portal: join.querySelector('.btn').dataset.portal,
+    wired: join.querySelector('.btn').classList.contains('gh-portal-close'), tip: text(join.querySelector('.tip')), tipPortal: (join.querySelector('.tip a') || { dataset: {} }).dataset.portal,
+    lineContrast: contrast(join.querySelector('.member-line')), buttonContrast: contrast(join.querySelector('.btn'), true), buttonH: box(join.querySelector('.btn')).h,
+  } : null;
+  d.pictures = [...main.querySelectorAll('img')].filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute('src'));
+  // The smallest text a reader can see. The player bar and the picker's "Your free songbook"
+  // mark are left out: player.js and picker.js draw them, not the theme. The mark's own text
+  // size is reported beside it.
+  let small = null;
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const el = n.parentElement;
+    if (!n.nodeValue.trim() || !el || el.closest('script, style, noscript, template, .vh, .mmp-bar, .mm-free-burst, [hidden]') || !vis(el)) continue;
+    const px = parseFloat(getComputedStyle(el).fontSize);
+    if (!small || px < small.px) small = { px: +px.toFixed(2), text: n.nodeValue.trim().slice(0, 40) };
+  }
+  d.small = small;
+  const mark = main.querySelector('.mm-free-burst-text');
+  d.markPx = mark ? +parseFloat(getComputedStyle(mark).fontSize).toFixed(2) : null;
+  return d;
+}
+
+const dropState = (page) => page.evaluate(() => {
+  const dd = document.querySelector('.mm-head details.mm-drop'), l = dd.querySelector('.mm-drop-list'), r = l.getBoundingClientRect();
+  return {
+    open: dd.open, shown: l.checkVisibility(), inView: r.left >= 0 && r.right <= innerWidth, // a closed <details> keeps its children's boxes, so ask whether they are drawn
+    heights: [...l.querySelectorAll('a')].map((a) => Math.round(a.getBoundingClientRect().height)), color: getComputedStyle(dd.querySelector('summary')).color,
+    focus: document.activeElement ? (document.activeElement.textContent || '').replace(/\s+/g, ' ').trim() : '', headH: Math.round(document.querySelector('header.mm-head').getBoundingClientRect().height),
+  };
+});
+
+let want = null;
+for (const who of ['visitor', 'free', 'paid']) {
+  for (const size of Object.keys(SIZES)) {
+    console.log(`\nFront page, ${who === 'visitor' ? 'a visitor' : `a ${who} member`}, ${size} (${SIZES[size][0]}px)${CODE ? ', with the code injection' : ''}`);
+    const ctx = await reader(size, who);
+    const { page, status, errors } = await open(ctx, '/');
+    if (status !== 200) { ok('the front page loads', false, 'status ' + status); await ctx.close(); continue; }
+    if (!want) want = await menus(page);
+    if (CODE && who === 'free') await page.waitForSelector('.books .mm-free-burst', { timeout: 8000 }).catch(() => {}); // the picker draws its mark after it has asked for the pick
+    const d = await page.evaluate(collect, { GONE, SITE });
+    const at = `${who}, ${size}`;
+
+    // The header
+    ok(`${at}: one header; the name reads BENNETT'S SONGBOOK and opens the front page`, d.heads === 1 && d.name.text === "BENNETT'S SONGBOOK" && d.name.to === '/' && d.name.kids === 1, JSON.stringify(d.name));
+    ok(`${at}: nothing is left of the links under the name, the sticker, the pennants, the garlic tag or the two panels`, d.gone.length === 0, d.gone.join(' '));
+    ok(`${at}: the menu reads ${want.row.join(', ')}, on one row`, same(d.row.map((x) => x.t), want.row) && new Set(d.row.map((x) => x.y)).size === 1, JSON.stringify(d.row.map((x) => [x.t, x.y])));
+    if (want.drop) ok(`${at}: ${want.word} is a closed list that holds ${want.list.map((x) => x[0]).join(' and ')}`, d.drop && !d.drop.open && d.drop.summary === want.word && same(d.drop.list.map((x) => x.slice(0, 2)), want.list), JSON.stringify(d.drop));
+    ok(`${at}: every menu word is at least 44px tall (${[...new Set(d.row.map((x) => x.h))].join(', ')}px) with contrast of ${Math.min(...d.row.map((x) => x.contrast))} or more`, d.row.every((x) => x.h >= 44 && x.contrast >= MIN));
+    ok(`${at}: the account buttons are ${BUTTONS[who].map((b) => b[0]).join(' and ')}, wired to Portal`, same(d.buttons.map((b) => [b.t, b.portal]), BUTTONS[who]) && d.buttons.every((b) => b.wired), JSON.stringify(d.buttons));
+    const pills = d.buttons.filter((b) => !b.plain);
+    if (pills.length) ok(`${at}: ${pills.map((b) => b.t).join(' and ')}: ${[...new Set(pills.map((b) => b.h))].join(' and ')}px tall, contrast ${Math.min(...pills.map((b) => b.contrast))} or more`, pills.every((b) => b.h >= 28 && b.contrast >= MIN), JSON.stringify(pills));
+    // The plain blue account words are the Nov 12, 2026 signed-in header, kept as it is. Reported, not judged.
+    for (const b of d.buttons.filter((x) => x.plain)) note(`${at}: ${b.t} is plain blue words, ${b.h}px tall, contrast ${b.contrast} (the signed-in header of Nov 12, 2026, kept as it is)`);
+    ok(`${at}: the footer reads ${want.foot.join(', ')}`, same(d.foot, want.foot) && d.footShown, JSON.stringify(d.foot));
+
+    // The front page
+    ok(`${at}: the page is the songbooks, a song, ${who === 'paid' ? 'and nothing after it' : 'then the membership'}`, same(d.sections, who === 'paid' ? ['books', 'feature'] : ['books', 'feature', 'join']), d.sections.join(' '));
+    ok(`${at}: six songbooks in the homepage order, each a link to its songbook with its name, its song count and its picture`,
+      same(d.cards.map((c) => [c.slug, c.name, c.to]), BOOKS.map(([slug, name]) => [slug, name, `/tag/${slug}/`])) && d.cards.every((c) => /^\d+ songs?$/.test(c.count) && c.img), JSON.stringify(d.cards.map((c) => [c.slug, c.name, c.to, c.count, c.img])));
+    const cols = new Set(d.cards.map((c) => c.x)).size, rows = new Set(d.cards.map((c) => c.y)).size;
+    ok(`${at}: ${size === 'phone' ? 'two' : 'three'} across, all one size (${d.cards[0] ? d.cards[0].w + ' by ' + d.cards[0].h : '?'}px, pictures ${d.cards[0] ? d.cards[0].art : '?'}px)`,
+      cols === (size === 'phone' ? 2 : 3) && rows === (size === 'phone' ? 3 : 2) && new Set(d.cards.map((c) => c.w)).size === 1 && new Set(d.cards.map((c) => c.h)).size === 1, JSON.stringify(d.cards.map((c) => [c.x, c.y, c.w, c.h])));
+    if (who === 'visitor') {
+      ok(`${at}: "${FREE_LINE}" with an email box and a Sign up free button`, d.free && d.free.line === FREE_LINE && d.free.form === 'signup' && d.free.email && d.free.button === 'Sign up free' && !d.free.note, JSON.stringify(d.free));
+      ok(`${at}: the email box and the button are ${d.free ? d.free.emailH + ' and ' + d.free.buttonH : '?'}px tall; contrast ${d.free ? d.free.contrast + ' for the line, ' + d.free.buttonContrast + ' for the button' : '?'}`, d.free && d.free.emailH >= 44 && d.free.buttonH >= 44 && d.free.contrast >= MIN && d.free.buttonContrast >= MIN);
+      if (size === 'computer') ok(`${at}: the line sits under the first two songbooks and the email box under the third`, d.free && Math.abs(d.free.formBox.x - d.cards[2].x) <= 1 && Math.abs(d.free.formBox.r - d.cards[2].r) <= 1 && d.free.lineBox.x === d.cards[0].x && d.free.lineBox.r <= d.cards[1].r + 1, JSON.stringify([d.free && d.free.lineBox, d.free && d.free.formBox, d.cards[2]]));
+    } else {
+      ok(`${at}: no free account line for a member`, d.free === null, JSON.stringify(d.free));
+    }
+    ok(`${at}: a song with its link to the full lyrics, Meet Bennett, and the Albums box with four covers`,
+      d.song && d.song.title && d.song.more.includes('Full lyrics and the story') && d.meet && d.meet.to === '/about/' && d.meet.label === 'Meet Bennett' && d.albums && d.albums.to === '/albums/' && d.albums.label === 'Albums' && d.albums.covers === 4, JSON.stringify([d.song, d.meet, d.albums]));
+    if (size === 'computer') ok(`${at}: the song is as wide as two songbooks and the side cards as wide as the third`, d.song && d.meet && d.song.x === d.cards[0].x && Math.abs(d.song.r - d.cards[1].r) <= 1 && Math.abs(d.meet.x - d.cards[2].x) <= 1 && Math.abs(d.meet.r - d.cards[2].r) <= 1, JSON.stringify([d.song, d.meet, d.cards[1], d.cards[2]]));
+    if (size === 'tablet') ok(`${at}: the song and the side cards sit side by side, edge to edge with the songbooks`, d.song && d.meet && d.song.x === d.cards[0].x && d.song.y === d.meet.y && Math.abs(d.meet.r - d.cards[2].r) <= 1, JSON.stringify([d.song, d.meet, d.cards[0], d.cards[2]]));
+    if (who === 'paid') {
+      ok(`${at}: a paid member does not see the membership`, d.join === null);
+    } else {
+      ok(`${at}: the membership is one panel: its name, "Every songbook, every song, new ones included.", four prices from cheapest to dearest`, d.join && d.join.panels === 1 && d.join.title === "Bennett's Songbook membership" && d.join.line === 'Every songbook, every song, new ones included.' && same(d.join.prices, PRICES), JSON.stringify(d.join));
+      ok(`${at}: Join Bennett's Songbook opens ${who === 'free' ? 'the paid plans' : 'the sign-up'}; the tip link opens the tip`, d.join && d.join.button === "Join Bennett's Songbook" && d.join.portal === (who === 'free' ? 'account/plans' : 'signup') && d.join.wired && d.join.tipPortal === 'support' && d.join.buttonH >= 44 && d.join.lineContrast >= MIN && d.join.buttonContrast >= MIN, JSON.stringify(d.join));
+    }
+    ok(`${at}: every picture loaded, no sideways scroll, no script errors`, d.pictures.length === 0 && !d.sideways && errors.length === 0, JSON.stringify([d.pictures, d.sideways, errors]));
+    ok(`${at}: the smallest text is ${d.small ? d.small.px : '?'}px ("${d.small ? d.small.text : ''}")`, d.small && d.small.px >= smallest(SIZES[size][0]));
+    console.log(`          header ${d.headH}px tall, page ${await page.evaluate(() => document.documentElement.scrollHeight)}px`);
+    if (CODE) {
+      ok(`${at}: the old page-building code did nothing: the page is not hidden and the footer shows`, !d.wait && d.footShown);
+      if (who === 'free') {
+        ok(`${at}: the picker marks Walking & Jogging as "Your free songbook", and no other songbook`, same(d.cards.map((c) => c.mark), [true, false, false, false, false, false]), JSON.stringify(d.cards.map((c) => [c.slug, c.mark])));
+        note(`${at}: the words in that mark are ${d.markPx}px (picker.js draws it, not the theme)`);
+      }
+      else ok(`${at}: the picker marks no songbook`, d.cards.every((c) => !c.mark));
+    }
+    if (SHOTS) {
+      await page.screenshot({ path: path.join(SHOTS, `front-${who}-${size}-first.png`) });
+      await page.addStyleTag({ content: '.mmp-bar{display:none!important}' }); // the player bar is fixed; a long picture would draw it mid-page
+      await page.screenshot({ path: path.join(SHOTS, `front-${who}-${size}.png`), fullPage: true });
+    }
+
+    // The Songbooks list (once for each size, as a visitor)
+    if (who === 'visitor' && want.drop) {
+      const sum = '.mm-head details.mm-drop > summary';
+      let s = await dropState(page);
+      const closedH = s.headH;
+      await page.click(sum);
+      await page.waitForTimeout(300); // the word's color and the arrow take 0.15s to change
+      s = await dropState(page);
+      ok(`${at}: a tap on ${want.word} opens the list inside the screen, over the page (the header stays ${closedH}px); each link is at least 44px tall; the word turns red`, s.open && s.shown && s.inView && s.headH === closedH && s.heights.every((x) => x >= 44) && s.color === 'rgb(138, 47, 34)', JSON.stringify(s));
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `front-${who}-${size}-menu.png`) });
+      await page.keyboard.press('Escape');
+      s = await dropState(page);
+      ok(`${at}: Escape closes it and puts the keyboard back on ${want.word}`, !s.open && !s.shown && s.focus === want.word, JSON.stringify(s));
+      await page.keyboard.press('Enter');
+      s = await dropState(page);
+      ok(`${at}: Enter opens it from the keyboard`, s.open && s.shown);
+      const seen = [];
+      for (let i = 0; i <= want.list.length; i++) { await page.keyboard.press('Tab'); seen.push((await dropState(page)).focus); }
+      s = await dropState(page);
+      ok(`${at}: Tab goes to ${want.list.map((x) => x[0]).join(', ')}, then on to ${want.next}, and the list closes`, same(seen, [...want.list.map((x) => x[0]), want.next]) && !s.open, seen.join(' / ') + ' open: ' + s.open);
+      await page.click(sum);
+      await page.mouse.click(4, 420);
+      s = await dropState(page);
+      ok(`${at}: a tap elsewhere closes it`, !s.open && !s.shown);
+    }
+    await ctx.close();
+  }
+}
+
+console.log('\nThe header on other pages, a visitor, phone and computer');
+for (const size of ['phone', 'computer']) {
+  const ctx = await reader(size, 'visitor');
+  for (const [route, what, current] of [['/t-public/', 'a song', null], ['/songbooks/', 'the Songbooks page', want.word], ['/tag/library/', 'Index', want.word || 'Index'], ['/about/', 'About', 'About'], ['/garlic/', 'the garlic page', null]]) {
+    const { page, status, errors } = await open(ctx, route);
+    const d = await page.evaluate(collect, { GONE, SITE });
+    const at = `${what}, ${size}`;
+    ok(`${at}: the same header: the name, ${want.row.join(', ')} on one row, Log in and Sign up, no script errors, no sideways scroll`,
+      status === 200 && d.heads === 1 && d.name.text === "BENNETT'S SONGBOOK" && same(d.row.map((x) => x.t), want.row) && new Set(d.row.map((x) => x.y)).size === 1 && same(d.buttons.map((b) => [b.t, b.portal]), BUTTONS.visitor) && d.gone.length === 0 && !d.sideways && errors.length === 0,
+      JSON.stringify([status, d.row && d.row.map((x) => [x.t, x.y]), d.buttons, d.gone, d.sideways, errors]));
+    const marked = d.row.filter((x) => x.current).map((x) => x.t);
+    ok(`${at}: ${current ? current + ' is marked as the page you are on' : 'no menu word is marked'}${route === '/songbooks/' ? ', and Contents inside the list' : route === '/tag/library/' ? ', and Index inside the list' : ''}`,
+      same(marked, current ? [current] : []) && (route !== '/songbooks/' || (d.drop && same(d.drop.list.map((x) => x[2]), [true, false]))) && (route !== '/tag/library/' || (d.drop && same(d.drop.list.map((x) => x[2]), [false, true]))), JSON.stringify([marked, d.drop]));
+    if (SHOTS && route !== '/about/') await page.screenshot({ path: path.join(SHOTS, `header-${route.replace(/\W+/g, '')}-${size}.png`), clip: { x: 0, y: 0, width: SIZES[size][0], height: 300 } });
+    await page.close();
+  }
+  await ctx.close();
+}
+
+console.log('\nOther screen widths, a visitor and a free member on the front page');
+for (const who of ['visitor', 'free']) {
+  for (const width of [320, 360, 430, 600, 601, 760, 900, 901, 1000, 1120, 1121, 1600]) {
+    const ctx = await reader(width <= 600 ? 'phone' : width <= 900 ? 'tablet' : 'computer', who, width);
+    const { page } = await open(ctx, '/');
+    const d = await page.evaluate(collect, { GONE, SITE });
+    ok(`${who}, ${width}px: no sideways scroll, the menu on one row, the buttons inside the screen, ${width <= 600 ? 'two' : 'three'} songbooks across in one size, smallest text ${d.small.px}px (header ${d.headH}px)`,
+      !d.sideways && new Set(d.row.map((x) => x.y)).size === 1 && d.buttons.every((b) => b.r <= width) && new Set(d.cards.map((c) => c.x)).size === (width <= 600 ? 2 : 3) && new Set(d.cards.map((c) => c.w + 'x' + c.h)).size === 1 && d.small.px >= smallest(width),
+      JSON.stringify([d.sideways, d.row.map((x) => [x.t, x.y]), d.buttons.map((b) => b.r), d.cards.map((c) => [c.x, c.w, c.h]), d.small]));
+    await ctx.close();
+  }
+}
+
+await browser.close();
+console.log(`\n${pass + fail} checks. ${fail ? fail + ' failed.' : 'All passed.'}`);
+process.exit(fail ? 1 : 0);

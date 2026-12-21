@@ -1,13 +1,21 @@
-/* Moving Music homepage, Nov 2026. Copied from the homepage prototype (v3.79), in the prototype's order.
-   Left out: the prototype banner, the prototype picker modal (picker.js draws the live one), and the header,
-   footer, and sticker (chrome.css). */
+/* Moving Music front page.
+   Nov 2026: copied from the homepage prototype (v3.79), in the prototype's order. Left out: the prototype banner,
+   the prototype picker modal (picker.js draws the live one), and the header and footer (chrome.css).
+   Dec 21, 2026 (Bennett: "a new front page that is simpler"): six songbooks in one grid, one line for the free
+   account, a song with Meet Bennett and the Albums box beside it, the membership. The pennant, garlic tag and
+   sticker rules are gone. Four blocks of the site footer code injection moved in here with their dates, so those
+   blocks can be deleted once this theme is live: wide-screen proportions, the Albums box at 901px and up, the
+   book pages, and the spacing over the songbooks. Until then the same rules sit in both places. */
 
-.find{padding-top:28px;padding-bottom:26px}
-.find .wrap{padding-bottom:0}
-.feature{padding-top:22px;padding-bottom:48px}
+/* The space over the songbooks is the live site's (code injection "Homepage spacing", Nov 9, 2026: tighter
+   gutters above and below the six songbooks): 14px, 8px on tablets, 4px on phones, where 6px follows them. */
+.books{padding-top:14px;padding-bottom:0}
+@media (max-width:900px){.books{padding-top:8px}}
+@media (max-width:600px){.books{padding-top:4px;padding-bottom:6px}}
+.feature{padding-top:34px;padding-bottom:52px}
 
-/* Find a song for */
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1vw,12px);margin-top:0}
+/* The six songbooks: three across, all one size; two across on phones (below) */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:clamp(6px,1vw,12px);margin-top:0}
 .card{display:block;text-decoration:none;color:inherit;border:0;padding:clamp(8px,1.7vw,22px);background:var(--card);cursor:pointer;transition:background .15s}
 .card{box-shadow:0 1px 2px rgba(35,31,27,.08),0 2px 8px rgba(35,31,27,.06);transition:background .15s,box-shadow .15s,transform .15s}
 .card:hover{background:var(--card-hover);box-shadow:0 8px 22px rgba(35,31,27,.16),0 2px 4px rgba(35,31,27,.10);transform:translateY(-2px)}
@@ -17,7 +25,6 @@
 .card h3{font-size:clamp(.8rem,1.65vw,1.4rem);margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;line-height:1.2}
 .card h3 .name{color:var(--red)}
 .card .count{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(.7rem,1.2vw,1.05rem);color:var(--ink-2);white-space:nowrap;flex:none}
-.find .wrap{position:relative}
 
 /* Featured */
 .feature .grid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:40px;align-items:stretch}
@@ -52,8 +59,6 @@
 
 /* Join */
 .join{background:var(--paper-2)}
-.join .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,18px);margin-top:0}
-.panel h3 + .form{margin-top:16px}
 .form{display:flex;gap:.5rem;margin:.4rem 0 .6rem}
 .form input{flex:1;padding:.7rem .9rem;border:1px solid var(--ink);border-radius:2px;background:#fff;font:inherit;font-size:1rem;color:var(--ink)}
 .prices{width:100%;border-collapse:collapse;margin:.4rem 0 1rem}
@@ -76,11 +81,10 @@
 .form .err{flex-basis:100%;margin:0;color:var(--red);font-size:.9rem}
 .form .err:empty{display:none}
 .form.loading .btn{opacity:.6;cursor:default}
-.join .form-note .ok{display:none}
-.join .form.success + .form-note .ok{display:inline}
+.form-note .ok{display:none}
+.form.success + .form-note .ok{display:inline}
 
 @media (max-width:900px){
-  .join .grid{grid-template-columns:1fr}
   .feature .grid{grid-template-columns:minmax(0,1fr) 220px;gap:28px}
   .song h2{font-size:1.9rem}
   .lines{font-size:1.15rem}
@@ -91,10 +95,6 @@
   .form{flex-direction:column}
   .feature .grid{grid-template-columns:1fr}
   .acard{flex:0 0 auto}
-}
-@media (max-width:600px){
-  .find .wrap{padding-bottom:84px}
-  .card h3{flex-wrap:wrap}
 }
 
 /* Painted songbook cards (v3.59; muted to the photo's saturation, OKLCH chroma 0.06 or less, in v3.63; the gold v3.68 and the red v3.69 run brighter, Dance plum lightened v3.69): one slöjd color per songbook; the papercut files carry their own cream. Nov 9: Home, Gathering & Lullabies (slug gathering) takes Home & Kitchen's gold and onion; Original Worksongs, Bluegrass & Country (slug originals) takes Gathering's red and banjo. */
@@ -120,32 +120,6 @@
 .acard .hype i{font-family:var(--serif);font-weight:500;font-size:calc(var(--cv) * .095);margin-top:.06em}
 @media (max-width:900px){.acard{--cv:100px}}
 @media (max-width:600px){.acard{--cv:120px}}
-
-/* Papercut pennant (v3.68): a small paper pennant under the songbook cards, no pole, linking to Bennett's papercuttings; sharing the gutter with the garlic tag (v3.71) */
-.pennant{display:inline-block;flex:none;margin:0 0 0 2px;padding:.36em 2.3em .44em .85em;font-family:var(--serif);font-style:italic;font-size:1.05rem;line-height:1.1;color:var(--red);text-decoration:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 44' preserveAspectRatio='none'%3E%3Cpath d='M2 5C70 1 140 9 210 5C255 3 290 4 318 8L296 22L318 37C290 39 250 35 205 38C140 42 70 35 2 39Q0 22 2 5Z' fill='%23fbf8f2'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;filter:drop-shadow(0 1px 1.5px rgba(35,31,27,.16)) drop-shadow(0 2px 6px rgba(35,31,27,.10));transform:rotate(-1.5deg);transform-origin:left center;transition:transform .15s}
-.pennant:hover{transform:rotate(0deg)}
-.pennant:hover span,.pennant:focus-visible span{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-@media (max-width:600px){
-  .find .wrap{padding-bottom:60px}
-  .pennant{font-size:clamp(.74rem,3.3vw,.95rem);padding:.34em 1.9em .42em .7em}
-}
-
-/* Garlic tag (v3.71, bulb papercut v3.79): a paper shipping tag in the gutter under the cards at the right; on phones it sits directly above the Meet Bennett card. Links to the garlic page. */
-.gutter{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px}
-.tag{position:relative;display:inline-block;flex:none;margin-right:2px;text-decoration:none;color:var(--red);font-family:var(--serif);font-style:italic;font-size:1.05rem;line-height:1.1;filter:drop-shadow(0 1px 1.5px rgba(35,31,27,.18)) drop-shadow(0 2px 6px rgba(35,31,27,.10));transform:rotate(2deg);transform-origin:right center;transition:transform .15s}
-.tag .tb{position:relative;display:flex;align-items:center;gap:.4em;padding:.26em .95em .28em 1.7em;background:var(--kraft);clip-path:polygon(.8em 0,100% 0,100% 100%,.8em 100%,0 calc(100% - .66em),0 .66em);-webkit-mask:radial-gradient(circle at .6em 50%,transparent .19em,#000 calc(.19em + .6px));mask:radial-gradient(circle at .6em 50%,transparent .19em,#000 calc(.19em + .6px))}
-.tag .tb::before{content:"";position:absolute;left:.27em;top:50%;width:.66em;height:.66em;margin-top:-.33em;border-radius:50%;box-shadow:inset 0 0 0 .13em rgba(35,31,27,.13)}
-.tag .bulb{display:block;flex:none;width:auto;height:2.86em}
-.tag:hover{transform:rotate(0deg)}
-.tag:hover .tt,.tag:focus-visible .tt{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-.tag--side{display:none}
-/* v3.74: the gap under the pennant and garlic tag matches the 16px above them; phones keep their band, which the sticker needs */
-@media (min-width:601px){.find{padding-bottom:0}.feature{padding-top:16px}}
-@media (max-width:600px){
-  .gutter{margin-top:12px}
-  .tag--gutter{display:none}
-  .tag--side{display:inline-block;align-self:flex-end;margin:0 4px -4px 0;font-size:.95rem}
-}
 
 /* Album crate (v3.68): Mountain Mover, then the back catalog, newest first */
 .side .acard{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:12px}
@@ -182,3 +156,98 @@
 .acard .crate a{pointer-events:auto}
 .acard a.lab{pointer-events:auto;text-decoration:none}
 .acard a.lab:hover,.acard a.lab:focus-visible{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+
+/* Wide screens (from code injection, Nov 9, 2026): above 900px the songbook papercuts stop growing at 250px and
+   sit centered in their colored tiles, the featured song lines up under two songbook columns and the side cards
+   under the third, and the side cards' text grows a little with the window.
+   Three smallest sizes are raised here, so no text drops under 12.8px between 901px and 1090px (an iPad on its
+   side is 1024px): the songbook names, the song counts and the place line on the Meet Bennett card. The code
+   injection's own values win while that block is still saved in Ghost. */
+@media (min-width:901px){
+  .cards .card{padding-left:max(clamp(8px,1.7vw,22px),calc((100% - 250px) / 2));padding-right:max(clamp(8px,1.7vw,22px),calc((100% - 250px) / 2))}
+  .cards .card h3{font-size:clamp(1rem,1.65vw,1.05rem)}          /* was .8rem at the low end: 14.9px at 901px, beside 16px at 900px */
+  .cards .card .count{font-size:clamp(.8125rem,1.2vw,.9rem)}     /* was .7rem at the low end: 11.2px at 901px, beside 13px at 900px */
+  .feature .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1vw,12px)}
+  .feature .grid>.song{grid-column:span 2}
+  .pcard img{aspect-ratio:16/10}
+  .pcard blockquote{font-size:clamp(.86rem,calc(.86rem + (100vw - 900px) * .0085),1rem)}
+  .pcard cite{font-size:clamp(.8rem,calc(.74rem + (100vw - 900px) * .005),.82rem)}   /* was .74rem at the low end: 11.8px at 901px */
+  .pcard .go{font-size:clamp(.84rem,calc(.84rem + (100vw - 900px) * .0065),.95rem)}
+  .acard{--cv:clamp(120px,calc(120px + (100vw - 900px) * .06),136px)}
+  .acard .small{font-size:clamp(1rem,calc(1rem + (100vw - 900px) * .0075),1.12rem)}
+  .acard .muted{font-size:clamp(.82rem,calc(.82rem + (100vw - 900px) * .0075),.95rem)}
+  .acard .go{font-size:clamp(.9rem,calc(.9rem + (100vw - 900px) * .006),1rem)}
+}
+
+/* Albums box at 901px and up (from code injection, Nov 12, 2026; Bennett: the Albums tape is awkward at wider
+   screens, weird space): the cover at the left, the words and the three other albums stacked beside it. */
+@media (min-width:901px){
+  .side .acard{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:10px;align-content:center;container-type:inline-size}
+  .acard .cv,.acard .crate{--cv:41cqw}
+  .acard .feat{display:contents}
+  .acard .cv{grid-column:1;grid-row:1/3;align-self:center;z-index:1}
+  .acard .feat>div{grid-column:2;grid-row:1;align-self:end;position:relative;z-index:1}
+  .acard .crate{grid-column:2;grid-row:2;align-self:start;padding:0;gap:7px}
+  .acard .crate a{flex:1 1 0;width:auto;max-width:60px;margin-right:0}
+}
+
+/* Book pages (from code injection, Dec 1, 2026; Bennett: little lines in the book covers' drop shadow, to suggest
+   pages): a thin block of pages along each cover's right and bottom edges, then a soft shadow. Phones get one
+   line, because the covers are smaller there. */
+.cards .card{--pg:#f4eddd;--ln:#b9ad94;--bk:color-mix(in srgb,var(--paint,#8d8068) 68%,#000);box-shadow:1px 1px 0 var(--pg),2px 2px 0 var(--ln),3px 3px 0 var(--pg),4px 4px 0 var(--ln),5px 5px 0 var(--pg),6px 6px 0 var(--bk),7px 9px 14px rgba(35,31,27,.16)}
+.cards .card:hover{box-shadow:1px 1px 0 var(--pg),2px 2px 0 var(--ln),3px 3px 0 var(--pg),4px 4px 0 var(--ln),5px 5px 0 var(--pg),6px 6px 0 var(--bk),10px 15px 24px rgba(35,31,27,.22)}
+@media (max-width:600px){
+  .cards .card,.cards .card:hover{box-shadow:1px 1px 0 var(--pg),2px 2px 0 var(--ln),3px 3px 0 var(--bk),4px 5px 8px rgba(35,31,27,.16)}
+}
+
+/* Tablets: book names 16px and song counts 13px, the sizes phones get below and wider screens start from */
+@media (min-width:601px) and (max-width:900px){
+  .cards .card h3{font-size:16px}
+  .cards .card .count{font-size:13px}
+}
+/* Phones: two songbooks across, so the papercuts and the names are big enough to read */
+@media (max-width:600px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+  .cards .card{padding:11px 11px 13px}
+  .cards .card .art{margin-bottom:9px}
+  .cards .card h3{display:block;font-size:16px}
+  .cards .card .count{display:block;margin-top:4px;font-size:13px}
+  .feature{padding-top:30px;padding-bottom:40px}
+}
+
+/* One line for the free account, under the songbooks, for visitors. Above 900px it sits on the page's three
+   columns: the sentence across two, the email box and button under the third book. The sentence is centered
+   on the email box's height (49px), so it stays put when the thank-you note or an error shows under the box. */
+.free{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1vw,12px);align-items:start;margin:30px 0 0}
+.free-line{grid-column:span 2;display:flex;align-items:center;min-height:49px;font-family:var(--serif);font-weight:var(--hw);font-size:1.5rem;line-height:1.25;color:var(--ink);text-wrap:balance}
+.free .form{margin:0;flex-wrap:nowrap}
+.free .form input{min-width:0}
+.free .form .btn{flex:none}
+.free .form .btn,.member .btn{padding-top:calc(.7rem + 1px);padding-bottom:calc(.7rem + 1px)}   /* 44px tall to tap; they were 42px */
+.free .form-note{margin:0;text-wrap:balance}
+.free .form.success + .form-note{margin-top:.5rem}
+.free .form:has(.err:not(:empty)){flex-wrap:wrap}   /* Ghost's error text, when there is one, takes its own row */
+@media (max-width:900px){
+  .free{display:block;margin-top:26px}
+  .free-line{display:block;min-height:0}
+  .free-form{margin-top:14px}
+}
+@media (max-width:600px){
+  .free-line{font-size:1.32rem}
+}
+
+/* The membership, alone in its band: the words and the button at the left, the prices at the right */
+.panel.member{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"h t" "p t" "b t" "tip t";grid-template-rows:auto auto auto 1fr;column-gap:56px}
+.member h3{grid-area:h}
+.member .member-line{grid-area:p}
+.member .prices{grid-area:t;align-self:center;margin:0}
+.member .btn{grid-area:b;justify-self:start;margin-top:18px}
+.member .tip{grid-area:tip}
+@media (max-width:760px){
+  .panel.member{display:block}
+  .member .prices{margin:.4rem 0 1rem}
+  .member .btn{margin-top:0}
+}
+
+/* No text on the page under 12.8px: the place line on the Meet Bennett card was 11.8px on phones and tablets */
+@media (max-width:900px){.pcard cite{font-size:.8rem}}

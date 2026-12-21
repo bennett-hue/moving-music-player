@@ -1,18 +1,27 @@
 {{!< mm-default}}
 
-{{!-- Homepage, Nov 2026: homepage prototype v3.79, with the songbook counts and the
-      membership prices read from Ghost. Words and images are the prototype's. --}}
+{{!-- Front page. Nov 2026: homepage prototype v3.79, with the songbook counts and the
+      membership prices read from Ghost. Dec 21, 2026 (Bennett: "a new front page that is
+      simpler"): the six songbooks in one grid; one line for the free account under them; a
+      song, with Meet Bennett and the Albums box beside it; the membership. The two panels
+      with their headings, the Worksong Atlas cover, the sign-up sticker, the Teachers' Kit
+      and papercuttings pennants and the garlic tag are gone from this page. Atlas and Albums
+      are in the menu; the rest can go in the footer (Settings > Navigation > Secondary).
+      Words and images are the prototype's and Bennett's. --}}
 
 {{#contentFor "mm_page_css"}}<link rel="stylesheet" href="{{asset "css/mm/home.css"}}">{{/contentFor}}
 
 <main class="mm-home">
 
-{{!-- Find a song for --}}
-<section class="find">
+{{!-- The six songbooks, in the order the picker and the Songbooks page use.
+      This section is "books", not "find" as it was: the site footer code injection still
+      holds scripts that look for section.find and rebuild the old page there (the ribbon,
+      the Teachers' Kit pennant, the two panels). With no section.find they do nothing, so
+      this theme can go live before those blocks are deleted. The cards keep .cards and
+      .card--<songbook>: picker.js marks a free member's songbook by that class. --}}
+<section class="books">
     <div class="wrap">
         <h1 class="vh">Bennett's Songbook: Moving Music</h1>
-        {{!-- Phones: the free-pick sticker hangs under the cards (the header carries it above 600px). Visitors only. --}}
-        {{#if @site.members_enabled}}{{#unless @member}}{{> "mm-sticker" variant="grid"}}{{/unless}}{{/if}}
         <div class="cards">
             <a class="card card--walking" href="{{@site.url}}/tag/walking/">
                 <div class="art"><img src="{{asset "images/mm/pc-walking.jpg"}}" alt="Papercut: a road winding through snowy hills"></div>
@@ -39,10 +48,20 @@
                 <h3><span class="name">Dance &amp; Instrumentals</span> <span class="count">{{#get "tags" filter="slug:dance-instrumentals" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</span></h3>
             </a>
         </div>
-        <div class="gutter">
-            <a class="pennant" href="http://www.duckbackfarm.com/art"><span>About Bennett's papercuttings</span></a>
-            <a class="tag tag--gutter" href="{{@site.url}}/garlic/"><span class="tb"><img class="bulb" src="{{asset "images/mm/garlic-bulb-tag.png"}}" alt="" width="31" height="48"><span class="tt">Buy garlic</span></span></a>
+        {{!-- The free account, once, where the songbooks are. Visitors only. The words are the old sticker's. --}}
+        {{#if @site.members_enabled}}{{#unless @member}}
+        <div class="free">
+            <p class="free-line">Sign up for a free account and get one of these six songbooks.</p>
+            <div class="free-form">
+                <form class="form" data-members-form="signup">
+                    <input type="email" placeholder="you@example.com" aria-label="Email address" required data-members-email autocomplete="email">
+                    <button class="btn" type="submit">Sign up free</button>
+                    <p class="err" data-members-error></p>
+                </form>
+                <p class="tip form-note"><span class="ok">Thank you! Check your email for the sign-in link.</span></p>
+            </div>
         </div>
+        {{/unless}}{{/if}}
     </div>
 </section>
 
@@ -80,7 +99,6 @@
             {{/get}}
             {{> "mm-featured-script"}}
             <aside class="side">
-                <a class="tag tag--side" href="{{@site.url}}/garlic/"><span class="tb"><img class="bulb" src="{{asset "images/mm/garlic-bulb-tag.png"}}" alt="" width="31" height="48"><span class="tt">Buy garlic</span></span></a>
                 <a class="pcard" href="{{@site.url}}/about/">
                     <span class="ph">
                         <img src="{{asset "images/mm/bennett-meet.jpg"}}" alt="Bennett Konesni">
@@ -115,36 +133,52 @@
     </div>
 </section>
 
-{{!-- Join --}}
+{{!-- The membership. A paid member does not see it. For a free member the button opens the
+      paid plans in their Portal account. The free sign-up panel that sat beside it is the
+      line under the songbooks now.
+      Ghost hands a theme the tiers in the order it holds them: cheapest first when Ghost
+      starts, but a tier added or repriced since then keeps its place until the next restart,
+      and the order="monthly_price asc" below changes nothing (tested on Ghost 6.84.2, Dec 21,
+      2026). So the script sorts the rows from cheapest to dearest. The site footer code
+      injection holds the same sort; it leaves the table alone once data-mm-sorted is set. --}}
+{{#unless @member.paid}}
 <section class="join">
     <div class="wrap">
-        <div class="grid">
-            <div class="panel">
-                <div class="rule-head"><span>Welcome aboard</span></div>
-                <h3>Sign up for a free account to choose your free songbook</h3>
-                <form class="form" data-members-form="signup">
-                    <input type="email" placeholder="you@example.com" aria-label="Email address" required data-members-email autocomplete="email">
-                    <button class="btn" type="submit">Sign up free</button>
-                    <p class="err" data-members-error></p>
-                </form>
-                <p class="tip form-note"><span class="ok">Thank you! Check your email for the sign-in link.</span></p>
-            </div>
-            <div class="panel">
-                <h3>Bennett's Songbook membership</h3>
-                <p>Every songbook, every song, new ones included.</p>
-                <table class="prices">
-                    {{#get "tiers" filter="type:paid+active:true" include="monthly_price,yearly_price" order="monthly_price asc"}}
-                    {{#foreach tiers}}
-                    <tr><td class="n">{{name}}</td><td class="m">{{#if monthly_price}}{{price monthly_price currency=currency}} a month{{/if}}</td><td class="y">{{#if yearly_price}}or {{price yearly_price currency=currency}} a year{{/if}}</td></tr>
-                    {{/foreach}}
-                    {{/get}}
-                </table>
-                <a class="btn red" href="#/portal/signup" data-portal="signup">Join Bennett's Songbook</a>
-                <p class="tip">Or <a href="#/portal/support" data-portal="support">send a one-time tip</a>.</p>
-            </div>
+        <div class="panel member">
+            <h3>Bennett's Songbook membership</h3>
+            <p class="member-line">Every songbook, every song, new ones included.</p>
+            <table class="prices">
+                {{#get "tiers" filter="type:paid+active:true" include="monthly_price,yearly_price" order="monthly_price asc"}}
+                {{#foreach tiers}}
+                <tr><td class="n">{{name}}</td><td class="m">{{#if monthly_price}}{{price monthly_price currency=currency}} a month{{/if}}</td><td class="y">{{#if yearly_price}}or {{price yearly_price currency=currency}} a year{{/if}}</td></tr>
+                {{/foreach}}
+                {{/get}}
+            </table>
+            {{#if @member}}
+            <a class="btn red" href="#/portal/account/plans" data-portal="account/plans">Join Bennett's Songbook</a>
+            {{else}}
+            <a class="btn red" href="#/portal/signup" data-portal="signup">Join Bennett's Songbook</a>
+            {{/if}}
+            <p class="tip">Or <a href="#/portal/support" data-portal="support">send a one-time tip</a>.</p>
         </div>
     </div>
 </section>
+<script>
+(function () {
+  var table = document.querySelector('section.join table.prices');
+  if (!table || table.getAttribute('data-mm-sorted')) return;
+  var rows = [].slice.call(table.querySelectorAll('tr'));
+  var price = function (tr) {
+    var m = tr.querySelector('td.m');
+    return m ? parseFloat(m.textContent.replace(/[^0-9.]/g, '')) : NaN;
+  };
+  if (!rows.length || rows.some(function (tr) { return isNaN(price(tr)); })) return;
+  rows.sort(function (x, y) { return price(x) - price(y); });
+  rows.forEach(function (tr) { rows[0].parentNode.appendChild(tr); });
+  table.setAttribute('data-mm-sorted', '1');
+})();
+</script>
+{{/unless}}
 
 </main>
 
