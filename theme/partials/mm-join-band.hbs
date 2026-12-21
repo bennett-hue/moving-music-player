@@ -1,0 +1,13 @@
+{{!-- Join band at the foot of inner pages (prototype v3), visitors only. The line is
+      Bennett's Join headline from the homepage; the buttons are the homepage's. --}}
+{{#if @site.members_enabled}}{{#unless @member}}
+<section class="mm-band">
+    <div class="mm-wrap mm-band-in">
+        <p>Sign up for a free account to choose your free songbook.</p>
+        <div class="mm-acts">
+            <a class="mm-btn mm-btn--ghost" href="#/portal/signup" data-portal="signup">Sign up free</a>
+            <a class="mm-btn mm-btn--red" href="#/portal/signup" data-portal="signup">Join Bennett's Songbook</a>
+        </div>
+    </div>
+</section>
+{{/unless}}{{/if}}

@@ -1,0 +1,55 @@
+{{!< mm-inner}}
+{{!-- About & Contact, Nov 9, 2026 (prototype about.html): the story on a card, with the page's
+      "Support the work" section moved to a panel beside it, as the prototype has it. The words are
+      the page's own, edited in Ghost; the script only moves that section. Without script, or if the
+      heading is renamed, the page reads top to bottom as written. --}}
+{{#contentFor "body_class"}} mm-pagebody mm-about{{/contentFor}}
+
+{{#post}}
+<header class="mm-pagehead">
+    <div class="mm-wrap">
+        <h1 class="mm-title">{{title}}</h1>
+        {{#if custom_excerpt}}<p class="mm-from">{{custom_excerpt}}</p>{{/if}}
+    </div>
+</header>
+
+<section class="mm-pagewrap">
+    <div class="mm-wrap mm-about-grid">
+        <div class="mm-island mm-page-island">
+            <div class="gh-content mm-prose mm-page-prose">
+                {{content}}
+            </div>
+        </div>
+        <aside class="mm-side mm-about-side" hidden>
+            <div class="mm-panel mm-about-support"></div>
+        </aside>
+    </div>
+</section>
+{{/post}}
+
+{{> "mm-join-band"}}
+
+<script>
+(function () {
+  var c = document.querySelector('.mm-about .gh-content');
+  var panel = document.querySelector('.mm-about-support');
+  if (!c || !panel) return;
+  var head = null;
+  Array.prototype.forEach.call(c.children, function (el) {
+    if (!head && /^H[23]$/.test(el.tagName) && (el.textContent || '').trim().toLowerCase() === 'support the work') head = el;
+  });
+  if (!head) return;
+  var label = document.createElement('p');
+  label.className = 'mm-label';
+  label.textContent = head.textContent.trim();
+  panel.appendChild(label);
+  var n = head.nextElementSibling;
+  while (n && !/^H[23]$/.test(n.tagName)) {
+    var next = n.nextElementSibling;
+    panel.appendChild(n);
+    n = next;
+  }
+  head.parentNode.removeChild(head);
+  panel.parentNode.hidden = false;
+})();
+</script>

@@ -1,0 +1,11 @@
+<section class="mm-cover mm-cover--book{{#if light}} mm-cover--light{{/if}}" style="--paint:{{paint}}">
+    <div class="mm-wrap mm-cover-in">
+        <div class="mm-plate"><img src="{{asset img}}" alt="{{alt}}"></div>
+        <div class="mm-cover-text">
+            <p class="mm-label">Songbook</p>
+            <h1 class="mm-title">{{name}}</h1>
+            {{#if description}}<p class="mm-desc">{{description}}</p>{{/if}}
+            <p class="mm-count">{{> "mm-tag-count"}}</p>
+        </div>
+    </div>
+</section>

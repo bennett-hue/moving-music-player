@@ -1,0 +1,23 @@
+{{!-- The page body, shared by page.hbs and the custom-*.hbs templates. --}}
+{{#post}}
+{{#match @page.show_title_and_feature_image}}
+<header class="mm-pagehead">
+    <div class="mm-wrap">
+        <h1 class="mm-title">{{title}}</h1>
+        {{#if custom_excerpt}}<p class="mm-from">{{custom_excerpt}}</p>{{/if}}
+    </div>
+</header>
+{{/match}}
+
+<section class="mm-pagewrap">
+    <div class="mm-wrap">
+        <div class="mm-island mm-page-island">
+            <div class="gh-content mm-prose mm-page-prose">
+                {{content}}
+            </div>
+        </div>
+    </div>
+</section>
+{{/post}}
+
+{{> "mm-join-band"}}

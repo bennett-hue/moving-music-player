@@ -1,0 +1,13 @@
+{{!-- Menus as plain links in the prototype's markup (Nov 2026).
+      Header: <a class="menu">, marked aria-current on the page it opens.
+      Footer (secondary): plain links. data-ig-set="1" tells the code-injection igIcon()
+      script to leave the Instagram link as the word Instagram, as the prototype shows it. --}}
+{{#if isSecondary}}
+{{#foreach navigation}}
+<a href="{{url absolute="true"}}" data-ig-set="1">{{label}}</a>
+{{/foreach}}
+{{else}}
+{{#foreach navigation}}
+<a class="menu" href="{{url absolute="true"}}"{{#if current}} aria-current="page"{{/if}}>{{label}}</a>
+{{/foreach}}
+{{/if}}

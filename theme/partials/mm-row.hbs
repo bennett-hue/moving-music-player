@@ -1,0 +1,15 @@
+{{!-- One song in a songbook list or the Index (prototype songbook-walking.html and
+      library.html, Nov 9, 2026). Keeps the hooks the player and the code injection read:
+      article.feed with the post's tag classes, .feed-wrapper, .feed-title, time.feed-date,
+      .feed-visibility-*, and a.u-permalink over the row. data-t carries the title for the
+      Index letter heads. No "No account needed" tape: Bennett dropped that label on Nov 9. --}}
+<article class="feed mm-row {{post_class}}" data-t="{{title}}">
+    <div class="feed-wrapper">
+        <h2 class="feed-title">{{title}}</h2>
+        <div class="feed-right">
+            <time class="feed-date" datetime="{{date format="YYYY-MM-DD"}}">{{date published_at format="DD MMM YYYY"}}</time>
+            <div class="feed-visibility feed-visibility-{{visibility}}"></div>
+        </div>
+    </div>
+    <a class="u-permalink" href="{{url}}" aria-label="{{title}}"></a>
+</article>

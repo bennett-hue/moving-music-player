@@ -1,0 +1,40 @@
+{{!< mm-inner}}
+{{!-- Songbooks, Nov 9, 2026 (prototype songbooks.html): the six painted songbooks first, as on the
+      homepage, then the page's other groupings as paper panels. The page's words stay in Ghost; this
+      template restyles them. The page's own "The six songbooks" list is hidden here, since the cards
+      above stand in for it (the CSS rule is in inner.css under Songbooks). Sections open on load, so
+      none can be left closed with no way to open it. --}}
+{{#contentFor "body_class"}} mm-pagebody mm-songbooks{{/contentFor}}
+
+{{#post}}
+<header class="mm-pagehead">
+    <div class="mm-wrap">
+        <h1 class="mm-title">{{title}}</h1>
+        {{#if custom_excerpt}}<p class="mm-from">{{custom_excerpt}}</p>{{/if}}
+    </div>
+</header>
+
+<section class="mm-books">
+    <div class="mm-wrap">
+        {{> "mm-songbook-cards"}}
+    </div>
+</section>
+
+<section class="mm-pagewrap mm-pagewrap--shelves">
+    <div class="mm-wrap">
+        <div class="gh-content mm-prose mm-shelves">
+            {{content}}
+        </div>
+    </div>
+</section>
+{{/post}}
+
+{{> "mm-join-band"}}
+
+<script>
+(function () {
+  document.querySelectorAll('.mm-shelves details.course-section, .mm-shelves details.more-songs').forEach(function (d) {
+    d.setAttribute('open', '');
+  });
+})();
+</script>

@@ -1,0 +1,22 @@
+{{!-- The prototype's featured song card (Walk Along Talk Along). home.hbs shows it
+      when no song is starred in Ghost. --}}
+<div class="song">
+    <div>
+        <h2>Walk Along Talk Along</h2>
+        <p class="from">From Carrie Grover, who came from Nova Scotia to Newry, Maine, in 1892. Her father brought home songs from years at sea. In 1941 she recorded her family's songs for the Library of&nbsp;Congress.</p>
+        <ul class="lines">
+            <li>Well we walked out along the bay</li>
+            <li class="resp">Walk along, talk along</li>
+            <li>We walked out, you can hear us say</li>
+            <li class="resp">Walk along, talk along</li>
+        </ul>
+    </div>
+    <div class="player">
+        <audio controls preload="metadata" src="https://storage.ghost.io/c/3f/db/3fdb53a7-b2b0-42dc-89ea-effbdb85b449/content/media/2026/03/Walk_Along_Talk_Along_NASC.m4a" onerror="this.nextElementSibling.style.display='block'"></audio>
+        <div class="fallback">Audio didn't load here. Listen on the song page.</div>
+        <div class="s">North Atlantic Song Convention workshop, Edinburgh&nbsp;·&nbsp;2:35</div>
+        <div class="links">
+            <a href="{{@site.url}}/walk-along-talk-along/">Full lyrics and the story</a>
+        </div>
+    </div>
+</div>

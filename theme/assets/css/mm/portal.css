@@ -1,0 +1,126 @@
+/* Ghost Portal (sign-up, sign-in, account, notices) in the Moving Music style, Nov 9, 2026.
+   Added inside Portal's iframes by js/mm/portal-skin.js. Portal sets html to 62.5% (1rem = 10px),
+   so sizes here are in px. Every rule starts with "html body" or ":root:root" to outrank Portal's
+   own rules, which load in the same frame. Paper, card, ink, one red; EB Garamond for the title,
+   plan names, and prices; Work Sans for labels, fields, and buttons; square corners. */
+
+:root:root{
+  --brandcolor:#8a2f22;
+  --white:#fbf8f2;
+  --whitergb:251,248,242;
+  --grey0:#231f1b;
+  --grey1:#231f1b;
+  --grey1rgb:35,31,27;
+  --grey2:#3d3730;
+  --grey3:#5a5248;
+  --grey4:#5a5248;
+  --grey5:#6e655a;
+  --grey6:#7a7064;
+  --grey7:#8d8068;
+  --grey8:#9a8f7c;
+  --grey9:#b3a78f;
+  --grey10:#cbbfa6;
+  --grey11:#cbbfa6;
+  --grey12:#e8dec9;
+  --grey13:#f3ede1;
+  --grey13rgb:243,237,225;
+  --grey14:#f6f1e7;
+  --red:#a3261b;
+}
+html body{font-family:"Work Sans","Helvetica Neue",Arial,sans-serif;color:#231f1b}
+
+/* The window */
+html body .gh-portal-popup-background{background:rgba(35,31,27,.35)}
+html body .gh-portal-popup-container{background:#f3ede1;color:#231f1b;border-radius:2px;font-family:"Work Sans","Helvetica Neue",Arial,sans-serif}
+html body .gh-portal-popup-container.full-size{border-radius:0}
+html body .gh-portal-btn-container.sticky{background:linear-gradient(0deg,rgba(243,237,225,1) 75%,rgba(243,237,225,0) 100%)}
+html body .gh-portal-closeicon,
+html body .gh-portal-popup-container.full-size .gh-portal-closeicon,
+html body .gh-portal-popup-wrapper.full-size .gh-portal-closeicon{color:#5a5248 !important}
+html body .gh-portal-closeicon:hover{color:#8a2f22 !important}
+
+/* Titles and words */
+html body .gh-portal-main-title{font-family:"EB Garamond",Georgia,serif;font-weight:500;letter-spacing:0;color:#231f1b}
+html body .gh-portal-signup-header .gh-portal-main-title,
+html body .gh-portal-signin-header .gh-portal-main-title{font-size:40px;line-height:1.1}
+html body .gh-portal-main-subtitle,
+html body .gh-portal-signup-message,
+html body .gh-portal-signup-header .gh-portal-main-subtitle{font-family:"Work Sans","Helvetica Neue",Arial,sans-serif;color:#5a5248}
+html body .gh-portal-signup-message button,
+html body .gh-portal-signup-message button span,
+html body .gh-portal-btn-link.gh-portal-btn-branded,
+html body .gh-portal-btn-branded{color:#8a2f22 !important}
+html body .gh-portal-back-sitetitle .gh-portal-btn,
+html body .gh-portal-btn-back,
+html body .gh-portal-btn-back:hover{color:#5a5248;font-family:"Work Sans","Helvetica Neue",Arial,sans-serif;font-weight:500}
+html body .gh-portal-back-sitetitle .gh-portal-btn,
+html body .gh-portal-btn-site-title-back{background:transparent !important;border:0 !important}
+html body .gh-portal-back-sitetitle .gh-portal-btn:hover{color:#8a2f22}
+
+/* Fields */
+html body .gh-portal-input-label{font-family:"Work Sans","Helvetica Neue",Arial,sans-serif;font-size:13px;font-weight:600;color:#5a5248;letter-spacing:0}
+html body .gh-portal-input{background:#fbf8f2;color:#231f1b;border:1px solid #8d8068;border-radius:2px;font-family:"Work Sans","Helvetica Neue",Arial,sans-serif;font-size:16px}
+html body .gh-portal-input:focus{border-color:#231f1b}
+html body .gh-portal-input::placeholder{color:#9a8f7c}
+html body .gh-portal-input-group-row:first-child .gh-portal-input-section:first-child .gh-portal-input,
+html body .gh-portal-input-group-row:first-child .gh-portal-input-section:last-child .gh-portal-input,
+html body .gh-portal-input-group-row:last-child .gh-portal-input-section:first-child .gh-portal-input,
+html body .gh-portal-input-group-row:last-child .gh-portal-input-section:last-child .gh-portal-input{border-radius:2px}
+
+/* Monthly / Yearly */
+html body .gh-portal-products-pricetoggle{background:#e8dec9;border-radius:2px}
+html body .gh-portal-products-pricetoggle:before{background:#fbf8f2;border-radius:2px;box-shadow:0 1px 2px rgba(35,31,27,.14)}
+html body .gh-portal-products-pricetoggle .gh-portal-btn{border-radius:2px;font-family:"Work Sans","Helvetica Neue",Arial,sans-serif;font-size:15px;font-weight:600;color:#5a5248}
+html body .gh-portal-products-pricetoggle .gh-portal-btn.active{color:#231f1b}
+html body .gh-portal-maximum-discount{color:#8a2f22;font-weight:500}
+
+/* Plans */
+html body .gh-portal-product-card{background:#fbf8f2;border:1px solid #cbbfa6;border-radius:2px;box-shadow:0 1px 2px rgba(35,31,27,.08),0 2px 8px rgba(35,31,27,.06)}
+html body .gh-portal-product-card.top{border-radius:2px 2px 0 0}
+html body .gh-portal-product-card.bottom{border-radius:0 0 2px 2px}
+html body .gh-portal-product-card:not(.disabled):hover{border-color:#8d8068}
+html body .gh-portal-product-card.checked::before{border-radius:2px;border-color:#8a2f22}
+html body .gh-portal-product-name{font-family:"EB Garamond",Georgia,serif;font-size:27px;font-weight:500;letter-spacing:0;color:#8a2f22}
+html body .gh-portal-product-price .currency-sign,
+html body .gh-portal-product-price .amount{font-family:"EB Garamond",Georgia,serif;font-weight:600;letter-spacing:0;color:#231f1b}
+html body .gh-portal-product-price .billing-period{font-family:"EB Garamond",Georgia,serif;font-style:italic;font-size:18px;letter-spacing:0;color:#5a5248}
+html body .gh-portal-product-alternative-price,
+html body .gh-portal-product-card-price-trial,
+html body .gh-portal-discount-label-trial{font-family:"Work Sans","Helvetica Neue",Arial,sans-serif;color:#5a5248}
+html body .gh-portal-product-description{font-family:"Work Sans","Helvetica Neue",Arial,sans-serif;font-size:15px;font-weight:400;line-height:1.5;color:#231f1b}
+html body .gh-portal-discount-label{background:#F9CEC5;border-radius:0;color:#231f1b;font-family:"Work Sans","Helvetica Neue",Arial,sans-serif;font-weight:600;letter-spacing:0;transform:rotate(-2deg)}
+html body .gh-portal-discount-label:before{display:none}
+html body .gh-portal-free-trial-notification,
+html body .gh-portal-free-trial-notification p{color:#5a5248}
+
+/* Buttons */
+html body .gh-portal-btn{border-radius:2px;font-family:"Work Sans","Helvetica Neue",Arial,sans-serif;font-weight:600;letter-spacing:0;color:#231f1b;background:#fbf8f2;border-color:#8d8068}
+html body .gh-portal-btn:hover{border-color:#231f1b}
+html body .gh-portal-btn-link,
+html body .gh-portal-btn-text,
+html body .gh-portal-btn-list{background:none}
+html body .gh-portal-btn-product:not(.gh-portal-btn-unsubscribe) .gh-portal-btn,
+html body .gh-portal-btn-main.gh-portal-btn-primary,
+html body .gh-portal-btn-primary{background:#8a2f22 !important;color:#fbf8f2 !important;border:none}
+html body .gh-portal-btn-product:not(.gh-portal-btn-unsubscribe) .gh-portal-btn:hover,
+html body .gh-portal-btn-main.gh-portal-btn-primary:hover,
+html body .gh-portal-btn-primary:hover,
+html body .gh-portal-btn-primary:focus{background:#6f2419 !important;opacity:1 !important}
+html body button:focus-visible,
+html body a:focus-visible,
+html body .gh-portal-btn:focus-visible{outline-color:#8a2f22;border-radius:2px}
+
+/* Account page and lists */
+html body .gh-portal-list,
+html body .gh-portal-list section{border-color:#cbbfa6}
+html body .gh-portal-list{border-radius:2px;background:#fbf8f2}
+html body .gh-portal-list h3{font-family:"EB Garamond",Georgia,serif;font-size:19px;font-weight:500}
+
+/* Notices at the top of the page */
+html body .gh-portal-notification{background:#231f1b;color:#fbf8f2;border-radius:2px;font-family:"Work Sans","Helvetica Neue",Arial,sans-serif}
+html body .gh-portal-notification p{color:#fbf8f2}
+
+@media (max-width:480px){
+  html body .gh-portal-signup-header .gh-portal-main-title,
+  html body .gh-portal-signin-header .gh-portal-main-title{font-size:28px}
+}

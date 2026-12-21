@@ -1,0 +1,1750 @@
+/* Tag cloud on cover */
+.mm-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    max-width: 600px;
+    margin: 0 auto 2rem;
+}
+
+.mm-tag {
+    display: inline-block;
+    padding: 0.5rem 1.1rem;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 20px;
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--primary-text-color);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s;
+    letter-spacing: 0.02em;
+}
+
+.mm-tag:hover {
+    background: #fff;
+    transform: translateY(-1px);
+}
+
+/* ============================================================
+   Appended 2026-11-09: extracted from Ghost header code injection
+   Original Edition rules above; moved CI rules below.
+   ============================================================ */
+
+/* Extracted from Ghost header code injection, 2026-11-08.
+   See _backups-2026-11-08/codeinjection-head-2026-11-08.html for source.
+   Order preserved. Each block was a <style> tag in the code injection. */
+
+/* === block 1 === */
+.gh-head-logo, .site-title,
+  .gh-head-brand-title {
+    line-height: 1;
+    overflow: visible;
+  }
+  .gh-head .site-title,
+  .gh-head .gh-head-brand-title,
+  .site-title,
+  .gh-head-brand-title {
+    letter-spacing: 0.03em !important;
+    font-size: 0.7em !important;
+    line-height: 1.1 !important;
+    white-space: normal !important;a
+    word-spacing: normal !important;
+  }
+  .gh-head-brand,
+  .gh-head-brand-wrapper,
+  .gh-head-logo {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .mm-title-line {
+    display: block !important;
+    line-height: inherit !important;
+    white-space: normal !important;
+  }
+  @media (max-width: 1200px) {
+    .gh-head-menu a,
+    .mm-about,
+    .mm-songs,
+    .mm-contents,
+    .gh-head-actions [data-portal],
+    .gh-head-actions .gh-head-button,
+    .gh-head-actions .gh-portal-trigger,
+    .gh-head-actions a[href*="portal"],
+    .gh-head-actions button {
+      font-size: 1.5rem !important;
+    }
+    .gh-head-actions {
+      gap: 10px !important;
+    }
+  }
+  @media (max-width: 900px) {
+    .gh-head-menu a,
+    .mm-about,
+    .mm-songs,
+    .mm-contents,
+    .gh-head-actions [data-portal],
+    .gh-head-actions .gh-head-button,
+    .gh-head-actions .gh-portal-trigger,
+    .gh-head-actions a[href*="portal"],
+    .gh-head-actions button {
+      font-size: 1.4rem !important;
+    }
+    .gh-head-actions {
+      gap: 8px !important;
+    }
+  }
+  
+  .mm-title-kicker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    line-height: 1;
+    font-size: 0.45em;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    opacity: 0.85;
+    text-transform: none;
+    white-space: nowrap;
+  }
+  .mm-title-main {
+    display: block;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .gh-head-brand,
+  .gh-head-brand-wrapper {
+    overflow: visible !important;
+  }
+  .gh-head {
+    padding-top: 4px !important;
+    padding-bottom: 8px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  .gh-head-inner,
+  .gh-inner {
+    overflow: visible !important;
+  }
+  .site-title,
+  .gh-head-brand-title,
+  .gh-head-logo {
+    padding-top: 6px !important;
+  }
+  @media (max-width: 767px) {
+    .gh-head .gh-head-logo,
+    .gh-head .site-title,
+    .gh-head .gh-head-brand-title {
+      max-width: 88vw !important;
+      font-size: 1.02em !important;
+    }
+    .mm-cta {
+      margin-top: 20px;
+    }
+    .mm-tags {
+      padding: 80px 18px 60px;
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .mm-pinned {
+      grid-template-columns: auto auto;
+      justify-content: center;
+    }
+    .mm-pinned a.mm-tag {
+      padding: 10px 18px;
+      font-size: 0.9em;
+      letter-spacing: 0.04em;
+    }
+    .mm-cta a {
+      padding: 12px 24px;
+      font-size: 1em;
+    }
+    .cover-content {
+      min-height: auto !important;
+      height: auto !important;
+    }
+    .cover {
+      min-height: auto !important;
+      height: auto !important;
+    }
+    .mm-pinned {
+      margin-top: 0;
+    }
+    .mm-pinned a.mm-tag {
+      font-size: 0.95em;
+      padding: 10px 20px;
+    }
+    a.mm-tag {
+      padding: 8px 16px;
+      font-size: 0.8em;
+    }
+  }
+  .gh-head-menu a {
+    font-size: 1.6em;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .mm-about {
+    color: #fff !important;
+    font-weight: 600;
+    font-size: 1.6rem !important;
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    line-height: 1.3 !important;
+  }
+  .mm-about:hover {
+    opacity: 0.85;
+  }
+  .gh-head-actions [data-portal],
+  .gh-head-actions .gh-head-button,
+  .gh-head-actions .gh-portal-trigger,
+  .gh-head-actions a[href*="portal"],
+  .gh-head-actions button,
+  .gh-head-actions .gh-portal-signup-button {
+    font-size: 1.6rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
+    line-height: 1.3 !important;
+  }
+  .cover-description {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    white-space: normal;
+  }
+  time, .single-meta-date,
+  .gh-content time, .post-card-meta,
+  .gh-card-meta, .gh-card-date,
+  .post-card-byline, .gh-card-byline,
+  .post-card-byline-content,
+  .article-meta, .post-meta,
+  .post-full-meta, .gh-article-meta,
+  .gh-post-meta, .feed-calendar,
+  .feed-date, .feed-meta {
+    display: none !important;
+  }
+  .single-meta-length {
+    display: none !important;
+  }
+  .gh-card [class*="length"],
+  .post-card [class*="length"],
+  .feed [class*="length"],
+  .single-meta [class*="length"] {
+    display: none !important;
+  }
+  .single-footer-middle {
+    display: none !important;
+  }
+  .gh-author-byline,
+  .post-full-byline {
+    display: none !important;
+  }
+  .single-meta-tag {
+    display: none !important;
+  }
+  .home-template .site-main
+  .feed-header {
+    display: none !important;
+  }
+  .home-template .site-main
+  .post-feed {
+    display: none !important;
+  }
+  .home-template .site-main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .home-template .site-content {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  footer.gh-foot {
+    margin-top: 0 !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    min-height: 0 !important;
+  }
+  footer.gh-foot.gh-outer {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+  .gh-foot-inner.gh-inner {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  .gh-foot a, .gh-foot-menu a {
+    font-size: 1.3em !important;
+  }
+  .feed-excerpt {
+    display: none !important;
+  }
+  .feed-image.u-placeholder {
+    display: none !important;
+  }
+  .feed-right {
+    display: none !important;
+  }
+  .with-full-cover .cover {
+    height: auto !important;
+    min-height: 100vh !important;
+  }
+  .cover-content {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  .cover-scroll-indicator,
+  .cover .scroll-down,
+  .cover svg,
+  .cover-content ~ a,
+  .cover-content ~ div:not(.mm-tags) {
+    display: none !important;
+  }
+  a.mm-tag {
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 0.9em;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 4px;
+    transition: opacity 0.2s;
+  }
+  a.mm-tag:hover {
+    opacity: 0.8;
+  }
+  a.mm-tag[href*="worksongs"],
+  a.mm-tag[href*="originals"],
+  a.mm-tag[href*="courage"],
+  a.mm-tag[href*="tunes"] {
+    font-size: 1.15em;
+    padding: 12px 28px;
+  }
+  .mm-pinned {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 10px;
+    max-width: 720px;
+    margin: 100px auto 4px;
+  }
+  .mm-pinned a.mm-tag {
+    margin: 0;
+    text-align: center;
+    border-radius: 40px/50%;
+    padding: 14px 28px;
+  }
+  .mm-tags a.mm-tag {
+    border-radius: 40px/50%;
+    padding: 12px 22px;
+    color: #fff !important;
+    font-weight: 700;
+  }
+  a.mm-tag[href*="worksongs"] {
+    background: rgba(218,198,148,0.88);
+    color: #5a4520;
+  }
+  a.mm-tag[href*="originals"],
+  a.mm-tag[href*="americana"],
+  a.mm-tag[href*="bluegrass"] {
+    background: rgba(170,205,185,0.88);
+    color: #2a5045;
+  }
+  a.mm-tag[href*="tunes"] {
+    background: rgba(180,210,210,0.88);
+    color: #1a4a4a;
+  }
+  a.mm-tag[href*="courage"] {
+    background: rgba(220,170,150,0.88);
+    color: #6a2a25;
+  }
+  a.mm-tag[href*="advanced"],
+  a.mm-tag[href*="easier"] {
+    background: rgba(220,210,185,0.88);
+    color: #6a5530;
+  }
+  a.mm-tag[href*="free"] {
+    background: rgba(175,215,205,0.88);
+    color: #1a5a55;
+  }
+  a.mm-tag[href*="/tag/sea/"],
+  a.mm-tag[href*="sea-shanties"],
+  a.mm-tag[href*="rowing"],
+  a.mm-tag[href*="hauling"] {
+    background: rgba(155,200,200,0.88);
+    color: #1a5550;
+  }
+  a.mm-tag[href*="farm"],
+  a.mm-tag[href*="field"],
+  a.mm-tag[href*="forest"],
+  a.mm-tag[href*="woods"],
+  a.mm-tag[href*="/tag/land/"],
+  a.mm-tag[href*="walking"],
+  a.mm-tag[href*="chorus"] {
+    background: rgba(180,210,190,0.88);
+    color: #1a5535;
+  }
+  a.mm-tag[href*="folk"],
+  a.mm-tag[href*="love"],
+  a.mm-tag[href*="insight"],
+  a.mm-tag[href*="story-songs"],
+  a.mm-tag[href*="maine"],
+  a.mm-tag[href*="gathering"],
+  a.mm-tag[href*="winter"] {
+    background: rgba(210,200,180,0.88);
+    color: #504530;
+  }
+  a.mm-tag[href*="shaker"] {
+    background: rgba(200,195,185,0.88);
+    color: #4a4535;
+  }
+  a.mm-tag[href*="waltz"] {
+    background: rgba(180,210,210,0.88);
+    color: #1a4a4a;
+  }
+  a.mm-tag[href*="library"] {
+    background: rgba(215,210,200,0.88);
+    color: #4a4540;
+  }
+  a.mm-tag[href*="media"] {
+    background: rgba(165,195,210,0.88);
+    color: #1a4555;
+  }
+  a.mm-tag[href*="leadership"] {
+    background: rgba(220,195,150,0.88);
+    color: #5a4520;
+  }
+  a.mm-tag[href*="dance"] {
+    background: rgba(215,175,180,0.88);
+    color: #6a2a30;
+  }
+  a.mm-tag[href*="spring"] {
+    background: rgba(170,215,200,0.88);
+    color: #1a5545;
+  }
+  a.mm-tag[href*="peace"] {
+    background: rgba(195,205,225,0.88);
+    color: #2a4055;
+  }
+  a.mm-tag[href*="animals"] {
+    background: rgba(195,220,170,0.88);
+    color: #3a5525;
+  }
+  a.mm-tag[href*="honk-tonk"] {
+    background: rgba(225,185,110,0.88);
+    color: #5a3a05;
+  }
+  a.mm-tag[href*="kitchen"] {
+    background: rgba(220,160,120,0.88);
+    color: #5a2810;
+  }
+  .feed-title-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    text-align: left;
+  }
+  .feed-tags {
+    margin-top: 0;
+    text-align: left;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+  .feed-tags a.mm-tag {
+    padding: 3px 10px;
+    font-size: 0.7em;
+    color: #fff !important;
+  }
+  .single-post-tags {
+    text-align: left;
+    margin-top: 8px;
+    margin-bottom: 16px;
+  }
+  .single-post-tags a.mm-tag {
+    padding: 4px 12px;
+    font-size: 0.8em;
+    color: #fff !important;
+  }
+  h1.single-title {
+    text-align: left;
+  }
+  .single-excerpt {
+    text-align: left !important;
+  }
+  .mm-count {
+    font-size: 0.5em;
+    font-weight: 500;
+    color: #7a4a0a;
+    background: rgba(240,200,120,0.85);
+    vertical-align: middle !important;
+    padding: 3px 10px;
+
+    margin-left: 8px;
+    vertical-align: baseline;
+    text-decoration: none !important;
+    display: inline-block;
+  }
+  .mm-head-count {
+    background: #125c5a;
+    color: #fff !important;
+    border: 1px solid #fff;
+    vertical-align: middle !important;
+    border-radius: 999px;
+    padding: 4px 16px;
+    font-size: 1em;
+    font-weight: 600;
+    margin-left: 0;
+    vertical-align: baseline;
+    display: inline-block;
+    letter-spacing: 0.04em;
+    text-decoration: none !important;
+    line-height: 1.3;
+    white-space: nowrap !important;
+    text-transform: none;
+  }
+  .gh-head .mm-count,
+  .gh-head-actions .mm-count,
+  .gh-head-brand .mm-count,
+  .gh-head-logo .mm-count,
+  header .mm-count {
+    display: none !important;
+  }
+  a.mm-about,
+  a.mm-songs,
+  a.mm-contents {
+    white-space: nowrap !important;
+  }
+  .mm-cta {
+    display: block;
+    text-align: center;
+    margin-top: 30px;
+    margin-bottom: 30px;
+  }
+  .mm-cta a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(235,190,30,0.95);
+    color: #fff !important;
+    padding: 14px 36px;
+    border-radius: 40px/50%;
+    font-size: 1.15em;
+    font-weight: 600;
+    text-transform: uppercase;
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    transition: opacity 0.2s;
+  }
+  .mm-cta a:hover {
+    opacity: 0.85;
+  }
+  .mm-cta-index { margin-top: -16px; }
+  .mm-cta-index a {
+    background: rgba(42,140,130,0.95) !important;
+  }
+  /* Tag page feature image: rounded square with top buffer */
+  .taxonomy-media.u-placeholder {
+    width: 200px !important;
+    height: 200px !important;
+    border-radius: 8px !important;
+    margin-top: 32px !important;
+    overflow: hidden !important;
+  }
+  .taxonomy-media .u-object-fit {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  /* Songbooks page: tier borders */
+  .route {
+    padding: 10px 0 10px 18px;
+    margin-bottom: 6px;
+    border-left: 3px solid #e0ddd6;
+  }
+  .route h3 { margin: 0; }
+  .route p { margin: 2px 0 0; }
+  .route .tier-hint {
+    font-size: 0.8em;
+    margin-top: 2px;
+  }
+  .route.tier-open {
+    border-left-color: #4a9e6e;
+  }
+  .route.tier-open .tier-hint {
+    color: #4a9e6e;
+  }
+  .route.tier-free {
+    border-left-color: #3d8db5;
+  }
+  .route.tier-free .tier-hint {
+    color: #3d8db5;
+  }
+  .route.tier-paid {
+    border-left-color: #e0ddd6;
+  }
+  .tier-legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 28px 0 36px;
+    padding: 14px 18px;
+    background: #f7f5f1;
+    border-radius: 6px;
+    font-size: 0.82em;
+    color: #666;
+  }
+  .tier-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tier-legend-swatch {
+    width: 3px;
+    height: 18px;
+    border-radius: 2px;
+  }
+  .mm-sub-card {
+    max-width: 560px;
+    margin: 60px auto 80px;
+    padding: 44px 44px 40px;
+    background: #faf8f3;
+    border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.18);
+    text-align: center;
+    box-sizing: border-box;
+  }
+  .mm-sub-card .mm-sub-heading h3 {
+    margin: 0 0 10px;
+    font-size: 1.7em;
+    font-weight: 700;
+    color: #ebbe1e;
+    letter-spacing: -0.01em;
+  }
+  .mm-sub-card .mm-sub-heading p {
+    margin: 0 auto 28px;
+    max-width: 420px;
+    color: #555;
+    font-size: 1em;
+    line-height: 1.5;
+  }
+  .mm-sub-card form.cover-form {
+    display: flex !important;
+    gap: 8px;
+    max-width: 440px;
+    margin: 0 auto !important;
+    background: transparent !important;
+    padding: 0 !important;
+    box-sizing: border-box;
+  }
+  .mm-sub-card form.cover-form input[type="email"],
+  .mm-sub-card form.cover-form .auth-email {
+    flex: 1;
+    padding: 12px 16px !important;
+    border: 1px solid #d8d4cc !important;
+    border-radius: 6px !important;
+    font-size: 0.95em !important;
+    background: #fff !important;
+    min-width: 0;
+  }
+  .mm-sub-card form.cover-form button {
+    padding: 12px 22px !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+    font-size: 0.9em !important;
+    white-space: nowrap;
+  }
+  .mm-sub-tip {
+    margin: 18px 0 0;
+    text-align: center;
+    font-size: 0.9em;
+  }
+  .mm-sub-tip a {
+    color: #777;
+    text-decoration: none;
+  }
+  .mm-sub-tip a:hover {
+    color: #222;
+    text-decoration: underline;
+  }
+  @media (max-width: 560px) {
+    .mm-sub-card {
+      margin: 40px 20px 60px;
+      padding: 32px 24px 28px;
+    }
+    .mm-sub-card form.cover-form {
+      flex-direction: column;
+    }
+  }
+  .gh-foot a[href*="ghost.org"],
+  .gh-powered,
+  .gh-foot-powered,
+  .gh-portal-powered {
+    display: none !important;
+  }
+
+/* === block 2 === */
+body.mm-signed-in
+  [data-portal="account"] {
+    color: #2A8C82 !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em !important;
+  }
+
+/* === block 3 === */
+/* mm-mobile-big removed: no burger; nav stays inline on mobile. */
+
+/* === block 4 === */
+/* Postage stamp on hero (home only) */
+  .mm-stamp {
+    position: absolute;
+    top: 120px;
+    right: 4vw;
+    width: 225px;
+    background: #faf8f3;
+    padding: 12px 14px 12px;
+    border: 1px dashed #c8b48a;
+    outline: 2px solid #faf8f3;
+    outline-offset: -8px;
+    box-shadow:
+      0 12px 28px rgba(0,0,0,0.35),
+      0 4px 10px rgba(0,0,0,0.2);
+    transform: rotate(-2.5deg);
+    z-index: 20;
+    text-decoration: none !important;
+    color: #2a2520 !important;
+    transition: transform 0.3s ease;
+    display: block;
+  }
+  .mm-stamp:hover {
+    transform: rotate(-1deg) scale(1.04);
+    opacity: 1;
+  }
+  .mm-stamp img {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    display: block;
+    margin: 0 0 8px;
+    filter: saturate(0.85) contrast(0.93);
+  }
+  .mm-stamp-q {
+    font-size: 0.74em !important;
+    line-height: 1.4 !important;
+    font-style: italic !important;
+    font-family: Georgia, serif !important;
+    margin: 0 0 6px !important;
+    color: #2a2520 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    font-weight: 400 !important;
+  }
+  .mm-stamp-by {
+    font-size: 0.66em !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    text-align: right !important;
+    color: #5a4520 !important;
+    margin: 0 !important;
+    font-style: normal !important;
+    font-family: inherit !important;
+  }
+  @media (max-width: 1200px) {
+    .mm-stamp { width: 190px;
+                top: 96px;
+                right: 16px; }
+    .mm-stamp img { height: 110px; }
+  }
+  @media (max-width: 700px) {
+    .mm-stamp { display: none !important; }
+  }
+
+/* === block 5 === */
+/* Defeat theme rule hiding <a> after .cover-content */
+  body .cover a.mm-stamp,
+  body .cover-content ~ a.mm-stamp {
+    display: block !important;
+  }
+
+/* === block 6 === */
+/* Italicize the "Moving Music" line in the site title */
+  .mm-title-line:last-child,
+  .mm-title-main {
+    font-style: italic !important;
+  }
+
+/* === block 7 === */
+/* Backpack patch on hero (home only) - Mountain Mover album CTA */
+  .mm-patch {
+    position: absolute;
+    top: 200px;
+    left: calc(4vw + 30px);
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: #b8451f;
+    color: #f5e8d0 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none !important;
+    font-family: -apple-system, BlinkMacSystemFont,
+                 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    padding: 22px 18px;
+    box-sizing: border-box;
+    transform: rotate(4deg) scale(1.3);
+    z-index: 20;
+    box-shadow:
+      0 10px 26px rgba(0,0,0,0.4),
+      0 4px 10px rgba(0,0,0,0.2);
+    outline: 2px dashed #f5e8d0;
+    outline-offset: -10px;
+    transition: transform 0.3s ease;
+  }
+  .mm-patch:hover {
+    transform: rotate(1deg) scale(1.37);
+  }
+  .mm-patch-kicker {
+    font-size: 0.6em !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.18em !important;
+    text-transform: uppercase !important;
+    color: #ffd166 !important;
+    margin: 0 0 4px !important;
+    font-family: inherit !important;
+    line-height: 1 !important;
+  }
+  .mm-patch-title {
+    font-size: 1em !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.02em !important;
+    text-transform: uppercase !important;
+    line-height: 1.05 !important;
+    margin: 0 0 2px !important;
+    color: #f5e8d0 !important;
+    font-family: inherit !important;
+  }
+  .mm-patch-sub {
+    font-size: 0.58em !important;
+    letter-spacing: 0.04em !important;
+    color: #ffe4b8 !important;
+    margin: 0 0 6px !important;
+    font-family: inherit !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    font-style: italic !important;
+    text-transform: none !important;
+  }
+  .mm-patch-cta {
+    font-size: 0.6em !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    color: #ffd166 !important;
+    margin: 0 !important;
+    font-family: inherit !important;
+    line-height: 1 !important;
+  }
+  @media (max-width: 1200px) {
+    .mm-patch {
+      width: 140px;
+      height: 140px;
+      top: 170px;
+      left: 46px;
+      padding: 18px 14px;
+    }
+  }
+  @media (max-width: 700px) {
+    .mm-patch { display: none !important; }
+  }
+  /* Defeat theme's .cover-content ~ a display:none */
+  body .cover a.mm-patch,
+  body .cover-content ~ a.mm-patch {
+    display: flex !important;
+  }
+
+/* === block 8 === */
+/* Mobile: show smaller versions in bottom corners instead of hiding */
+  @media (max-width: 700px) {
+    body .cover a.mm-stamp,
+    body .cover-content ~ a.mm-stamp {
+      display: block !important;
+      top: 210px !important;
+      bottom: auto !important;
+      right: 10px !important;
+      left: auto !important;
+      width: 115px !important;
+      padding: 7px 9px 9px !important;
+      outline-offset: -6px !important;
+      transform: rotate(-4deg) !important;
+    }
+
+    body .cover a.mm-stamp img {
+      height: 70px !important;
+      margin: 0 0 2px !important;
+    }
+    body .cover .mm-stamp-q {
+      display: none !important;
+    }
+    body .cover .mm-stamp-by {
+      font-size: 0.5em !important;
+      line-height: 1.2 !important;
+    }
+    body .cover a.mm-patch,
+    body .cover-content ~ a.mm-patch {
+      display: flex !important;
+      top: 210px !important;
+      bottom: auto !important;
+      left: 10px !important;
+      right: auto !important;
+      width: 88px !important;
+      height: 88px !important;
+      padding: 10px 7px !important;
+      outline-offset: -6px !important;
+      transform: rotate(5deg) scale(1.3) !important;
+    }
+    body .cover .mm-patch-kicker {
+      font-size: 0.42em !important;
+      letter-spacing: 0.12em !important;
+      margin: 0 0 2px !important;
+    }
+    body .cover .mm-patch-title {
+      font-size: 0.7em !important;
+      line-height: 1 !important;
+      margin: 0 0 3px !important;
+    }
+    body .cover .mm-patch-sub {
+      font-size: 0.4em !important;
+      line-height: 1.15 !important;
+      margin: 0 0 3px !important;
+    }
+    body .cover .mm-patch-cta {
+      font-size: 0.42em !important;
+      letter-spacing: 0.08em !important;
+    }
+  }
+
+/* === block 9 === */
+/* Mobile: kill the dark band above the chart by floating the head over cover */
+  @media (max-width: 700px) {
+    body.home-template #gh-head,
+    body.home-template .gh-head,
+    body.is-head-transparent .gh-head {
+      background: transparent !important;
+      background-color: transparent !important;
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 100 !important;
+    }
+    body.home-template .site {
+      position: relative !important;
+    }
+    body.home-template .cover {
+      margin-top: 0 !important;
+    }
+  }
+
+/* === block 10 === */
+/* Mobile: ensure cover image fills edge-to-edge under the head */
+  @media (max-width: 700px) {
+    body.home-template .cover {
+      padding-top: 0 !important;
+    }
+    body.home-template .cover-image {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+    }
+  }
+
+/* === block 11 === */
+/* Compact the gh-head bar on all pages, especially mobile/posts */
+  body .gh-head,
+  body.post-template .gh-head,
+  body.page-template .gh-head {
+    min-height: 0 !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+  body .gh-head-inner,
+  body .gh-head-brand,
+  body .gh-head-brand-wrapper {
+    min-height: 0 !important;
+  }
+  @media (max-width: 700px) {
+    body .gh-head {
+      min-height: 0 !important;
+      padding-top: 6px !important;
+      padding-bottom: 6px !important;
+    }
+    body .gh-head .site-title,
+    body .gh-head .gh-head-brand-title,
+    body .gh-head-logo {
+      font-size: 0.55em !important;
+      line-height: 1.05 !important;
+    }
+  }
+
+/* === block 12 === */
+/* Transparent gh-head everywhere so it doesn't look like a "gap" above content */
+  html body.home-template .gh-head {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    min-height: 0 !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    box-shadow: none !important;
+  }
+  html body .gh-head-inner {
+    min-height: 0 !important;
+  }
+
+/* === block 13 === */
+/* Mobile: tight gap between title and pills (desktop keeps 100px) */
+  @media (max-width: 700px) {
+    html body .mm-pinned {
+      margin-top: 24px !important;
+    }
+  }
+
+/* === block 14 === */
+/* Album tag pages: per-song tier label next to title */
+  .album-tier-badge {
+    display: inline-block;
+    font-size: 0.7em;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+
+
+    margin-left: 8px;
+    vertical-align: baseline;
+    white-space: nowrap;
+  }
+  .album-tier-badge.tier-open {
+
+    color: #2a6a40;
+  }
+  .album-tier-badge.tier-paid {
+
+    color: #6a3520;
+  }
+  .album-tier-badge.tier-temp {
+
+
+    color: #2a6a40;
+  }
+  body.mm-signed-in .album-tier-badge {
+    display: none !important;
+  }
+
+/* === block 15 === */
+/* Hide-tags toggle on tag list pages */
+  .mm-tagtoggle {
+    display: inline-block;
+    margin: 0 0 18px;
+    padding: 6px 14px;
+    font-size: 0.78em;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border: 1px solid #d8d4cc;
+    border-radius: 0;
+    background: #fff;
+    color: #555;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .mm-tagtoggle-wrap {
+    position: sticky;
+    top: 100px;
+    text-align: right;
+    z-index: 50;
+  }
+  .mm-tagtoggle:hover {
+    background: #f7f5f1;
+    color: #222;
+  }
+  body.mm-tags-hidden article.feed .feed-tags,
+  body.mm-tags-hidden article.feed .post-card-tags,
+  body.mm-tags-hidden .post-feed .feed-tags,
+  body.mm-tags-hidden .post-feed .post-card-tags {
+    display: none !important;
+  }
+
+/* === block 16 === */
+/* Tight, scannable list rows on every tag/page feed so it reads as
+     a bona fide tune list. Source theme applies a generous grid gap on
+     .post-feed AND padding on cards — flatten BOTH. */
+  body.tag-template .post-feed,
+  body.page-template .post-feed {
+    gap: 0 !important;
+    row-gap: 0 !important;
+    column-gap: 0 !important;
+  }
+  body.tag-template .post-feed > *,
+  body.page-template .post-feed > *,
+  body.tag-template article.feed,
+  body.page-template article.feed,
+  body.tag-template .post-card,
+  body.page-template .post-card {
+    padding-top: 0.2rem !important;
+    padding-bottom: 0.2rem !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  body.tag-template article.feed .feed-wrapper,
+  body.page-template article.feed .feed-wrapper,
+  body.tag-template article.feed .feed-title-row,
+  body.page-template article.feed .feed-title-row{
+    margin:0!important;padding:0!important;min-height:0!important}
+  body.tag-template article.feed .feed-title,
+  body.tag-template article.feed h1,
+  body.tag-template article.feed h2,
+  body.tag-template article.feed h3,
+  body.tag-template article.feed h4,
+  body.page-template article.feed .feed-title,
+  body.page-template article.feed h1,
+  body.page-template article.feed h2,
+  body.page-template article.feed h3,
+  body.page-template article.feed h4,
+  body.tag-template .post-card-title,
+  body.page-template .post-card-title{
+    margin:0!important;padding:0!important;
+    font-size:1.5rem!important;line-height:1.15!important}
+  /* Force title + tags onto a single, horizontally-truncated row so
+     songs with many tags don't double the row height. */
+  body.tag-template .feed-title-row,
+  body.page-template .feed-title-row {
+    flex-wrap: nowrap !important;
+    overflow: hidden !important;
+    align-items: center !important;
+    min-width: 0 !important;
+  }
+  body.tag-template .feed-title-row .feed-tags,
+  body.page-template .feed-title-row .feed-tags {
+    flex-wrap: nowrap !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    min-width: 0 !important;
+    flex-shrink: 1 !important;
+  }
+  body.mm-tags-hidden .post-feed > *,
+  body.mm-tags-hidden article.feed,
+  body.mm-tags-hidden .post-card {
+    padding-top: 0.15rem !important;
+    padding-bottom: 0.15rem !important;
+  }
+
+/* === block 17 === */
+body.tag-template .mm-tagtoggle-wrap{position:fixed!important;top:140px!important;right:4vw!important;left:auto!important;margin:0!important;text-align:right!important;z-index:9999!important;pointer-events:auto!important}
+  body.tag-template .mm-tagtoggle{position:relative!important;z-index:1!important;padding:10px 18px!important;pointer-events:auto!important;touch-action:manipulation!important}
+
+/* === block 18 === */
+/* Italicize tag description so it stands apart from song list */
+  body.tag-template .single-excerpt,
+  body.tag-template .single-header .single-excerpt {
+    font-style: italic !important;
+  }
+
+/* === block 19 === */
+/* Symmetric tag/page spacing */
+  body.tag-template header.single-header,
+  body.page-template header.single-header{
+    padding:1rem 0 0!important;margin:0!important}
+  body.tag-template .single-title,
+  body.page-template .single-title{margin:0 0 1rem!important}
+  body.tag-template .single-excerpt,
+  body.page-template .single-excerpt{margin:0 0 1rem!important}
+  body.tag-template section.taxonomy,
+  body.page-template section.taxonomy{margin-bottom:0!important}
+  body.tag-template .post-feed,
+  body.page-template .post-feed{margin-top:0!important}
+
+/* === block 20 === */
+@media(max-width:700px){body.home-template .gh-head{pointer-events:none!important}body.home-template .gh-head-inner,body.home-template .gh-head-actions,body.home-template .gh-head-actions *,body.home-template .gh-burger,body.home-template .gh-search{pointer-events:auto!important}}
+
+/* === block 21 === */
+/* Click-through fix for mobile pills */
+  .cover::before,
+  .cover:before {
+    pointer-events: none !important;
+  }
+  .cover-image,
+  .cover .cover-image,
+  .cover > img {
+    pointer-events: none !important;
+  }
+  body.home-template .mm-tags,
+  body.home-template .cover-content .mm-tags,
+  body.home-template .mm-pinned,
+  body.home-template .cover-content .mm-pinned,
+  body.home-template .cover-content a.mm-tag {
+    position: relative !important;
+    z-index: 30 !important;
+  }
+  /* Pointer-events fallback for gh-head */
+  body.home-template.is-head-transparent #gh-head,
+  body.home-template.is-head-transparent .gh-head {
+    pointer-events: none !important;
+  }
+  body.home-template.is-head-transparent .gh-head-inner,
+  body.home-template.is-head-transparent .gh-head-brand,
+  body.home-template.is-head-transparent .gh-head-brand-wrapper,
+  body.home-template.is-head-transparent .gh-head-logo,
+  body.home-template.is-head-transparent .gh-head-brand-title,
+  body.home-template.is-head-transparent .gh-head-menu,
+  body.home-template.is-head-transparent .gh-head-menu a,
+  body.home-template.is-head-transparent .gh-head-actions,
+  body.home-template.is-head-transparent .gh-head-actions > *,
+  body.home-template.is-head-transparent .gh-head-actions a,
+  body.home-template.is-head-transparent .gh-head-actions button,
+  body.home-template.is-head-transparent .gh-head-actions [data-portal],
+  body.home-template.is-head-transparent .gh-search,
+  body.home-template.is-head-transparent .gh-burger,
+  body.home-template.is-head-transparent .gh-icon-btn {
+    pointer-events: auto !important;
+  }
+
+/* === block 22 === */
+/* Cream gh-head + dark text/icons everywhere except hero (home). */
+  body:not(.home-template) #gh-head,
+  body:not(.home-template) .gh-head{
+    background:#f3f1ec!important;border-bottom:none!important}
+  body:not(.home-template) .gh-head-logo,
+  body:not(.home-template) .site-title,
+  body:not(.home-template) .gh-head-brand-title,
+  body:not(.home-template) .gh-head-menu a,
+  body:not(.home-template) .gh-head-actions a,
+  body:not(.home-template) .gh-head-actions [data-portal],
+  body:not(.home-template) .gh-head-actions button,
+  body:not(.home-template) .gh-head-actions .gh-head-link,
+  body:not(.home-template) .gh-head-actions .gh-head-btn,
+  body:not(.home-template) .gh-head .gh-search,
+  body:not(.home-template) .gh-head .gh-burger,
+  body:not(.home-template) .gh-head .gh-icon-btn{color:#333!important}
+  body:not(.home-template) .gh-head svg{
+    color:#333!important;stroke:#333!important;fill:none!important}
+  /* Subscribe primary CTA: keep theme default */
+  body:not(.home-template) .gh-head-actions .gh-primary-btn,
+  body:not(.home-template) .gh-head-actions [data-portal="signup"]{
+    color:revert!important;background:revert!important;border-color:revert!important}
+
+/* === block 23 === */
+/* Force "Logged In" pill text to gold across all templates.
+     Earlier rule used CSS var which may not resolve in every theme
+     context. Hard-code the Bennett's Songbook gold and bump specificity. */
+  html body .gh-head-actions a.mm-loggedin,
+  html body .gh-head-actions a.mm-loggedin:link,
+  html body .gh-head-actions a.mm-loggedin:visited,
+  html body .gh-head-actions a.mm-loggedin:hover,
+  html body .gh-head-actions .gh-primary-btn.mm-loggedin,
+  html body .gh-head-actions .gh-btn.mm-loggedin,
+  html body a.mm-loggedin,
+  html body a.mm-loggedin span,
+  html body .mm-loggedin {
+    color: #2A8C82 !important;
+    font-weight: 700 !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+
+/* === block 24 === */
+/* Kill the big empty band above title on Tag/Pages. */
+
+  body.tag-template,
+  body.page-template {
+    --header-spacing: 0 !important;
+  }
+
+  body.tag-template .site-content,
+  body.page-template .site-content,
+  body.is-head-brand.tag-template .site-content,
+  body.is-head-brand.page-template .site-content {
+    padding-top: 0 !important;
+    padding-block-start: 0 !important;
+  }
+
+  body.tag-template main.site-main,
+  body.page-template main.site-main {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+  }
+
+  body.tag-template .single-header,
+  body.tag-template header.single-header,
+  body.tag-template header.single-header.gh-canvas,
+  body.page-template .single-header,
+  body.page-template header.single-header,
+  body.page-template header.single-header.gh-canvas,
+  body.page-template .gh-article-header {
+    margin-top: 0 !important;
+    padding-top: 0.75rem !important;
+  }
+
+  body.page-template article.single,
+  body.page-template article.post,
+  body.page-template article.page {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  /* Tighten on narrow viewports even more */
+  @media (max-width: 700px) {
+    body.tag-template .single-header,
+    body.tag-template header.single-header,
+    body.tag-template header.single-header.gh-canvas,
+    body.page-template .single-header,
+    body.page-template header.single-header,
+    body.page-template header.single-header.gh-canvas,
+    body.page-template .gh-article-header {
+      padding-top: 0.5rem !important;
+    }
+    body.tag-template .site-content,
+    body.page-template .site-content {
+      padding: 0 !important;
+    }
+  }
+
+/* === block 25 === */
+/* Burger color via --bk: dark on light bg, white on dark bg, gold signed in.
+     Friendlier paywall heading on subscriber-only posts. */
+  :root{--bk:#333}
+  body.home-template:not(.mm-signed-in){--bk:#fff}
+  body.mm-signed-in{--bk:#2A8C82}
+  body .gh-burger::before,body .gh-burger::after{background-color:var(--bk)!important}
+  .single-cta-title{font-size:0!important;line-height:0!important}
+  .single-cta-title::after{
+    content:"Subscribe to help record more songs";
+    font-size:2.4rem;line-height:1.2;display:block;font-weight:700}
+
+/* === block 26 === */
+/* Open burger panel: cream bg + dark text/icons on any template. */
+  body.is-head-open #gh-head,
+  body.is-head-open #gh-head .gh-head-actions,
+  body.is-head-open #gh-head .gh-head-menu{
+    background-color:#f3f1ec!important}
+  body.is-head-open .gh-head-logo,
+  body.is-head-open .site-title,
+  body.is-head-open .gh-head-brand-title,
+  body.is-head-open .gh-head-menu a,
+  body.is-head-open .gh-head-actions a,
+  body.is-head-open .gh-head-actions [data-portal],
+  body.is-head-open .gh-head-actions button,
+  body.is-head-open .gh-head .gh-search,
+  body.is-head-open .gh-head .gh-icon-btn{color:#333!important}
+  body.is-head-open .gh-head svg{
+    color:#333!important;stroke:#333!important;fill:none!important}
+  /* Burger X dark on cream open panel (overrides home white). */
+  html body.is-head-open:not(.mm-signed-in){--bk:#333}
+  /* Signed-in title is gold on every template (overrides home white,
+     non-home dark, and is-head-open dark via higher specificity). */
+  html body.mm-signed-in:not(.home-template) :is(.gh-head-logo,.site-title,.gh-head-brand-title){color:#2A8C82!important}
+
+/* === block 27 === */
+:is(body.tag-template,body.page-template) .gh-head-brand,
+  :is(body.tag-template,body.page-template) .gh-head-brand-wrapper{
+    min-height:0!important;height:auto!important}
+  :is(body.tag-template,body.page-template) .gh-head{
+    padding-top:6px!important;padding-bottom:6px!important;
+    height:auto!important;min-height:0!important}
+  @media (max-width:900px){
+    :is(body.tag-template,body.page-template) header.single-header,
+    :is(body.tag-template,body.page-template) header.single-header.gh-canvas{
+      padding-top:.5rem!important;padding-bottom:.4rem!important;
+      margin-bottom:.3rem!important}
+  }
+
+/* === block 28 === */
+/* Mobile gap fix + post-template tightening. mm-mobile-header-gap-fix.md */
+  @media (max-width:767px){
+    body:not(.is-head-open) #gh-head .gh-head-inner{
+      grid-template-rows:auto!important;row-gap:0!important;gap:0!important}
+    .post-template .site-content{
+      padding-top:0!important;padding-block-start:0!important}
+    .post-template .single-post-tags{margin-bottom:0!important}
+    .post-template .single-header{margin-bottom:8px!important}
+    .post-template .gh-content,
+    .post-template .single-content,
+    .post-template .gh-content>:first-child,
+    .post-template .single-content>:first-child{
+      margin-top:0!important;padding-top:0!important}}
+
+/* === block 29 === */
+/* No burger, unified header. Brand left, actions right.
+     Order: Contents -> Index -> magnifier -> Sign in/Subscribe/Logged In.
+     Magnifier inline (not absolute) so flex gap distances are uniform. */
+  .gh-burger{display:none!important}
+  .gh-head-actions .mm-about:not(.mm-songs):not(.mm-contents):not(.mm-chorus){display:none!important}
+  .gh-head .gh-head-brand .gh-search{display:none!important}
+  .gh-head .gh-head-actions .gh-search{display:inline-flex!important;justify-content:center!important;margin:0!important;padding:0!important}
+  body:not(.is-head-open) #gh-head .gh-head-inner{
+    display:flex!important;flex-wrap:nowrap!important;
+    align-items:center!important;justify-content:space-between!important;
+    gap:18px!important;row-gap:0!important;
+    grid-template-rows:none!important;grid-template-columns:none!important}
+  #gh-head .gh-head-brand{flex:0 1 auto}
+  #gh-head .gh-head-actions{
+    flex:0 1 auto;opacity:1!important;visibility:visible!important;
+    position:static!important;display:flex!important;
+    flex-direction:row!important;flex-wrap:nowrap!important;
+    justify-content:flex-end!important;align-items:center!important;
+    gap:14px!important;width:auto!important;
+    background:transparent!important;padding:0!important;margin:0!important}
+  #gh-head .gh-head-menu{display:none!important}
+  #gh-head .gh-head-actions .mm-contents{order:1!important;margin:0!important}
+  #gh-head .gh-head-actions .mm-songs{order:2!important;margin:0!important}
+  #gh-head .gh-head-actions .gh-search{order:3!important}
+  #gh-head .gh-head-actions .gh-head-members{order:4!important;
+    display:flex!important;flex-direction:row!important;
+    gap:14px!important;align-items:center!important;width:auto!important;margin:0!important}
+  #gh-head .gh-head-actions [data-portal]{width:auto!important;margin:0!important}
+  #gh-head .gh-head-actions .mm-songs,
+  #gh-head .gh-head-actions .mm-contents{
+    width:auto!important;letter-spacing:normal!important;display:inline-flex!important}
+  #gh-head .gh-head-actions .gh-head-members .gh-head-link{padding:0!important;margin:0!important}
+  @media (max-width:991px){#gh-head .gh-head-actions [data-portal="signup"]{display:none!important}}
+  @media (max-width:767px){#gh-head .gh-head-actions .gh-head-link,#gh-head .gh-head-actions .gh-head-btn{opacity:1!important;transform:none!important}}
+
+/* === block 30 === */
+
+
+/* === block 31 === */
+.kg-audio-card .kg-audio-thumbnail,
+  .kg-audio-thumbnail {
+    background-color: #2A8C82 !important;
+  }
+
+/* ============================================================
+   gh-head lockup + pill buttons + home-only sticker in header.
+   Replaces Edition's default logo + Sign in / Subscribe buttons
+   with the brief section 1 lockup and buttons.
+   ============================================================ */
+
+#gh-head .mm-lockup {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .55rem;
+  text-decoration: none;
+  line-height: 1;
+}
+#gh-head .mm-brand-big {
+  font-family: "Alegreya Sans", "Work Sans", sans-serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: .04em;
+  color: #54748D;
+  white-space: nowrap;
+}
+#gh-head .mm-brand-sub {
+  font-family: "Alegreya", "EB Garamond", Garamond, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.15rem;
+  color: #231f1b;
+  white-space: nowrap;
+}
+
+/* Pills: Log in ink-outlined; Sign up red. */
+#gh-head .mm-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: .45rem 1.1rem;
+  border-radius: 999px;
+  font-family: "Work Sans", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: .95rem;
+  text-decoration: none;
+  line-height: 1;
+  transition: background 120ms, color 120ms, border-color 120ms;
+}
+#gh-head .mm-pill-ink {
+  background: transparent;
+  color: #231f1b;
+  border: 1.5px solid #231f1b;
+}
+#gh-head .mm-pill-ink:hover,
+#gh-head .mm-pill-ink:focus {
+  color: #8a2f22;
+  border-color: #8a2f22;
+}
+#gh-head .mm-pill-red {
+  background: #8a2f22;
+  color: #fbf8f2;
+  border: 1.5px solid #8a2f22;
+}
+#gh-head .mm-pill-red:hover,
+#gh-head .mm-pill-red:focus {
+  background: #6f2419;
+  border-color: #6f2419;
+}
+
+/* Members cluster: Log in + sticker/pill on one row. */
+#gh-head .mm-head-members {
+  display: inline-flex;
+  align-items: center;
+  gap: .9rem;
+}
+
+/* Free-pick sticker in gh-head top-right on home for visitors.
+   16-point starburst in Field & Forest green, with cream text and
+   the brief's copy. Sized to not grow the header row. */
+#gh-head .mm-sticker--head {
+  --sz: 104px;
+  position: relative;
+  width: var(--sz);
+  height: var(--sz);
+  display: inline-block;
+  vertical-align: middle;
+  text-decoration: none;
+  margin: -12px 0 -12px 16px;
+  transform: rotate(-7deg);
+  transition: transform 160ms ease;
+  background:
+    radial-gradient(circle at center, #6A744C 68%, transparent 68%);
+  /* a 16-point starburst via clip-path (approximation) */
+  clip-path: polygon(
+    50% 0%,   56% 15%, 70% 10%, 70% 25%,
+    85% 20%,  80% 35%, 95% 35%, 85% 48%,
+    100% 50%, 85% 52%, 95% 65%, 80% 65%,
+    85% 80%,  70% 75%, 70% 90%, 56% 85%,
+    50% 100%, 44% 85%, 30% 90%, 30% 75%,
+    15% 80%,  20% 65%,  5% 65%, 15% 52%,
+    0% 50%,   15% 48%,  5% 35%, 20% 35%,
+    15% 20%,  30% 25%, 30% 10%, 44% 15%
+  );
+}
+#gh-head .mm-sticker--head:hover {
+  transform: rotate(-2deg);
+}
+#gh-head .mm-sticker--head .mm-sticker-copy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 10px 14px;
+  font-family: "Work Sans", system-ui, sans-serif;
+  color: #fbf8f2;
+  font-size: .62rem;
+  line-height: 1.14;
+  gap: .18rem;
+}
+#gh-head .mm-sticker--head .mm-sticker-copy strong {
+  font-weight: 700;
+  text-decoration: underline;
+  font-size: .82rem;
+  letter-spacing: .02em;
+}
+
+/* Edition's own gh-primary-btn / gh-head-btn / gh-head-link
+   defaults can bleed in; neutralize them for our pills. */
+#gh-head .mm-pill.gh-btn,
+#gh-head .mm-pill.gh-head-btn,
+#gh-head .mm-pill.gh-head-link {
+  background: initial;
+  border-radius: 999px;
+}
+
+/* ============================================================
+   Home rebuild grid alignment. The header uses var(--gap) side
+   padding via .gh-outer. Keep the home container in the same
+   gh-canvas so left edges line up. Our .mm-home is already
+   .gh-canvas on the home.hbs root.
+   ============================================================ */
+body.mm-home-rebuild .site-content {
+  padding: 0;
+}
+
+/* ============================================================
+   Featured song's four response lines (red). 
+   ============================================================ */
+body.mm-home-rebuild .mm-home .song .lyric {
+  display: block;
+  margin: 0.9rem 0 1rem;
+  font-family: "EB Garamond", Garamond, serif;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+body.mm-home-rebuild .mm-home .song .lyric .line {
+  display: block;
+}
+body.mm-home-rebuild .mm-home .song .lyric .line.response {
+  color: #8a2f22;
+}
+
+/* ============================================================
+   Join band: two cards side by side, no stacking until <900.
+   Price table styled; prototype used thin rules between rows.
+   ============================================================ */
+body.mm-home-rebuild .mm-home .join {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+  margin-top: 1.4rem;
+}
+@media (max-width: 900px) {
+  body.mm-home-rebuild .mm-home .join { grid-template-columns: 1fr; }
+}
+body.mm-home-rebuild .mm-home .join-free,
+body.mm-home-rebuild .mm-home .join-paid {
+  background: #fbf8f2;
+  padding: 1.3rem 1.4rem 1.4rem;
+  box-shadow: 0 1px 2px rgba(35,31,27,.08),
+              0 2px 8px rgba(35,31,27,.06);
+}
+body.mm-home-rebuild .mm-home .join-free .hype {
+  font-family: "EB Garamond", Garamond, serif;
+  font-style: italic;
+  color: #5a5248;
+  margin: 0 0 .3rem;
+  font-size: 1rem;
+}
+body.mm-home-rebuild .mm-home .join .join-head {
+  font-family: "EB Garamond", Garamond, serif;
+  font-weight: 500;
+  font-size: 1.3rem;
+  margin: 0 0 .9rem;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+body.mm-home-rebuild .mm-home .join-paid .paid-line {
+  margin: 0 0 1rem;
+  color: #231f1b;
+}
+body.mm-home-rebuild .mm-home .join-form {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+body.mm-home-rebuild .mm-home .join-form input[type="email"] {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: .55rem .8rem;
+  font: inherit;
+  border: 1px solid #cbbfa6;
+  background: #fff;
+}
+body.mm-home-rebuild .mm-home .join-form .btn {
+  flex: 0 0 auto;
+}
+body.mm-home-rebuild .mm-home .btn-red {
+  background: #8a2f22;
+  color: #fbf8f2;
+  border: 0;
+  padding: .55rem 1.1rem;
+  font: inherit;
+  font-weight: 500;
+  font-size: .95rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+body.mm-home-rebuild .mm-home .btn-red:hover { background: #6f2419; }
+body.mm-home-rebuild .mm-home .levels {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1rem;
+  font-family: "EB Garamond", Garamond, serif;
+}
+body.mm-home-rebuild .mm-home .levels td {
+  padding: .5rem .2rem;
+  border-top: 1px solid #e5e3df;
+  font-size: 1rem;
+}
+body.mm-home-rebuild .mm-home .levels tr:first-child td { border-top: none; }
+body.mm-home-rebuild .mm-home .levels .lvl-name { width: 36%; }
+body.mm-home-rebuild .mm-home .levels .lvl-m {
+  width: 30%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+body.mm-home-rebuild .mm-home .levels .lvl-y {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+body.mm-home-rebuild .mm-home .levels .u {
+  color: #5a5248;
+  font-size: .9rem;
+}
+@media (max-width: 480px) {
+  body.mm-home-rebuild .mm-home .levels { font-size: .9rem; }
+  body.mm-home-rebuild .mm-home .levels .lvl-y { display: block; text-align: right; }
+}
+
+/* ============================================================
+   Force Edition's .gh-head-menu .nav visible at desktop width.
+   Edition's burger-first mobile approach hides it at various
+   widths; the brief wants the four menu items on the header on
+   desktop.
+   ============================================================ */
+@media (min-width: 900px) {
+  #gh-head .gh-head-menu {
+    display: flex !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    visibility: visible !important;
+    position: static !important;
+    transform: none !important;
+    background: transparent !important;
+  }
+  #gh-head .gh-head-menu .nav {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    gap: 2rem !important;
+  }
+  #gh-head .gh-burger { display: none !important; }
+}
+@media (min-width: 900px) {
+  #gh-head .nav li a {
+    color: #231f1b;
+    font-family: "Work Sans", system-ui, sans-serif;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: color 120ms;
+  }
+  #gh-head .nav li a:hover,
+  #gh-head .nav li a:focus { color: #8a2f22; }
+}
+
+/* ============================================================
+   Keep the mounted audio card constrained inside the song card.
+   Edition styles .kg-audio-card to full width in some templates,
+   which spilled the player across the page on home.
+   ============================================================ */
+body.mm-home-rebuild .mm-home .song .kg-audio-card,
+body.mm-home-rebuild .mm-home .song audio {
+  max-width: 100% !important;
+  margin: 0 !important;
+  display: block;
+}
+
+/* Hide the fallback line unless the audio actually fails. */
+body.mm-home-rebuild .mm-home .song .fallback { display: none; }

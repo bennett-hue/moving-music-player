@@ -1,0 +1,184 @@
+/* Moving Music homepage, Nov 2026. Copied from the homepage prototype (v3.79), in the prototype's order.
+   Left out: the prototype banner, the prototype picker modal (picker.js draws the live one), and the header,
+   footer, and sticker (chrome.css). */
+
+.find{padding-top:28px;padding-bottom:26px}
+.find .wrap{padding-bottom:0}
+.feature{padding-top:22px;padding-bottom:48px}
+
+/* Find a song for */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1vw,12px);margin-top:0}
+.card{display:block;text-decoration:none;color:inherit;border:0;padding:clamp(8px,1.7vw,22px);background:var(--card);cursor:pointer;transition:background .15s}
+.card{box-shadow:0 1px 2px rgba(35,31,27,.08),0 2px 8px rgba(35,31,27,.06);transition:background .15s,box-shadow .15s,transform .15s}
+.card:hover{background:var(--card-hover);box-shadow:0 8px 22px rgba(35,31,27,.16),0 2px 4px rgba(35,31,27,.10);transform:translateY(-2px)}
+.card:hover h3 .name{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.card .art{aspect-ratio:1/1;overflow:hidden;margin-bottom:clamp(6px,1.2vw,16px);display:flex;align-items:center;justify-content:center}
+.card .art img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;filter:grayscale(1) contrast(1.05)}
+.card h3{font-size:clamp(.8rem,1.65vw,1.4rem);margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;line-height:1.2}
+.card h3 .name{color:var(--red)}
+.card .count{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(.7rem,1.2vw,1.05rem);color:var(--ink-2);white-space:nowrap;flex:none}
+.find .wrap{position:relative}
+
+/* Featured */
+.feature .grid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:40px;align-items:stretch}
+.song{display:flex;flex-direction:column;background:var(--card);box-shadow:0 1px 2px rgba(35,31,27,.08),0 2px 8px rgba(35,31,27,.06);padding:clamp(20px,2.6vw,34px)}
+.song h2{font-size:clamp(1.9rem,2.6vw,2.5rem)}
+.song .from{font-family:var(--serif);font-style:italic;font-size:1rem;line-height:1.35;color:var(--ink-2);margin:.4rem 0 0;max-width:680px;text-wrap:pretty}
+.song .from + .lines{margin-top:14px}
+.side{display:flex;flex-direction:column;gap:16px}
+.side .pcard,.side .acard{box-shadow:0 1px 2px rgba(35,31,27,.08),0 2px 8px rgba(35,31,27,.06);transition:box-shadow .15s,transform .15s}
+.side .pcard:hover,.side .acard:hover{box-shadow:0 8px 22px rgba(35,31,27,.16),0 2px 4px rgba(35,31,27,.10);transform:translateY(-2px)}
+.pcard{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--rule);padding:10px 10px 12px}
+.pcard .ph{position:relative;display:block;container-type:inline-size}
+.pcard img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.pcard blockquote{text-wrap:pretty;margin:8px 2px 0;font-family:var(--serif);font-size:.86rem;line-height:1.28}
+.pcard .lab{position:absolute;line-height:1;white-space:nowrap;left:-18px;top:8px;transform:rotate(-3deg);background:rgba(244,236,214,.94);padding:5px 9px 6px;font-family:var(--serif);font-style:italic;font-size:.85rem;font-size:clamp(.8rem,6.2cqw,1.05rem);color:var(--ink);clip-path:polygon(0 12%,3% 0,6% 10%,9% 2%,91% 4%,94% 0,97% 10%,100% 2%,99% 52%,100% 98%,96% 90%,93% 100%,7% 96%,4% 100%,1% 90%,1% 50%)}
+.pcard cite{display:block;font-family:var(--sans);font-style:normal;font-size:.74rem;color:var(--ink-2);margin-top:.45rem}
+.pcard .go{display:block;margin-top:.25rem;font-family:var(--sans);font-size:.84rem;color:var(--red);font-weight:var(--hw)}
+.acard{flex:1 1 auto;display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;background:var(--paper-2);border:1px solid var(--rule);padding:12px 12px 12px 10px}
+.acard img{width:78px;height:78px;flex:none;transform:rotate(-8deg);margin:6px 4px 6px 2px}
+.acard .small{font-family:var(--serif);font-style:italic;font-size:1rem;color:var(--ink-2);margin-bottom:.2rem}
+.acard .muted{margin:0;font-size:.82rem;line-height:1.3}
+.acard .go{display:block;margin-top:.45rem;color:var(--red);font-weight:var(--hw);font-size:.9rem}
+.lines{list-style:none;padding:0;margin:18px 0 0;font-family:var(--serif);font-size:1.3rem}
+.lines li{padding:.2rem 0}
+.lines .resp{color:var(--red);font-weight:var(--hw);padding-left:1.4rem}
+.player{margin-top:auto;padding-top:26px;max-width:680px}
+.player .s{color:var(--ink-2);font-size:.98rem;margin:.7rem 0 0}
+.player audio{width:100%}
+.player .links{margin-top:14px;display:flex;gap:1.4rem;flex-wrap:wrap}
+.player .links a{color:var(--red)}
+.player .fallback{display:none;color:var(--ink-2);margin-top:.6rem}
+
+/* Join */
+.join{background:var(--paper-2)}
+.join .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,18px);margin-top:0}
+.panel h3 + .form{margin-top:16px}
+.form{display:flex;gap:.5rem;margin:.4rem 0 .6rem}
+.form input{flex:1;padding:.7rem .9rem;border:1px solid var(--ink);border-radius:2px;background:#fff;font:inherit;font-size:1rem;color:var(--ink)}
+.prices{width:100%;border-collapse:collapse;margin:.4rem 0 1rem}
+.prices td{padding:.55rem 0;border-bottom:1px solid var(--rule);vertical-align:baseline}
+.prices tr:last-child td{border-bottom:none}
+.prices td.n{font-family:var(--serif);font-weight:var(--hw);font-size:1.15rem}
+.prices td.m{text-align:right}
+.prices td.y{text-align:right;color:var(--ink-2)}
+@media (max-width:480px){
+  .prices,.prices tbody{display:block}
+  .prices tr{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:baseline;padding:.55rem 0;border-bottom:1px solid var(--rule)}
+  .prices tr:last-child{border-bottom:none}
+  .prices td{padding:0;border:none}
+  .prices td.y{grid-column:2}
+}
+.tip{color:var(--ink-2);margin-top:.6rem}
+.tip a{color:var(--red)}
+/* Ghost's signup form: the prototype's sign-in-link note shows after a successful submit; Ghost's own error text shows after a failed one */
+.form{flex-wrap:wrap}
+.form .err{flex-basis:100%;margin:0;color:var(--red);font-size:.9rem}
+.form .err:empty{display:none}
+.form.loading .btn{opacity:.6;cursor:default}
+.join .form-note .ok{display:none}
+.join .form.success + .form-note .ok{display:inline}
+
+@media (max-width:900px){
+  .join .grid{grid-template-columns:1fr}
+  .feature .grid{grid-template-columns:minmax(0,1fr) 220px;gap:28px}
+  .song h2{font-size:1.9rem}
+  .lines{font-size:1.15rem}
+  .player{padding-top:20px}
+  .player .s{font-size:.9rem}
+}
+@media (max-width:600px){
+  .form{flex-direction:column}
+  .feature .grid{grid-template-columns:1fr}
+  .acard{flex:0 0 auto}
+}
+@media (max-width:600px){
+  .find .wrap{padding-bottom:84px}
+  .card h3{flex-wrap:wrap}
+}
+
+/* Painted songbook cards (v3.59; muted to the photo's saturation, OKLCH chroma 0.06 or less, in v3.63; the gold v3.68 and the red v3.69 run brighter, Dance plum lightened v3.69): one slöjd color per songbook; the papercut files carry their own cream. Nov 9: Home, Gathering & Lullabies (slug gathering) takes Home & Kitchen's gold and onion; Original Worksongs, Bluegrass & Country (slug originals) takes Gathering's red and banjo. */
+.card--walking{--paint:#54748D}
+.card--rowing{--paint:#4F796F}
+.card--gathering{--paint:#DCB970;--on:#231f1b}
+.card--field-forest{--paint:#6A744C}
+.card--originals{--paint:#8E3F33}
+.card--dance-instrumentals{--paint:#735C7E}
+.cards .card,.cards .card:hover{background:var(--paint,var(--card))}
+.cards .card .art img{mix-blend-mode:normal;filter:none}
+.cards .card h3 .name,.cards .card .count{color:var(--on,var(--card))}
+
+/* Side cards (v3.60, v3.61): pink tape, bigger album cover, "New" as a 16-point star sticker at the cover's top left */
+.pcard .lab{background:rgba(249,206,197,.94)}
+.acard{--cv:120px}
+.acard .cv{position:relative;flex:none;width:var(--cv);height:var(--cv);margin:6px 4px 6px 2px}
+.acard .cv img{display:block;width:100%;height:100%;margin:0;transform:rotate(-8deg)}
+.acard .hype{position:absolute;left:calc(var(--cv) * -.08);top:calc(var(--cv) * -.19);width:calc(var(--cv) * .36);height:calc(var(--cv) * .36);display:flex;align-items:center;justify-content:center;transform:rotate(-10deg);filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3));z-index:1}
+.acard .hype svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--gold-tint)}
+.acard .hype .t{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1;color:var(--red)}
+.acard .hype b{font-family:"Alegreya Sans",sans-serif;font-weight:800;letter-spacing:.07em;font-size:calc(var(--cv) * .105)}
+.acard .hype i{font-family:var(--serif);font-weight:500;font-size:calc(var(--cv) * .095);margin-top:.06em}
+@media (max-width:900px){.acard{--cv:100px}}
+@media (max-width:600px){.acard{--cv:120px}}
+
+/* Papercut pennant (v3.68): a small paper pennant under the songbook cards, no pole, linking to Bennett's papercuttings; sharing the gutter with the garlic tag (v3.71) */
+.pennant{display:inline-block;flex:none;margin:0 0 0 2px;padding:.36em 2.3em .44em .85em;font-family:var(--serif);font-style:italic;font-size:1.05rem;line-height:1.1;color:var(--red);text-decoration:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 44' preserveAspectRatio='none'%3E%3Cpath d='M2 5C70 1 140 9 210 5C255 3 290 4 318 8L296 22L318 37C290 39 250 35 205 38C140 42 70 35 2 39Q0 22 2 5Z' fill='%23fbf8f2'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;filter:drop-shadow(0 1px 1.5px rgba(35,31,27,.16)) drop-shadow(0 2px 6px rgba(35,31,27,.10));transform:rotate(-1.5deg);transform-origin:left center;transition:transform .15s}
+.pennant:hover{transform:rotate(0deg)}
+.pennant:hover span,.pennant:focus-visible span{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+@media (max-width:600px){
+  .find .wrap{padding-bottom:60px}
+  .pennant{font-size:clamp(.74rem,3.3vw,.95rem);padding:.34em 1.9em .42em .7em}
+}
+
+/* Garlic tag (v3.71, bulb papercut v3.79): a paper shipping tag in the gutter under the cards at the right; on phones it sits directly above the Meet Bennett card. Links to the garlic page. */
+.gutter{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px}
+.tag{position:relative;display:inline-block;flex:none;margin-right:2px;text-decoration:none;color:var(--red);font-family:var(--serif);font-style:italic;font-size:1.05rem;line-height:1.1;filter:drop-shadow(0 1px 1.5px rgba(35,31,27,.18)) drop-shadow(0 2px 6px rgba(35,31,27,.10));transform:rotate(2deg);transform-origin:right center;transition:transform .15s}
+.tag .tb{position:relative;display:flex;align-items:center;gap:.4em;padding:.26em .95em .28em 1.7em;background:var(--kraft);clip-path:polygon(.8em 0,100% 0,100% 100%,.8em 100%,0 calc(100% - .66em),0 .66em);-webkit-mask:radial-gradient(circle at .6em 50%,transparent .19em,#000 calc(.19em + .6px));mask:radial-gradient(circle at .6em 50%,transparent .19em,#000 calc(.19em + .6px))}
+.tag .tb::before{content:"";position:absolute;left:.27em;top:50%;width:.66em;height:.66em;margin-top:-.33em;border-radius:50%;box-shadow:inset 0 0 0 .13em rgba(35,31,27,.13)}
+.tag .bulb{display:block;flex:none;width:auto;height:2.86em}
+.tag:hover{transform:rotate(0deg)}
+.tag:hover .tt,.tag:focus-visible .tt{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.tag--side{display:none}
+/* v3.74: the gap under the pennant and garlic tag matches the 16px above them; phones keep their band, which the sticker needs */
+@media (min-width:601px){.find{padding-bottom:0}.feature{padding-top:16px}}
+@media (max-width:600px){
+  .gutter{margin-top:12px}
+  .tag--gutter{display:none}
+  .tag--side{display:inline-block;align-self:flex-end;margin:0 4px -4px 0;font-size:.95rem}
+}
+
+/* Album crate (v3.68): Mountain Mover, then the back catalog, newest first */
+.side .acard{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:12px}
+.side .acard:hover{box-shadow:0 1px 2px rgba(35,31,27,.08),0 2px 8px rgba(35,31,27,.06);transform:none}
+.acard .feat{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
+.acard .feat:hover .go,.acard .feat:focus-visible .go{text-decoration:underline;text-underline-offset:3px}
+.acard .crate{display:flex;align-items:flex-end;padding:0 0 2px 6px}
+.acard .crate a{position:relative;display:block;flex:none;width:calc(var(--cv) * .5);margin-right:8px;transition:transform .15s}
+.acard .crate a:nth-child(1){transform:rotate(-4deg);z-index:3}
+.acard .crate a:nth-child(2){transform:rotate(3deg);z-index:2}
+.acard .crate a:nth-child(3){transform:rotate(-2deg);z-index:1}
+.acard .crate a:hover,.acard .crate a:focus-visible{transform:translateY(-3px) rotate(0deg);z-index:4}
+.acard .crate img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;margin:0;transform:none;box-shadow:0 1px 2px rgba(35,31,27,.22),0 3px 8px rgba(35,31,27,.12)}
+
+/* v3.77: the album card's paper tape, "Albums", at the top right, mirroring the Meet Bennett tape; the star on Mountain Mover says just "New" */
+.acard{position:relative}
+.acard .lab{position:absolute;z-index:2;pointer-events:none;line-height:1;white-space:nowrap;right:-8px;top:-8px;transform:rotate(3deg);background:rgba(249,206,197,.94);padding:5px 9px 6px;font-family:var(--serif);font-style:italic;font-size:.88rem;color:var(--ink);clip-path:polygon(0 12%,3% 0,6% 10%,9% 2%,91% 4%,94% 0,97% 10%,100% 2%,99% 52%,100% 98%,96% 90%,93% 100%,7% 96%,4% 100%,1% 90%,1% 50%)}
+.acard .hype b{font-size:calc(var(--cv) * .125)}
+@media (max-width:900px){.acard .lab{font-size:.8rem}}
+@media (max-width:600px){.acard .lab{font-size:1.05rem}}
+
+/* Featured song from songs starred in Ghost (partials/mm-featured-script.hbs): one card shows, the first without scripts,
+   the one the rotation picks with them; parts a song page lacks stay hidden */
+.song [hidden]{display:none!important}
+.song[data-mm-starred] ~ .song[data-mm-starred]{display:none}
+.mm-js .song[data-mm-starred]{display:none}
+.mm-js .song[data-mm-starred].is-on{display:flex}
+
+/* Nov 9: the album crate box opens the Albums page (/albums/): the "Albums" tape, and any part of the box
+   outside Mountain Mover and the three covers, which still open their own album pages */
+.acard .acard-all{position:absolute;inset:0;z-index:0}
+.acard .feat,.acard .crate{position:relative;z-index:1}
+.acard .crate{pointer-events:none}
+.acard .crate a{pointer-events:auto}
+.acard a.lab{pointer-events:auto;text-decoration:none}
+.acard a.lab:hover,.acard a.lab:focus-visible{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
