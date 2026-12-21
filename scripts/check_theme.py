@@ -12,7 +12,10 @@ What it checks:
      sha256. The lock is written by scripts/import_theme.py from a zip that came out of Ghost.
   2. Every file under theme/assets/ equals what movingmusic.works serves for it, byte for
      byte. Ghost serves a theme's assets folder as it is, so a difference means the live
-     theme is not this one.
+     theme is not this one. Each file is asked for with a one-time ?v= value. The site's
+     cache keeps a file at its plain address for up to a year, so without that this check
+     can read the theme that was live before the last upload (it did on Dec 21, 2026). The
+     cache tells addresses apart by ?v= alone and ignores any other query string.
   3. Every theme stylesheet and script the live pages load is in theme/assets/.
 
 The templates (.hbs) and package.json are not public, so only check 1 covers them. If check 2
@@ -28,6 +31,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -38,6 +42,7 @@ LOCK = os.path.join(ROOT, 'ghost', 'theme-lock.json')
 SITE = 'https://movingmusic.works'
 PAGES = ['/', '/walk-along-talk-along/', '/tag/walking/', '/songbooks/', '/about/', '/albums/', '/chorus/', '/garlic/']
 UA = 'moving-music-player check_theme.py'
+FRESH = '%d' % time.time()  # a new value each run; see get()
 
 count = 0
 failures = 0
@@ -60,6 +65,8 @@ def sha256(data):
 
 
 def get(url):
+    # A ?v= value the cache has not seen, so the answer comes from Ghost and not from a stored copy.
+    url += ('&' if '?' in url else '?') + 'v=check' + FRESH
     req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Encoding': 'identity'})
     with urllib.request.urlopen(req, timeout=40) as resp:
         return resp.read()

@@ -1,6 +1,6 @@
 # 005 Header sticker text
 
-Status: settled by theme 2.5.0 (branch `claude/simpler-front-page-2026-12-21`, Dec 21, 2026), once that theme is live. Bennett asked for a simpler front page on Dec 20. The sticker is gone from the header and from the theme. Its words, "Sign up for a free account and get one of these six songbooks.", are one line under the six songbooks at 24px (21px on a phone), with the email box beside it. The rest of this plan is kept as the record of the problem.
+Status: done. Theme 2.5.0 went live on Dec 21, 2026. Bennett asked for a simpler front page on Dec 20. The sticker is gone from the header and from the theme. Its words, "Sign up for a free account and get one of these six songbooks.", are one line under the six songbooks at 24px (21px on a phone), with the email box beside it. The rest of this plan is kept as the record of the problem.
 
 Was: open. Blocking: REQUIRES-APPROVAL (the words are Bennett's). TOUCHES-DS: the theme's chrome.css. Needs the theme's source.
 

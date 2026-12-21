@@ -17,7 +17,7 @@ Fix plans from an unslop audit of movingmusic.works and the Worksong Atlas, Dec 
 | [002 Atlas chip contrast](002-atlas-chip-contrast.md) | Executed on the same branch | none (Bennett chose route 1, Dec 9) | |
 | [003 Atlas small text](003-atlas-small-text.md) | Open | REQUIRES-APPROVAL | |
 | [004 Atlas tap targets on phones](004-atlas-touch-targets.md) | Open | REQUIRES-APPROVAL | |
-| [005 Header sticker text](005-theme-sticker-text.md) | Settled on branch `claude/simpler-front-page-2026-12-21` (theme 2.5.0) | none | The sticker is gone. Its words are a line under the songbooks at 21px or more |
+| [005 Header sticker text](005-theme-sticker-text.md) | Done: theme 2.5.0, live Dec 21, 2026 | none | The sticker is gone. Its words are a line under the songbooks at 21px or more |
 | [006 Reduced motion in the theme](006-theme-reduced-motion.md) | Open | none | TOUCHES-DS; needs the theme's source |
 | [007 Font smoothing in the theme](007-theme-font-smoothing.md) | Open | none | TOUCHES-DS; needs the theme's source; soft rule |
 

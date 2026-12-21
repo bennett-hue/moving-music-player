@@ -1,13 +1,13 @@
 {
- "theme": "movingmusic-2026-11-09-inner",
+ "theme": "movingmusic-2026-12-21",
  "package": {
   "name": "movingmusic",
-  "version": "2.3.0"
+  "version": "2.5.0"
  },
- "from_ghost": "2026-12-20",
+ "from_ghost": "2026-12-21",
  "zip": {
-  "bytes": 1219381,
-  "sha256": "4ef8bc842b9bafa6c302c72a0a8cb4b15b63e9af3d029ab57f5c04b7a7c2c209"
+  "bytes": 1617916,
+  "sha256": "865a74147ddb32e4bceee42846f4f4c86e1c481619518c86da7cc1e622aa3923"
  },
  "files": {
   "LICENSE": {
@@ -15,8 +15,8 @@
    "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
   },
   "MOVINGMUSIC.md": {
-   "bytes": 7282,
-   "sha256": "d3b5fba026810b7d44c1d22f7f4bf397c1f2119b872a78755b711e224a5a04ae"
+   "bytes": 13278,
+   "sha256": "06f54278f3da23962fd1d47756927938d3fb2076d30551b4a652121bdebd7cec"
   },
   "README.md": {
    "bytes": 1320,
@@ -107,20 +107,20 @@
    "sha256": "62d9339ae0d60e11a4a6b40f43de716f3b4c146e13b52aba70cee97dd585c0c0"
   },
   "assets/css/mm/chrome.css": {
-   "bytes": 8134,
-   "sha256": "b2dd02e451a3ca299ecd0290af43493b71227f537797fc4b492e3a4733f7353e"
+   "bytes": 8465,
+   "sha256": "7cb9dc46083fa964ee28dca397b3636b5b6286b3650de6e3427b1eee3fc1619d"
   },
   "assets/css/mm/garlic.css": {
    "bytes": 3302,
    "sha256": "e08c0284d977388e0b3bbdda8cdb4728fed5797ae04d2b54767a0f9121ee80e1"
   },
   "assets/css/mm/home.css": {
-   "bytes": 14481,
-   "sha256": "800afce92494b5989ec595ed3352fc23f3b793aa1e748bfeb70e0287ab5e6878"
+   "bytes": 18364,
+   "sha256": "39fdbca6c37886f5479ff389e48fa7b3158509c30dab4013650085e627a599cf"
   },
   "assets/css/mm/inner.css": {
-   "bytes": 44212,
-   "sha256": "adc7c6ac5b559833de2a07458fb86ec0474c9ff77fe08f13ceb432e5aea4568e"
+   "bytes": 44316,
+   "sha256": "38839861788a1e72845c5bc204cce303d64de938f706abbcdf2b6dab2f830108"
   },
   "assets/css/mm/player.css": {
    "bytes": 9305,
@@ -323,8 +323,8 @@
    "sha256": "14319cf742611c7671b22562709f091be96685fba6bc767ac5e1a0273874ea8c"
   },
   "home.hbs": {
-   "bytes": 10657,
-   "sha256": "dece1a2d82d6c6515e8f8ff81c1dbca83d01fc8c84be4b9dfead5dea671b1bd7"
+   "bytes": 12486,
+   "sha256": "07c7b638998ba51e57903b4ee0dd4dedc2202584defd8068cfa2487db8532f9f"
   },
   "index.hbs": {
    "bytes": 852,
@@ -340,7 +340,7 @@
   },
   "package.json": {
    "bytes": 2400,
-   "sha256": "3aa076a956738e554cd72afb2a3d67c54c1aad649ab6956656307fdec8b06404"
+   "sha256": "3c80a75e04a053f07dba4bcef5fa1e10829ee0b059d2ea33916158b9cea44cff"
   },
   "page-about.hbs": {
    "bytes": 1882,
@@ -367,8 +367,8 @@
    "sha256": "b1969757e6191c98390742bb03533bbc2229bcbf8696835098a00a434ab2fd7a"
   },
   "partials/content-cta.hbs": {
-   "bytes": 806,
-   "sha256": "7420c0c5bb7098c0fae99bbdd5b84a87cc06d72bf84272f750d6e20f3cd62f42"
+   "bytes": 3998,
+   "sha256": "9c37a87f0e9934f8f7a97a659b7a95e87be1e4e3b4cac5dc429587a2b94f2d39"
   },
   "partials/icons/arrow-left.hbs": {
    "bytes": 197,
@@ -454,6 +454,10 @@
    "bytes": 565,
    "sha256": "f51d885684bb7005784d72cc4f959e8a2927a4e76da8d379ee200eac09326654"
   },
+  "partials/mm-cta-line.hbs": {
+   "bytes": 347,
+   "sha256": "fad06710ddcaa87de3f21a9dee821041e6afa52c6961a8899bac626455612849"
+  },
   "partials/mm-featured-default.hbs": {
    "bytes": 1291,
    "sha256": "c4df9f45d1e65d929904414c193db2af0f61a97b4318c5bd0c09bec929fe8546"
@@ -471,8 +475,8 @@
    "sha256": "7bb73ecddedb12db16c1b894b7b80708385f561a41473d300f94f1df0529f703"
   },
   "partials/mm-header.hbs": {
-   "bytes": 3158,
-   "sha256": "c2bb3d69bb858d924267ffddba3f11482ec54ff4e9e6ca9e21f01da9aaf7b522"
+   "bytes": 3636,
+   "sha256": "75b872e10218294f808592437136e87c081b80ffee2b67b82788fcc166b8d4c3"
   },
   "partials/mm-join-band.hbs": {
    "bytes": 661,
@@ -506,10 +510,6 @@
    "bytes": 3227,
    "sha256": "9bdefcb8718ed52e90528c84d3862595d45da925691840498b4db6a6173c2d75"
   },
-  "partials/mm-sticker.hbs": {
-   "bytes": 622,
-   "sha256": "3bf29425651db9b77f74b46f6870c4fa3a25d7115de5f478f4f3fa5624fe6850"
-  },
   "partials/mm-tag-count.hbs": {
    "bytes": 173,
    "sha256": "dac048716337fc0853bc23efe53ab1d9be6f3a9724cf9579beb57766b05e9cbc"
@@ -523,8 +523,8 @@
    "sha256": "71b2ef07e8f344fc692b8c9752e84d12995a33f9a6663428e3c44e065d0cb950"
   },
   "partials/navigation.hbs": {
-   "bytes": 602,
-   "sha256": "2b7ea6847518697a41760b4cd8e5526bb00d1ad657f9c1388fbed1941503c09b"
+   "bytes": 2160,
+   "sha256": "4b3fae239380aa35ee9c920f791156750b6d2d36adb19dd9430c637ced6d18b5"
   },
   "partials/pagination.hbs": {
    "bytes": 105,
