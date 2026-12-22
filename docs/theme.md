@@ -159,7 +159,7 @@ To start over with an empty site, stop Ghost and delete `content/data/ghost-dev.
 The checks that need the local Ghost:
 
 - `scripts/check_locked_song.mjs`: what a reader sees in place of a song they cannot open, for every kind of locked song, signed out, as a free member and as a paid member.
-- `scripts/check_front_page.mjs`: the header and the front page, as a visitor, a free member and a paid member, on a phone, a tablet and a computer, then the header on five other pages and the front page at twelve widths from 320px to 1600px. `--shots <folder>` saves pictures.
+- `scripts/check_front_page.mjs`: the header and the front page with its two piles, as a visitor, a free member and a paid member, on a phone, a tablet and a computer, then the header on five other pages and the front page at twelve widths from 320px to 1600px. `--shots <folder>` saves pictures.
 - `scripts/check_albums_page.mjs`: the Albums page as a shelf, on a phone, a tablet and a computer, with four albums and with five and without its script. It takes `--shots` and `--with-code` too.
 
 `check_front_page.mjs --with-code <folder>` runs the same checks with the site's code injection in every page, to show that the code saved in Ghost Admin leaves a theme change alone. The folder holds `codeinjection-head.html` and `codeinjection-foot.html`: use `ghost/` in this repo, or a folder with a fresh copy of the live values. The script puts the code where Ghost puts it. It stops every call to the live site and its worker before the call leaves your computer, and it answers the one question the picker asks the worker itself, so no test member reaches the worker.
