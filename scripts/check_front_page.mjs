@@ -212,10 +212,18 @@ function collect(args) {
   if (!main) return d;
   d.sections = [...main.children].filter((e) => e.tagName === 'SECTION').map((e) => e.className);
   d.h1 = text(main.querySelector('h1'));
-  d.cards = [...main.querySelectorAll('.books .cards > a.card')].map((a) => ({
-    slug: (a.className.match(/card--([a-z-]+)/) || [])[1], to: local(a.getAttribute('href')), name: text(a.querySelector('h3 .name')), count: text(a.querySelector('h3 .count')),
-    img: !!(a.querySelector('img') && a.querySelector('img').complete && a.querySelector('img').naturalWidth > 0), art: box(a.querySelector('.art img')).w, mark: !!a.querySelector('.mm-free-burst'), ...box(a),
-  }));
+  // The six songbooks, in a fan (theme 2.6.0). A cover is scaled in the fan, so its text size is measured with that scale.
+  const wrap = main.querySelector('.books .wrap').getBoundingClientRect(), pad = parseFloat(getComputedStyle(main.querySelector('.books .wrap')).paddingLeft);
+  d.left = Math.round(wrap.x + pad); d.right = Math.round(wrap.right - pad);
+  d.cards = [...main.querySelectorAll('.fan.is-on .fan-book')].map((e) => {
+    const a = e.querySelector('a.fan-cover'), m = new DOMMatrix(getComputedStyle(e).transform), name = a.querySelector('.front .name');
+    return {
+      slug: (a.className.match(/card--([a-z-]+)/) || [])[1], to: local(e.querySelector('a.all').getAttribute('href')), name: text(name), count: text(e.querySelector('.fan-leaf .n')),
+      img: [...a.querySelectorAll('img')].every((i) => i.complete && i.naturalWidth > 0), px: +(parseFloat(getComputedStyle(name).fontSize) * Math.hypot(m.a, m.b)).toFixed(1),
+      fits: name.offsetTop + name.offsetHeight <= e.offsetHeight, mark: !!a.querySelector('.mm-free-burst'), role: a.getAttribute('role'), open: a.getAttribute('aria-expanded') === 'true',
+    };
+  });
+  d.toggle = text(main.querySelector('.fan-toggle'));
   const free = main.querySelector('.books .free');
   d.free = free ? {
     line: text(free.querySelector('.free-line')), lineBox: box(free.querySelector('.free-line')), contrast: contrast(free.querySelector('.free-line')),
@@ -292,20 +300,18 @@ for (const who of ['visitor', 'free', 'paid']) {
     ok(`${at}: the page is the songbooks, a song, ${who === 'paid' ? 'and nothing after it' : 'then the membership'}`, same(d.sections, who === 'paid' ? ['books', 'feature'] : ['books', 'feature', 'join']), d.sections.join(' '));
     ok(`${at}: six songbooks in the homepage order, each a link to its songbook with its name, its song count and its picture`,
       same(d.cards.map((c) => [c.slug, c.name, c.to]), BOOKS.map(([slug, name]) => [slug, name, `/tag/${slug}/`])) && d.cards.every((c) => /^\d+ songs?$/.test(c.count) && c.img), JSON.stringify(d.cards.map((c) => [c.slug, c.name, c.to, c.count, c.img])));
-    const cols = new Set(d.cards.map((c) => c.x)).size, rows = new Set(d.cards.map((c) => c.y)).size;
-    ok(`${at}: ${size === 'phone' ? 'two' : 'three'} across, all one size (${d.cards[0] ? d.cards[0].w + ' by ' + d.cards[0].h : '?'}px, pictures ${d.cards[0] ? d.cards[0].art : '?'}px)`,
-      cols === (size === 'phone' ? 2 : 3) && rows === (size === 'phone' ? 3 : 2) && new Set(d.cards.map((c) => c.w)).size === 1 && new Set(d.cards.map((c) => c.h)).size === 1, JSON.stringify(d.cards.map((c) => [c.x, c.y, c.w, c.h])));
+    ok(`${at}: the fan is open, no book is; each name fits its cover at ${d.cards.length ? Math.min(...d.cards.map((c) => c.px)) : '?'}px or more`,
+      d.cards.length === 6 && d.cards.every((c) => c.role === 'button' && !c.open && c.fits && c.px >= 13) && d.toggle === 'Close the fan', JSON.stringify([d.toggle, d.cards]));
     if (who === 'visitor') {
       ok(`${at}: "${FREE_LINE}" with an email box and a Sign up free button`, d.free && d.free.line === FREE_LINE && d.free.form === 'signup' && d.free.email && d.free.button === 'Sign up free' && !d.free.note, JSON.stringify(d.free));
       ok(`${at}: the email box and the button are ${d.free ? d.free.emailH + ' and ' + d.free.buttonH : '?'}px tall; contrast ${d.free ? d.free.contrast + ' for the line, ' + d.free.buttonContrast + ' for the button' : '?'}`, d.free && d.free.emailH >= 44 && d.free.buttonH >= 44 && d.free.contrast >= MIN && d.free.buttonContrast >= MIN);
-      if (size === 'computer') ok(`${at}: the line sits under the first two songbooks and the email box under the third`, d.free && Math.abs(d.free.formBox.x - d.cards[2].x) <= 1 && Math.abs(d.free.formBox.r - d.cards[2].r) <= 1 && d.free.lineBox.x === d.cards[0].x && d.free.lineBox.r <= d.cards[1].r + 1, JSON.stringify([d.free && d.free.lineBox, d.free && d.free.formBox, d.cards[2]]));
+      if (size === 'computer') ok(`${at}: the line starts at the left edge and the email box ends at the right edge`, d.free && Math.abs(d.free.lineBox.x - d.left) <= 1 && Math.abs(d.free.formBox.r - d.right) <= 1, JSON.stringify([d.free, d.left, d.right]));
     } else {
       ok(`${at}: no free account line for a member`, d.free === null, JSON.stringify(d.free));
     }
     ok(`${at}: a song with its link to the full lyrics, Meet Bennett, and the Albums box with four covers`,
       d.song && d.song.title && d.song.more.includes('Full lyrics and the story') && d.meet && d.meet.to === '/about/' && d.meet.label === 'Meet Bennett' && d.albums && d.albums.to === '/albums/' && d.albums.label === 'Albums' && d.albums.covers === 4, JSON.stringify([d.song, d.meet, d.albums]));
-    if (size === 'computer') ok(`${at}: the song is as wide as two songbooks and the side cards as wide as the third`, d.song && d.meet && d.song.x === d.cards[0].x && Math.abs(d.song.r - d.cards[1].r) <= 1 && Math.abs(d.meet.x - d.cards[2].x) <= 1 && Math.abs(d.meet.r - d.cards[2].r) <= 1, JSON.stringify([d.song, d.meet, d.cards[1], d.cards[2]]));
-    if (size === 'tablet') ok(`${at}: the song and the side cards sit side by side, edge to edge with the songbooks`, d.song && d.meet && d.song.x === d.cards[0].x && d.song.y === d.meet.y && Math.abs(d.meet.r - d.cards[2].r) <= 1, JSON.stringify([d.song, d.meet, d.cards[0], d.cards[2]]));
+    if (size !== 'phone') ok(`${at}: the song and the side cards sit side by side, edge to edge with the page`, d.song && d.meet && Math.abs(d.song.x - d.left) <= 1 && d.song.y === d.meet.y && Math.abs(d.meet.r - d.right) <= 1, JSON.stringify([d.song, d.meet, d.left, d.right]));
     if (who === 'paid') {
       ok(`${at}: a paid member does not see the membership`, d.join === null);
     } else {
@@ -377,15 +383,51 @@ for (const size of ['phone', 'computer']) {
   await ctx.close();
 }
 
+console.log('\nOpening the books, phone and computer');
+for (const size of ['phone', 'computer']) {
+  const ctx = await reader(size, 'visitor');
+  const { page, errors } = await open(ctx, '/');
+  const state = () => page.evaluate(() => {
+    const e = document.querySelector('.fan-book.is-open'), leaf = e && e.querySelector('.fan-leaf'), r = leaf && leaf.getBoundingClientRect();
+    return { open: document.querySelectorAll('.fan-book.is-open').length, slug: e && e.querySelector('.fan-cover').className.match(/card--([a-z-]+)/)[1], toggle: document.querySelector('.fan-toggle').textContent, at: location.pathname,
+      turned: !!e && e.querySelector('.fan-cover').getBoundingClientRect().right <= r.left + r.width * 0.1,   // the cover lies to the left of the page
+      spill: leaf ? leaf.scrollHeight - leaf.clientHeight : 0, inside: !r || (r.left >= 0 && r.right <= innerWidth), hit: !!leaf && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest('.fan-leaf') === leaf,
+      focusable: [...document.querySelectorAll('.fan-leaf a')].filter((a) => a.checkVisibility({ checkVisibilityCSS: true })).length, links: leaf ? leaf.querySelectorAll('a').length : 0, sideways: document.documentElement.scrollWidth > innerWidth };
+  });
+  const settle = () => page.waitForTimeout(1200);
+  await settle();
+  const tap = (slug) => page.locator(`.card--${slug} .front .name`).click();
+  await tap('rowing'); await settle(); let s = await state();
+  ok(`${size}: a tap on a cover opens that book, and the page inside is on top, inside the screen, with nothing cut off`, s.open === 1 && s.slug === 'rowing' && s.at === '/' && s.toggle === 'Close the book' && s.turned && s.inside && s.hit && s.spill <= 0 && !s.sideways, JSON.stringify(s));
+  ok(`${size}: only the open book's links can be reached`, s.focusable > 0 && s.focusable <= s.links, JSON.stringify(s));
+  const peek = await page.locator('.card--originals').boundingBox();   // the top of it shows below the open book
+  await page.mouse.click(peek.x + peek.width / 2, peek.y + 36); await settle(); s = await state();
+  ok(`${size}: a tap on another book opens that one instead`, s.open === 1 && s.slug === 'originals', JSON.stringify(s));
+  await page.click('.fan-toggle'); await settle(); s = await state();
+  ok(`${size}: Close the book closes it`, s.open === 0 && s.toggle === 'Close the fan', JSON.stringify(s));
+  await page.focus('.card--walking'); await page.keyboard.press('Enter'); await settle(); s = await state();
+  ok(`${size}: Enter opens a book from the keyboard`, s.slug === 'walking', JSON.stringify(s));
+  await page.keyboard.press('Escape'); await settle(); s = await state();
+  ok(`${size}: Escape closes it`, s.open === 0 && errors.length === 0, JSON.stringify([s, errors]));
+  await page.click('.fan-toggle'); await settle(); s = await state();
+  ok(`${size}: Close the fan piles the books up`, s.toggle === 'Open the fan', JSON.stringify(s));
+  await tap('dance-instrumentals'); await settle(); s = await state();
+  ok(`${size}: a tap on the pile opens the fan`, s.toggle === 'Close the fan' && s.open === 0, JSON.stringify(s));
+  await tap('gathering'); await settle();
+  await page.click('.fan-book.is-open a.all'); await page.waitForLoadState('load');
+  ok(`${size}: the "See all" link goes to the songbook`, new URL(page.url()).pathname === '/tag/gathering/', page.url());
+  await ctx.close();
+}
+
 console.log('\nOther screen widths, a visitor and a free member on the front page');
 for (const who of ['visitor', 'free']) {
   for (const width of [320, 360, 430, 600, 601, 760, 900, 901, 1000, 1120, 1121, 1600]) {
     const ctx = await reader(width <= 600 ? 'phone' : width <= 900 ? 'tablet' : 'computer', who, width);
     const { page } = await open(ctx, '/');
     const d = await page.evaluate(collect, { GONE, SITE });
-    ok(`${who}, ${width}px: no sideways scroll, the menu on one row, the buttons inside the screen, ${width <= 600 ? 'two' : 'three'} songbooks across in one size, smallest text ${d.small.px}px (header ${d.headH}px)`,
-      !d.sideways && new Set(d.row.map((x) => x.y)).size === 1 && d.buttons.every((b) => b.r <= width) && new Set(d.cards.map((c) => c.x)).size === (width <= 600 ? 2 : 3) && new Set(d.cards.map((c) => c.w + 'x' + c.h)).size === 1 && d.small.px >= smallest(width),
-      JSON.stringify([d.sideways, d.row.map((x) => [x.t, x.y]), d.buttons.map((b) => b.r), d.cards.map((c) => [c.x, c.w, c.h]), d.small]));
+    ok(`${who}, ${width}px: no sideways scroll, the menu on one row, the buttons inside the screen, the six names fit their covers, smallest text ${d.small.px}px (header ${d.headH}px)`,
+      !d.sideways && new Set(d.row.map((x) => x.y)).size === 1 && d.buttons.every((b) => b.r <= width) && d.cards.length === 6 && d.cards.every((c) => c.fits && c.px >= 13) && d.small.px >= smallest(width),
+      JSON.stringify([d.sideways, d.row.map((x) => [x.t, x.y]), d.buttons.map((b) => b.r), d.cards.map((c) => [c.name, c.px, c.fits]), d.small]));
     await ctx.close();
   }
 }
