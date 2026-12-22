@@ -417,6 +417,24 @@ for (const size of ['phone', 'computer']) {
   await ctx.close();
 }
 
+console.log('\nThe songs in the books, over eight visits');
+{
+  const seen = new Set(); const bad = [];
+  for (let i = 0; i < 8; i++) {
+    const ctx = await reader(i % 2 ? 'phone' : 'computer', 'visitor');
+    const { page } = await open(ctx, '/');
+    const books = await page.evaluate(() => [...document.querySelectorAll('.fan-book')].map((e) => [...e.querySelectorAll('li')].map((l) => ({ to: l.querySelector('a').pathname, open: l.dataset.access === 'public' }))));
+    const all = books.flat().map((x) => x.to);
+    if (new Set(all).size !== all.length) bad.push('a song in two books');
+    if (books.some((b) => b.length > 7)) bad.push('more than seven');
+    if (books.some((b) => b.some((x) => x.open) && !b[0].open)) bad.push('an open song that is not first');
+    seen.add(JSON.stringify(books));
+    await ctx.close();
+  }
+  ok('no song shows in two books, none lists more than seven, and a song open to anyone is first when there is one', bad.length === 0, bad.join(', '));
+  ok(`the songs change from visit to visit (${seen.size} different sets in 8)`, seen.size > 1);
+}
+
 console.log('\nOther screen widths, a visitor and a free member on the front page');
 for (const who of ['visitor', 'free']) {
   for (const width of [320, 360, 430, 600, 601, 760, 900, 901, 1000, 1120, 1121, 1600]) {

@@ -22,14 +22,14 @@
               the fan opens up"). Each book is a cover over a first page. assets/js/mm/fan.js draws the boards
               and the pages, lays the books out and opens them; without it each cover is a plain link to its
               songbook. The cover stays an a.card.card--<songbook>: picker.js marks a free member's songbook
-              by that. The songs on each first page are named here by their slugs. No song is in two books. --}}
+              by that. Every song of a songbook is printed; fan.js shows up to seven, at random on each visit. --}}
         <p class="fan-bar"><button type="button" class="fan-toggle" hidden>Close the fan</button></p>
         <div class="fan">
             <div class="fan-book">
                 <div class="fan-leaf">
                     <h2>Walking &amp; Jogging</h2>
                     <p class="n">{{#get "tags" filter="slug:walking" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</p>
-                    <ul>{{#get "posts" filter="slug:[hard-tellin-not-knowin,roll-the-old-chariot-along,in-dangerous-times,amendment-1,rolling-home-to-old-new-england,roll-and-go,simple-gifts]" limit="7"}}{{#foreach posts}}<li><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
+                    <ul>{{#get "posts" filter="tag:walking" limit="100"}}{{#foreach posts}}<li data-access="{{visibility}}"><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
                     <a class="all" href="{{@site.url}}/tag/walking/">See all {{#get "tags" filter="slug:walking" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</a>
                 </div>
                 <a class="card card--walking fan-cover" href="{{@site.url}}/tag/walking/">
@@ -42,7 +42,7 @@
                 <div class="fan-leaf">
                     <h2>Rowing, Paddling &amp; Sailing</h2>
                     <p class="n">{{#get "tags" filter="slug:rowing" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</p>
-                    <ul>{{#get "posts" filter="slug:[alabama-roll-alabama-roll,sundown-below,bold-privateer,100-days,pleasant-and-delightful,sittin-by-the-levee,the-white-whale]" limit="7"}}{{#foreach posts}}<li><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
+                    <ul>{{#get "posts" filter="tag:rowing" limit="100"}}{{#foreach posts}}<li data-access="{{visibility}}"><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
                     <a class="all" href="{{@site.url}}/tag/rowing/">See all {{#get "tags" filter="slug:rowing" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</a>
                 </div>
                 <a class="card card--rowing fan-cover" href="{{@site.url}}/tag/rowing/">
@@ -55,7 +55,7 @@
                 <div class="fan-leaf">
                     <h2>Home, Gathering &amp; Lullabies</h2>
                     <p class="n">{{#get "tags" filter="slug:gathering" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</p>
-                    <ul>{{#get "posts" filter="slug:[shake-these-bones,hollow-leg,say-darlin-say,spencer-the-rover,time-to-eat,sanding-the-floor,make-this-house-a-home]" limit="7"}}{{#foreach posts}}<li><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
+                    <ul>{{#get "posts" filter="tag:gathering" limit="100"}}{{#foreach posts}}<li data-access="{{visibility}}"><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
                     <a class="all" href="{{@site.url}}/tag/gathering/">See all {{#get "tags" filter="slug:gathering" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</a>
                 </div>
                 <a class="card card--gathering fan-cover" href="{{@site.url}}/tag/gathering/">
@@ -68,7 +68,7 @@
                 <div class="fan-leaf">
                     <h2>Field &amp; Forest</h2>
                     <p class="n">{{#get "tags" filter="slug:field-forest" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</p>
-                    <ul>{{#get "posts" filter="slug:[keep-your-hand-on-the-plough,brushpile,no-nicer-place,may-o,both-and,farthest-field,sing-round]" limit="7"}}{{#foreach posts}}<li><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
+                    <ul>{{#get "posts" filter="tag:field-forest" limit="100"}}{{#foreach posts}}<li data-access="{{visibility}}"><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
                     <a class="all" href="{{@site.url}}/tag/field-forest/">See all {{#get "tags" filter="slug:field-forest" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</a>
                 </div>
                 <a class="card card--field-forest fan-cover" href="{{@site.url}}/tag/field-forest/">
@@ -81,7 +81,7 @@
                 <div class="fan-leaf">
                     <h2>Original Worksongs, Bluegrass &amp; Country</h2>
                     <p class="n">{{#get "tags" filter="slug:originals" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</p>
-                    <ul>{{#get "posts" filter="slug:[ring-of-time,jane,uncommon-kinship,astroturf-paradise,dip-pull-swing,run-run,sowing-grain]" limit="7"}}{{#foreach posts}}<li><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
+                    <ul>{{#get "posts" filter="tag:originals" limit="100"}}{{#foreach posts}}<li data-access="{{visibility}}"><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
                     <a class="all" href="{{@site.url}}/tag/originals/">See all {{#get "tags" filter="slug:originals" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</a>
                 </div>
                 <a class="card card--originals fan-cover" href="{{@site.url}}/tag/originals/">
@@ -94,7 +94,7 @@
                 <div class="fan-leaf">
                     <h2>Dance &amp; Instrumentals</h2>
                     <p class="n">{{#get "tags" filter="slug:dance-instrumentals" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</p>
-                    <ul>{{#get "posts" filter="slug:[island-hambo,murphs-mirth,the-gift,1000-fiddles,march-i-sang,polska-efter-pers-erik-lapp-nils,swedish-polska-1]" limit="7"}}{{#foreach posts}}<li><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
+                    <ul>{{#get "posts" filter="tag:dance-instrumentals" limit="100"}}{{#foreach posts}}<li data-access="{{visibility}}"><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
                     <a class="all" href="{{@site.url}}/tag/dance-instrumentals/">See all {{#get "tags" filter="slug:dance-instrumentals" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</a>
                 </div>
                 <a class="card card--dance-instrumentals fan-cover" href="{{@site.url}}/tag/dance-instrumentals/">
@@ -104,6 +104,7 @@
                 </a>
             </div>
         </div>
+        <script src="{{asset "js/mm/book-drawing.js"}}"></script>
         <script src="{{asset "js/mm/fan.js"}}"></script>
         {{!-- The free account, once, where the songbooks are. Visitors only. The words are the old sticker's. --}}
         {{#if @site.members_enabled}}{{#unless @member}}

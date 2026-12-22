@@ -45,6 +45,14 @@ Bennett chose the words on Dec 20, 2026. The stock box said "This post is for su
 - `assets/css/mm/inner.css`: the box has no border, background or padding, so there is no box inside the song's card. The sentence is set in the song's own type (EB Garamond 19.2px). The button is at least 44px tall.
 - Tested on a local Ghost 6.84.2: `node scripts/check_locked_song.mjs`. See `docs/theme.md` in the repo.
 
+## v2.7.0: songs that shuffle, and hand-cut books on the Songbooks page (Dec 22, 2026)
+
+Bennett's answers on Dec 22, 2026: the songs in the front page books are random and change each time, with one that opens for anyone on top; the Songbooks page gets the same hand-cut books, with no fan.
+
+- `home.hbs` prints every song of each songbook, and `assets/js/mm/fan.js` picks up to seven at random on each visit. No song shows in two books at once. The first one is public when the book has a public song left to give.
+- `assets/js/mm/book-drawing.js` holds the drawing that was in `fan.js`. `assets/js/mm/songbook-covers.js` uses it for the six covers on the Songbooks page. Without the scripts those covers are the plain painted cards.
+- The Songbooks page has a little more space between the covers, for the pages at their edges. The rest of the page, its 55% dim included, is the same.
+
 ## v2.6.0: the songbooks in a fan (Dec 22, 2026)
 
 Bennett asked on Dec 22, 2026 for a site that is "more dynamic": the books in a fan that opens when you click. He also said the ruled page lines on the covers felt "stiff, computer generated". He tried a working page, changed it himself, and said "let's make it live".

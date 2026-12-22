@@ -359,6 +359,17 @@ body.mm-inner .mm-card .mm-art img{display:block;width:100%;height:100%;object-f
 body.mm-inner .mm-card h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;font-family:var(--mm-serif);font-weight:var(--mm-hw);font-size:clamp(12.8px,1.65vw,22.4px);line-height:1.2;letter-spacing:0;color:var(--on,var(--mm-card))}
 body.mm-inner .mm-card .mm-ccount{flex:none;white-space:nowrap;font-style:italic;font-weight:400;font-size:clamp(11.2px,1.2vw,16.8px)}
 body.mm-inner .mm-card:hover .mm-name,body.mm-inner .mm-card:focus-visible .mm-name{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+/* Hand-cut books, as on the front page (js/mm/songbook-covers.js draws them and marks each cover .is-cut; Dec 22, 2026) */
+body.mm-inner .mm-books .mm-cards:has(.is-cut){column-gap:clamp(16px,2.6vw,30px);row-gap:clamp(26px,3.6vw,42px);padding-right:clamp(6px,1.6vw,18px)}
+body.mm-inner .mm-card.is-cut{position:relative;isolation:isolate;background:none;box-shadow:none;padding-left:clamp(15px,2.3vw,30px)}
+body.mm-inner .mm-card.is-cut:hover{box-shadow:none;transform:translateY(-3px) rotate(-.5deg)}
+@media (max-width:374px){   /* room for the word "Instrumentals" on the smallest phones */
+  body.mm-inner .mm-books .mm-cards:has(.is-cut){column-gap:9px;padding-right:3px}
+  body.mm-inner .mm-card.is-cut{padding-left:9px;padding-right:2px}
+}
+body.mm-inner .mm-cut{position:absolute;inset:0;z-index:-1}
+body.mm-inner .mm-cut svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+body.mm-inner .mm-cut-sh{position:absolute;inset:6% -4% -5% 5%;border-radius:3px;box-shadow:0 8px 18px rgba(35,31,27,.24),0 2px 5px rgba(35,31,27,.16)}
 
 /* Songbooks: the page's groupings as paper panels. The page carries its own CSS from the old design;
    these rules outrank it, with !important where it uses !important. */

@@ -1,6 +1,6 @@
 /* The six songbooks on the front page, in a fan (Dec 22, 2026).
-   home.hbs prints each book as a cover (a link) over a first page of songs. This script draws the boards and
-   the page block as slightly crooked cuts, no two books alike, lays the books out, and opens them.
+   home.hbs prints each book as a cover (a link) over a first page of songs. This script draws the
+   books (book-drawing.js), picks the songs each one shows, lays the books out, and opens them.
    Open the fan: every cover shows. Tap a book: it comes forward, its cover swings open. Tap the cover, the
    space around it, "Close the book" or Escape: it closes.
    It runs right after the books, before they are painted. player.js puts pages in place without a reload and
@@ -9,71 +9,45 @@
   'use strict';
   if (window.mmFan) { window.mmFan(); return; }
 
-  var DARK = '#1c1612', PAPER = '#fbf8f2';
-
   function start() {
     var stage = document.querySelector('main.mm-home .fan');
     if (!stage || stage.getAttribute('data-ready')) return;
     var toggle = document.querySelector('main.mm-home .fan-toggle');
     var els = [].slice.call(stage.querySelectorAll('.fan-book'));
-    if (!toggle || els.length !== 6) return;
+    if (!toggle || els.length !== 6 || !window.mmBookDrawing) return;
     stage.setAttribute('data-ready', '1');
 
-    // ---- Drawing. Each book is drawn in a 100 by 100 box. The numbers repeat, so a book looks the same on every visit.
-    var seed = 7;
-    var rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    var j = function (n) { return (rnd() * 2 - 1) * n; };
-    var pts = function (list) { return list.map(function (q) { return q[0].toFixed(2) + ',' + q[1].toFixed(2); }).join(' '); };
-    var mix = function (paint, k, c) { return 'color-mix(in srgb,' + paint + ' ' + k + '%,' + c + ')'; };
-    // A sheet cut with a knife: long, nearly straight strokes that never quite meet at a right angle.
-    var sheet = function (n) {
-      var c = [[0, 0], [100, 0], [100, 100], [0, 100]].map(function (q) { return [q[0] + j(n), q[1] + j(n)]; }), p = [];
-      c.forEach(function (a, i) {
-        var b = c[(i + 1) % 4]; p.push(a);
-        [0.3 + j(0.12), 0.68 + j(0.1)].forEach(function (t) { p.push([a[0] + (b[0] - a[0]) * t + j(n * 0.45), a[1] + (b[1] - a[1]) * t + j(n * 0.45)]); });
+    var draw = window.mmBookDrawing(7);   // book-drawing.js; the same seed draws the same books on every visit
+
+    // ---- The songs. home.hbs prints every song of a songbook. Each visit shows up to seven of each, at random (Bennett,
+    // Dec 22, 2026), first one that opens for anyone when the book has one. No song shows in two books at once.
+    var shuffle = function (list) {
+      for (var i = list.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = list[i]; list[i] = list[k]; list[k] = t; }
+      return list;
+    };
+    var used = {}, pools = els.map(function (e) {
+      return { ul: e.querySelector('.fan-leaf ul'), all: shuffle([].slice.call(e.querySelectorAll('.fan-leaf li'))), picks: [] };
+    });
+    var link = function (li) { return li.querySelector('a').getAttribute('href'); };
+    var isOpen = function (li) { return li.getAttribute('data-access') === 'public'; };
+    var take = function (pool, test, upTo) {
+      pool.all.forEach(function (li) {
+        if (pool.picks.length >= upTo || used[link(li)] || !test(li)) return;
+        used[link(li)] = 1; pool.picks.push(li);
       });
-      return p;
     };
-    // A board has a cut side: the same outline stacked in a darker shade, with a worn, lighter rim on top.
-    // Its bottom side is in more shade than its right side, so the two meet in a corner.
-    var board = function (paint, n, dx, dy) {
-      var s = sheet(n), low = s.slice(6, 10);
-      var under = low.concat(low.map(function (q) { return [q[0] + dx, q[1] + dy]; }).reverse());
-      return [1, 0.8, 0.6, 0.4, 0.2].map(function (t) {
-        return '<polygon points="' + pts(s) + '" transform="translate(' + (dx * t).toFixed(2) + ' ' + (dy * t).toFixed(2) + ')" style="fill:' + mix(paint, 60, DARK) + '"/>';
-      }).join('') + '<polygon points="' + pts(under) + '" style="fill:' + mix(paint, 46, DARK) + '"/>' +
-        '<polygon points="' + pts(s) + '" stroke-width=".35" style="fill:' + paint + ';stroke:' + mix(paint, 72, '#fff') + '"/>';
-    };
-    // Pages are one block, trimmed together and set in from the boards. Every sheet turns the same corner.
-    var pages = function (paint) {
-      var TL = [-1.3, 0.8], TR = [99.2 + j(0.15), 0.8], BR = [99.2 + j(0.15), 99.2 + j(0.15)], BL = [-1.3, 99.2 + j(0.15)];
-      var at = function (q, t, w) { return [q[0] + 1.3 + 2.6 * t + (w || 0), q[1] + 1.5 + 2.5 * t + (w || 0)]; };
-      return '<g transform="translate(3.9 4)">' + board(paint, 0.2, 1, 1.2) + '</g>' +
-        '<polygon points="' + pts([at(TR, 0), at(TR, 1), at(BR, 1), at(BR, 0)]) + '" fill="#f8f2e4"/>' +
-        '<polygon points="' + pts([at(BL, 0), at(BL, 1), at(BR, 1), at(BR, 0)]) + '" fill="#e3d6ba"/>' +
-        [1, 0.8, 0.6, 0.4, 0.2].map(function (t) {
-          var w = t < 1 ? j(0.05) : 0;
-          return '<polyline points="' + pts([at(TR, t, w), at(BR, t, w), at(BL, t, w)]) + '" fill="none" stroke="#7d6c50" stroke-width=".2"/>';
-        }).join('') +
-        '<polygon points="-.5,98.5 3.4,98.5 7.6,105 3.8,105.1 -.5,101" style="fill:' + mix(paint, 50, DARK) + '"/>' +
-        '<polygon points="' + pts([at(TL, 0), at(TR, 0), at(BR, 0), at(BL, 0)]) + '" fill="' + PAPER + '" stroke="#7d6c50" stroke-width=".2"/>' +
-        '<g fill="#5a4630" fill-opacity=".1" transform="translate(0 1.8) scale(1 .99)"><path d="M0 .5H1.4V99.5H0z"/><path d="M0 .5H3V99.5H0z"/><path d="M0 .5H5V99.5H0z"/></g>';
-    };
-    var svg = function (inner) { return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' + inner + '</svg>'; };
-    var front = function (paint) {
-      return svg(board(paint, 0.4, 1.3, 1.5) + '<polygon points="-.7,-.5 4.7,-.3 4.9,50 4.6,100.4 -.6,100.7 -.8,48" style="fill:' + mix(paint, 74, DARK) + '"/>' +
-        '<path d="M1.3 .2L1.2 99.9" stroke="#fff" stroke-opacity=".13" stroke-width="1.3"/><path d="M5.2 .3L5.4 50L5.1 99.9" fill="none" stroke="' + DARK + '" stroke-opacity=".2" stroke-width=".8"/>');
-    };
-    var lining = function (paint) {
-      return svg(board(paint, 0.4, 0, 1.5) + '<polygon points="' + pts(sheet(0.6)) + '" transform="translate(2.4 2.4) scale(.952)" fill="' + PAPER + '"/>');
-    };
+    var opens = function (pool) { return pool.all.filter(isOpen).length; };
+    // The books with the fewest to choose from pick first, so none is left short.
+    pools.slice().sort(function (x, y) { return opens(x) - opens(y); }).forEach(function (pool) { take(pool, isOpen, 1); });
+    pools.slice().sort(function (x, y) { return x.all.length - y.all.length; }).forEach(function (pool) { take(pool, function () { return true; }, 7); });
+    pools.forEach(function (pool) { pool.ul.textContent = ''; pool.picks.forEach(function (li) { pool.ul.appendChild(li); }); });
 
     var covers = els.map(function (e) {
       var c = e.querySelector('.fan-cover');
-      e.insertAdjacentHTML('afterbegin', '<div class="sh"></div>' + svg(pages('var(--paint)')));
+      e.insertAdjacentHTML('afterbegin', '<div class="sh"></div>' + draw.pages('var(--paint)'));
       e.style.setProperty('--paint', getComputedStyle(c).getPropertyValue('--paint').trim() || '#54748D');
-      c.querySelector('.front').insertAdjacentHTML('afterbegin', front('var(--paint)'));
-      c.querySelector('.in').insertAdjacentHTML('afterbegin', lining('var(--paint)'));
+      c.querySelector('.front').insertAdjacentHTML('afterbegin', draw.front('var(--paint)'));
+      c.querySelector('.in').insertAdjacentHTML('afterbegin', draw.lining('var(--paint)'));
       // Now a button, not a link: while music plays, player.js turns every click on a link into a page change.
       // The songbook's page is the "See all" link inside the book.
       c.removeAttribute('href'); c.setAttribute('role', 'button'); c.setAttribute('tabindex', '0');
@@ -99,7 +73,10 @@
         n.style.fontSize = O * (down ? 0.084 : 0.069) + 'px';
         n.style.width = down || i === 5 ? '86%' : (g.gap / s * 100 - 8) + '%';
         var fit = O < 300 ? 3 : O < 340 ? 4 : O < 400 ? 5 : O < 440 ? 6 : 7;
-        [].forEach.call(e.querySelectorAll('li'), function (l, k) { l.hidden = k >= fit; });
+        var lis = [].slice.call(e.querySelectorAll('li')), leaf = e.querySelector('.fan-leaf');
+        lis.forEach(function (l, k) { l.hidden = k >= fit; });
+        // A long title takes two rows: leave out the last songs until the page holds the rest.
+        for (var k = Math.min(fit, lis.length) - 1; k > 0 && leaf.scrollHeight > leaf.clientHeight; k--) lis[k].hidden = true;
       });
       place();
     }
