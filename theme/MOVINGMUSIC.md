@@ -45,6 +45,16 @@ Bennett chose the words on Dec 20, 2026. The stock box said "This post is for su
 - `assets/css/mm/inner.css`: the box has no border, background or padding, so there is no box inside the song's card. The sentence is set in the song's own type (EB Garamond 19.2px). The button is at least 44px tall.
 - Tested on a local Ghost 6.84.2: `node scripts/check_locked_song.mjs`. See `docs/theme.md` in the repo.
 
+## v2.8.0: the Albums page as a shelf (Dec 22, 2026)
+
+Bennett asked on Dec 22, 2026 for the albums "in a similar fashion, though not identical" to the songbooks. He worked through a working page: the sleeves stand level, lean back 6 degrees, and sit in a groove behind a lip.
+
+- `assets/js/mm/album-shelf.js` builds the shelf from the list `page-albums.hbs` prints, then hides the list. Without the script the page is the list of cards it was. A tap on a sleeve brings it forward with its record, notes and songs. "Back to the shelf", Escape, or a second tap puts it back.
+- Songs come from Ghost in the order of the album's own page, which is not the track order of the record.
+- `images/mm/<tag slug>-large.jpg`: the covers for the shelf, 700 or 800px. The front page keeps the small ones.
+- A new album needs no theme change: it takes the tag's image and a plain record label. Four albums stand on a shelf, two on a phone. To give it a theme cover, add both sizes to `images/mm/`. Its label color goes in `LABELS` in the script.
+- Tested with `node scripts/check_albums_page.mjs`.
+
 ## v2.7.0: songs that shuffle, and hand-cut books on the Songbooks page (Dec 22, 2026)
 
 Bennett's answers on Dec 22, 2026: the songs in the front page books are random and change each time, with one that opens for anyone on top; the Songbooks page gets the same hand-cut books, with no fan.

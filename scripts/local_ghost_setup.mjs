@@ -135,8 +135,11 @@ const TAGS = [
   ['field-forest', 'Field & Forest'], ['originals', 'Original Worksongs, Bluegrass & Country'], ['dance-instrumentals', 'Dance & Instrumentals'],
   ['free', 'Free'], ['courage', 'Songs of Courage'], ['nasc', 'NASC'], ['library', 'All Songs & Tunes'],
 ];
+// The four albums, with a song count each. The Albums page prints a tag's description.
+const ALBUMS = [['album-mountain-mover', 'Mountain Mover (2026)', 10], ['album-in-the-field', 'In The Field, In The Dusk, In The Summer (2015)', 10], ['album-edith-and-bennett', 'The Edith & Bennett Album (2011)', 10], ['album-uncommon-kinship', 'Uncommon Kinship - Free Seedlings (2007)', 14]];
 const haveTags = (await api('GET', '/tags/?limit=all')).tags;
 for (const [slug, name] of TAGS) if (!haveTags.find((x) => x.slug === slug)) await api('POST', '/tags/', { tags: [{ slug, name }] });
+for (const [slug, name] of ALBUMS) if (!haveTags.find((x) => x.slug === slug)) await api('POST', '/tags/', { tags: [{ slug, name, description: 'A test description that stands in for the notes on this album. It runs to two or three lines, as the real ones do, so the page has words to lay out.\n\nIt has a second paragraph too.' }] });
 
 // One test song for each case. Tags are listed in the order Ghost stores them.
 const BODY = '<p>A test song. This first part stands in for the note at the top of a song page.</p><h2>Lyrics</h2><p>Well we walked out along the bay<br><strong>Walk along, talk along</strong></p><h2>Notes</h2><p>Lead it slow the first time through.</p>';
@@ -158,6 +161,7 @@ const POSTS = [
   ['t-public', 'Test: public song', 'public', ['walking']],
   ['t-preview', 'Test: a preview above the cut', 'members', ['gathering'], PREVIEW],
 ];
+for (const [slug, , n] of ALBUMS) for (let i = 1; i <= n; i++) POSTS.push([`t-${slug}-${i}`, i === 3 ? 'Test: a song with a much longer name (Trollet i skäkten)' : `Test: album song ${i}`, i % 3 ? 'members' : 'public', [slug]]);
 const havePosts = (await api('GET', '/posts/?limit=all&fields=id,slug')).posts;
 let made = 0;
 for (const [slug, title, visibility, tags, body] of POSTS) {
