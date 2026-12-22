@@ -3,7 +3,9 @@
       and the album tag's own description, each linking to the album page. The four albums so far use
       the covers in the theme (the homepage album crate's). A new album tag, slug starting album-,
       shows at the top with the tag's image, no theme change needed. Not in the menu; the homepage
-      album crate links here. Text written on the Ghost page shows above the list. --}}
+      album crate links here. Text written on the Ghost page shows above the list.
+      Dec 22, 2026: js/mm/album-shelf.js turns the list into a shelf of record sleeves. Without it, the
+      list is the page. --}}
 {{#contentFor "body_class"}} mm-pagebody mm-albums-page{{/contentFor}}
 
 {{#post}}
@@ -30,6 +32,7 @@
             {{#get "tags" filter="slug:album-edith-and-bennett" include="count.posts" limit="1"}}{{#foreach tags}}{{> "mm-album-card" theme_cover=true}}{{/foreach}}{{/get}}
             {{#get "tags" filter="slug:album-uncommon-kinship" include="count.posts" limit="1"}}{{#foreach tags}}{{> "mm-album-card" theme_cover=true}}{{/foreach}}{{/get}}
         </div>
+        <script src="{{asset "js/mm/album-shelf.js"}}"></script>
     </div>
 </section>
 {{/post}}

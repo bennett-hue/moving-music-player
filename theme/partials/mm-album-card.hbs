@@ -1,8 +1,9 @@
 {{!-- One album on the Albums page (page-albums.hbs), inside {{#foreach tags}}: the cover, the album
       tag's name, its song count, and its description, all linking to the album page. theme_cover
       uses the cover in the theme's images/mm/<slug>.jpg (the homepage album crate's); otherwise the
-      tag's own image, if it has one. --}}
-<a class="mm-album" href="{{url}}">
+      tag's own image, if it has one. js/mm/album-shelf.js reads the card, and the songs after it, to
+      build the shelf; data-cover is the larger cover it shows (images/mm/<slug>-large.jpg). --}}
+<a class="mm-album" href="{{url}}" data-album="{{slug}}"{{#if theme_cover}} data-cover="{{asset (concat "images/mm/" slug "-large.jpg")}}"{{else if feature_image}} data-cover="{{img_url feature_image size="l"}}"{{/if}}{{#match slug "album-mountain-mover"}} data-order="Pre-order on CD or vinyl, pay what you can"{{/match}}>
     <span class="mm-album-cover">{{#if theme_cover}}<img src="{{asset (concat "images/mm/" slug ".jpg")}}" alt="" loading="lazy">{{else if feature_image}}<img src="{{img_url feature_image size="s"}}" alt="" loading="lazy">{{/if}}</span>
     <span class="mm-album-text">
         <span class="mm-album-name">{{name}}</span>
@@ -10,3 +11,4 @@
         {{#if description}}<span class="mm-album-desc">{{description}}</span>{{/if}}
     </span>
 </a>
+<template class="mm-album-songs"><ul>{{#get "posts" filter="tag:{{slug}}" limit="100"}}{{#foreach posts}}<li><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul></template>
