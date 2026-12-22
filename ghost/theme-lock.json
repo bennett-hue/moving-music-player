@@ -1,13 +1,13 @@
 {
- "theme": "movingmusic-2026-12-22-b",
+ "theme": "movingmusic-2026-12-22-c",
  "package": {
   "name": "movingmusic",
-  "version": "2.7.0"
+  "version": "2.8.0"
  },
  "from_ghost": "2026-12-22",
  "zip": {
-  "bytes": 1642489,
-  "sha256": "6ae21442724dffa669838e6a194fdfe851b1a249bbb0ea44e2a6e44a92f93c2f"
+  "bytes": 1940487,
+  "sha256": "59cf13963c8d3044bf00c22806ed8912268aa3749199bbca568541a01e60c9a4"
  },
  "files": {
   "LICENSE": {
@@ -15,8 +15,8 @@
    "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
   },
   "MOVINGMUSIC.md": {
-   "bytes": 15692,
-   "sha256": "52152ef7204797bc1e6958bbb4998cc2119f2ec44c01921b4823635353dd93c6"
+   "bytes": 16777,
+   "sha256": "a229a45f52eb04f26980d7c56ba618781500ac24b954d9ce2a1aa051feca3658"
   },
   "README.md": {
    "bytes": 1320,
@@ -119,8 +119,8 @@
    "sha256": "e4ca79ce4ff3fc25ee834e2c716d0abc78b00783e44b53bc27939310c40da638"
   },
   "assets/css/mm/inner.css": {
-   "bytes": 45368,
-   "sha256": "f2cc988150509f26a557654c890f8171b86b69a08cd2cec686c5c5b922788760"
+   "bytes": 50230,
+   "sha256": "bf31cc686a2da2b0c5725f8c25094d949bd03c3fe1bf8b0ff378a1cc89ce1e89"
   },
   "assets/css/mm/player.css": {
    "bytes": 9305,
@@ -230,17 +230,33 @@
    "bytes": 1554,
    "sha256": "6dc726bc8f137fa9051f66fbed7b89480c64986e67253879e9d85bb1a8e2677c"
   },
+  "assets/images/mm/album-edith-and-bennett-large.jpg": {
+   "bytes": 93439,
+   "sha256": "7784b373e9693f5a288a7e0fe9c3fccc13151c5f1654006866bbdc2fac129827"
+  },
   "assets/images/mm/album-edith-and-bennett.jpg": {
    "bytes": 12077,
    "sha256": "25bb7f2e1734982748a39195b05cf06befb13f462e98dc4bff8886b715ad3ae9"
+  },
+  "assets/images/mm/album-in-the-field-large.jpg": {
+   "bytes": 79684,
+   "sha256": "334bb7e0e13c9bf41bc00726189f2714865102fa9e5a0771b466795f13a5b3a5"
   },
   "assets/images/mm/album-in-the-field.jpg": {
    "bytes": 14601,
    "sha256": "f219bb457b52f27d0fd14236b54c1800853523aef38e6545066134907891e9fb"
   },
+  "assets/images/mm/album-mountain-mover-large.jpg": {
+   "bytes": 38593,
+   "sha256": "f5330e6e9482077ca0532c688244ba3ec782611de8b104acb4d55650f5dac5a7"
+  },
   "assets/images/mm/album-mountain-mover.jpg": {
    "bytes": 36085,
    "sha256": "be430f55d2bef92ad361f4d5a0cc5d9541c1d376f2bf6474ba8bfcf1d1630fe2"
+  },
+  "assets/images/mm/album-uncommon-kinship-large.jpg": {
+   "bytes": 67752,
+   "sha256": "7305d2fde8ed8167bcc88dae1b6ace2f9ceec5be17df3089e0723ea84d5ccef6"
   },
   "assets/images/mm/album-uncommon-kinship.jpg": {
    "bytes": 11544,
@@ -289,6 +305,10 @@
   "assets/js/main.js": {
    "bytes": 2116,
    "sha256": "2c8dd5b7e2f7d99fb61a55e66c05be818ce496b55c370d06d110e77bf4110e70"
+  },
+  "assets/js/mm/album-shelf.js": {
+   "bytes": 10947,
+   "sha256": "3823b89a3ab8ec878f450b60199cc6cb7cfdc6b531edf5d242d3908c457d406a"
   },
   "assets/js/mm/book-drawing.js": {
    "bytes": 4600,
@@ -352,15 +372,15 @@
   },
   "package.json": {
    "bytes": 2400,
-   "sha256": "fa2b8535a5644a7597a5ae1e68aced7a0ef034b96b7949e0e78c172d3cfdf7e2"
+   "sha256": "e4192063f35ba1ab5ff1d903b99d3d0d39dea5202b5f3640847585c82205eeda"
   },
   "page-about.hbs": {
    "bytes": 1882,
    "sha256": "c03f774cb3c515f8a5a3c881240c0c8799ca7fb4c75563e31c0b5f4fee0c3529"
   },
   "page-albums.hbs": {
-   "bytes": 2109,
-   "sha256": "81ed4d2f480a041bca8b881d3a1b7a39e46d0153b0601f1b94f9d7aca4e1b6ba"
+   "bytes": 2302,
+   "sha256": "ce4f8f7ca3c2a47cc4412fb0b4ece64789de64719172011cce5954e5e79d1d95"
   },
   "page-chorus.hbs": {
    "bytes": 6236,
@@ -455,8 +475,8 @@
    "sha256": "51510650cddfcb5ddb994bd1f2c228538f63bd010afb5551d4146bbd03b3fb42"
   },
   "partials/mm-album-card.hbs": {
-   "bytes": 914,
-   "sha256": "187941846cd7c011241e9a096f5e38229995a27b39f4bded8d4874e81cf47129"
+   "bytes": 1541,
+   "sha256": "41fae9843453eefb01f9a4a2b30159713fb9e65f3e37fc6d603324a6170a6b2e"
   },
   "partials/mm-cover-book.hbs": {
    "bytes": 517,
