@@ -1,13 +1,13 @@
 {
- "theme": "movingmusic-2026-12-22-c",
+ "theme": "movingmusic-2026-12-22-d",
  "package": {
   "name": "movingmusic",
-  "version": "2.8.0"
+  "version": "2.9.0"
  },
  "from_ghost": "2026-12-22",
  "zip": {
-  "bytes": 1940487,
-  "sha256": "59cf13963c8d3044bf00c22806ed8912268aa3749199bbca568541a01e60c9a4"
+  "bytes": 1946166,
+  "sha256": "46ba8f298119a120fa2fa52ba6554a6f731d1c6b676920e34145f62471466d73"
  },
  "files": {
   "LICENSE": {
@@ -15,8 +15,8 @@
    "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
   },
   "MOVINGMUSIC.md": {
-   "bytes": 16777,
-   "sha256": "a229a45f52eb04f26980d7c56ba618781500ac24b954d9ce2a1aa051feca3658"
+   "bytes": 18716,
+   "sha256": "3f10802fe0d7d7aac9744f09efe31fd787d0868f3291b7c3aa9f44646b2ace07"
   },
   "README.md": {
    "bytes": 1320,
@@ -115,12 +115,12 @@
    "sha256": "e08c0284d977388e0b3bbdda8cdb4728fed5797ae04d2b54767a0f9121ee80e1"
   },
   "assets/css/mm/home.css": {
-   "bytes": 18723,
-   "sha256": "e4ca79ce4ff3fc25ee834e2c716d0abc78b00783e44b53bc27939310c40da638"
+   "bytes": 15201,
+   "sha256": "64901c6c76c0ffc743df26a10b1d993d801bf3dc956281aa3bc398282b0ced54"
   },
   "assets/css/mm/inner.css": {
-   "bytes": 50230,
-   "sha256": "bf31cc686a2da2b0c5725f8c25094d949bd03c3fe1bf8b0ff378a1cc89ce1e89"
+   "bytes": 46644,
+   "sha256": "ee384a020c024f1dc901a4faecd40c55d1fcd07183423153dffe30740a982f80"
   },
   "assets/css/mm/player.css": {
    "bytes": 9305,
@@ -129,6 +129,10 @@
   "assets/css/mm/portal.css": {
    "bytes": 7637,
    "sha256": "8df788f1bfa66ae83220f42628dc6d38acec36188cea0802b0742340c083cbe3"
+  },
+  "assets/css/mm/shelf.css": {
+   "bytes": 6066,
+   "sha256": "c097140dad7e094654f9790f45e937995e70735be9c950343748e7c1af365d9c"
   },
   "assets/css/screen.css": {
    "bytes": 661,
@@ -307,16 +311,16 @@
    "sha256": "2c8dd5b7e2f7d99fb61a55e66c05be818ce496b55c370d06d110e77bf4110e70"
   },
   "assets/js/mm/album-shelf.js": {
-   "bytes": 10947,
-   "sha256": "3823b89a3ab8ec878f450b60199cc6cb7cfdc6b531edf5d242d3908c457d406a"
+   "bytes": 13357,
+   "sha256": "4c453ab088f401df0f7d79a89378875cf49a2d389e3447f9ff0c5e160b200db5"
   },
   "assets/js/mm/book-drawing.js": {
-   "bytes": 4600,
-   "sha256": "01edef6ef7c88625319b4f3da18816a84e7ae43549e53417f30d8f7d9ff8f78f"
+   "bytes": 4602,
+   "sha256": "8a3f5d747fa5c9292149ec54ca832114d99b0206a7de39a64fa692e2e1b0fd67"
   },
-  "assets/js/mm/fan.js": {
-   "bytes": 9412,
-   "sha256": "ca5ecc729bf6615efe99db4914f6c0ca93f2849db112613ecc6a7baf632c0a2d"
+  "assets/js/mm/piles.js": {
+   "bytes": 12618,
+   "sha256": "a36c2e8e783363a220ad1c11bc6c6aba2099dd3b371e8215002addeb99e323e9"
   },
   "assets/js/mm/portal-skin.js": {
    "bytes": 1879,
@@ -355,8 +359,8 @@
    "sha256": "14319cf742611c7671b22562709f091be96685fba6bc767ac5e1a0273874ea8c"
   },
   "home.hbs": {
-   "bytes": 17825,
-   "sha256": "04b50c534f03e103820536d6e68a5468fe8cfc763090e4fa7cfdff8da8d9e0f5"
+   "bytes": 16428,
+   "sha256": "7cfd64f844a5db88cc4dfa0d7e9baff6b4c728a2cbb42d479ad1bb773626ece0"
   },
   "index.hbs": {
    "bytes": 852,
@@ -372,15 +376,15 @@
   },
   "package.json": {
    "bytes": 2400,
-   "sha256": "e4192063f35ba1ab5ff1d903b99d3d0d39dea5202b5f3640847585c82205eeda"
+   "sha256": "4776600f56d3d6af00c33f31a4794b8fdf39496e87f2edaabae1c9edd8db54ed"
   },
   "page-about.hbs": {
    "bytes": 1882,
    "sha256": "c03f774cb3c515f8a5a3c881240c0c8799ca7fb4c75563e31c0b5f4fee0c3529"
   },
   "page-albums.hbs": {
-   "bytes": 2302,
-   "sha256": "ce4f8f7ca3c2a47cc4412fb0b4ece64789de64719172011cce5954e5e79d1d95"
+   "bytes": 1494,
+   "sha256": "fce410f28e2ef603e79ec9a77423be52aa22c895021a66aa617d08dfd495a335"
   },
   "page-chorus.hbs": {
    "bytes": 6236,
@@ -478,6 +482,10 @@
    "bytes": 1541,
    "sha256": "41fae9843453eefb01f9a4a2b30159713fb9e65f3e37fc6d603324a6170a6b2e"
   },
+  "partials/mm-album-list.hbs": {
+   "bytes": 1089,
+   "sha256": "0f1d1074ccb9e948d166047109390e6a0398dc305b34b4aebb08882d8104da3a"
+  },
   "partials/mm-cover-book.hbs": {
    "bytes": 517,
    "sha256": "94f4c4d9d807c17acdc09469db822fd515bb673bdeb4032b725e311d9fd53196"
@@ -539,8 +547,8 @@
    "sha256": "6cbf771dfdddda5b328f99e40794774520e432a6d6b545bca0b34fbba7d82b78"
   },
   "partials/mm-songbook-cards.hbs": {
-   "bytes": 3227,
-   "sha256": "9bdefcb8718ed52e90528c84d3862595d45da925691840498b4db6a6173c2d75"
+   "bytes": 3253,
+   "sha256": "16179c5da9069d4033f19f2e4414ddf65977b454af77b00a9eb3c3162badf5f5"
   },
   "partials/mm-tag-count.hbs": {
    "bytes": 173,
