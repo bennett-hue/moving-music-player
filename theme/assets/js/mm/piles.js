@@ -2,8 +2,8 @@
    to the books pile and if you click on it, it expands them (not a fan, some other way)", and no open or close words.
    Tap the songbooks and they open into a fan; tap a book and it comes forward and its cover swings open. Tap the albums
    and they come off the pile one at a time and stand up on a shelf (album-shelf.js). The pile not in use waits, small,
-   in the corner. A clear button lies over each pile, with its name for screen readers only: the menu already
-   says Songbooks and Albums. The space around gathers a pile up again; so does Escape. An open book or
+   in the corner. A clear button lies over each pile, with its name below it. The name goes while its pile is
+   in use. The space around gathers a pile up again; so does Escape. An open book or
    album goes back first.
    home.hbs prints each book as a cover (a link) over a first page of songs, and the albums as a plain list. This runs
    right after them, before they are painted. player.js puts pages in place without a reload and sends DOMContentLoaded
@@ -92,7 +92,7 @@
 
     // Puts the books in their places and returns the height they take. T is the height of the row with the waiting pile.
     // On a wide screen the fan rises RISE into that row, because its corner falls away under the pile.
-    var RISE = 44;
+    var RISE = 62;
     function placeBooks(T, pile) {
       var k = s / O, H = down ? Math.max(T + s * 2.75, open > -1 ? T + O + 34 + s * 1.3 : 0) : T + Math.max(O + 130, s * 1.7);
       els.forEach(function (e, i) {
@@ -119,13 +119,13 @@
 
     // ---- The two piles, their buttons, and the height of it all.
     function layout() {
-      var T = down ? 86 : 104, size = down ? 58 : 84, big = down ? Math.min(230, W * 0.4) : Math.min(290, W * 0.27), off = down ? W * 0.262 : Math.min(230, W * 0.21);
+      var T = down ? 100 : 126, size = down ? 58 : 84, big = down ? Math.min(230, W * 0.4) : Math.min(290, W * 0.27), off = down ? W * 0.262 : Math.min(230, W * 0.21);
       var top = down ? 26 : 34, foot = top + big * 1.09, piles = mode === 'piles', corner = { x: W / 2 - size / 2 - 8, y: 12, size: size };
       var a = placeBooks(T, piles ? { x: -off, y: top, size: big } : corner);
-      var at = { width: W, phone: down, closed: T + (down ? 4 : 26), opened: T };
+      var at = { width: W, phone: down, closed: T + (down ? 4 : 14), opened: T };
       if (mode !== 'albums') at.pile = piles ? { x: W / 2 + off, y: top, size: big } : { x: W / 2 + corner.x, y: 12, size: size };
       var b = shelf.place(at);
-      stage.style.height = (piles ? foot + 18 : mode === 'books' ? a : b) + 'px';
+      stage.style.height = (piles ? foot + (down ? 40 : 48) : mode === 'books' ? a : b) + 'px';
       stage.setAttribute('data-mode', mode);
       Object.keys(names).forEach(function (k) {
         var n = names[k], here = mode === k;
@@ -133,7 +133,7 @@
         n.setAttribute('aria-expanded', String(here));
         // Over its pile. The button of the pile in use frames the whole stage, for the keyboard only.
         var box = piles ? { x: W / 2 + (k === 'books' ? -off : off), y: top, size: big } : { x: W / 2 + corner.x, y: 12, size: size };
-        n.style.width = here ? '100%' : box.size + 'px'; n.style.height = here ? '100%' : box.size + 'px';
+        n.style.width = here ? '100%' : box.size + 'px'; n.style.height = here ? '100%' : piles ? foot - top + (down ? 28 : 36) + 'px' : size + (down ? 25 : 29) + 'px';
         n.style.transform = here ? 'none' : 'translate(' + (box.x - box.size / 2).toFixed(1) + 'px,' + box.y + 'px)';
       });
     }
@@ -168,7 +168,7 @@
     });
     stage.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse' || down || mode !== 'books') return;
-      var r = stage.getBoundingClientRect(), y = e.clientY - r.top - 104 + (open > -1 ? 0 : RISE), h = -1;
+      var r = stage.getBoundingClientRect(), y = e.clientY - r.top - 126 + (open > -1 ? 0 : RISE), h = -1;
       var at = (e.clientX - r.left - W / 2) / gap, i = -1, near = 0.7;
       AT.forEach(function (a, k) { if (Math.abs(a - at) < near) { near = Math.abs(a - at); i = k; } });
       if (open > -1 ? y > O + 16 : y > 0 && y < s * 1.55) h = i;
