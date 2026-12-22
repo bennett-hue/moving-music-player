@@ -402,14 +402,14 @@ for (const size of ['phone', 'tablet', 'computer']) {
       spill: leaf ? leaf.scrollHeight - leaf.clientHeight : 0, inside: !r || (r.left >= 0 && r.right <= innerWidth), hit: !!leaf && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest('.fan-leaf') === leaf,
       bookLinks: all('.fan-leaf a').filter(shown).length, leafLinks: leaf ? leaf.querySelectorAll('a').length : 0,
       album: on && on.querySelector('h2').textContent, albumSongs: on ? on.querySelectorAll('li a').length : 0, noteLinks: all('.mm-lp-notes a').filter(shown).length, sleeves: all('.mm-sleeve').map(box),
-      lips: all('.mm-plank').filter((q) => q.style.opacity === '1').length, tabs: all('.piles [tabindex="0"], .piles .mm-sleeve:not([tabindex="-1"])').length, words: document.querySelector('.piles').innerText,
+      lips: all('.mm-plank').filter((q) => q.style.opacity === '1').length, nameW: Math.max(...all('.pile-name span').map((n) => n.offsetWidth)), ring: getComputedStyle(document.activeElement).outlineStyle, tabs: all('.piles [tabindex="0"], .piles .mm-sleeve:not([tabindex="-1"])').length, words: document.querySelector('.piles').innerText,
       bottom: document.querySelector('.piles').getBoundingClientRect().bottom, next: document.querySelector('.books .free').getBoundingClientRect().top, focus: document.activeElement.dataset.pile || document.activeElement.className };
   });
   const settle = () => page.waitForTimeout(1700);
   const mid = async (sel) => { const r = await page.locator(sel).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.move(1, 1); await settle(); };
   const shot = async (what) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `piles-${size}-${what}.png`), fullPage: true }); };
   await settle(); let s = await state(); await shot('closed');
-  ok(`${size}: two piles side by side with their names under them; nothing in them takes the keyboard`, s.mode === 'piles' && s.books.text === 'Songbooks' && s.albums.text === 'Albums' && s.books.r < s.albums.l && s.books.h >= 44 && s.sleeves.length === 4 && s.sleeves.every((x) => x.l > s.books.r) && s.tabs === 0 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
+  ok(`${size}: two piles side by side, no words to see, a button over each; nothing else in them takes the keyboard`, s.mode === 'piles' && s.books.text === 'Songbooks' && s.albums.text === 'Albums' && s.nameW <= 1 && s.books.r < s.albums.l && s.books.h >= 44 && s.sleeves.length === 4 && s.sleeves.every((x) => x.l > s.books.l + s.books.w * 0.9) && s.tabs === 0 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
   ok(`${size}: no open or close words`, !/open the|close the|back to/i.test(s.words), s.words);
   await mid('.fan-book:last-child .front'); s = await state(); await shot('books');
   ok(`${size}: a tap on the songbook pile opens the fan, and the albums wait in the corner`, s.mode === 'books' && s.openBooks === 0 && s.books.open === 'true' && s.sleeves.every((x) => x.w < 110) && s.tabs === 6 && !s.sideways, JSON.stringify(s));
@@ -419,17 +419,20 @@ for (const size of ['phone', 'tablet', 'computer']) {
   const peek = await page.locator('.card--originals').boundingBox();   // the top of it shows below the open book
   await page.mouse.click(peek.x + peek.width / 2, peek.y + 36); await settle(); s = await state();
   ok(`${size}: a tap on another book opens that one instead`, s.openBooks === 1 && s.book === 'originals', JSON.stringify(s));
-  await page.click('[data-pile=books]'); await settle(); s = await state();
-  ok(`${size}: a tap on the name closes the book first`, s.openBooks === 0 && s.mode === 'books', JSON.stringify(s));
+  const gap = async () => { await page.evaluate(() => scrollTo(0, 0)); const b = await page.locator('.piles').boundingBox(); await page.mouse.click(b.x + b.width * 0.42, b.y + 12); await settle(); };
+  await gap(); s = await state();
+  ok(`${size}: a tap on the empty space closes the book first`, s.openBooks === 0 && s.mode === 'books', JSON.stringify(s));
   await mid('.mm-lp:nth-child(1 of .mm-lp) .mm-sleeve'); s = await state(); await shot('albums');
   ok(`${size}: a tap on the small album pile stands the albums on the shelf, and the songbooks wait`, s.mode === 'albums' && s.albums.open === 'true' && s.books.open === 'false' && s.lips === (size === 'phone' ? 2 : 1) && s.tabs === 4 && s.sleeves.every((x) => x.w > 110 && x.l >= 0 && x.r <= SIZES[size][0]) && !s.sideways, JSON.stringify(s));
   await page.locator('.mm-sleeve').nth(1).click(); await page.mouse.move(1, 1); await settle(); s = await state(); await shot('album');
   ok(`${size}: a tap on an album opens it with its songs`, /^In The Field/.test(s.album || '') && s.albumSongs === 10 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
   await page.keyboard.press('Escape'); await settle(); s = await state();
   ok(`${size}: Escape puts the album back`, !s.album && s.mode === 'albums', JSON.stringify(s));
-  await page.evaluate(() => scrollTo(0, 0));
-  const top = await page.locator('.piles').boundingBox(); await page.mouse.click(top.x + top.width * 0.42, top.y + 12); await settle(); s = await state();
+  await gap(); s = await state();
   ok(`${size}: a tap on the empty space gathers both piles`, s.mode === 'piles', JSON.stringify(s));
+  await page.click('[data-pile=books]'); await settle(); await page.keyboard.press('Shift'); s = await state();
+  ok(`${size}: a click and then a key draws no outline`, s.mode === 'books' && s.ring === 'none', JSON.stringify(s));
+  await page.keyboard.press('Escape'); await settle();
   await page.focus('[data-pile=books]'); await page.keyboard.press('Enter'); await settle();
   await page.focus('.card--walking'); await page.keyboard.press('Enter'); await settle(); s = await state();
   ok(`${size}: Enter opens the pile and a book from the keyboard`, s.book === 'walking', JSON.stringify(s));

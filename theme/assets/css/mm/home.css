@@ -57,7 +57,7 @@
 .is-on .fan-cover > .mm-free-burst{--b:32%;height:auto;aspect-ratio:1/1;top:-5%;left:-6%;right:auto;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .is-on .fan-cover > .mm-free-burst .mm-free-burst-text{position:absolute;inset:0;font-size:var(--mark,20px)}
 .is-down .fan-cover > .mm-free-burst{--b:27%;left:auto;right:-7%;top:-3%}
-@media (prefers-reduced-motion:reduce){.is-on .fan-book,.is-on .fan-cover,.is-on .fan-leaf,.piles,.pile-name{transition:none}}
+@media (prefers-reduced-motion:reduce){.is-on .fan-book,.is-on .fan-cover,.is-on .fan-leaf,.piles{transition:none}}
 
 /* Two piles, songbooks and albums (Dec 22, 2026). js/mm/piles.js places them; .is-on is its mark, and data-mode says
    which is open: piles (neither), books or albums. The sleeves and the shelf are in shelf.css. */
@@ -66,17 +66,14 @@
 .pile-albums .mm-album-cover img{width:100%;aspect-ratio:1/1;object-fit:cover}
 .pile-albums .mm-album-name{display:block;margin-top:6px;font-size:.95rem;line-height:1.2;font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .pile-albums .mm-album-count,.pile-albums .mm-album-desc{display:none}
-.piles.is-on{position:relative;transition:height .6s cubic-bezier(.3,.8,.3,1)}
+.piles.is-on{position:relative;outline:0;transition:height .6s cubic-bezier(.3,.8,.3,1)}
 .piles.is-new,.piles.is-new *{transition:none!important}
 .piles.is-on .mm-shelf{position:absolute;inset:0;margin:0;pointer-events:none}
 .piles[data-mode=albums] .mm-shelf{z-index:2}
 .is-on .fan-cover,.is-on .is-open .fan-leaf,.piles .mm-lp,.piles .mm-lp-notes.is-on{pointer-events:auto}
-.pile-name{position:absolute;left:0;top:0;z-index:30;min-height:44px;margin:0;padding:6px 4px;border:0;background:none;font:500 1.6rem/1.15 var(--serif);color:var(--ink);white-space:nowrap;cursor:pointer;transition:transform .7s cubic-bezier(.2,.9,.25,1.04),color .2s}
-.pile-name:hover{color:var(--red)}
-.pile-name:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.pile-name.is-here{font-size:2.1rem}
-.pile-name.is-waiting{font-size:1.25rem}
-@media (max-width:760px){.pile-name{font-size:1.35rem}.pile-name.is-here{font-size:1.75rem}.pile-name.is-waiting{font-size:1.1rem}}
+.pile-name{position:absolute;left:0;top:0;z-index:30;margin:0;padding:0;border:0;background:none;cursor:pointer}
+.pile-name:focus-visible{outline:3px solid var(--red);outline-offset:6px}
+.pile-name.is-here{pointer-events:none}
 @media (max-width:600px){.pile-albums:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Featured */

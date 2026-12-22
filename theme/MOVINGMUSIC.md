@@ -55,6 +55,7 @@ Bennett asked for "an albums pile next to the books pile and if you click on it,
 - Titles of songbooks and albums are in the header's font (Alegreya Sans Bold, capitals, .05em apart) everywhere they stand as titles: the covers, the first page inside a book, the album shelf, and each songbook's and album's own page (Bennett: "throughout the site"). The small labels on song pages and the menus keep their type. He tried a font made from his own cut letters first and found it too sloppy here. It is saved in `scripts/bennett_cut/` for something else.
 - Original Worksongs, Bluegrass & Country comes last, on top of the pile, after Dance & Instrumentals, on the front page and the Songbooks page (Bennett asked to swap them, and for "Instrumentals" on its own line). The picker and the songbook a song page names keep the old order.
 - v2.9.1, the same day: on a phone the Albums page no longer grows about 30px wider for a second while the records peek out.
+- v2.10.0, the same day: the words Songbooks and Albums are gone from the piles (Bennett: "feels like duplicate songbooks and albums headers"). The menu says them. Screen readers still hear them.
 - On phones the Songbooks page shows two books across, not three, so the titles are big enough to read.
 
 ## v2.8.0: the Albums page as a shelf (Dec 22, 2026)
