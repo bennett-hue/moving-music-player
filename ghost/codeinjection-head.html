@@ -1044,31 +1044,14 @@
 
 <!-- css moved to homepage.css (block 31, 109 chars) -->
 
-<!-- Header line removed, Dec 1, 2026. Bennett: get rid of "Music that moves us" for now. Too
-     corporate, and the strap under the site name already says what is in the site. The header shows
-     the site name alone. This hides the second half of the header lockup, which the theme writes as
-     "Moving Music" and which a Nov 28 block had swapped for "Music that moves us". That block is
-     gone. To show "Moving Music" beside the name again, delete this block. Move it into chrome.css
-     or the header partial the next time the theme ships. -->
-<style>.mm-head .mm-lockup .l2{display:none}</style>
-
-<!-- Two doors on the homepage, part 1 of 2, added Nov 28, 2026. On the homepage this hides
-     everything under the header while the page loads, so nobody sees the cards jump into the two
-     panels. Part 2, at the end of the site footer code, builds the panels and shows the page again.
-     If part 2 is missing or fails, the page shows anyway when it finishes loading, or after
-     3 seconds at most. To undo, delete both parts. -->
-<style>
-html.mm2-wait body.home-template main.mm-home > section.find,
-html.mm2-wait body.home-template main.mm-home > section.find ~ *,
-html.mm2-wait body.home-template main.mm-home ~ .mm-foot{visibility:hidden}
-</style>
-<script>
-(function () {
-  if (location.pathname !== '/') return;
-  var root = document.documentElement;
-  root.classList.add('mm2-wait');
-  function show() { root.classList.remove('mm2-wait'); }
-  document.addEventListener('DOMContentLoaded', show);
-  setTimeout(show, 3000);
-})();
-</script>
+<!-- Song counts at full strength, added Dec 20, 2026. On a songbook page the song count under
+     the title was at 85% strength. On the Walking, Rowing and Field & Forest covers that measured
+     3.8 to 3.9:1, under the 4.5:1 that small text needs against its ground. Now it is at full
+     strength, the same as the title: 4.6:1 or better on all six covers.
+     The rule repeats the theme's own selector, so it wins by coming later. To undo, delete this
+     block. The next time the theme ships, delete the theme's own rule in inner.css
+     (plans/008-theme-song-count.md) and delete this block.
+     This leaves the dim on the Songbooks page alone. Bennett chose on Dec 20, 2026 to keep it
+     at 55%.
+     Check with: node scripts/check_song_count.mjs -->
+<style>body.mm-inner .mm-cover--book .mm-count{opacity:1}</style>

@@ -80,11 +80,39 @@ Bennett said to merge and go live. Pull requests 74, 75 and 76 were merged, and 
 - The theme: the simpler header and front page (2.5.0) and the locked-song box (2.4.0), with the two sentences Bennett approved that day.
 - Settings, Navigation, primary: Songbooks, Albums, Atlas, Index, Chorus, About. Chorus was first before.
 - Secondary (the footer): Chorus, Index, About, Media, Teachers' Kit, Garlic, Papercuttings, Instagram. Teachers' Kit, Garlic and Papercuttings are new.
-- The code injection was not changed.
+- The code injection was not changed in the switch. Ten blocks of it came out later that day (next section).
 
 Checked on the live site after the switch, as a visitor: the front page on a phone, a tablet and a computer, the Songbooks list, the header on five other pages, twelve widths from 320px to 1600px, three locked songs, and 24 more pages (14 songs picked at random, eight tag pages, the TV page and the author page). The front page equals the pictures from the test site, pixel for pixel, apart from the audio player's progress bar. The Atlas page shows no site header, as before: that page hides it on purpose.
 
-Still to do, when Bennett says so: delete the ten code injection blocks that theme 2.5.0 holds or retires. `theme/MOVINGMUSIC.md` lists them.
+## The ten old code injection blocks, deleted Dec 21, 2026
+
+Theme 2.5.0 holds or retires ten blocks of the site's code injection. Bennett said to delete them. They came out of Ghost at 5:07 pm Eastern, through his signed-in Chrome, and out of `ghost/` in this repo.
+
+- Site header: Header line removed (Dec 1); Two doors on the homepage, part 1 of 2 (Nov 28).
+- Site footer: "Chart your course" ribbon (Nov 9); Homepage spacing (Nov 9); Wide-screen homepage proportions (Nov 9); Signed-in header (Nov 12); Albums card at 901px and up (Nov 12); "Teachers' Kit" pennant (Nov 14); Two doors on the homepage, part 2 (Nov 28); Book pages on the homepage (Dec 1).
+
+The header code went from 25,436 to 23,872 characters, and the footer code from 34,867 to 16,726. The deleted text is in this repo's history, byte for byte: `git show f959dc9:ghost/codeinjection-head.html` and `git show f959dc9:ghost/codeinjection-foot.html`.
+
+What Ghost holds now, to compare with before you paste anything into it:
+
+| | Characters | sha256 |
+|---|---|---|
+| Site header | 23,872 | `32f3df95bf7682b3704ed41f0f8828904071c865df9a62d3bd6a77873a5304db` |
+| Site footer | 16,726 | `9ce2a356a2bbbfb497956d49eb1c346260e81946b4b59b6c8881b5341e41a4f6` |
+
+`ghost/codeinjection-head.html` equals the live header code. `ghost/codeinjection-foot.html` lacks one live block, the Mountain Mover pre-order buttons (Dec 7), which pull request 70 holds. With that merged it equals the live footer code.
+
+One thing changed for readers. On the front page, in windows from 901px to about 1090px wide, the songbook names, the song counts and "Belfast, Maine" in the Meet Bennett box are a little larger. The deleted wide-screen block let them shrink at 901px: the names to 14.9px, beside 16px at 900px, and the counts to 11.2px, beside 13px. The theme's copy of that block starts at 16px, 13px and 12.8px. At 901px the page is 5px taller. At 1000px only the counts (12px to 13px) and "Belfast, Maine" (12.3px to 12.8px) change. From 1120px up, and at 900px and under, nothing changed.
+
+How it was checked:
+
+- Before, on the local Ghost: 188 cases, each loaded with the live code and with the code minus the ten blocks. The front page at 14 widths, and 13 other pages, as a visitor, a free member and a paid member. 179 were the same, pixel for pixel. The other nine were the front page at 901px, 1000px and 1090px, with the change described above and no other. `check_front_page.mjs --with-code` passed with the trimmed code.
+- After, as a visitor: 29 live pages and widths, against pictures and measurements taken just before. All the same, apart from the front page at 1000px and the loading bar the browser draws in the audio player. 25 more pages carry exactly the new code and none of the old blocks.
+- After, as a paid member, in Bennett's Chrome: the front page, About, a song, the Songbooks page and a songbook. Every element has the box and the styles it had just before.
+
+`theme/MOVINGMUSIC.md` still says the ten blocks can be deleted. It changes with the next theme version, because `theme/` must equal the live theme.
+
+`scripts/check_front_page.mjs` allowed 11.2px text between 901px and 1090px when it ran with the code injection. That allowance is gone: 12.5px holds there too.
 
 ## Test a theme change on a local Ghost
 
@@ -141,7 +169,7 @@ These were waiting for the theme's source to have a home.
 - Plans 006 and 007 in `plans/`: reduced motion, and font smoothing. Plan 005, the header sticker's text size, is settled by theme 2.5.0: the sticker is gone and its words are a line under the songbooks.
 - Plan 008: the song count on the songbook covers. The theme's rule is `body.mm-inner .mm-cover--book .mm-count{opacity:.85}` in `assets/css/mm/inner.css`.
 - The dated blocks in `ghost/codeinjection-head.html` and `ghost/codeinjection-foot.html` whose notes name the theme as their home: the Chorus type scale and sign-up badge (Nov 11), the sign-up notice (Nov 12), and the Share button (Dec 1).
-- Theme 2.5.0, live since Dec 21, 2026, holds or retires ten more blocks: the header line (Dec 1), the two doors on the homepage, both parts (Nov 28), Chart your course, the homepage spacing and the wide-screen proportions (Nov 9), the signed-in header and the Albums card at 901px and up (Nov 12), the Teachers' Kit pennant (Nov 14), and the book pages (Dec 1). They can be deleted from Ghost and from the repo copies. `theme/MOVINGMUSIC.md` has the list.
+- Done: theme 2.5.0 took in or retired ten blocks, and they were deleted from Ghost and from the repo copies on Dec 21, 2026. The section "The ten old code injection blocks" above lists them.
 
 Move one block at a time. When a rule moves into the theme and the theme is live, delete its block from the code injection in Ghost and from the repo copy in the same change.
 
