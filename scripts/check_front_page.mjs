@@ -20,7 +20,7 @@
 //   - the six songbooks: the homepage order, one size, three across (two on a phone), each a
 //     link to its songbook with its picture and its song count
 //   - the free account line and its email box: there for a visitor, gone for a member
-//   - the song, Meet Bennett and the Albums box
+//   - the song and Meet Bennett
 //   - the membership: four prices, cheapest first; the button opens the sign-up for a visitor
 //     and the paid plans for a free member; a paid member does not see it
 //   - the look: no text under 12.5px (11.6px for the menu on a 320px phone), 4.5:1 contrast
@@ -71,7 +71,7 @@ const CODE = CODE_DIR ? {
 const SIZES = { phone: [390, 844], tablet: [820, 1180], computer: [1280, 900] };
 const BOOKS = [
   ['walking', 'Walking & Jogging'], ['rowing', 'Rowing, Paddling & Sailing'], ['gathering', 'Home, Gathering & Lullabies'],
-  ['field-forest', 'Field & Forest'], ['originals', 'Original Worksongs, Bluegrass & Country'], ['dance-instrumentals', 'Dance & Instrumentals'],
+  ['field-forest', 'Field & Forest'], ['dance-instrumentals', 'Dance & Instrumentals'], ['originals', 'Original Worksongs, Bluegrass & Country'],
 ];
 const PRICES = ['Shipmate $5 a month or $48 a year', 'Friend $10 a month or $96 a year', 'Supporter $25 a month or $240 a year', 'Patron $100 a month or $960 a year'];
 const BUTTONS = {
@@ -174,6 +174,11 @@ async function menus(page) {
   };
 }
 
+// Opens the songbook pile into its fan, so each cover can be read.
+async function fanOut(page) {
+  if (await page.locator('.piles').count()) { await page.click('[data-pile=books]'); await page.mouse.move(1, 1); await page.waitForTimeout(900); }
+}
+
 // Everything the checks need from a page, read in the page.
 function collect(args) {
   const { GONE, SITE } = args;
@@ -218,10 +223,11 @@ function collect(args) {
     return {
       slug: (a.className.match(/card--([a-z-]+)/) || [])[1], to: local(e.querySelector('a.all').getAttribute('href')), name: text(name), count: text(e.querySelector('.fan-leaf .n')),
       img: [...a.querySelectorAll('img')].every((i) => i.complete && i.naturalWidth > 0), px: +(parseFloat(getComputedStyle(name).fontSize) * Math.hypot(m.a, m.b)).toFixed(1),
-      fits: name.offsetTop + name.offsetHeight <= e.offsetHeight, mark: !!a.querySelector('.mm-free-burst'), role: a.getAttribute('role'), open: a.getAttribute('aria-expanded') === 'true',
+      fits: name.offsetTop + name.offsetHeight <= e.offsetHeight && name.scrollWidth <= name.clientWidth + 1, // no word runs past its strip of the cover
+      mark: !!a.querySelector('.mm-free-burst'), role: a.getAttribute('role'), open: a.getAttribute('aria-expanded') === 'true',
     };
   });
-  d.toggle = text(main.querySelector('.fan-toggle'));
+  d.face = [...main.querySelectorAll('.front .name, .fan-leaf h2, .mm-lp-tag, .mm-lp-notes h2')].every((n) => /^"?Alegreya Sans/.test(getComputedStyle(n).fontFamily)) && /Alegreya Sans/.test(getComputedStyle(document.querySelector('.mm-lockup .l1')).fontFamily);
   const free = main.querySelector('.books .free');
   d.free = free ? {
     line: text(free.querySelector('.free-line')), lineBox: box(free.querySelector('.free-line')), contrast: contrast(free.querySelector('.free-line')),
@@ -232,9 +238,8 @@ function collect(args) {
   } : null;
   const song = main.querySelector('.feature .song');
   d.song = song ? { title: text(song.querySelector('h2')), more: [...song.querySelectorAll('.links a')].map((a) => text(a)), ...box(song) } : null;
-  const pcard = main.querySelector('.feature .side .pcard'), acard = main.querySelector('.feature .side .acard');
+  const pcard = main.querySelector('.feature .side .pcard');
   d.meet = pcard ? { to: local(pcard.getAttribute('href')), label: text(pcard.querySelector('.lab')), ...box(pcard) } : null;
-  d.albums = acard ? { to: local(acard.querySelector('a.lab').getAttribute('href')), label: text(acard.querySelector('a.lab')), covers: acard.querySelectorAll('.feat img, .crate a img').length, ...box(acard) } : null;
   const join = main.querySelector('section.join');
   d.join = join ? {
     panels: join.querySelectorAll('.panel').length, title: text(join.querySelector('.panel.member h3')), line: text(join.querySelector('.member-line')),
@@ -242,7 +247,8 @@ function collect(args) {
     wired: join.querySelector('.btn').classList.contains('gh-portal-close'), tip: text(join.querySelector('.tip')), tipPortal: (join.querySelector('.tip a') || { dataset: {} }).dataset.portal,
     lineContrast: contrast(join.querySelector('.member-line')), buttonContrast: contrast(join.querySelector('.btn'), true), buttonH: box(join.querySelector('.btn')).h,
   } : null;
-  d.pictures = [...main.querySelectorAll('img')].filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute('src'));
+  // The plain list the albums are read from is hidden, so its small covers never load.
+  d.pictures = [...main.querySelectorAll('img')].filter((i) => !i.closest('.pile-albums[hidden]')).filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute('src'));
   // The smallest text a reader can see. The player bar and the picker's "Your free songbook"
   // mark are left out: player.js and picker.js draw them, not the theme. The mark's own text
   // size is reported beside it.
@@ -278,6 +284,7 @@ for (const who of ['visitor', 'free', 'paid']) {
     if (status !== 200) { ok('the front page loads', false, 'status ' + status); await ctx.close(); continue; }
     if (!want) want = await menus(page);
     if (CODE && who === 'free') await page.waitForSelector('.books .mm-free-burst', { timeout: 8000 }).catch(() => {}); // the picker draws its mark after it has asked for the pick
+    await fanOut(page);
     const d = await page.evaluate(collect, { GONE, SITE });
     const at = `${who}, ${size}`;
 
@@ -298,8 +305,8 @@ for (const who of ['visitor', 'free', 'paid']) {
     ok(`${at}: the page is the songbooks, a song, ${who === 'paid' ? 'and nothing after it' : 'then the membership'}`, same(d.sections, who === 'paid' ? ['books', 'feature'] : ['books', 'feature', 'join']), d.sections.join(' '));
     ok(`${at}: six songbooks in the homepage order, each a link to its songbook with its name, its song count and its picture`,
       same(d.cards.map((c) => [c.slug, c.name, c.to]), BOOKS.map(([slug, name]) => [slug, name, `/tag/${slug}/`])) && d.cards.every((c) => /^\d+ songs?$/.test(c.count) && c.img), JSON.stringify(d.cards.map((c) => [c.slug, c.name, c.to, c.count, c.img])));
-    ok(`${at}: the fan is open, no book is; each name fits its cover at ${d.cards.length ? Math.min(...d.cards.map((c) => c.px)) : '?'}px or more`,
-      d.cards.length === 6 && d.cards.every((c) => c.role === 'button' && !c.open && c.fits && c.px >= 13) && d.toggle === 'Close the fan', JSON.stringify([d.toggle, d.cards]));
+    ok(`${at}: with the fan open, no book is; every songbook and album title is in the header's font, and each name fits its cover at ${d.cards.length ? Math.min(...d.cards.map((c) => c.px)) : '?'}px or more`,
+      d.cards.length === 6 && d.cards.every((c) => c.role === 'button' && !c.open && c.fits && c.px >= 13) && d.face, JSON.stringify([d.face, d.cards]));
     if (who === 'visitor') {
       ok(`${at}: "${FREE_LINE}" with an email box and a Sign up free button`, d.free && d.free.line === FREE_LINE && d.free.form === 'signup' && d.free.email && d.free.button === 'Sign up free' && !d.free.note, JSON.stringify(d.free));
       ok(`${at}: the email box and the button are ${d.free ? d.free.emailH + ' and ' + d.free.buttonH : '?'}px tall; contrast ${d.free ? d.free.contrast + ' for the line, ' + d.free.buttonContrast + ' for the button' : '?'}`, d.free && d.free.emailH >= 44 && d.free.buttonH >= 44 && d.free.contrast >= MIN && d.free.buttonContrast >= MIN);
@@ -307,9 +314,9 @@ for (const who of ['visitor', 'free', 'paid']) {
     } else {
       ok(`${at}: no free account line for a member`, d.free === null, JSON.stringify(d.free));
     }
-    ok(`${at}: a song with its link to the full lyrics, Meet Bennett, and the Albums box with four covers`,
-      d.song && d.song.title && d.song.more.includes('Full lyrics and the story') && d.meet && d.meet.to === '/about/' && d.meet.label === 'Meet Bennett' && d.albums && d.albums.to === '/albums/' && d.albums.label === 'Albums' && d.albums.covers === 4, JSON.stringify([d.song, d.meet, d.albums]));
-    if (size !== 'phone') ok(`${at}: the song and the side cards sit side by side, edge to edge with the page`, d.song && d.meet && Math.abs(d.song.x - d.left) <= 1 && d.song.y === d.meet.y && Math.abs(d.meet.r - d.right) <= 1, JSON.stringify([d.song, d.meet, d.left, d.right]));
+    ok(`${at}: a song with its link to the full lyrics, and Meet Bennett`,
+      d.song && d.song.title && d.song.more.includes('Full lyrics and the story') && d.meet && d.meet.to === '/about/' && d.meet.label === 'Meet Bennett', JSON.stringify([d.song, d.meet]));
+    if (size !== 'phone') ok(`${at}: the song and Meet Bennett sit side by side, edge to edge with the page`, d.song && d.meet && Math.abs(d.song.x - d.left) <= 1 && d.song.y === d.meet.y && Math.abs(d.meet.r - d.right) <= 1, JSON.stringify([d.song, d.meet, d.left, d.right]));
     if (who === 'paid') {
       ok(`${at}: a paid member does not see the membership`, d.join === null);
     } else {
@@ -381,37 +388,54 @@ for (const size of ['phone', 'computer']) {
   await ctx.close();
 }
 
-console.log('\nOpening the books, phone and computer');
-for (const size of ['phone', 'computer']) {
+console.log('\nThe two piles, phone, tablet and computer');
+for (const size of ['phone', 'tablet', 'computer']) {
   const ctx = await reader(size, 'visitor');
   const { page, errors } = await open(ctx, '/');
   const state = () => page.evaluate(() => {
-    const e = document.querySelector('.fan-book.is-open'), leaf = e && e.querySelector('.fan-leaf'), r = leaf && leaf.getBoundingClientRect();
-    return { open: document.querySelectorAll('.fan-book.is-open').length, slug: e && e.querySelector('.fan-cover').className.match(/card--([a-z-]+)/)[1], toggle: document.querySelector('.fan-toggle').textContent, at: location.pathname,
+    const all = (q) => [...document.querySelectorAll(q)], box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; };
+    const e = document.querySelector('.fan-book.is-open'), leaf = e && e.querySelector('.fan-leaf'), r = leaf && leaf.getBoundingClientRect(), on = document.querySelector('.mm-lp-notes.is-on');
+    const shown = (a) => a.checkVisibility({ checkVisibilityCSS: true }), name = (k) => { const n = document.querySelector(`[data-pile=${k}]`); return { text: n.textContent, open: n.getAttribute('aria-expanded'), h: n.offsetHeight, ...box(n) }; };
+    return { mode: document.querySelector('.piles').dataset.mode, books: name('books'), albums: name('albums'), at: location.pathname, sideways: document.documentElement.scrollWidth > innerWidth,
+      book: e && e.querySelector('.fan-cover').className.match(/card--([a-z-]+)/)[1], openBooks: all('.fan-book.is-open').length,
       turned: !!e && e.querySelector('.fan-cover').getBoundingClientRect().right <= r.left + r.width * 0.1,   // the cover lies to the left of the page
       spill: leaf ? leaf.scrollHeight - leaf.clientHeight : 0, inside: !r || (r.left >= 0 && r.right <= innerWidth), hit: !!leaf && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest('.fan-leaf') === leaf,
-      focusable: [...document.querySelectorAll('.fan-leaf a')].filter((a) => a.checkVisibility({ checkVisibilityCSS: true })).length, links: leaf ? leaf.querySelectorAll('a').length : 0, sideways: document.documentElement.scrollWidth > innerWidth };
+      bookLinks: all('.fan-leaf a').filter(shown).length, leafLinks: leaf ? leaf.querySelectorAll('a').length : 0,
+      album: on && on.querySelector('h2').textContent, albumSongs: on ? on.querySelectorAll('li a').length : 0, noteLinks: all('.mm-lp-notes a').filter(shown).length, sleeves: all('.mm-sleeve').map(box),
+      lips: all('.mm-plank').filter((q) => q.style.opacity === '1').length, tabs: all('.piles [tabindex="0"], .piles .mm-sleeve:not([tabindex="-1"])').length, words: document.querySelector('.piles').innerText,
+      bottom: document.querySelector('.piles').getBoundingClientRect().bottom, next: document.querySelector('.books .free').getBoundingClientRect().top, focus: document.activeElement.dataset.pile || document.activeElement.className };
   });
-  const settle = () => page.waitForTimeout(1200);
-  await settle();
-  const tap = (slug) => page.locator(`.card--${slug} .front .name`).click();
-  await tap('rowing'); await settle(); let s = await state();
-  ok(`${size}: a tap on a cover opens that book, and the page inside is on top, inside the screen, with nothing cut off`, s.open === 1 && s.slug === 'rowing' && s.at === '/' && s.toggle === 'Close the book' && s.turned && s.inside && s.hit && s.spill <= 0 && !s.sideways, JSON.stringify(s));
-  ok(`${size}: only the open book's links can be reached`, s.focusable > 0 && s.focusable <= s.links, JSON.stringify(s));
+  const settle = () => page.waitForTimeout(1700);
+  const mid = async (sel) => { const r = await page.locator(sel).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.move(1, 1); await settle(); };
+  const shot = async (what) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `piles-${size}-${what}.png`), fullPage: true }); };
+  await settle(); let s = await state(); await shot('closed');
+  ok(`${size}: two piles side by side with their names under them; nothing in them takes the keyboard`, s.mode === 'piles' && s.books.text === 'Songbooks' && s.albums.text === 'Albums' && s.books.r < s.albums.l && s.books.h >= 44 && s.sleeves.length === 4 && s.sleeves.every((x) => x.l > s.books.r) && s.tabs === 0 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
+  ok(`${size}: no open or close words`, !/open the|close the|back to/i.test(s.words), s.words);
+  await mid('.fan-book:last-child .front'); s = await state(); await shot('books');
+  ok(`${size}: a tap on the songbook pile opens the fan, and the albums wait in the corner`, s.mode === 'books' && s.openBooks === 0 && s.books.open === 'true' && s.sleeves.every((x) => x.w < 110) && s.tabs === 6 && !s.sideways, JSON.stringify(s));
+  await page.locator('.card--rowing .front .name').click(); await page.mouse.move(1, 1); await settle(); s = await state(); await shot('book');
+  ok(`${size}: a tap on a cover opens that book; the page inside is on top, inside the screen, with nothing cut off`, s.openBooks === 1 && s.book === 'rowing' && s.at === '/' && s.turned && s.inside && s.hit && s.spill <= 0 && !s.sideways, JSON.stringify(s));
+  ok(`${size}: only the open book's links can be reached`, s.bookLinks > 0 && s.bookLinks <= s.leafLinks && s.noteLinks === 0, JSON.stringify(s));
   const peek = await page.locator('.card--originals').boundingBox();   // the top of it shows below the open book
   await page.mouse.click(peek.x + peek.width / 2, peek.y + 36); await settle(); s = await state();
-  ok(`${size}: a tap on another book opens that one instead`, s.open === 1 && s.slug === 'originals', JSON.stringify(s));
-  await page.click('.fan-toggle'); await settle(); s = await state();
-  ok(`${size}: Close the book closes it`, s.open === 0 && s.toggle === 'Close the fan', JSON.stringify(s));
-  await page.focus('.card--walking'); await page.keyboard.press('Enter'); await settle(); s = await state();
-  ok(`${size}: Enter opens a book from the keyboard`, s.slug === 'walking', JSON.stringify(s));
+  ok(`${size}: a tap on another book opens that one instead`, s.openBooks === 1 && s.book === 'originals', JSON.stringify(s));
+  await page.click('[data-pile=books]'); await settle(); s = await state();
+  ok(`${size}: a tap on the name closes the book first`, s.openBooks === 0 && s.mode === 'books', JSON.stringify(s));
+  await mid('.mm-lp:nth-child(1 of .mm-lp) .mm-sleeve'); s = await state(); await shot('albums');
+  ok(`${size}: a tap on the small album pile stands the albums on the shelf, and the songbooks wait`, s.mode === 'albums' && s.albums.open === 'true' && s.books.open === 'false' && s.lips === (size === 'phone' ? 2 : 1) && s.tabs === 4 && s.sleeves.every((x) => x.w > 110 && x.l >= 0 && x.r <= SIZES[size][0]) && !s.sideways, JSON.stringify(s));
+  await page.locator('.mm-sleeve').nth(1).click(); await page.mouse.move(1, 1); await settle(); s = await state(); await shot('album');
+  ok(`${size}: a tap on an album opens it with its songs`, /^In The Field/.test(s.album || '') && s.albumSongs === 10 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
   await page.keyboard.press('Escape'); await settle(); s = await state();
-  ok(`${size}: Escape closes it`, s.open === 0 && errors.length === 0, JSON.stringify([s, errors]));
-  await page.click('.fan-toggle'); await settle(); s = await state();
-  ok(`${size}: Close the fan piles the books up`, s.toggle === 'Open the fan', JSON.stringify(s));
-  await tap('dance-instrumentals'); await settle(); s = await state();
-  ok(`${size}: a tap on the pile opens the fan`, s.toggle === 'Close the fan' && s.open === 0, JSON.stringify(s));
-  await tap('gathering'); await settle();
+  ok(`${size}: Escape puts the album back`, !s.album && s.mode === 'albums', JSON.stringify(s));
+  await page.evaluate(() => scrollTo(0, 0));
+  const top = await page.locator('.piles').boundingBox(); await page.mouse.click(top.x + top.width * 0.42, top.y + 12); await settle(); s = await state();
+  ok(`${size}: a tap on the empty space gathers both piles`, s.mode === 'piles', JSON.stringify(s));
+  await page.focus('[data-pile=books]'); await page.keyboard.press('Enter'); await settle();
+  await page.focus('.card--walking'); await page.keyboard.press('Enter'); await settle(); s = await state();
+  ok(`${size}: Enter opens the pile and a book from the keyboard`, s.book === 'walking', JSON.stringify(s));
+  await page.keyboard.press('Escape'); await settle(); await page.keyboard.press('Escape'); await settle(); s = await state();
+  ok(`${size}: Escape twice closes the book, then the pile, and the keyboard is on its name`, s.mode === 'piles' && s.focus === 'books' && errors.length === 0, JSON.stringify([s, errors]));
+  await page.click('[data-pile=books]'); await settle(); await page.locator('.card--gathering .front .name').click(); await settle();
   await page.click('.fan-book.is-open a.all'); await page.waitForLoadState('load');
   ok(`${size}: the "See all" link goes to the songbook`, new URL(page.url()).pathname === '/tag/gathering/', page.url());
   await ctx.close();
@@ -440,6 +464,7 @@ for (const who of ['visitor', 'free']) {
   for (const width of [320, 360, 430, 600, 601, 760, 900, 901, 1000, 1120, 1121, 1600]) {
     const ctx = await reader(width <= 600 ? 'phone' : width <= 900 ? 'tablet' : 'computer', who, width);
     const { page } = await open(ctx, '/');
+    await fanOut(page);
     const d = await page.evaluate(collect, { GONE, SITE });
     ok(`${who}, ${width}px: no sideways scroll, the menu on one row, the buttons inside the screen, the six names fit their covers, smallest text ${d.small.px}px (header ${d.headH}px)`,
       !d.sideways && new Set(d.row.map((x) => x.y)).size === 1 && d.buttons.every((b) => b.r <= width) && d.cards.length === 6 && d.cards.every((c) => c.fits && c.px >= 13) && d.small.px >= smallest(width),

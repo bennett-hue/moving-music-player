@@ -1,5 +1,5 @@
 /* Draws a book as if its boards and pages were cut by hand: slightly crooked, no two alike (Dec 22, 2026; Bennett:
-   the ruled page lines on the covers felt "stiff, computer generated"). Used by the fan on the front page (fan.js)
+   the ruled page lines on the covers felt "stiff, computer generated"). Used by the fan on the front page (piles.js)
    and by the covers on the Songbooks page (songbook-covers.js).
    mmBookDrawing(seed) gives three drawings, each an <svg> to lay behind a book's own words and picture:
    pages(paint): the back board and the page block, front(paint): the front board, lining(paint): its inside.

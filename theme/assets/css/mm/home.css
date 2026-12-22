@@ -2,7 +2,7 @@
    Nov 2026: copied from the homepage prototype (v3.79), in the prototype's order. Left out: the prototype banner,
    the prototype picker modal (picker.js draws the live one), and the header and footer (chrome.css).
    Dec 21, 2026 (Bennett: "a new front page that is simpler"): six songbooks in one grid, one line for the free
-   account, a song with Meet Bennett and the Albums box beside it, the membership. The pennant, garlic tag and
+   account, a song with Meet Bennett beside it, the membership. The pennant, garlic tag and
    sticker rules are gone. Four blocks of the site footer code injection moved in here with their dates, so those
    blocks can be deleted once this theme is live: wide-screen proportions, the Albums box at 901px and up, the
    book pages, and the spacing over the songbooks. Until then the same rules sit in both places. */
@@ -15,12 +15,10 @@
 .feature{padding-top:34px;padding-bottom:52px}
 
 /* The six songbooks, in a fan (Dec 22, 2026; Bennett: the site could be more dynamic, and the ruled page lines on
-   the books felt "stiff, computer generated"). js/mm/fan.js draws the boards and pages, sets the sizes and
+   the books felt "stiff, computer generated"). js/mm/piles.js draws the boards and pages, sets the sizes and
    places the books; .is-on is its mark. The rules before it are the books without the script: covers in a grid,
    each a link. One color per songbook is under "Painted songbooks" below. */
 .books{overflow-x:clip}
-.fan-bar{display:flex;justify-content:flex-end;min-height:44px}
-.fan-toggle{border:0;background:none;padding:10px 0;min-height:44px;font:inherit;color:var(--red);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .fan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .fan-book{position:relative;aspect-ratio:1/1}
 .fan-book .fan-leaf,.fan-book .edge,.fan-book .in{display:none}
@@ -28,16 +26,17 @@
 .fan-cover .front{position:absolute;inset:0;background:var(--paint)}
 .fan-cover img{position:absolute;object-fit:contain}
 .front img{left:7%;top:6%;width:86%;height:61%;object-position:0 50%}
-.front .name{position:absolute;left:7%;top:70.5%;width:86%;font-family:var(--serif);font-weight:var(--hw);line-height:1.04}
+.front .name{position:absolute;left:7%;top:70.5%;width:86%;/* the header's font, as in "Bennett's Songbook" */font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.1}
+.front .name .line{display:block}
 @media (max-width:600px){.fan{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.fan.is-on{display:block;position:relative;clip-path:inset(-70px -50vw 0 -50vw)}
+.fan.is-on{display:block;position:absolute;inset:0;pointer-events:none;clip-path:inset(-70px -50vw 0 -50vw)}
 .is-on .fan-book{position:absolute;left:50%;top:0;aspect-ratio:auto;transform-origin:50% 50%;transition:transform .7s cubic-bezier(.2,.9,.25,1.08);perspective:1800px}
 .is-on .fan-book svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .is-on .sh{position:absolute;inset:6% -4% -5% 5%;box-shadow:0 14px 30px rgba(35,31,27,.32),0 3px 8px rgba(35,31,27,.2);border-radius:3px}
 .is-on .fan-leaf{position:absolute;inset:0;padding:7% 8% 6% 10%;display:flex;flex-direction:column;visibility:hidden;transition:visibility 0s .7s}
 .is-on .is-open .fan-leaf{visibility:visible;transition-delay:0s}
-.fan-leaf h2{font-size:1.55rem;line-height:1.1;letter-spacing:0}
+.fan-leaf h2{font-size:1.28rem;line-height:1.12;font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .fan-leaf .n{font-family:var(--serif);font-style:italic;font-size:1.05rem;color:var(--ink-2);margin-bottom:.4rem}
 .fan-leaf ul{list-style:none;margin:0;padding:0;flex:1}
 .fan-leaf li a{display:block;font-family:var(--serif);font-size:1.14rem;line-height:1.2;text-decoration:none;padding:.38rem 0}
@@ -52,13 +51,33 @@
 .is-on .edge{display:block;position:absolute;top:0;bottom:0;right:0;width:7px;transform-origin:100% 50%;transform:rotateY(-90deg);background:color-mix(in srgb,var(--paint) 60%,#1c1612)}
 .is-down .front img{top:29%;height:65%;object-position:50% 50%}
 .is-down .front .name{top:7%}
-.fan :focus-visible,.fan-toggle:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+.fan :focus-visible{outline:3px solid var(--red);outline-offset:4px}
 /* The picker's "Your free songbook" mark. The next book covers a book's right side in the fan, so the mark sits
    at the left there; in the fan that runs down a phone the right corner is clear. */
 .is-on .fan-cover > .mm-free-burst{--b:32%;height:auto;aspect-ratio:1/1;top:-5%;left:-6%;right:auto;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .is-on .fan-cover > .mm-free-burst .mm-free-burst-text{position:absolute;inset:0;font-size:var(--mark,20px)}
 .is-down .fan-cover > .mm-free-burst{--b:27%;left:auto;right:-7%;top:-3%}
-@media (prefers-reduced-motion:reduce){.is-on .fan-book,.is-on .fan-cover,.is-on .fan-leaf{transition:none}}
+@media (prefers-reduced-motion:reduce){.is-on .fan-book,.is-on .fan-cover,.is-on .fan-leaf,.piles,.pile-name{transition:none}}
+
+/* Two piles, songbooks and albums (Dec 22, 2026). js/mm/piles.js places them; .is-on is its mark, and data-mode says
+   which is open: piles (neither), books or albums. The sleeves and the shelf are in shelf.css. */
+.pile-albums:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+.pile-albums .mm-album{color:var(--ink);text-decoration:none}
+.pile-albums .mm-album-cover img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.pile-albums .mm-album-name{display:block;margin-top:6px;font-size:.95rem;line-height:1.2;font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.pile-albums .mm-album-count,.pile-albums .mm-album-desc{display:none}
+.piles.is-on{position:relative;transition:height .6s cubic-bezier(.3,.8,.3,1)}
+.piles.is-new,.piles.is-new *{transition:none!important}
+.piles.is-on .mm-shelf{position:absolute;inset:0;margin:0;pointer-events:none}
+.piles[data-mode=albums] .mm-shelf{z-index:2}
+.is-on .fan-cover,.is-on .is-open .fan-leaf,.piles .mm-lp,.piles .mm-lp-notes.is-on{pointer-events:auto}
+.pile-name{position:absolute;left:0;top:0;z-index:30;min-height:44px;margin:0;padding:6px 4px;border:0;background:none;font:500 1.6rem/1.15 var(--serif);color:var(--ink);white-space:nowrap;cursor:pointer;transition:transform .7s cubic-bezier(.2,.9,.25,1.04),color .2s}
+.pile-name:hover{color:var(--red)}
+.pile-name:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pile-name.is-here{font-size:2.1rem}
+.pile-name.is-waiting{font-size:1.25rem}
+@media (max-width:760px){.pile-name{font-size:1.35rem}.pile-name.is-here{font-size:1.75rem}.pile-name.is-waiting{font-size:1.1rem}}
+@media (max-width:600px){.pile-albums:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Featured */
 .feature .grid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:40px;align-items:stretch}
@@ -67,8 +86,8 @@
 .song .from{font-family:var(--serif);font-style:italic;font-size:1rem;line-height:1.35;color:var(--ink-2);margin:.4rem 0 0;max-width:680px;text-wrap:pretty}
 .song .from + .lines{margin-top:14px}
 .side{display:flex;flex-direction:column;gap:16px}
-.side .pcard,.side .acard{box-shadow:0 1px 2px rgba(35,31,27,.08),0 2px 8px rgba(35,31,27,.06);transition:box-shadow .15s,transform .15s}
-.side .pcard:hover,.side .acard:hover{box-shadow:0 8px 22px rgba(35,31,27,.16),0 2px 4px rgba(35,31,27,.10);transform:translateY(-2px)}
+.side .pcard{box-shadow:0 1px 2px rgba(35,31,27,.08),0 2px 8px rgba(35,31,27,.06);transition:box-shadow .15s,transform .15s}
+.side .pcard:hover{box-shadow:0 8px 22px rgba(35,31,27,.16),0 2px 4px rgba(35,31,27,.10);transform:translateY(-2px)}
 .pcard{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--rule);padding:10px 10px 12px}
 .pcard .ph{position:relative;display:block;container-type:inline-size}
 .pcard img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
@@ -76,11 +95,6 @@
 .pcard .lab{position:absolute;line-height:1;white-space:nowrap;left:-18px;top:8px;transform:rotate(-3deg);background:rgba(244,236,214,.94);padding:5px 9px 6px;font-family:var(--serif);font-style:italic;font-size:.85rem;font-size:clamp(.8rem,6.2cqw,1.05rem);color:var(--ink);clip-path:polygon(0 12%,3% 0,6% 10%,9% 2%,91% 4%,94% 0,97% 10%,100% 2%,99% 52%,100% 98%,96% 90%,93% 100%,7% 96%,4% 100%,1% 90%,1% 50%)}
 .pcard cite{display:block;font-family:var(--sans);font-style:normal;font-size:.74rem;color:var(--ink-2);margin-top:.45rem}
 .pcard .go{display:block;margin-top:.25rem;font-family:var(--sans);font-size:.84rem;color:var(--red);font-weight:var(--hw)}
-.acard{flex:1 1 auto;display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;background:var(--paper-2);border:1px solid var(--rule);padding:12px 12px 12px 10px}
-.acard img{width:78px;height:78px;flex:none;transform:rotate(-8deg);margin:6px 4px 6px 2px}
-.acard .small{font-family:var(--serif);font-style:italic;font-size:1rem;color:var(--ink-2);margin-bottom:.2rem}
-.acard .muted{margin:0;font-size:.82rem;line-height:1.3}
-.acard .go{display:block;margin-top:.45rem;color:var(--red);font-weight:var(--hw);font-size:.9rem}
 .lines{list-style:none;padding:0;margin:18px 0 0;font-family:var(--serif);font-size:1.3rem}
 .lines li{padding:.2rem 0}
 .lines .resp{color:var(--red);font-weight:var(--hw);padding-left:1.4rem}
@@ -128,7 +142,6 @@
 @media (max-width:600px){
   .form{flex-direction:column}
   .feature .grid{grid-template-columns:1fr}
-  .acard{flex:0 0 auto}
 }
 
 /* Painted songbooks (v3.59; muted to the photo's saturation, OKLCH chroma 0.06 or less, in v3.63; the gold v3.68 and the red v3.69 run brighter, Dance plum lightened v3.69): one slöjd color per songbook; the papercut files carry their own cream. Nov 9: Home, Gathering & Lullabies (slug gathering) takes Home & Kitchen's gold and onion; Original Worksongs, Bluegrass & Country (slug originals) takes Gathering's red and banjo. */
@@ -139,38 +152,9 @@
 .card--originals{--paint:#8E3F33}
 .card--dance-instrumentals{--paint:#735C7E}
 
-/* Side cards (v3.60, v3.61): pink tape, bigger album cover, "New" as a 16-point star sticker at the cover's top left */
 .pcard .lab{background:rgba(249,206,197,.94)}
-.acard{--cv:120px}
-.acard .cv{position:relative;flex:none;width:var(--cv);height:var(--cv);margin:6px 4px 6px 2px}
-.acard .cv img{display:block;width:100%;height:100%;margin:0;transform:rotate(-8deg)}
-.acard .hype{position:absolute;left:calc(var(--cv) * -.08);top:calc(var(--cv) * -.19);width:calc(var(--cv) * .36);height:calc(var(--cv) * .36);display:flex;align-items:center;justify-content:center;transform:rotate(-10deg);filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3));z-index:1}
-.acard .hype svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--gold-tint)}
-.acard .hype .t{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1;color:var(--red)}
-.acard .hype b{font-family:"Alegreya Sans",sans-serif;font-weight:800;letter-spacing:.07em;font-size:calc(var(--cv) * .105)}
-.acard .hype i{font-family:var(--serif);font-weight:500;font-size:calc(var(--cv) * .095);margin-top:.06em}
-@media (max-width:900px){.acard{--cv:100px}}
-@media (max-width:600px){.acard{--cv:120px}}
 
-/* Album crate (v3.68): Mountain Mover, then the back catalog, newest first */
-.side .acard{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:12px}
-.side .acard:hover{box-shadow:0 1px 2px rgba(35,31,27,.08),0 2px 8px rgba(35,31,27,.06);transform:none}
-.acard .feat{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
-.acard .feat:hover .go,.acard .feat:focus-visible .go{text-decoration:underline;text-underline-offset:3px}
-.acard .crate{display:flex;align-items:flex-end;padding:0 0 2px 6px}
-.acard .crate a{position:relative;display:block;flex:none;width:calc(var(--cv) * .5);margin-right:8px;transition:transform .15s}
-.acard .crate a:nth-child(1){transform:rotate(-4deg);z-index:3}
-.acard .crate a:nth-child(2){transform:rotate(3deg);z-index:2}
-.acard .crate a:nth-child(3){transform:rotate(-2deg);z-index:1}
-.acard .crate a:hover,.acard .crate a:focus-visible{transform:translateY(-3px) rotate(0deg);z-index:4}
-.acard .crate img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;margin:0;transform:none;box-shadow:0 1px 2px rgba(35,31,27,.22),0 3px 8px rgba(35,31,27,.12)}
 
-/* v3.77: the album card's paper tape, "Albums", at the top right, mirroring the Meet Bennett tape; the star on Mountain Mover says just "New" */
-.acard{position:relative}
-.acard .lab{position:absolute;z-index:2;pointer-events:none;line-height:1;white-space:nowrap;right:-8px;top:-8px;transform:rotate(3deg);background:rgba(249,206,197,.94);padding:5px 9px 6px;font-family:var(--serif);font-style:italic;font-size:.88rem;color:var(--ink);clip-path:polygon(0 12%,3% 0,6% 10%,9% 2%,91% 4%,94% 0,97% 10%,100% 2%,99% 52%,100% 98%,96% 90%,93% 100%,7% 96%,4% 100%,1% 90%,1% 50%)}
-.acard .hype b{font-size:calc(var(--cv) * .125)}
-@media (max-width:900px){.acard .lab{font-size:.8rem}}
-@media (max-width:600px){.acard .lab{font-size:1.05rem}}
 
 /* Featured song from songs starred in Ghost (partials/mm-featured-script.hbs): one card shows, the first without scripts,
    the one the rotation picks with them; parts a song page lacks stay hidden */
@@ -179,14 +163,6 @@
 .mm-js .song[data-mm-starred]{display:none}
 .mm-js .song[data-mm-starred].is-on{display:flex}
 
-/* Nov 9: the album crate box opens the Albums page (/albums/): the "Albums" tape, and any part of the box
-   outside Mountain Mover and the three covers, which still open their own album pages */
-.acard .acard-all{position:absolute;inset:0;z-index:0}
-.acard .feat,.acard .crate{position:relative;z-index:1}
-.acard .crate{pointer-events:none}
-.acard .crate a{pointer-events:auto}
-.acard a.lab{pointer-events:auto;text-decoration:none}
-.acard a.lab:hover,.acard a.lab:focus-visible{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
 
 /* Wide screens (from code injection, Nov 9, 2026): above 900px the featured song takes two columns and the side cards
    the third, and the side cards' text grows a little with the window.
@@ -198,23 +174,8 @@
   .pcard blockquote{font-size:clamp(.86rem,calc(.86rem + (100vw - 900px) * .0085),1rem)}
   .pcard cite{font-size:clamp(.8rem,calc(.74rem + (100vw - 900px) * .005),.82rem)}   /* was .74rem at the low end: 11.8px at 901px */
   .pcard .go{font-size:clamp(.84rem,calc(.84rem + (100vw - 900px) * .0065),.95rem)}
-  .acard{--cv:clamp(120px,calc(120px + (100vw - 900px) * .06),136px)}
-  .acard .small{font-size:clamp(1rem,calc(1rem + (100vw - 900px) * .0075),1.12rem)}
-  .acard .muted{font-size:clamp(.82rem,calc(.82rem + (100vw - 900px) * .0075),.95rem)}
-  .acard .go{font-size:clamp(.9rem,calc(.9rem + (100vw - 900px) * .006),1rem)}
 }
 
-/* Albums box at 901px and up (from code injection, Nov 12, 2026; Bennett: the Albums tape is awkward at wider
-   screens, weird space): the cover at the left, the words and the three other albums stacked beside it. */
-@media (min-width:901px){
-  .side .acard{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:10px;align-content:center;container-type:inline-size}
-  .acard .cv,.acard .crate{--cv:41cqw}
-  .acard .feat{display:contents}
-  .acard .cv{grid-column:1;grid-row:1/3;align-self:center;z-index:1}
-  .acard .feat>div{grid-column:2;grid-row:1;align-self:end;position:relative;z-index:1}
-  .acard .crate{grid-column:2;grid-row:2;align-self:start;padding:0;gap:7px}
-  .acard .crate a{flex:1 1 0;width:auto;max-width:60px;margin-right:0}
-}
 
 @media (max-width:600px){
   .feature{padding-top:30px;padding-bottom:40px}

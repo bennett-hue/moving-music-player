@@ -1,0 +1,197 @@
+/* The front page's two piles (Dec 22, 2026): six songbooks and the albums, side by side. Bennett: "an albums pile next
+   to the books pile and if you click on it, it expands them (not a fan, some other way)", and no open or close words.
+   Tap the songbooks and they open into a fan; tap a book and it comes forward and its cover swings open. Tap the albums
+   and they come off the pile one at a time and stand up on a shelf (album-shelf.js). The pile not in use waits, small,
+   in the corner. A pile's name opens it and gathers it up again; so does the space around, and Escape. An open book or
+   album goes back first.
+   home.hbs prints each book as a cover (a link) over a first page of songs, and the albums as a plain list. This runs
+   right after them, before they are painted. player.js puts pages in place without a reload and sends DOMContentLoaded
+   again, so it also starts on that event; piles that are already set up are left alone. */
+(function () {
+  'use strict';
+  if (window.mmPiles) { window.mmPiles(); return; }
+
+  function start() {
+    var stage = document.querySelector('main.mm-home .piles');
+    if (!stage || stage.getAttribute('data-mode')) return;
+    var fan = stage.querySelector('.fan'), els = [].slice.call(stage.querySelectorAll('.fan-book'));
+    var names = { books: stage.querySelector('[data-pile=books]'), albums: stage.querySelector('[data-pile=albums]') };
+    if (!fan || els.length !== 6 || !names.books || !names.albums || !window.mmBookDrawing || !window.mmAlbumShelf) return;
+    var still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var mode = 'piles', W = 0, down = false; // mode: piles, books or albums. Under 720px the fan runs down the page.
+    var albumOpen = false;
+    var shelf = window.mmAlbumShelf(stage.querySelector('.mm-albums'), function (pile, opened) {
+      albumOpen = opened;
+      if (pile) show('albums');
+      else { layout(); if (opened) toTop(); }
+    });
+    if (!shelf) return;
+    var draw = window.mmBookDrawing(7);   // book-drawing.js; the same seed draws the same books on every visit
+
+    // ---- The songs. home.hbs prints every song of a songbook. Each visit shows up to seven of each, at random (Bennett,
+    // Dec 22, 2026), first one that opens for anyone when the book has one. No song shows in two books at once.
+    var shuffle = function (list) {
+      for (var i = list.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = list[i]; list[i] = list[k]; list[k] = t; }
+      return list;
+    };
+    var used = {}, pools = els.map(function (e) {
+      return { ul: e.querySelector('.fan-leaf ul'), all: shuffle([].slice.call(e.querySelectorAll('.fan-leaf li'))), picks: [] };
+    });
+    var link = function (li) { return li.querySelector('a').getAttribute('href'); };
+    var isOpen = function (li) { return li.getAttribute('data-access') === 'public'; };
+    var take = function (pool, test, upTo) {
+      pool.all.forEach(function (li) {
+        if (pool.picks.length >= upTo || used[link(li)] || !test(li)) return;
+        used[link(li)] = 1; pool.picks.push(li);
+      });
+    };
+    var opens = function (pool) { return pool.all.filter(isOpen).length; };
+    // The books with the fewest to choose from pick first, so none is left short.
+    pools.slice().sort(function (x, y) { return opens(x) - opens(y); }).forEach(function (pool) { take(pool, isOpen, 1); });
+    pools.slice().sort(function (x, y) { return x.all.length - y.all.length; }).forEach(function (pool) { take(pool, function () { return true; }, 7); });
+    pools.forEach(function (pool) { pool.ul.textContent = ''; pool.picks.forEach(function (li) { pool.ul.appendChild(li); }); });
+
+    var covers = els.map(function (e) {
+      var c = e.querySelector('.fan-cover');
+      e.insertAdjacentHTML('afterbegin', '<div class="sh"></div>' + draw.pages('var(--paint)'));
+      e.style.setProperty('--paint', getComputedStyle(c).getPropertyValue('--paint').trim() || '#54748D');
+      c.querySelector('.front').insertAdjacentHTML('afterbegin', draw.front('var(--paint)'));
+      c.querySelector('.in').insertAdjacentHTML('afterbegin', draw.lining('var(--paint)'));
+      // Now a button, not a link: while music plays, player.js turns every click on a link into a page change.
+      // The songbook's page is the "See all" link inside the book.
+      c.removeAttribute('href'); c.setAttribute('role', 'button');
+      c.setAttribute('aria-label', c.querySelector('.name').textContent + ', ' + e.querySelector('.n').textContent.trim());
+      return c;
+    });
+    fan.classList.add('is-on');
+    names.books.hidden = names.albums.hidden = false;
+
+    // ---- The books. O is a book's size when it is open, s its size in the fan.
+    // AT is where each book sits across the fan, in steps from the middle. The fifth, Dance & Instrumentals, shows more of
+    // its cover than the others, because its long word has to fit beside the sixth.
+    var hot = -1, open = -1, O, s, gap, AT = [-2.5, -1.56, -0.62, 0.32, 1.26, 2.5];
+
+    function sizeBooks() {
+      if (down) { O = Math.min(470, W - 14); s = Math.min(340, W * 0.74); gap = s * 0.33; }
+      else { s = Math.min(292, W * 0.26); O = Math.min(470, (W - 50) / 2); gap = (W - s * 1.22) / 5; }
+      fan.classList.toggle('is-down', down);
+      stage.style.setProperty('--mark', O * (down ? 0.27 : 0.32) * 0.13 + 'px');
+      els.forEach(function (e, i) {
+        e.style.width = e.style.height = O + 'px'; e.style.marginLeft = -O / 2 + 'px';
+        var n = e.querySelector('.name');
+        n.style.fontSize = O * (down ? 0.072 : 0.0645) + 'px';
+        n.style.width = down || i === 5 ? '86%' : ((AT[i + 1] - AT[i]) * gap / s * 100 - 10.5) + '%';
+        var fit = O < 300 ? 3 : O < 340 ? 4 : O < 400 ? 5 : O < 440 ? 6 : 7;
+        var lis = [].slice.call(e.querySelectorAll('li')), leaf = e.querySelector('.fan-leaf');
+        lis.forEach(function (l, k) { l.hidden = k >= fit; });
+        // A long title takes two rows: leave out the last songs until the page holds the rest.
+        for (var k = Math.min(fit, lis.length) - 1; k > 0 && leaf.scrollHeight > leaf.clientHeight; k--) lis[k].hidden = true;
+      });
+    }
+
+    // Puts the books in their places and returns the height they take. T is the height of the row with the names.
+    function placeBooks(T, pile) {
+      var k = s / O, H = down ? Math.max(T + s * 2.75, open > -1 ? T + O + 34 + s * 1.3 : 0) : T + Math.max(O + 130, s * 1.7);
+      els.forEach(function (e, i) {
+        var d = i - 2.5, x, y, r, z = i + 1, sc = k;
+        if (mode !== 'books') { var f = pile.size / 300; sc = pile.size / O; x = pile.x + d * 7 * f; y = pile.y + d * 3 * f; r = [-7, 4, -3, 6, -1, 2][i]; }
+        else if (i === open) { sc = 1; r = down ? 0 : -0.6; x = down ? 0 : O / 2; y = T + 4; z = 20; }
+        else if (open > -1) {
+          if (down) { var m = i > open ? i - 1 : i; x = [-8, 8, -5, 9, -6][m]; y = T + O + 30 + m * (H - T - O - 34 - s * 0.5) / 4; r = [-2.4, 1.8, -1.4, 2.2, -1.8][m]; }
+          else { x = AT[i] * gap; y = T + O + 18 + Math.abs(d) * 6 - (i === hot ? 26 : 0); r = d * 4; }
+        }
+        else if (down) { x = [-10, 8, -6, 10, -8, 6][i]; y = T + 4 + i * gap; r = [-3.2, 2.2, -1.6, 2.8, -2.4, 1.4][i]; }
+        else {
+          d = AT[i]; x = d * gap; y = T + s * 0.2 + d * d * s * 0.035; r = d * 5.6;
+          if (hot > -1) { if (i === hot) { y -= s * 0.13; r *= 0.25; sc = k * 1.07; z = 10; } else x += (i > hot ? 1 : -1) * s * 0.06; }
+        }
+        e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y - O * (1 - sc) / 2).toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+        e.style.zIndex = z;
+        e.classList.toggle('is-open', i === open);
+        covers[i].setAttribute('aria-expanded', String(i === open));
+        covers[i].tabIndex = mode === 'books' ? 0 : -1; // a pile is reached by its name
+      });
+      return H;
+    }
+
+    // ---- The two piles, their names, and the height of it all.
+    function layout() {
+      var T = down ? 86 : 104, size = down ? 58 : 84, big = down ? Math.min(230, W * 0.4) : Math.min(290, W * 0.27), off = down ? W * 0.262 : Math.min(230, W * 0.21);
+      var top = down ? 26 : 34, foot = top + big * 1.09, piles = mode === 'piles', corner = { x: W / 2 - size / 2 - 8, y: 12, size: size };
+      var a = placeBooks(T, piles ? { x: -off, y: top, size: big } : corner);
+      var at = { width: W, phone: down, closed: T + (down ? 4 : 26), opened: T };
+      if (mode !== 'albums') at.pile = piles ? { x: W / 2 + off, y: top, size: big } : { x: W / 2 + corner.x, y: 12, size: size };
+      var b = shelf.place(at);
+      stage.style.height = (piles ? foot + 64 : mode === 'books' ? a : b) + 'px';
+      stage.setAttribute('data-mode', mode);
+      Object.keys(names).forEach(function (k) {
+        var n = names[k], here = mode === k;
+        n.classList.toggle('is-here', here); n.classList.toggle('is-waiting', !piles && !here);
+        n.setAttribute('aria-expanded', String(here));
+        var w = n.offsetWidth, x = piles ? W / 2 + (k === 'books' ? -off : off) - w / 2 : here ? 0 : W - size - 30 - w;
+        n.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (piles ? foot + 6 : down ? 18 : 28) + 'px)';
+      });
+    }
+
+    function toTop() { if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); }
+    function show(next) {
+      if (next === mode) return;
+      var albums = next === 'albums', were = mode === 'albums';
+      mode = next; open = hot = -1; albumOpen = false; shelf.reset();
+      if (albums || were) shelf.deal(albums);
+      layout(); toTop();
+      if (albums) shelf.peek(1000);
+    }
+    // One step back: an open book or album first, then everything into its pile.
+    function back() {
+      if (albumOpen) shelf.shut();
+      else if (open > -1) { var o = open, mine = fan.contains(document.activeElement); open = hot = -1; layout(); if (mine) covers[o].focus(); }
+      else show('piles');
+    }
+    function press(i) { open = open === i ? -1 : i; hot = -1; layout(); if (open > -1) toTop(); }
+
+    Object.keys(names).forEach(function (k) { names[k].addEventListener('click', function () { if (mode === k) back(); else show(k); }); });
+    fan.addEventListener('click', function (e) {
+      var c = e.target.closest('.fan-cover');
+      if (c) { if (mode === 'books') press(covers.indexOf(c)); else show('books'); }
+    });
+    stage.addEventListener('click', function (e) {
+      if (mode !== 'piles' && !e.target.closest('.fan-cover,.fan-leaf,.mm-lp,.mm-lp-notes,.pile-name')) back();
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || down || mode !== 'books') return;
+      var r = stage.getBoundingClientRect(), y = e.clientY - r.top - 104, h = -1;
+      var at = (e.clientX - r.left - W / 2) / gap, i = -1, near = 0.7;
+      AT.forEach(function (a, k) { if (Math.abs(a - at) < near) { near = Math.abs(a - at); i = k; } });
+      if (open > -1 ? y > O + 16 : y > 0 && y < s * 1.55) h = i;
+      if (h !== hot) { hot = h; layout(); }
+    });
+    stage.addEventListener('pointerleave', function () { if (hot > -1) { hot = -1; layout(); } });
+    fan.addEventListener('focusin', function (e) {
+      var i = covers.indexOf(e.target);
+      if (i > -1 && open < 0 && mode === 'books' && e.target.matches(':focus-visible')) { hot = i; layout(); }
+    });
+    stage.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && mode !== 'piles') {
+        var was = mode; back();
+        if (mode === 'piles') names[was].focus();
+        return;
+      }
+      var i = covers.indexOf(e.target); if (i < 0) return;
+      var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (step) { e.preventDefault(); covers[(i + step + 6) % 6].focus(); }
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(i); }
+    });
+
+    function fit() { W = stage.clientWidth; if (!W) return; down = W < 720; sizeBooks(); shelf.resized(); layout(); }
+    // Put everything in its place without moving there, then let it move.
+    stage.classList.add('is-on', 'is-new'); fit(); void stage.offsetHeight; stage.classList.remove('is-new');
+    if (window.ResizeObserver) new ResizeObserver(function () { if (stage.clientWidth !== W) fit(); }).observe(stage);
+    else addEventListener('resize', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  }
+
+  window.mmPiles = start;
+  document.addEventListener('DOMContentLoaded', start);
+  start();
+})();

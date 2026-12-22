@@ -171,6 +171,9 @@ body.mm-inner .mm-cover--book .mm-title,
 body.mm-inner .mm-cover--book .mm-desc,
 body.mm-inner .mm-cover--book .mm-count{color:var(--mm-card)}
 body.mm-inner .mm-cover--book .mm-count{opacity:.85}
+/* Titles of songbooks and albums are in the header's font, as in "Bennett's Songbook" (Dec 22). A song on an album has the
+   album's tag class too, so the album rule asks for a tag page. */
+body.mm-inner .mm-cover--book .mm-title,body.mm-inner.tag-template[class*=" tag-album-"] .mm-title{font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.12;font-size:clamp(27px,3vw,40px)}
 body.mm-inner .mm-cover--light .mm-label,
 body.mm-inner .mm-cover--light .mm-title,
 body.mm-inner .mm-cover--light .mm-desc,
@@ -357,6 +360,8 @@ body.mm-inner .mm-card--dance-instrumentals{--paint:#735C7E}
 body.mm-inner .mm-card .mm-art{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;overflow:hidden;margin-bottom:clamp(6px,1.2vw,16px)}
 body.mm-inner .mm-card .mm-art img{display:block;width:100%;height:100%;object-fit:contain}
 body.mm-inner .mm-card h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;font-family:var(--mm-serif);font-weight:var(--mm-hw);font-size:clamp(12.8px,1.65vw,22.4px);line-height:1.2;letter-spacing:0;color:var(--on,var(--mm-card))}
+body.mm-inner .mm-card .mm-name{font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.14}
+body.mm-inner .mm-card .mm-name .line{display:block}
 body.mm-inner .mm-card .mm-ccount{flex:none;white-space:nowrap;font-style:italic;font-weight:400;font-size:clamp(11.2px,1.2vw,16.8px)}
 body.mm-inner .mm-card:hover .mm-name,body.mm-inner .mm-card:focus-visible .mm-name{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 /* Hand-cut books, as on the front page (js/mm/songbook-covers.js draws them and marks each cover .is-cut; Dec 22, 2026) */
@@ -416,7 +421,7 @@ body.mm-inner .mm-album-cover{flex:none;display:block;width:170px;background:var
 body.mm-inner .mm-album-cover:empty{display:none}
 body.mm-inner .mm-album-cover img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
 body.mm-inner .mm-album-text{display:block;min-width:0}
-body.mm-inner .mm-album-name{display:block;font-family:var(--mm-serif);font-weight:var(--mm-hw);font-size:24px;line-height:1.2;color:var(--mm-red);text-wrap:balance}
+body.mm-inner .mm-album-name{display:block;font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:20.8px;line-height:1.2;color:var(--mm-red);text-wrap:balance}
 body.mm-inner a.mm-album:hover .mm-album-name,body.mm-inner a.mm-album:focus-visible .mm-album-name{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 body.mm-inner .mm-album-count{display:block;margin-top:4px;font-family:var(--mm-serif);font-style:italic;font-size:16.8px;color:var(--mm-ink-2)}
 body.mm-inner .mm-album-count:empty{display:none}
@@ -426,47 +431,15 @@ body.mm-inner .mm-album-desc{display:block;margin-top:10px;max-width:62ch;font-f
   body.mm-inner .mm-album-cover{width:150px}
 }
 
-/* The Albums page as a shelf (Dec 22): js/mm/album-shelf.js builds it from the cards above and hides them */
-body.mm-inner .mm-shelf{position:relative;margin-top:10px;transition:height .6s cubic-bezier(.3,.8,.3,1)}
-body.mm-inner .mm-shelf *{box-sizing:border-box}
-body.mm-inner .mm-shelf.is-new,body.mm-inner .mm-shelf.is-new *{transition:none!important}
-body.mm-inner .mm-shelf-back{position:absolute;right:0;top:-6px;z-index:6;min-height:44px;margin:0;padding:10px 0;border:0;background:none;font-family:var(--mm-sans);font-size:16px;font-weight:400;color:var(--mm-red);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-body.mm-inner .mm-plank{position:absolute;left:-10px;right:-10px;transition:top .6s cubic-bezier(.3,.8,.3,1),opacity .3s}
-body.mm-inner .mm-plank svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 9px 8px rgba(35,31,27,.2))}
-body.mm-inner .mm-plank .mm-lip{z-index:3;filter:drop-shadow(0 -1px 1.5px rgba(35,31,27,.35))}
-body.mm-inner .mm-lp{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .7s cubic-bezier(.2,.9,.25,1.06)}
-body.mm-inner .mm-lp-in{position:absolute;inset:0;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.2,.9,.25,1.1)}
-body.mm-inner .mm-lp-sh{position:absolute;inset:3% 1% 0 2%;box-shadow:0 10px 24px rgba(35,31,27,.3),0 2px 6px rgba(35,31,27,.22);transition:opacity .4s}
-body.mm-inner .mm-lp:not(.is-open) .mm-lp-sh{opacity:0}
-/* The shade a sleeve throws on the wall it leans on: none where it touches, most at its foot */
-body.mm-inner .mm-lp-shade{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:opacity .4s}
-body.mm-inner .mm-lp-shade polygon{filter:blur(3px)}
-body.mm-inner .mm-lp.is-open .mm-lp-shade{opacity:0}
-body.mm-inner .mm-rec{position:absolute;left:3%;top:3%;width:94%;height:94%;overflow:visible;transition:transform 1.25s cubic-bezier(.2,.75,.2,1);filter:drop-shadow(0 6px 8px rgba(35,31,27,.3))}
-body.mm-inner .mm-lp.is-peek .mm-rec{transform:translateX(17%) rotate(50deg);transition-duration:.6s}
-body.mm-inner .mm-lp.is-open .mm-rec{transform:translateX(47%) rotate(620deg);transition-duration:1.25s;transition-delay:.3s}
-body.mm-inner .mm-sleeve{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;padding:0;background:none;cursor:pointer}
-body.mm-inner .mm-sleeve svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-body.mm-inner .mm-sleeve img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
-body.mm-inner .mm-sleeve::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.16),transparent 3%,transparent 95%,rgba(35,31,27,.22))}
-body.mm-inner .mm-lp-tag{position:absolute;text-align:center;font-family:var(--mm-serif);font-weight:var(--mm-hw);font-size:17.92px;line-height:1.18;color:var(--mm-ink);text-wrap:balance;transition:opacity .3s;pointer-events:none}
-body.mm-inner .mm-lp-tag i{display:block;font-weight:400;font-size:16px;color:var(--mm-ink-2)}
-body.mm-inner .mm-lp-notes{position:absolute;visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
-body.mm-inner .mm-lp-notes.is-on{visibility:visible;opacity:1;transition:opacity .5s .55s,visibility 0s}
-body.mm-inner .mm-lp-notes h2{margin:0;max-width:calc(100% - 150px);font-family:var(--mm-serif);font-weight:var(--mm-hw);font-size:32px;line-height:1.12;letter-spacing:0;color:var(--mm-red);text-wrap:balance}
-body.mm-inner .mm-lp-notes .n{margin:2px 0 10px;font-family:var(--mm-serif);font-style:italic;font-size:17.6px;line-height:1.4;color:var(--mm-ink-2)}
-body.mm-inner .mm-lp-notes .d{margin:0 0 14px;font-family:var(--mm-serif);font-size:17.92px;line-height:1.42;color:var(--mm-ink);white-space:pre-line;text-wrap:pretty}
-body.mm-inner .mm-lp-notes ul{list-style:none;margin:0 0 14px;padding:0;columns:2 190px;column-gap:28px}
-body.mm-inner .mm-lp-notes li{break-inside:avoid;margin:0;padding:0;border-bottom:1px solid var(--mm-rule)}
-body.mm-inner .mm-lp-notes li a{display:block;padding:6px 0;font-family:var(--mm-serif);font-size:17.6px;line-height:1.2;color:var(--mm-ink);text-decoration:none}
-body.mm-inner .mm-lp-notes li a:hover,body.mm-inner .mm-lp-notes li a:focus-visible{color:var(--mm-red);text-decoration:underline;text-underline-offset:3px}
-body.mm-inner .mm-lp-notes .go{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0;font-size:15.2px;font-weight:600}
-body.mm-inner .mm-lp-notes .go a{padding:8px 0;color:var(--mm-red);text-decoration:underline;text-underline-offset:3px}
-@media (max-width:760px){
-  body.mm-inner .mm-lp-notes h2{max-width:none}
-  body.mm-inner .mm-lp-notes li a{padding:10px 0}
+/* The shelf these cards turn into has its own file, css/mm/shelf.css: the front page uses it too. */
+
+/* Two songbooks across on a phone, so the titles are big enough to read (Dec 22) */
+@media (max-width:600px){
+  body.mm-inner .mm-books .mm-cards:has(.is-cut){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:24px;padding-right:8px}
+  body.mm-inner .mm-books .mm-card.is-cut{padding:12px 6px 12px 17px}
+  body.mm-inner .mm-books .mm-card.is-cut h3{font-size:clamp(12px,3.85vw,21px)}
+  body.mm-inner .mm-books .mm-card.is-cut .mm-ccount{font-size:14.4px}
 }
-@media (prefers-reduced-motion:reduce){body.mm-inner .mm-shelf,body.mm-inner .mm-shelf *{transition:none!important}}
 
 /* ---------- Narrower screens ---------- */
 @media (max-width:900px){

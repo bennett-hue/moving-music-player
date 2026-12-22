@@ -1,0 +1,46 @@
+/* The album shelf (Dec 22, 2026), on the Albums page and on the front page: js/mm/album-shelf.js builds it from the
+   plain list of albums and places it. Sizes are in px and the fonts and colors are written out, because the two pages
+   have different root sizes and different names for them. */
+body .mm-shelf{position:relative;margin-top:10px;transition:height .6s cubic-bezier(.3,.8,.3,1)}
+body .mm-shelf *{box-sizing:border-box}
+body .mm-shelf.is-new,body .mm-shelf.is-new *{transition:none!important}
+body .mm-shelf .mm-shelf-back{position:absolute;right:0;top:-6px;z-index:6;min-height:44px;margin:0;padding:10px 0;border:0;background:none;font-family:"Work Sans","Helvetica Neue",Arial,sans-serif;font-size:16px;font-weight:400;color:#8a2f22;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+body .mm-shelf .mm-plank{position:absolute;left:-10px;right:-10px;transition:top .6s cubic-bezier(.3,.8,.3,1),opacity .3s}
+body .mm-shelf .mm-plank svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 9px 8px rgba(35,31,27,.2))}
+body .mm-shelf .mm-plank .mm-lip{z-index:3;filter:drop-shadow(0 -1px 1.5px rgba(35,31,27,.35))}
+body .mm-shelf .mm-lp{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .7s cubic-bezier(.2,.9,.25,1.06)}
+body .mm-shelf .mm-lp-in{position:absolute;inset:0;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.2,.9,.25,1.1)}
+body .mm-shelf .mm-lp-sh{position:absolute;inset:3% 1% 0 2%;box-shadow:0 10px 24px rgba(35,31,27,.3),0 2px 6px rgba(35,31,27,.22);transition:opacity .4s}
+body .mm-shelf .mm-lp:not(.is-open):not(.is-flat) .mm-lp-sh{opacity:0}
+/* The shade a sleeve throws on the wall it leans on: none where it touches, most at its foot */
+body .mm-shelf .mm-lp-shade{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:opacity .4s}
+body .mm-shelf .mm-lp-shade polygon{filter:blur(3px)}
+body .mm-shelf .mm-lp.is-open .mm-lp-shade,body .mm-shelf .mm-lp.is-flat .mm-lp-shade{opacity:0}
+body .mm-shelf .mm-rec{position:absolute;left:3%;top:3%;width:94%;height:94%;overflow:visible;transition:transform 1.25s cubic-bezier(.2,.75,.2,1);filter:drop-shadow(0 6px 8px rgba(35,31,27,.3))}
+/* A CD: silver, with the colors light makes on it, a clear hub, and the hole cut through */
+body .mm-shelf .mm-cd i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#e6e4de 0 28%,#9fa1a2 28% 30%,transparent 30% 34%,rgba(90,95,98,.35) 34% 35%,transparent 35% 96%,rgba(255,255,255,.75) 96%),conic-gradient(from 20deg,#c9cccd,#eceeee 8%,#d5d8d9 14%,#e7cfd8 19%,#efe3c0 22%,#cfe3cb 25%,#c3dbe6 28%,#d3cbe4 31%,#cbced0 36%,#b9bdbf 46%,#e9ebeb 56%,#d2d5d6 63%,#e7cfd8 69%,#efe3c0 72%,#cfe3cb 75%,#c3dbe6 78%,#d3cbe4 81%,#c4c8ca 87%,#c9cccd);-webkit-mask:radial-gradient(closest-side,transparent 12.5%,#000 13.2%);mask:radial-gradient(closest-side,transparent 12.5%,#000 13.2%)}
+body .mm-shelf .mm-lp.is-peek .mm-rec{transform:translateX(17%) rotate(50deg);transition-duration:.6s}
+body .mm-shelf .mm-lp.is-open .mm-rec{transform:translateX(47%) rotate(620deg);transition-duration:1.25s;transition-delay:.3s}
+body .mm-shelf .mm-sleeve{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;padding:0;background:none;cursor:pointer}
+body .mm-shelf .mm-sleeve svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+body .mm-shelf .mm-sleeve img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+body .mm-shelf .mm-sleeve::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.16),transparent 3%,transparent 95%,rgba(35,31,27,.22))}
+body .mm-shelf .mm-lp-tag{position:absolute;text-align:center;font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:15.2px;line-height:1.16;color:#231f1b;text-wrap:balance;opacity:0;transition:opacity .25s;pointer-events:none}
+body .mm-shelf .mm-lp-tag.is-on{opacity:1;transition:opacity .4s .3s}
+body .mm-shelf .mm-lp-tag i{display:block;font-family:"EB Garamond",Georgia,serif;font-weight:400;letter-spacing:0;font-size:16px;color:#5a5248}
+body .mm-shelf .mm-lp-notes{position:absolute;visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
+body .mm-shelf .mm-lp-notes.is-on{visibility:visible;opacity:1;transition:opacity .5s .55s,visibility 0s}
+body .mm-shelf .mm-lp-notes h2{margin:0;max-width:calc(100% - 150px);font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:26px;line-height:1.14;color:#8a2f22;text-wrap:balance}
+body .mm-shelf .mm-lp-notes .n{margin:2px 0 10px;font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-style:italic;font-size:17.6px;line-height:1.4;color:#5a5248}
+body .mm-shelf .mm-lp-notes .d{margin:0 0 14px;font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-size:17.92px;line-height:1.42;color:#231f1b;white-space:pre-line;text-wrap:pretty}
+body .mm-shelf .mm-lp-notes ul{list-style:none;margin:0 0 14px;padding:0;columns:2 190px;column-gap:28px}
+body .mm-shelf .mm-lp-notes li{break-inside:avoid;margin:0;padding:0;border-bottom:1px solid #cbbfa6}
+body .mm-shelf .mm-lp-notes li a{display:block;padding:6px 0;font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-size:17.6px;line-height:1.2;color:#231f1b;text-decoration:none}
+body .mm-shelf .mm-lp-notes li a:hover,body .mm-shelf .mm-lp-notes li a:focus-visible{color:#8a2f22;text-decoration:underline;text-underline-offset:3px}
+body .mm-shelf .mm-lp-notes .go{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0;font-size:15.2px;font-weight:600}
+body .mm-shelf .mm-lp-notes .go a{padding:8px 0;color:#8a2f22;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:760px){
+  body .mm-shelf .mm-lp-notes h2{max-width:none}
+  body .mm-shelf .mm-lp-notes li a{padding:10px 0}
+}
+@media (prefers-reduced-motion:reduce){body .mm-shelf,body .mm-shelf *{transition:none!important}}

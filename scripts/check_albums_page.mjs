@@ -61,7 +61,7 @@ const look = (page) => page.evaluate(() => {
   return {
     shelf: all('.mm-shelf').length, cards: all('a.mm-album').filter(seen).length, sleeves, lips, sideways: document.documentElement.scrollWidth > cx,
     inside: sleeves.every((s) => s.l >= 0 && s.r <= cx + 1), level: all('.mm-lp-in').every((e) => { const m = new DOMMatrix(getComputedStyle(e).transform); return Math.abs(m.m12) < 1e-6 && Math.abs(m.m21) < 0.001; }),
-    onShelf: sleeves.map((s) => lips.some((l) => s.b > l.t && s.b < l.b)), covers: all('.mm-sleeve img').map((i) => i.naturalWidth),
+    onShelf: sleeves.map((s) => lips.some((l) => s.b > l.t && s.b < l.b)), discs: all('.mm-rec').map((e) => e.tagName), covers: all('.mm-sleeve img').map((i) => i.naturalWidth),
     tags: all('.mm-lp-tag').filter((t) => t.style.opacity === '1').map(box), openCount: all('.mm-lp.is-open').length, expanded: all('.mm-sleeve').map((b) => b.getAttribute('aria-expanded')),
     songs: on ? on.querySelectorAll('li a').length : 0, notes: on ? box(on) : null, heads: on ? { h: box(on.querySelector('h2')), b: box(document.querySelector('.mm-shelf-back')) } : null, end: after,
     tap: on ? Math.min(...[...on.querySelectorAll('li a')].map((a) => a.offsetHeight)) : 0,
@@ -77,6 +77,7 @@ for (const [name, w, h] of [['small phone', 320, 640], ['phone', 390, 844], ['ta
   let d = await look(page);
   ok('four sleeves stand level on the shelf, each behind the lip, inside the screen, and the plain list is gone', d.shelf === 1 && d.cards === 0 && d.sleeves.length === 4 && d.level && d.inside && d.onShelf.every(Boolean) && d.lips.length === (w < 760 ? 2 : 1) && !d.sideways, d);
   ok('every cover is the large one', d.covers.length === 4 && d.covers.every((x) => x >= 700), d.covers);
+  ok('a vinyl record in Mountain Mover, a CD in the other three', d.discs.join() === 'svg,DIV,DIV,DIV', d.discs);
   ok('no name runs into another name or a sleeve', d.tags.every((t, i) => d.tags.every((u, k) => i === k || apart(t, u)) && d.sleeves.every((s) => apart(t, s))), d);
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `shelf-${w}.png`), fullPage: true });
   for (let i = 0; i < 4; i++) {
@@ -118,7 +119,7 @@ console.log('\nWithout the script');
 {
   const { page, ctx } = await open(1280, 900, { js: false });
   const n = await page.locator('a.mm-album:visible').count(), t = await page.locator('.mm-album-songs').count();
-  ok('without the script: the four cards, as before', n === 4 && t === 4 && (await page.locator('.mm-albums').innerText()).includes('Mountain Mover') && !(await page.locator('.mm-albums').innerText()).includes('album song'), [n, t]);
+  ok('without the script: the four cards, as before', n === 4 && t === 4 && /mountain mover/i.test(await page.locator('.mm-albums').innerText()) && !(await page.locator('.mm-albums').innerText()).includes('album song'), [n, t]);
   await ctx.close();
 }
 

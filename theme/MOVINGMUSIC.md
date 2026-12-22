@@ -45,6 +45,17 @@ Bennett chose the words on Dec 20, 2026. The stock box said "This post is for su
 - `assets/css/mm/inner.css`: the box has no border, background or padding, so there is no box inside the song's card. The sentence is set in the song's own type (EB Garamond 19.2px). The button is at least 44px tall.
 - Tested on a local Ghost 6.84.2: `node scripts/check_locked_song.mjs`. See `docs/theme.md` in the repo.
 
+## v2.9.0: two piles, and the header's font on songbooks and albums (Dec 22, 2026)
+
+Bennett asked for "an albums pile next to the books pile and if you click on it, it expands them (not a fan, some other way)" and for the open and close words to go.
+
+- `home.hbs`: the songbooks and the albums lie in two piles, `.piles`, both closed on arrival. A tap on a pile or its name opens it, and the other waits in the corner. The name, the space around, or Escape gathers it up again. The small Albums box beside the song is gone.
+- `assets/js/mm/piles.js` (was `fan.js`) places both piles and runs the fan. The albums come from `album-shelf.js`, the same shelf as the Albums page. Its styles are in `assets/css/mm/shelf.css`, which both pages load.
+- `partials/mm-album-list.hbs` prints the albums on both pages. Without scripts, the front page shows the covers in two grids of links.
+- Titles of songbooks and albums are in the header's font (Alegreya Sans Bold, capitals, .05em apart) everywhere they stand as titles: the covers, the first page inside a book, the album shelf, and each songbook's and album's own page (Bennett: "throughout the site"). The small labels on song pages and the menus keep their type. He tried a font made from his own cut letters first and found it too sloppy here. It is saved in `scripts/bennett_cut/` for something else.
+- Original Worksongs, Bluegrass & Country comes last, on top of the pile, after Dance & Instrumentals, on the front page and the Songbooks page (Bennett asked to swap them, and for "Instrumentals" on its own line). The picker and the songbook a song page names keep the old order.
+- On phones the Songbooks page shows two books across, not three, so the titles are big enough to read.
+
 ## v2.8.0: the Albums page as a shelf (Dec 22, 2026)
 
 Bennett asked on Dec 22, 2026 for the albums "in a similar fashion, though not identical" to the songbooks. He worked through a working page: the sleeves stand level, lean back 6 degrees, and sit in a groove behind a lip.
@@ -52,6 +63,7 @@ Bennett asked on Dec 22, 2026 for the albums "in a similar fashion, though not i
 - `assets/js/mm/album-shelf.js` builds the shelf from the list `page-albums.hbs` prints, then hides the list. Without the script the page is the list of cards it was. A tap on a sleeve brings it forward with its record, notes and songs. "Back to the shelf", Escape, or a second tap puts it back.
 - Songs come from Ghost in the order of the album's own page, which is not the track order of the record.
 - `images/mm/<tag slug>-large.jpg`: the covers for the shelf, 700 or 800px. The front page keeps the small ones.
+- v2.8.1, the same day: In The Field, Edith & Bennett and Uncommon Kinship came out on CD only, so a CD slides out of those three. Mountain Mover keeps the vinyl record. The list is `CDS` in the script.
 - A new album needs no theme change: it takes the tag's image and a plain record label. Four albums stand on a shelf, two on a phone. To give it a theme cover, add both sizes to `images/mm/`. Its label color goes in `LABELS` in the script.
 - Tested with `node scripts/check_albums_page.mjs`.
 

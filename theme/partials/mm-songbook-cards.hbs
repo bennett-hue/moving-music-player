@@ -17,12 +17,12 @@
         <div class="mm-art"><img src="{{asset "images/mm/pc-field-forest.jpg"}}" alt="Papercut: haying with a scythe"></div>
         <h3><span class="mm-name">Field &amp; Forest</span> <span class="mm-ccount">{{#get "tags" filter="slug:field-forest" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</span></h3>
     </a>
+    <a class="mm-card mm-card--dance-instrumentals" href="{{@site.url}}/tag/dance-instrumentals/">
+        <div class="mm-art"><img src="{{asset "images/mm/pc-dance-instrumentals.jpg"}}" alt="Papercut: contra dancers in a hall"></div>
+        <h3><span class="mm-name">Dance &amp; <span class="line">Instrumentals</span></span> <span class="mm-ccount">{{#get "tags" filter="slug:dance-instrumentals" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</span></h3>
+    </a>
     <a class="mm-card mm-card--originals" href="{{@site.url}}/tag/originals/">
         <div class="mm-art"><img src="{{asset "images/mm/pc-originals.jpg"}}" alt="Papercut: a banjo player beside a house"></div>
         <h3><span class="mm-name">Original Worksongs, Bluegrass &amp; Country</span> <span class="mm-ccount">{{#get "tags" filter="slug:originals" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</span></h3>
-    </a>
-    <a class="mm-card mm-card--dance-instrumentals" href="{{@site.url}}/tag/dance-instrumentals/">
-        <div class="mm-art"><img src="{{asset "images/mm/pc-dance-instrumentals.jpg"}}" alt="Papercut: contra dancers in a hall"></div>
-        <h3><span class="mm-name">Dance &amp; Instrumentals</span> <span class="mm-ccount">{{#get "tags" filter="slug:dance-instrumentals" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</span></h3>
     </a>
 </div>
