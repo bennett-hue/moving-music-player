@@ -1,17 +1,16 @@
 /* The Albums page as a shelf (Bennett, Dec 22, 2026): each album's sleeve sits in a groove behind the shelf's lip and
-   leans back on the wall. A tap brings a sleeve forward, its record slides out, and the album's notes and songs show
+   leans back on the wall. A tap brings a sleeve forward, its record or CD slides out, and the album's notes and songs show
    beside it while the others wait on a small shelf below. Everything it shows is read from the plain list of albums
    that page-albums.hbs prints, and without this script that list is the page. */
 (function () {
   'use strict';
 
   var LEAN = 6; // degrees
-  // The paper label on each record: its color and the ink on it. An album not named here gets the plain one.
+  // These came out on CD only (Bennett, Dec 22, 2026). Any other album shows a vinyl record.
+  var CDS = ['album-in-the-field', 'album-edith-and-bennett', 'album-uncommon-kinship'];
+  // The paper label on a record: its color and the ink on it. An album not named here gets the plain one.
   var LABELS = {
-    'album-mountain-mover': ['#54748D', '#fbf8f2'],
-    'album-in-the-field': ['#D98A86', '#231f1b'],
-    'album-edith-and-bennett': ['#B9C437', '#231f1b'],
-    'album-uncommon-kinship': ['#C4631F', '#fbf8f2']
+    'album-mountain-mover': ['#54748D', '#fbf8f2']
   };
   var PLAIN = ['#e8dec9', '#231f1b'];
 
@@ -55,7 +54,7 @@
     var next = card.nextElementSibling, slug = card.getAttribute('data-album'), name = words('.mm-album-name'), year = name.match(/^(.*?) \((\d{4})\)$/);
     return {
       slug: slug, url: card.href, name: name, title: year ? year[1] : name, year: year ? year[2] : '', count: words('.mm-album-count'), desc: words('.mm-album-desc'),
-      cover: card.getAttribute('data-cover'), order: card.getAttribute('data-order'), label: LABELS[slug] || PLAIN,
+      cover: card.getAttribute('data-cover'), order: card.getAttribute('data-order'), label: LABELS[slug] || PLAIN, cd: CDS.indexOf(slug) > -1,
       songs: next && next.matches('template.mm-album-songs') ? next.innerHTML : ''
     };
   }
@@ -63,7 +62,7 @@
   function sleeve(a, i) {
     var cut = square(0.55), clip = cut.map(function (q) { return q.map(function (v) { return Math.min(100, Math.max(0, v)).toFixed(2) + '%'; }).join(' '); }).join(',');
     return '<div class="mm-lp"><svg class="mm-lp-shade" viewBox="0 0 100 100" aria-hidden="true"><polygon points="3,8 98,6 105.5,99 0,99" fill="#231f1b" opacity=".34"/></svg>' +
-      '<div class="mm-lp-in"><div class="mm-lp-sh"></div>' + record(a.label) +
+      '<div class="mm-lp-in"><div class="mm-lp-sh"></div>' + (a.cd ? '<div class="mm-rec mm-cd" aria-hidden="true"><i></i></div>' : record(a.label)) +
       '<button type="button" class="mm-sleeve" aria-expanded="false" aria-controls="mm-lp-notes-' + i + '" aria-label="' + esc(a.name + (a.count ? ', ' + a.count : '')) + '">' +
       '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="' + pts(square(0.5)) + '" transform="translate(.9 0)" fill="#e6dcc6" stroke="#7d6c50" stroke-width=".25"/></svg>' +
       (a.cover ? '<img src="' + esc(a.cover) + '" alt="" style="clip-path:polygon(' + clip + ')">' : '') + '</button></div></div>';
@@ -163,7 +162,7 @@
       place();
     }).observe(stage);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
-    // Once, on arrival, each record peeks out of its sleeve in turn.
+    // Once, on arrival, each record or CD peeks out of its sleeve in turn.
     if (!still) E.forEach(function (e, i) {
       setTimeout(function () { if (open < 0) e.classList.add('is-peek'); }, 500 + i * 170);
       setTimeout(function () { if (!e.matches(':hover')) e.classList.remove('is-peek'); }, 1250 + i * 170);

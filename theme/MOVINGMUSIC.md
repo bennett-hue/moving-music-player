@@ -52,6 +52,7 @@ Bennett asked on Dec 22, 2026 for the albums "in a similar fashion, though not i
 - `assets/js/mm/album-shelf.js` builds the shelf from the list `page-albums.hbs` prints, then hides the list. Without the script the page is the list of cards it was. A tap on a sleeve brings it forward with its record, notes and songs. "Back to the shelf", Escape, or a second tap puts it back.
 - Songs come from Ghost in the order of the album's own page, which is not the track order of the record.
 - `images/mm/<tag slug>-large.jpg`: the covers for the shelf, 700 or 800px. The front page keeps the small ones.
+- v2.8.1, the same day: In The Field, Edith & Bennett and Uncommon Kinship came out on CD only, so a CD slides out of those three. Mountain Mover keeps the vinyl record. The list is `CDS` in the script.
 - A new album needs no theme change: it takes the tag's image and a plain record label. Four albums stand on a shelf, two on a phone. To give it a theme cover, add both sizes to `images/mm/`. Its label color goes in `LABELS` in the script.
 - Tested with `node scripts/check_albums_page.mjs`.
 

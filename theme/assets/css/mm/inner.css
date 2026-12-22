@@ -443,6 +443,8 @@ body.mm-inner .mm-lp-shade{position:absolute;inset:0;width:100%;height:100%;over
 body.mm-inner .mm-lp-shade polygon{filter:blur(3px)}
 body.mm-inner .mm-lp.is-open .mm-lp-shade{opacity:0}
 body.mm-inner .mm-rec{position:absolute;left:3%;top:3%;width:94%;height:94%;overflow:visible;transition:transform 1.25s cubic-bezier(.2,.75,.2,1);filter:drop-shadow(0 6px 8px rgba(35,31,27,.3))}
+/* A CD: silver, with the colors light makes on it, a clear hub, and the hole cut through */
+body.mm-inner .mm-cd i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#e6e4de 0 28%,#9fa1a2 28% 30%,transparent 30% 34%,rgba(90,95,98,.35) 34% 35%,transparent 35% 96%,rgba(255,255,255,.75) 96%),conic-gradient(from 20deg,#c9cccd,#eceeee 8%,#d5d8d9 14%,#e7cfd8 19%,#efe3c0 22%,#cfe3cb 25%,#c3dbe6 28%,#d3cbe4 31%,#cbced0 36%,#b9bdbf 46%,#e9ebeb 56%,#d2d5d6 63%,#e7cfd8 69%,#efe3c0 72%,#cfe3cb 75%,#c3dbe6 78%,#d3cbe4 81%,#c4c8ca 87%,#c9cccd);-webkit-mask:radial-gradient(closest-side,transparent 12.5%,#000 13.2%);mask:radial-gradient(closest-side,transparent 12.5%,#000 13.2%)}
 body.mm-inner .mm-lp.is-peek .mm-rec{transform:translateX(17%) rotate(50deg);transition-duration:.6s}
 body.mm-inner .mm-lp.is-open .mm-rec{transform:translateX(47%) rotate(620deg);transition-duration:1.25s;transition-delay:.3s}
 body.mm-inner .mm-sleeve{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;padding:0;background:none;cursor:pointer}
