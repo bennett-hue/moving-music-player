@@ -45,6 +45,18 @@ Bennett chose the words on Dec 20, 2026. The stock box said "This post is for su
 - `assets/css/mm/inner.css`: the box has no border, background or padding, so there is no box inside the song's card. The sentence is set in the song's own type (EB Garamond 19.2px). The button is at least 44px tall.
 - Tested on a local Ghost 6.84.2: `node scripts/check_locked_song.mjs`. See `docs/theme.md` in the repo.
 
+## v2.6.0: the songbooks in a fan (Dec 22, 2026)
+
+Bennett asked on Dec 22, 2026 for a site that is "more dynamic": the books in a fan that opens when you click. He also said the ruled page lines on the covers felt "stiff, computer generated". He tried a working page, changed it himself, and said "let's make it live".
+
+- `home.hbs`: the six songbooks are `.fan` with six `.fan-book`. Each holds a first page (`.fan-leaf`: name, song count, seven songs, See all) under a cover (`a.card.card--<songbook>.fan-cover`). The songs are named by slug in the template, so Ghost prints their current titles and links. A song that is unpublished drops out. No song is in two books, by Bennett's rule of Dec 10.
+- `assets/js/mm/fan.js`: draws the boards and the page block, slightly crooked and different for each book, sets the sizes, opens the fan and the books. Under 720px of page width the fan runs down the page. Tap, Enter, Space, the arrow keys and Escape work. With reduced motion set, nothing moves.
+- Without the script, the covers are a plain grid of links.
+- The cover loses its `href` when the script runs: while music plays, `player.js` turns every click on a link into a page change.
+- The class names start with `fan-` because an old script in the site header code looks for `.cover`.
+- `assets/css/mm/home.css`: the old grid, its ruled page lines and its hover are gone. The song and the side cards keep their three columns.
+- The ten code injection blocks listed under v2.5.0 were deleted from Ghost on Dec 21, 2026.
+
 ## v2.5.0: a simpler front page and header (Dec 21, 2026)
 
 Bennett asked on Dec 20, 2026 for "a new front page that is simpler, somehow": no links under the site name, "because the songbooks themselves tell that story", Chorus to the left of About, and Index and Contents as a list under Songbooks. He approved the mock on Dec 21.
