@@ -45,6 +45,8 @@ async function open(width, height, { edit = (h) => h, js = true } = {}) {
     await r.fulfill({ response: res, body: html });
   });
   const page = await ctx.newPage(), errors = [];
+  // The widest the page gets at any moment, the records' first peek included.
+  await page.addInitScript(() => { window.mmWidest = 0; setInterval(() => { if (document.body) window.mmWidest = Math.max(window.mmWidest, document.documentElement.scrollWidth - innerWidth); }, 50); });
   page.on('pageerror', (e) => { if (!(CODE_DIR && /Failed to fetch/.test(String(e)))) errors.push(String(e).slice(0, 160)); });
   await page.goto(BASE + '/albums/', { waitUntil: 'load' });
   await page.waitForTimeout(js ? 2600 : 300);
@@ -76,6 +78,7 @@ for (const [name, w, h] of [['small phone', 320, 640], ['phone', 390, 844], ['ta
   const { page, errors, ctx } = await open(w, h);
   let d = await look(page);
   ok('four sleeves stand level on the shelf, each behind the lip, inside the screen, and the plain list is gone', d.shelf === 1 && d.cards === 0 && d.sleeves.length === 4 && d.level && d.inside && d.onShelf.every(Boolean) && d.lips.length === (w < 760 ? 2 : 1) && !d.sideways, d);
+  ok('the page never gets wider than the screen while the records peek out', (await page.evaluate(() => window.mmWidest)) <= 0, await page.evaluate(() => window.mmWidest));
   ok('every cover is the large one', d.covers.length === 4 && d.covers.every((x) => x >= 700), d.covers);
   ok('a vinyl record in Mountain Mover, a CD in the other three', d.discs.join() === 'svg,DIV,DIV,DIV', d.discs);
   ok('no name runs into another name or a sleeve', d.tags.every((t, i) => d.tags.every((u, k) => i === k || apart(t, u)) && d.sleeves.every((s) => apart(t, s))), d);

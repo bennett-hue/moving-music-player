@@ -431,7 +431,9 @@ body.mm-inner .mm-album-desc{display:block;margin-top:10px;max-width:62ch;font-f
   body.mm-inner .mm-album-cover{width:150px}
 }
 
-/* The shelf these cards turn into has its own file, css/mm/shelf.css: the front page uses it too. */
+/* The shelf these cards turn into has its own file, css/mm/shelf.css: the front page uses it too.
+   A record that peeks out of the right-hand sleeve goes past the edge of a phone for a second; it must not widen the page. */
+body.mm-inner.mm-albums-page .mm-pagewrap{overflow-x:clip}
 
 /* Two songbooks across on a phone, so the titles are big enough to read (Dec 22) */
 @media (max-width:600px){
