@@ -71,7 +71,7 @@ const CODE = CODE_DIR ? {
 const SIZES = { phone: [390, 844], tablet: [820, 1180], computer: [1280, 900] };
 const BOOKS = [
   ['walking', 'Walking & Jogging'], ['rowing', 'Rowing, Paddling & Sailing'], ['gathering', 'Home, Gathering & Lullabies'],
-  ['field-forest', 'Field & Forest'], ['originals', 'Original Worksongs, Bluegrass & Country'], ['dance-instrumentals', 'Dance & Instrumentals'],
+  ['field-forest', 'Field & Forest'], ['dance-instrumentals', 'Dance & Instrumentals'], ['originals', 'Original Worksongs, Bluegrass & Country'],
 ];
 const PRICES = ['Shipmate $5 a month or $48 a year', 'Friend $10 a month or $96 a year', 'Supporter $25 a month or $240 a year', 'Patron $100 a month or $960 a year'];
 const BUTTONS = {
@@ -223,10 +223,11 @@ function collect(args) {
     return {
       slug: (a.className.match(/card--([a-z-]+)/) || [])[1], to: local(e.querySelector('a.all').getAttribute('href')), name: text(name), count: text(e.querySelector('.fan-leaf .n')),
       img: [...a.querySelectorAll('img')].every((i) => i.complete && i.naturalWidth > 0), px: +(parseFloat(getComputedStyle(name).fontSize) * Math.hypot(m.a, m.b)).toFixed(1),
-      fits: name.offsetTop + name.offsetHeight <= e.offsetHeight, mark: !!a.querySelector('.mm-free-burst'), role: a.getAttribute('role'), open: a.getAttribute('aria-expanded') === 'true',
+      fits: name.offsetTop + name.offsetHeight <= e.offsetHeight && name.scrollWidth <= name.clientWidth + 1, // no word runs past its strip of the cover
+      mark: !!a.querySelector('.mm-free-burst'), role: a.getAttribute('role'), open: a.getAttribute('aria-expanded') === 'true',
     };
   });
-  d.cut = document.fonts.check('20px "Bennett Cut"') && [...document.fonts].some((f) => /Bennett Cut/.test(f.family) && f.status === 'loaded');
+  d.face = [...main.querySelectorAll('.front .name, .fan-leaf h2, .mm-lp-tag, .mm-lp-notes h2')].every((n) => /^"?Alegreya Sans/.test(getComputedStyle(n).fontFamily)) && /Alegreya Sans/.test(getComputedStyle(document.querySelector('.mm-lockup .l1')).fontFamily);
   const free = main.querySelector('.books .free');
   d.free = free ? {
     line: text(free.querySelector('.free-line')), lineBox: box(free.querySelector('.free-line')), contrast: contrast(free.querySelector('.free-line')),
@@ -304,8 +305,8 @@ for (const who of ['visitor', 'free', 'paid']) {
     ok(`${at}: the page is the songbooks, a song, ${who === 'paid' ? 'and nothing after it' : 'then the membership'}`, same(d.sections, who === 'paid' ? ['books', 'feature'] : ['books', 'feature', 'join']), d.sections.join(' '));
     ok(`${at}: six songbooks in the homepage order, each a link to its songbook with its name, its song count and its picture`,
       same(d.cards.map((c) => [c.slug, c.name, c.to]), BOOKS.map(([slug, name]) => [slug, name, `/tag/${slug}/`])) && d.cards.every((c) => /^\d+ songs?$/.test(c.count) && c.img), JSON.stringify(d.cards.map((c) => [c.slug, c.name, c.to, c.count, c.img])));
-    ok(`${at}: with the fan open, no book is; each name is in Bennett's cut letters and fits its cover at ${d.cards.length ? Math.min(...d.cards.map((c) => c.px)) : '?'}px or more`,
-      d.cards.length === 6 && d.cards.every((c) => c.role === 'button' && !c.open && c.fits && c.px >= 13) && d.cut, JSON.stringify([d.cut, d.cards]));
+    ok(`${at}: with the fan open, no book is; every songbook and album title is in the header's font, and each name fits its cover at ${d.cards.length ? Math.min(...d.cards.map((c) => c.px)) : '?'}px or more`,
+      d.cards.length === 6 && d.cards.every((c) => c.role === 'button' && !c.open && c.fits && c.px >= 13) && d.face, JSON.stringify([d.face, d.cards]));
     if (who === 'visitor') {
       ok(`${at}: "${FREE_LINE}" with an email box and a Sign up free button`, d.free && d.free.line === FREE_LINE && d.free.form === 'signup' && d.free.email && d.free.button === 'Sign up free' && !d.free.note, JSON.stringify(d.free));
       ok(`${at}: the email box and the button are ${d.free ? d.free.emailH + ' and ' + d.free.buttonH : '?'}px tall; contrast ${d.free ? d.free.contrast + ' for the line, ' + d.free.buttonContrast + ' for the button' : '?'}`, d.free && d.free.emailH >= 44 && d.free.buttonH >= 44 && d.free.contrast >= MIN && d.free.buttonContrast >= MIN);

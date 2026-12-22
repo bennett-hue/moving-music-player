@@ -45,16 +45,16 @@ Bennett chose the words on Dec 20, 2026. The stock box said "This post is for su
 - `assets/css/mm/inner.css`: the box has no border, background or padding, so there is no box inside the song's card. The sentence is set in the song's own type (EB Garamond 19.2px). The button is at least 44px tall.
 - Tested on a local Ghost 6.84.2: `node scripts/check_locked_song.mjs`. See `docs/theme.md` in the repo.
 
-## v2.9.0: two piles, and Bennett's cut letters (Dec 22, 2026)
+## v2.9.0: two piles, and the header's font on songbooks and albums (Dec 22, 2026)
 
-Bennett asked for "an albums pile next to the books pile and if you click on it, it expands them (not a fan, some other way)", for the open and close words to go, and for his handcut font on the book titles.
+Bennett asked for "an albums pile next to the books pile and if you click on it, it expands them (not a fan, some other way)" and for the open and close words to go.
 
 - `home.hbs`: the songbooks and the albums lie in two piles, `.piles`, both closed on arrival. A tap on a pile or its name opens it, and the other waits in the corner. The name, the space around, or Escape gathers it up again. The small Albums box beside the song is gone.
 - `assets/js/mm/piles.js` (was `fan.js`) places both piles and runs the fan. The albums come from `album-shelf.js`, the same shelf as the Albums page. Its styles are in `assets/css/mm/shelf.css`, which both pages load.
 - `partials/mm-album-list.hbs` prints the albums on both pages. Without scripts, the front page shows the covers in two grids of links.
-- `assets/fonts/bennett-cut.woff2`: "Bennett Cut", on the covers of the front page, the Songbooks page and each songbook's page. The letters are lifted from his papercuts The Poet Farmer, Bowling for Baby and Birth Day, and from the Mountain Mover cover. Most letters have three or four cuts, and the font takes the next cut each time a letter comes back. Browsers stop doing that when text has letter spacing, so keep `letter-spacing:0`.
-- On phones the Songbooks page shows two books across, not three, so the cut letters are big enough to read.
-- He hasn't cut a D or a K yet: D is made from his O and I, K from his I and V. There is no Q, X, Z or number; those fall back to EB Garamond. To add letters, see `scripts/bennett_cut/`.
+- Titles of songbooks and albums are in the header's font (Alegreya Sans Bold, capitals, .05em apart) everywhere they stand as titles: the covers, the first page inside a book, the album shelf, and each songbook's and album's own page (Bennett: "throughout the site"). The small labels on song pages and the menus keep their type. He tried a font made from his own cut letters first and found it too sloppy here. It is saved in `scripts/bennett_cut/` for something else.
+- Original Worksongs, Bluegrass & Country comes last, on top of the pile, after Dance & Instrumentals, on the front page and the Songbooks page (Bennett asked to swap them, and for "Instrumentals" on its own line). The picker and the songbook a song page names keep the old order.
+- On phones the Songbooks page shows two books across, not three, so the titles are big enough to read.
 
 ## v2.8.0: the Albums page as a shelf (Dec 22, 2026)
 

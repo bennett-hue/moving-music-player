@@ -25,12 +25,12 @@ body .mm-shelf .mm-sleeve{position:absolute;inset:0;width:100%;height:100%;margi
 body .mm-shelf .mm-sleeve svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 body .mm-shelf .mm-sleeve img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 body .mm-shelf .mm-sleeve::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.16),transparent 3%,transparent 95%,rgba(35,31,27,.22))}
-body .mm-shelf .mm-lp-tag{position:absolute;text-align:center;font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-weight:500;font-size:17.92px;line-height:1.18;color:#231f1b;text-wrap:balance;opacity:0;transition:opacity .25s;pointer-events:none}
+body .mm-shelf .mm-lp-tag{position:absolute;text-align:center;font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:15.2px;line-height:1.16;color:#231f1b;text-wrap:balance;opacity:0;transition:opacity .25s;pointer-events:none}
 body .mm-shelf .mm-lp-tag.is-on{opacity:1;transition:opacity .4s .3s}
-body .mm-shelf .mm-lp-tag i{display:block;font-weight:400;font-size:16px;color:#5a5248}
+body .mm-shelf .mm-lp-tag i{display:block;font-family:"EB Garamond",Georgia,serif;font-weight:400;letter-spacing:0;font-size:16px;color:#5a5248}
 body .mm-shelf .mm-lp-notes{position:absolute;visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
 body .mm-shelf .mm-lp-notes.is-on{visibility:visible;opacity:1;transition:opacity .5s .55s,visibility 0s}
-body .mm-shelf .mm-lp-notes h2{margin:0;max-width:calc(100% - 150px);font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-weight:500;font-size:32px;line-height:1.12;letter-spacing:0;color:#8a2f22;text-wrap:balance}
+body .mm-shelf .mm-lp-notes h2{margin:0;max-width:calc(100% - 150px);font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:26px;line-height:1.14;color:#8a2f22;text-wrap:balance}
 body .mm-shelf .mm-lp-notes .n{margin:2px 0 10px;font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-style:italic;font-size:17.6px;line-height:1.4;color:#5a5248}
 body .mm-shelf .mm-lp-notes .d{margin:0 0 14px;font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-size:17.92px;line-height:1.42;color:#231f1b;white-space:pre-line;text-wrap:pretty}
 body .mm-shelf .mm-lp-notes ul{list-style:none;margin:0 0 14px;padding:0;columns:2 190px;column-gap:28px}

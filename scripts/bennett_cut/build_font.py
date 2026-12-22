@@ -3,7 +3,7 @@
 
 To add a letter Bennett has cut: add its picture to find_letters.py, run it, read the letter's number off v_<picture>.png,
 and add it to C below. Up to four cuts of a letter; the font takes the next one each time the letter comes back.
-Copy the .woff2 to theme/assets/fonts/bennett-cut.woff2.
+Nothing on the site uses the font yet; see README.md.
 Needs fonttools, brotli, numpy, scipy, scikit-image, opencv-python-headless.
 """
 import numpy as np,cv2

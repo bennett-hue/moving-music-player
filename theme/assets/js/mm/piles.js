@@ -67,7 +67,9 @@
     names.books.hidden = names.albums.hidden = false;
 
     // ---- The books. O is a book's size when it is open, s its size in the fan.
-    var hot = -1, open = -1, O, s, gap;
+    // AT is where each book sits across the fan, in steps from the middle. The fifth, Dance & Instrumentals, shows more of
+    // its cover than the others, because its long word has to fit beside the sixth.
+    var hot = -1, open = -1, O, s, gap, AT = [-2.5, -1.56, -0.62, 0.32, 1.26, 2.5];
 
     function sizeBooks() {
       if (down) { O = Math.min(470, W - 14); s = Math.min(340, W * 0.74); gap = s * 0.33; }
@@ -77,8 +79,8 @@
       els.forEach(function (e, i) {
         e.style.width = e.style.height = O + 'px'; e.style.marginLeft = -O / 2 + 'px';
         var n = e.querySelector('.name');
-        n.style.fontSize = O * (down ? 0.078 : 0.067) + 'px';
-        n.style.width = down || i === 5 ? '86%' : (gap / s * 100 - 8) + '%';
+        n.style.fontSize = O * (down ? 0.072 : 0.0645) + 'px';
+        n.style.width = down || i === 5 ? '86%' : ((AT[i + 1] - AT[i]) * gap / s * 100 - 10.5) + '%';
         var fit = O < 300 ? 3 : O < 340 ? 4 : O < 400 ? 5 : O < 440 ? 6 : 7;
         var lis = [].slice.call(e.querySelectorAll('li')), leaf = e.querySelector('.fan-leaf');
         lis.forEach(function (l, k) { l.hidden = k >= fit; });
@@ -96,11 +98,11 @@
         else if (i === open) { sc = 1; r = down ? 0 : -0.6; x = down ? 0 : O / 2; y = T + 4; z = 20; }
         else if (open > -1) {
           if (down) { var m = i > open ? i - 1 : i; x = [-8, 8, -5, 9, -6][m]; y = T + O + 30 + m * (H - T - O - 34 - s * 0.5) / 4; r = [-2.4, 1.8, -1.4, 2.2, -1.8][m]; }
-          else { x = d * gap; y = T + O + 18 + Math.abs(d) * 6 - (i === hot ? 26 : 0); r = d * 4; }
+          else { x = AT[i] * gap; y = T + O + 18 + Math.abs(d) * 6 - (i === hot ? 26 : 0); r = d * 4; }
         }
         else if (down) { x = [-10, 8, -6, 10, -8, 6][i]; y = T + 4 + i * gap; r = [-3.2, 2.2, -1.6, 2.8, -2.4, 1.4][i]; }
         else {
-          x = d * gap; y = T + s * 0.2 + d * d * s * 0.035; r = d * 5.6;
+          d = AT[i]; x = d * gap; y = T + s * 0.2 + d * d * s * 0.035; r = d * 5.6;
           if (hot > -1) { if (i === hot) { y -= s * 0.13; r *= 0.25; sc = k * 1.07; z = 10; } else x += (i > hot ? 1 : -1) * s * 0.06; }
         }
         e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y - O * (1 - sc) / 2).toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
@@ -159,8 +161,9 @@
     stage.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse' || down || mode !== 'books') return;
       var r = stage.getBoundingClientRect(), y = e.clientY - r.top - 104, h = -1;
-      var i = Math.round((e.clientX - r.left - W / 2) / gap + 2.5);
-      if (open > -1 ? y > O + 16 : y > 0 && y < s * 1.55) h = i < 0 || i > 5 ? -1 : i;
+      var at = (e.clientX - r.left - W / 2) / gap, i = -1, near = 0.7;
+      AT.forEach(function (a, k) { if (Math.abs(a - at) < near) { near = Math.abs(a - at); i = k; } });
+      if (open > -1 ? y > O + 16 : y > 0 && y < s * 1.55) h = i;
       if (h !== hot) { hot = h; layout(); }
     });
     stage.addEventListener('pointerleave', function () { if (hot > -1) { hot = -1; layout(); } });

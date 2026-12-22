@@ -119,7 +119,7 @@ console.log('\nWithout the script');
 {
   const { page, ctx } = await open(1280, 900, { js: false });
   const n = await page.locator('a.mm-album:visible').count(), t = await page.locator('.mm-album-songs').count();
-  ok('without the script: the four cards, as before', n === 4 && t === 4 && (await page.locator('.mm-albums').innerText()).includes('Mountain Mover') && !(await page.locator('.mm-albums').innerText()).includes('album song'), [n, t]);
+  ok('without the script: the four cards, as before', n === 4 && t === 4 && /mountain mover/i.test(await page.locator('.mm-albums').innerText()) && !(await page.locator('.mm-albums').innerText()).includes('album song'), [n, t]);
   await ctx.close();
 }
 

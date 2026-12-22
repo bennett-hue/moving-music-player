@@ -14,8 +14,6 @@
 @media (max-width:600px){.books{padding-top:4px;padding-bottom:6px}}
 .feature{padding-top:34px;padding-bottom:52px}
 
-/* Bennett's own letters, lifted from his papercuts for the songbook titles (Dec 22, 2026; see MOVINGMUSIC.md) */
-@font-face{font-family:"Bennett Cut";src:url("../../fonts/bennett-cut.woff2") format("woff2");font-display:swap}
 /* The six songbooks, in a fan (Dec 22, 2026; Bennett: the site could be more dynamic, and the ruled page lines on
    the books felt "stiff, computer generated"). js/mm/piles.js draws the boards and pages, sets the sizes and
    places the books; .is-on is its mark. The rules before it are the books without the script: covers in a grid,
@@ -28,7 +26,8 @@
 .fan-cover .front{position:absolute;inset:0;background:var(--paint)}
 .fan-cover img{position:absolute;object-fit:contain}
 .front img{left:7%;top:6%;width:86%;height:61%;object-position:0 50%}
-.front .name{position:absolute;left:7%;top:70.5%;width:86%;font-family:"Bennett Cut",var(--serif);font-weight:400;line-height:1.02}
+.front .name{position:absolute;left:7%;top:70.5%;width:86%;/* the header's font, as in "Bennett's Songbook" */font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.1}
+.front .name .line{display:block}
 @media (max-width:600px){.fan{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .fan.is-on{display:block;position:absolute;inset:0;pointer-events:none;clip-path:inset(-70px -50vw 0 -50vw)}
@@ -37,7 +36,7 @@
 .is-on .sh{position:absolute;inset:6% -4% -5% 5%;box-shadow:0 14px 30px rgba(35,31,27,.32),0 3px 8px rgba(35,31,27,.2);border-radius:3px}
 .is-on .fan-leaf{position:absolute;inset:0;padding:7% 8% 6% 10%;display:flex;flex-direction:column;visibility:hidden;transition:visibility 0s .7s}
 .is-on .is-open .fan-leaf{visibility:visible;transition-delay:0s}
-.fan-leaf h2{font-size:1.55rem;line-height:1.1;letter-spacing:0}
+.fan-leaf h2{font-size:1.28rem;line-height:1.12;font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .fan-leaf .n{font-family:var(--serif);font-style:italic;font-size:1.05rem;color:var(--ink-2);margin-bottom:.4rem}
 .fan-leaf ul{list-style:none;margin:0;padding:0;flex:1}
 .fan-leaf li a{display:block;font-family:var(--serif);font-size:1.14rem;line-height:1.2;text-decoration:none;padding:.38rem 0}
@@ -65,7 +64,7 @@
 .pile-albums:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
 .pile-albums .mm-album{color:var(--ink);text-decoration:none}
 .pile-albums .mm-album-cover img{width:100%;aspect-ratio:1/1;object-fit:cover}
-.pile-albums .mm-album-name{display:block;margin-top:6px;font-family:var(--serif);font-size:1.1rem;line-height:1.2}
+.pile-albums .mm-album-name{display:block;margin-top:6px;font-size:.95rem;line-height:1.2;font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .pile-albums .mm-album-count,.pile-albums .mm-album-desc{display:none}
 .piles.is-on{position:relative;transition:height .6s cubic-bezier(.3,.8,.3,1)}
 .piles.is-new,.piles.is-new *{transition:none!important}

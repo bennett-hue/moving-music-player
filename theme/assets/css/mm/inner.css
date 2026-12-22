@@ -7,8 +7,6 @@
    and the code injection keep the Edition hooks they read (.post-feed, article.feed, .feed-title,
    a.u-permalink, .gh-content), and this file only restyles them. */
 
-/* Bennett's own letters, lifted from his papercuts for the songbook titles (Dec 22, 2026; see MOVINGMUSIC.md) */
-@font-face{font-family:"Bennett Cut";src:url("../../fonts/bennett-cut.woff2") format("woff2");font-display:swap}
 body.mm-inner{
   --mm-paper:#f3ede1;
   --mm-paper-2:#e8dec9;
@@ -173,7 +171,9 @@ body.mm-inner .mm-cover--book .mm-title,
 body.mm-inner .mm-cover--book .mm-desc,
 body.mm-inner .mm-cover--book .mm-count{color:var(--mm-card)}
 body.mm-inner .mm-cover--book .mm-count{opacity:.85}
-body.mm-inner .mm-cover--book .mm-title{font-family:"Bennett Cut",var(--mm-serif);font-weight:400;line-height:1.05;letter-spacing:0}
+/* Titles of songbooks and albums are in the header's font, as in "Bennett's Songbook" (Dec 22). A song on an album has the
+   album's tag class too, so the album rule asks for a tag page. */
+body.mm-inner .mm-cover--book .mm-title,body.mm-inner.tag-template[class*=" tag-album-"] .mm-title{font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.12;font-size:clamp(27px,3vw,40px)}
 body.mm-inner .mm-cover--light .mm-label,
 body.mm-inner .mm-cover--light .mm-title,
 body.mm-inner .mm-cover--light .mm-desc,
@@ -360,7 +360,8 @@ body.mm-inner .mm-card--dance-instrumentals{--paint:#735C7E}
 body.mm-inner .mm-card .mm-art{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;overflow:hidden;margin-bottom:clamp(6px,1.2vw,16px)}
 body.mm-inner .mm-card .mm-art img{display:block;width:100%;height:100%;object-fit:contain}
 body.mm-inner .mm-card h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;font-family:var(--mm-serif);font-weight:var(--mm-hw);font-size:clamp(12.8px,1.65vw,22.4px);line-height:1.2;letter-spacing:0;color:var(--on,var(--mm-card))}
-body.mm-inner .mm-card .mm-name{font-family:"Bennett Cut",var(--mm-serif);font-weight:400;line-height:1.08}
+body.mm-inner .mm-card .mm-name{font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.14}
+body.mm-inner .mm-card .mm-name .line{display:block}
 body.mm-inner .mm-card .mm-ccount{flex:none;white-space:nowrap;font-style:italic;font-weight:400;font-size:clamp(11.2px,1.2vw,16.8px)}
 body.mm-inner .mm-card:hover .mm-name,body.mm-inner .mm-card:focus-visible .mm-name{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 /* Hand-cut books, as on the front page (js/mm/songbook-covers.js draws them and marks each cover .is-cut; Dec 22, 2026) */
@@ -420,7 +421,7 @@ body.mm-inner .mm-album-cover{flex:none;display:block;width:170px;background:var
 body.mm-inner .mm-album-cover:empty{display:none}
 body.mm-inner .mm-album-cover img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
 body.mm-inner .mm-album-text{display:block;min-width:0}
-body.mm-inner .mm-album-name{display:block;font-family:var(--mm-serif);font-weight:var(--mm-hw);font-size:24px;line-height:1.2;color:var(--mm-red);text-wrap:balance}
+body.mm-inner .mm-album-name{display:block;font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:20.8px;line-height:1.2;color:var(--mm-red);text-wrap:balance}
 body.mm-inner a.mm-album:hover .mm-album-name,body.mm-inner a.mm-album:focus-visible .mm-album-name{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 body.mm-inner .mm-album-count{display:block;margin-top:4px;font-family:var(--mm-serif);font-style:italic;font-size:16.8px;color:var(--mm-ink-2)}
 body.mm-inner .mm-album-count:empty{display:none}
@@ -432,7 +433,7 @@ body.mm-inner .mm-album-desc{display:block;margin-top:10px;max-width:62ch;font-f
 
 /* The shelf these cards turn into has its own file, css/mm/shelf.css: the front page uses it too. */
 
-/* Two songbooks across on a phone, so the cut letters of the titles are big enough to read (Dec 22) */
+/* Two songbooks across on a phone, so the titles are big enough to read (Dec 22) */
 @media (max-width:600px){
   body.mm-inner .mm-books .mm-cards:has(.is-cut){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:24px;padding-right:8px}
   body.mm-inner .mm-books .mm-card.is-cut{padding:12px 6px 12px 17px}
