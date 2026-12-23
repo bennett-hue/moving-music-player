@@ -8,15 +8,17 @@ The theme exactly as Ghost holds it, byte for byte.
 
 | | |
 |---|---|
-| Name in Ghost | `movingmusic-2026-12-23` |
-| Package | `movingmusic` 2.11.0, Edition underneath (MIT, Ghost Foundation) |
-| Went into Ghost | Dec 23, 2026, from `main` at `c07fd18`, and was activated at 9:27 am Eastern |
-| The zip | 2,038,473 bytes, sha256 `981220618bd2c5d80903d6601d19a6191fc56504ae45d6a696f003648f5dbe3b` |
-| Files | 149, 2,019,039 bytes |
+| Name in Ghost | `movingmusic-2026-12-23-b` |
+| Package | `movingmusic` 2.12.0, Edition underneath (MIT, Ghost Foundation) |
+| Went into Ghost | Dec 23, 2026, from `main` at `f9a9200`, and was activated at 9:58 am Eastern |
+| The zip | 2,179,007 bytes, sha256 `4c0662c44b950ff5ba5cac6cbc5fd48bb9c30036de090bfb37ba6a9af54a2acc` |
+| Files | 151, 2,159,303 bytes |
 
-`ghost/theme-lock.json` records the zip and the sha256 of every file. The zip is the one that was uploaded. After the upload the theme was read back from Ghost: 149 files, each with the sha256 in the lock.
+`ghost/theme-lock.json` records the zip and the sha256 of every file. The zip is the one that was uploaded. After the upload the theme was read back from Ghost: 151 files, each with the sha256 in the lock.
 
-The theme before it, `movingmusic-2026-12-22-f` (2.10.0), is still installed in Ghost. Activating it is the way back.
+The theme before it, `movingmusic-2026-12-23` (2.11.0), is still installed in Ghost. Activating it is the way back.
+
+With 2.12.0 the site footer code injection points at `picker.js` from `f9a9200` (1.3.0, with Love Songs). It pointed at `1820999` before. The Songbooks page in Ghost says "one of these songbooks" where it said six.
 
 The theme carries its own notes in `theme/MOVINGMUSIC.md`. They cover 2.2.0, 2.4.0, 2.5.0, 2.6.0, 2.7.0, 2.8.0 and 2.9.0. Nothing says what 2.3.0 changed.
 
