@@ -20,7 +20,7 @@
 //   - the songbooks: the homepage order, one size, two fans one above the other (two across on a phone), each a
 //     link to its songbook with its picture and its song count
 //   - the free account line and its email box: there for a visitor, gone for a member
-//   - Meet Bennett, and no featured song
+//   - the Atlas lying open with its name under it, and Meet Bennett as a stamp on it; no featured song
 //   - the membership: four prices, cheapest first; the button opens the sign-up for a visitor
 //     and the paid plans for a free member; a paid member does not see it
 //   - the look: no text under 12.5px (11.6px for the menu on a 320px phone), 4.5:1 contrast
@@ -238,8 +238,11 @@ function collect(args) {
     note: vis(free.querySelector('.form-note .ok')),
   } : null;
   d.song = !!main.querySelector('.song, audio');
-  const pcard = main.querySelector('.feature .side .pcard');
-  d.meet = pcard ? { to: local(pcard.getAttribute('href')), label: text(pcard.querySelector('.lab')), ...box(pcard) } : null;
+  const atlas = main.querySelector('.atlas-book'), stamp = main.querySelector('.meet-stamp'), seen = (i) => !!i && i.complete && i.naturalWidth > 0;
+  // What a click in the middle of a thing lands on, with the page scrolled to it.
+  const hits = (e) => { const y = scrollY; e.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2), a = t && t.closest('a'); scrollTo({ top: y, behavior: 'instant' }); return a ? local(a.getAttribute('href')) : null; };
+  d.atlas = atlas ? { to: local(atlas.getAttribute('href')), name: text(atlas.querySelector('.atlas-name')), nameH: box(atlas.querySelector('.atlas-name')).h, map: seen(atlas.querySelector('img')), hits: hits(atlas.querySelector('img')), ...box(atlas.querySelector('img')) } : null;
+  d.stamp = stamp ? { to: local(stamp.getAttribute('href')), label: text(stamp.querySelector('span')), photo: seen(stamp.querySelector('img')), hits: hits(stamp), contrast: contrast(stamp.querySelector('span')), ...box(stamp) } : null;
   const join = main.querySelector('section.join');
   d.join = join ? {
     panels: join.querySelectorAll('.panel').length, title: text(join.querySelector('.panel.member h3')), line: text(join.querySelector('.member-line')),
@@ -251,12 +254,12 @@ function collect(args) {
   d.pictures = [...main.querySelectorAll('img')].filter((i) => !i.closest('.pile-albums[hidden]')).filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute('src'));
   // The smallest text a reader can see. The player bar and the picker's "Your free songbook"
   // mark are left out: player.js and picker.js draw them, not the theme. The mark's own text
-  // size is reported beside it.
+  // size is reported beside it. So are the letters of the stamp's postmark, a drawing.
   let small = null;
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const el = n.parentElement;
-    if (!n.nodeValue.trim() || !el || el.closest('script, style, noscript, template, .vh, .mmp-bar, .mm-free-burst, [hidden]') || !vis(el)) continue;
+    if (!n.nodeValue.trim() || !el || el.closest('script, style, noscript, template, .vh, .mmp-bar, .mm-free-burst, .meet-stamp svg, [hidden]') || !vis(el)) continue;
     const px = parseFloat(getComputedStyle(el).fontSize);
     if (!small || px < small.px) small = { px: +px.toFixed(2), text: n.nodeValue.trim().slice(0, 40) };
   }
@@ -276,7 +279,7 @@ const dropState = (page) => page.evaluate(() => {
 });
 
 let want = null;
-const front = (row) => row.filter((x) => x !== 'Songbooks' && x !== 'Albums'); // the front page's menu leaves these two out
+const front = (row) => row.filter((x) => !['Songbooks', 'Albums', 'Atlas'].includes(x)); // the front page's menu leaves these three out
 for (const who of ['visitor', 'free', 'paid']) {
   for (const size of Object.keys(SIZES)) {
     console.log(`\nFront page, ${who === 'visitor' ? 'a visitor' : `a ${who} member`}, ${size} (${SIZES[size][0]}px)${CODE ? ', with the code injection' : ''}`);
@@ -292,7 +295,7 @@ for (const who of ['visitor', 'free', 'paid']) {
     // The header
     ok(`${at}: one header; the name reads BENNETT'S SONGBOOK and opens the front page`, d.heads === 1 && d.name.text === "BENNETT'S SONGBOOK" && d.name.to === '/' && d.name.kids === 1, JSON.stringify(d.name));
     ok(`${at}: nothing is left of the links under the name, the sticker, the pennants, the garlic tag or the two panels`, d.gone.length === 0, d.gone.join(' '));
-    ok(`${at}: the menu reads ${front(want.row).join(', ')}, on one row: Songbooks and Albums are under the piles`, same(d.row.map((x) => x.t), front(want.row)) && new Set(d.row.map((x) => x.y)).size === 1, JSON.stringify(d.row.map((x) => [x.t, x.y])));
+    ok(`${at}: the menu reads ${front(want.row).join(', ')}, on one row: Songbooks, Albums and Atlas have their words on the page`, same(d.row.map((x) => x.t), front(want.row)) && new Set(d.row.map((x) => x.y)).size === 1, JSON.stringify(d.row.map((x) => [x.t, x.y])));
     if (want.drop) ok(`${at}: ${want.word} is a closed list that holds ${want.list.map((x) => x[0]).join(' and ')}`, d.drop && !d.drop.open && d.drop.summary === want.word && same(d.drop.list.map((x) => x.slice(0, 2)), want.list), JSON.stringify(d.drop));
     ok(`${at}: every menu word is at least 44px tall (${[...new Set(d.row.map((x) => x.h))].join(', ')}px) with contrast of ${Math.min(...d.row.map((x) => x.contrast))} or more`, d.row.every((x) => x.h >= 44 && x.contrast >= MIN));
     ok(`${at}: the account buttons are ${BUTTONS[who].map((b) => b[0]).join(' and ')}, wired to Portal`, same(d.buttons.map((b) => [b.t, b.portal]), BUTTONS[who]) && d.buttons.every((b) => b.wired), JSON.stringify(d.buttons));
@@ -319,8 +322,8 @@ for (const who of ['visitor', 'free', 'paid']) {
     } else {
       ok(`${at}: no free account line for a member`, d.free === null, JSON.stringify(d.free));
     }
-    ok(`${at}: Meet Bennett, and no song on its own`, !d.song && d.meet && d.meet.to === '/about/' && d.meet.label === 'Meet Bennett', JSON.stringify([d.song, d.meet]));
-    ok(`${at}: Meet Bennett goes from edge to edge of the page`, d.meet && Math.abs(d.meet.x - d.left) <= 1 && Math.abs(d.meet.r - d.right) <= 1, JSON.stringify([d.meet, d.left, d.right]));
+    ok(`${at}: the Atlas lies open with its map, its name under it, and opens the Atlas; no song on its own`, !d.song && d.atlas && d.atlas.to === '/atlas/' && d.atlas.hits === '/atlas/' && d.atlas.name === 'Atlas' && d.atlas.map && d.atlas.x >= d.left - 1 && d.atlas.r <= d.right + 1, JSON.stringify([d.song, d.atlas, d.left, d.right]));
+    ok(`${at}: Meet Bennett is a stamp on it, ${d.stamp ? d.stamp.w + ' by ' + d.stamp.h : '?'}px, inside the screen, and opens About`, d.stamp && d.stamp.to === '/about/' && d.stamp.hits === '/about/' && d.stamp.label === 'Meet Bennett' && d.stamp.photo && d.stamp.w >= 44 && d.stamp.w <= 140 && d.stamp.x >= 0 && d.stamp.r <= SIZES[size][0], JSON.stringify(d.stamp));
     if (who === 'paid') {
       ok(`${at}: a paid member does not see the membership`, d.join === null);
     } else {
@@ -458,7 +461,7 @@ for (const size of ['phone', 'tablet', 'computer']) {
   await mid('.mm-lp:nth-child(1 of .mm-lp) .mm-sleeve'); s = await state(); await shot('albums');
   ok(`${size}: a tap on the small album pile stands the albums on the shelf, and the songbooks wait`, s.mode === 'albums' && s.albums.open === 'true' && s.books.open === 'false' && s.lips === (size === 'phone' ? 3 : 1) && s.tabs === 4 && s.sleeves.every((x) => x.w > 110 && x.l >= 0 && x.r <= SIZES[size][0]) && !s.sideways, JSON.stringify(s));
   ok(`${size}: the albums start ${s.top}px from the header, in view, and the songbooks wait after them`, s.sleeves[0].t >= 0 && s.sleeves[0].b < SIZES[size][1] && s.top <= 32 && s.clear >= 12 && s.books.b > Math.max(...s.sleeves.map((x) => x.b)) && (size === 'phone' || s.books.l >= Math.max(...s.sleeves.map((x) => x.r)) - 1), JSON.stringify(s));
-  const SPINES = BOOKS.map(([slug]) => slug.split('-')[0].toUpperCase());
+  const SPINES = BOOKS.map(([slug]) => (slug === 'rowing' ? 'shanties' : slug.split('-')[0]).toUpperCase()); // SHANTIES: Bennett, Dec 23, 2026
   ok(`${size}: they stand spine out, ${s.spines.map((x) => x.word).join(' ')}, words ${Math.min(...s.spines.map((x) => x.px))}px and up, each inside its spine`, same(s.spines.map((x) => x.word), SPINES) && s.spines.every((x) => x.in && x.px >= 8 && x.r <= SIZES[size][0]), JSON.stringify(s.spines));
   await page.locator('.mm-sleeve').nth(1).click(); await page.mouse.move(1, 1); await settle(); s = await state(); await shot('album');
   ok(`${size}: with an album open the songbooks stand on the shelf below it, spine out`, same(s.spines.map((x) => x.word), SPINES) && s.spines.every((x) => x.in), JSON.stringify(s.spines));

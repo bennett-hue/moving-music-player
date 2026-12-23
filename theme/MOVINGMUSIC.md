@@ -116,6 +116,13 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.14.0 (Dec 23, 2026): the Atlas on the front page, and Meet Bennett as a stamp
+
+- The Atlas lies open where Meet Bennett was (Bennett: "Replace meet Bennett with an atlas, and remove atlas text from top row"). `images/mm/atlas-open.svg` is the Atlas's own map on two pages of a book: its coastline, its colors, and a dot for each tradition that has a video. `scripts/atlas_spread/make.py` in the repo draws it from `atlas-map.html`; run it again when the Atlas has grown.
+- Its name stands under it, as under the two piles, so the front page's menu leaves Atlas out. It has Chorus and About. Every other page keeps all of them.
+- Meet Bennett is a postage stamp on the atlas's corner that opens About ("Maybe meet Bennett becomes a small stamp that clicks through to about"). `images/mm/bennett-stamp.jpg` is his photo in one ink. The postmark says Belfast, Maine, as the card did. The card's words ("Find your inner foghorn...") are off the front page and stand nowhere else.
+- On the albums' shelf, the rowing book's spine says SHANTIES (Bennett: "Shanties yes"): `data-spine` on its cover in `home.hbs`.
+
 ## 2.13.0 (Dec 23, 2026): The Maine Course, shorter covers, songs on slips
 
 - The Maine Course (tag `maine`) is the ninth songbook, with Bennett's papercut of Simon St. Pierre (`pc-maine.jpg`, made from his photo of the cut) on spruce green #2F5D46. A free account can pick it. A songbook holds songs only, so press pieces do not carry its tag.

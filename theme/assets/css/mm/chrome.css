@@ -79,9 +79,10 @@
 .mm-foot a:hover{color:var(--mm-red)}
 .mm-foot strong{font-weight:700}
 
-/* The front page's two piles are the way to Songbooks and Albums, with those words under them, so the menu there
-   leaves the two out (Bennett, Dec 22, 2026). Every other page keeps them: there the menu is the only link to either. */
-.home-template .mm-nav > .mm-drop,.home-template .mm-nav > .menu[href$="/albums/"],.home-template .mm-nav > .menu[href$="/songbooks/"]{display:none}
+/* The front page's two piles are the way to Songbooks and Albums, and the open book under them is the way to the Atlas,
+   each with its word under it, so the menu there leaves the three out (Bennett, Dec 22 and 23, 2026). Every other page
+   keeps them: there the menu is the only link to them. */
+.home-template .mm-nav > .mm-drop,.home-template .mm-nav > .menu[href$="/albums/"],.home-template .mm-nav > .menu[href$="/songbooks/"],.home-template .mm-nav > .menu[href$="/atlas/"]{display:none}
 /* 1120px and under: the name and the account buttons on the first row, the menu on the second. */
 @media (max-width:1120px){
   .mm-head-inner{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand login sub" "nav nav nav";align-items:center;column-gap:10px;row-gap:0;padding-top:12px;padding-bottom:0}
