@@ -12,22 +12,24 @@
 //
 // It opens the front page as a visitor, as a free member and as a paid member, on a phone
 // (390px), a tablet (820px) and a computer (1280px), and checks:
-//   - the header: the site name, no links under it, no menu words (the five things to click are
+//   - the header: the site name, no links under it, no menu words (the six things to click are
 //     the menu), the account buttons for that reader, and nothing left of the sign-up sticker
 //   - the Songbooks list: closed at first; a tap or Enter opens it; it holds Contents and
 //     Index; Escape, a tap elsewhere and the keyboard moving on close it
 //   - the songbooks: the homepage order, one size, two fans one above the other (two across on a phone), each a
-//     link to its songbook with its picture and its song count
+//     link to its songbook with its picture and its song count; the last word of every title on one line
+//     near the foot of its cover, here and on the Songbooks page
 //   - the free account line and its email box: there for a visitor, gone for a member
-//   - three links, each a picture with its name under it: the Chorus, the Atlas and About; no featured song
+//   - four links, each a picture with its name under it: the Chorus, the Atlas, the garlic and About; no
+//     featured song
 //   - the membership: four prices, cheapest first; the button opens the sign-up for a visitor
 //     and the paid plans for a free member; a paid member does not see it
 //   - the look: no text under 12.5px (11.6px for the menu on a 320px phone), 4.5:1 contrast
 //     for the new words, menu words and buttons tall enough to tap, every picture loaded, no
 //     sideways scroll from 320px to 1600px
-// Then it walks through the five things to click: all closed (they stand in a circle, a pentagon with
-// its flat side on top), the books, a book, the albums, an album. What is open comes first and the
-// other four lie in an arc below it.
+// Then it walks through the six things to click: all closed (they stand in a ring, a hexagon with its
+// flat side on top), the books, a book, the albums, an album. What is open comes first and the other
+// five lie below it, in an arc, or on a phone two above three.
 // Then it reads the header on a song, on the Songbooks page, on Index, on About and on the
 // garlic page.
 //
@@ -119,9 +121,9 @@ async function session(who) {
 }
 
 // A browser for one reader. who: 'visitor', 'free' or 'paid'.
-async function reader(size, who, width) {
+async function reader(size, who, width, height) {
   const [w, h] = SIZES[size];
-  const ctx = await browser.newContext({ viewport: { width: width || w, height: h }, deviceScaleFactor: SHOTS ? 2 : 1, storageState: await session(who) });
+  const ctx = await browser.newContext({ viewport: { width: width || w, height: height || h }, deviceScaleFactor: SHOTS ? 2 : 1, storageState: await session(who) });
   // Stripe and the member event calls are not needed, and nothing may reach the live site or its worker.
   await ctx.route('**/*', (route) => (/workers\.dev|ghost\.io|movingmusic\.works|stripe\.com|\/members\/api\/(events|feedback)/.test(route.request().url()) ? route.abort() : route.continue()));
   if (CODE) {
@@ -225,7 +227,7 @@ function collect(args) {
     return {
       slug: (a.className.match(/card--([a-z-]+)/) || [])[1], to: local(e.querySelector('a.all').getAttribute('href')), name: text(name), count: text(e.querySelector('.fan-leaf .n')),
       img: [...a.querySelectorAll('img')].every((i) => i.complete && i.naturalWidth > 0), px: +(parseFloat(getComputedStyle(name).fontSize) * Math.hypot(m.a, m.b)).toFixed(1),
-      cloth: +((e.offsetHeight - name.offsetTop - name.offsetHeight) / e.offsetWidth).toFixed(3), tall: +(e.offsetHeight / e.offsetWidth).toFixed(3), // the bare cloth under the title, and the book's height, over its width
+      cloth: +((e.offsetHeight - name.offsetTop - name.offsetHeight) / e.offsetWidth).toFixed(3), start: +(name.offsetTop / e.offsetWidth).toFixed(3), tall: +(e.offsetHeight / e.offsetWidth).toFixed(3), // the cloth under the title, where the title starts, and the book's height, over its width
       fits: name.offsetTop + name.offsetHeight <= e.offsetHeight && name.scrollWidth <= name.clientWidth + 1, // no word runs past its strip of the cover
       // The embossed letters against the cloth: the brighter end of their color. 3 to 1 or close to it is what Bennett chose on Dec 23, 2026.
       tone: (() => { const l = (getComputedStyle(name).backgroundImage.match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/) || []).slice(1).map((v) => v * 255), h = getComputedStyle(a).getPropertyValue('--paint').trim(), p = [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)); if (l.length < 3) return 0; const [x, y] = [lum(l), lum(p)].sort((u, v) => v - u); return +((x + 0.05) / (y + 0.05)).toFixed(2); })(),
@@ -297,7 +299,7 @@ for (const who of ['visitor', 'free', 'paid']) {
     // The header
     ok(`${at}: one header; the name reads BENNETT'S SONGBOOK and opens the front page`, d.heads === 1 && d.name.text === "BENNETT'S SONGBOOK" && d.name.to === '/' && d.name.kids === 1, JSON.stringify(d.name));
     ok(`${at}: nothing is left of the links under the name, the sticker, the pennants, the garlic tag or the two panels`, d.gone.length === 0, d.gone.join(' '));
-    ok(`${at}: no menu words in the header: ${want.row.join(', ')} are the five things to click`, d.row.length === 0 && same(want.row, ['Songbooks', 'Albums', 'Atlas', 'Chorus', 'About']), JSON.stringify([d.row.map((x) => x.t), want.row]));
+    ok(`${at}: no menu words in the header: ${want.row.join(', ')} are among the six things to click`, d.row.length === 0 && same(want.row, ['Songbooks', 'Albums', 'Atlas', 'Chorus', 'About']), JSON.stringify([d.row.map((x) => x.t), want.row]));
     if (want.drop) ok(`${at}: ${want.word} is a closed list that holds ${want.list.map((x) => x[0]).join(' and ')}`, d.drop && !d.drop.open && d.drop.summary === want.word && same(d.drop.list.map((x) => x.slice(0, 2)), want.list), JSON.stringify(d.drop));
     ok(`${at}: the account buttons are ${BUTTONS[who].map((b) => b[0]).join(' and ')}, wired to Portal`, same(d.buttons.map((b) => [b.t, b.portal]), BUTTONS[who]) && d.buttons.every((b) => b.wired), JSON.stringify(d.buttons));
     const pills = d.buttons.filter((b) => !b.plain);
@@ -316,7 +318,9 @@ for (const who of ['visitor', 'free', 'paid']) {
     // Bennett, Dec 23, 2026: "the books are too tall... they should be cut off". A fan's books share one height; on a phone, the two side by side do.
     const sets = size === 'phone' ? d.cards.filter((c, i) => i % 2 === 0).map((c, i) => d.cards.slice(i * 2, i * 2 + 2)) : [d.cards];
     ok(`${at}: no cover has more cloth than its longest title needs (books ${[...new Set(d.cards.map((c) => c.tall))].join(', ')} times as tall as wide)`,
-      sets.every((set) => new Set(set.map((c) => c.tall)).size === 1 && set.every((c) => c.cloth >= 0.07) && (Math.min(...set.map((c) => c.cloth)) <= 0.1 || set[0].tall === 1.2)), JSON.stringify(d.cards.map((c) => [c.slug, c.tall, c.cloth])));
+      sets.every((set) => new Set(set.map((c) => c.tall)).size === 1 && Math.min(...set.map((c) => c.start)) >= 0.93 && (Math.min(...set.map((c) => c.start)) <= 0.955 || set[0].tall === 1.2)), JSON.stringify(d.cards.map((c) => [c.slug, c.tall, c.start])));
+    // Bennett, Dec 23, 2026: "all the books should have their last word on that part of each cover", where "Country" is on Original Worksongs, Bluegrass & Country.
+    ok(`${at}: the last word of every title stands on one line, ${d.cards.length ? d.cards[0].cloth : '?'} of a book's width above its foot`, d.cards.every((c) => Math.abs(c.cloth - 0.085) <= 0.004), JSON.stringify(d.cards.map((c) => [c.slug, c.cloth])));
     if (who === 'visitor') {
       ok(`${at}: "${FREE_LINE}" with an email box and a Sign up free button`, d.free && d.free.line === FREE_LINE && d.free.form === 'signup' && d.free.email && d.free.button === 'Sign up free' && !d.free.note, JSON.stringify(d.free));
       ok(`${at}: the email box and the button are ${d.free ? d.free.emailH + ' and ' + d.free.buttonH : '?'}px tall; contrast ${d.free ? d.free.contrast + ' for the line, ' + d.free.buttonContrast + ' for the button' : '?'}`, d.free && d.free.emailH >= 44 && d.free.buttonH >= 44 && d.free.contrast >= MIN && d.free.buttonContrast >= MIN);
@@ -324,8 +328,8 @@ for (const who of ['visitor', 'free', 'paid']) {
     } else {
       ok(`${at}: no free account line for a member`, d.free === null, JSON.stringify(d.free));
     }
-    const LINKS = [['Chorus', '/chorus/'], ['Atlas', '/atlas/'], ['About', '/about/']];
-    ok(`${at}: three links with a picture and a name: Chorus, Atlas, About; each goes to its page; no song on its own`, !d.song && same(d.links.map((x) => [x.name, x.to]), LINKS) && same(d.links.map((x) => [x.spoken, x.hits]), LINKS) && d.links.every((x) => x.picture && x.w >= 44 && x.h >= 60 && x.x >= 0 && x.r <= SIZES[size][0]), JSON.stringify([d.song, d.links]));
+    const LINKS = [['Chorus', '/chorus/'], ['Atlas', '/atlas/'], ['Garlic', '/garlic/'], ['About', '/about/']];
+    ok(`${at}: four links with a picture and a name: Chorus, Atlas, Garlic, About; each goes to its page; no song on its own`, !d.song && same(d.links.map((x) => [x.name, x.to]), LINKS) && same(d.links.map((x) => [x.spoken, x.hits]), LINKS) && d.links.every((x) => x.picture && x.w >= 44 && x.h >= 60 && x.x >= 0 && x.r <= SIZES[size][0]), JSON.stringify([d.song, d.links]));
     if (who === 'paid') {
       ok(`${at}: a paid member does not see the membership`, d.join === null);
     } else {
@@ -393,13 +397,17 @@ for (const size of ['phone', 'computer']) {
     const marked = d.row.filter((x) => x.current).map((x) => x.t);
     ok(`${at}: ${current ? current + ' is marked as the page you are on' : 'no menu word is marked'}${route === '/songbooks/' ? ', and Contents inside the list' : route === '/tag/library/' ? ', and Index inside the list' : ''}`,
       same(marked, current ? [current] : []) && (route !== '/songbooks/' || (d.drop && same(d.drop.list.map((x) => x[2]), [true, false]))) && (route !== '/tag/library/' || (d.drop && same(d.drop.list.map((x) => x[2]), [false, true]))), JSON.stringify([marked, d.drop]));
+    if (route === '/songbooks/') {
+      const rows = await page.evaluate(() => { const y = {}; for (const e of document.querySelectorAll('.mm-card')) { const r = e.getBoundingClientRect(), n = e.querySelector('.mm-name').getBoundingClientRect(), k = e.querySelector('.mm-ccount').getBoundingClientRect(); (y[Math.round(r.top)] ||= []).push([e.className.match(/mm-card--([a-z-]+)/)[1], +(r.bottom - n.bottom).toFixed(1), +(k.bottom - n.bottom).toFixed(1), Math.round(r.height)]); } return Object.values(y); });
+      ok(`${at}: in each row the last words of the titles stand on one line, with the number of songs ${size === 'phone' ? 'under them' : 'beside them'}`, rows.flat().length === BOOKS.length && rows.every((r) => new Set(r.map((x) => x[3])).size === 1 && r.every((x) => Math.abs(x[1] - r[0][1]) <= 1 && (size === 'phone' ? x[2] > 12 : Math.abs(x[2]) <= 4))), JSON.stringify(rows));
+    }
     if (SHOTS && route !== '/about/') await page.screenshot({ path: path.join(SHOTS, `header-${route.replace(/\W+/g, '')}-${size}.png`), clip: { x: 0, y: 0, width: SIZES[size][0], height: 300 } });
     await page.close();
   }
   await ctx.close();
 }
 
-console.log('\nThe five things to click, phone, tablet and computer');
+console.log('\nThe six things to click, phone, tablet and computer');
 for (const size of ['phone', 'tablet', 'computer']) {
   const ctx = await reader(size, 'visitor');
   const { page, errors } = await open(ctx, '/');
@@ -421,7 +429,7 @@ for (const size of ['phone', 'tablet', 'computer']) {
       // The things to click that are not open: each one's box, its name and where the name is, and what it lies on or under.
       ...(() => { const see = (q) => q.checkVisibility({ visibilityProperty: true, opacityProperty: true }), now = document.querySelector('.piles').dataset.mode;
         const whole = (list) => { const b = list.map(box); return { l: Math.min(...b.map((q) => q.l)), r: Math.max(...b.map((q) => q.r)), t: Math.min(...b.map((q) => q.t)), b: Math.max(...b.map((q) => q.b)) }; };
-        const row = [['books', '[data-pile=books]', '.fan-cover'], ['albums', '[data-pile=albums]', '.mm-sleeve'], ['chorus', '.chorus-bill', '.chorus-bill .it'], ['atlas', '.atlas-book', '.atlas-book .it'], ['about', '.about-stamp', '.about-stamp .st']].filter((q) => q[0] !== now)
+        const row = [['books', '[data-pile=books]', '.fan-cover'], ['albums', '[data-pile=albums]', '.mm-sleeve'], ['chorus', '.chorus-bill', '.chorus-bill .it'], ['atlas', '.atlas-book', '.atlas-book .it'], ['garlic', '.garlic-bulb', '.garlic-bulb .it'], ['about', '.about-stamp', '.about-stamp .st']].filter((q) => q[0] !== now)
           .map(([, by, what]) => { const n = document.querySelector(by + ' .thing-name'); return { name: n.textContent, at: box(n), ...whole(all(what)) }; });
         const open = (now === 'books' ? all('.fan-cover, .fan-book.is-open .fan-leaf') : now === 'albums' ? all('.mm-sleeve, .mm-plank, .mm-lp-tag, .mm-lp-notes.is-on') : []).filter(see).map(box);
         const over = (a, b) => a.r > b.l + 1 && a.l < b.r - 1 && a.b > b.t + 1 && a.t < b.b - 1, parts = row.flatMap((q, k) => [{ k, ...q }, { k, ...q.at }]);
@@ -434,21 +442,23 @@ for (const size of ['phone', 'tablet', 'computer']) {
   await settle(); let s = await state(); await shot('closed');
   ok(`${size}: the two piles lie side by side, each with its name below it; nothing else in them takes the keyboard`, s.mode === 'piles' && s.books.text === 'Songbooks' && s.albums.text === 'Albums' && s.nameW > 45 && s.under && s.books.r < s.albums.l && s.books.h >= 44 && s.sleeves.length === 4 && s.sleeves.every((x) => x.l > s.books.l + s.books.w * 0.9) && s.tabs === 0 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
   // Bennett, Dec 23, 2026: "Think of this as a carousel. When albums or songbooks is clicked the other three go to the bottom", "let's add a fifth",
-  // "5 things in a circle, ie. a pentagon ... with the flat side on top".
+  // "5 things in a circle, ie. a pentagon ... with the flat side on top", then "let's add garlic to this ring, bringing it to a ring of 6".
   const middle = SIZES[size][0] / 2, cx = (x) => (x.at.l + x.at.r) / 2, near = (a, b, by) => Math.abs(a - b) <= by, foot = () => Math.max(...s.row.map((x) => Math.max(x.b, x.at.b)));
   const over = (row) => row.every((x) => x.l >= 0 && x.r <= SIZES[size][0] && x.at.t >= x.b - 12 && near(cx(x), (x.l + x.r) / 2, 24)); // each stands inside the screen, over its name
-  const screen = size === 'phone' ? 620 : SIZES[size][1] - 62; // what shows above the player's bar: 620 on an iPhone under Chrome's bars
-  const [so, al, ch, at, ab] = s.row;
-  ok(`${size}: five things to click in a circle, a pentagon with its flat side on top: Songbooks and Albums, then Chorus at the right, Atlas at the foot, About at the left; each over its name, none touching another, all on the first screen (they end at ${Math.round(foot())}px)`,
-    same(s.row.map((x) => x.name), ['Songbooks', 'Albums', 'Chorus', 'Atlas', 'About']) && s.touch.length === 0 && foot() <= screen && over(s.row) && near(so.at.t, al.at.t, 1) && near(ch.at.t, ab.at.t, 1) && ch.at.t > al.at.b + 40 && at.at.t > ch.at.t + 40 &&
-    near(cx(so) + cx(al), 2 * middle, 2) && near(cx(ab) + cx(ch), 2 * middle, 2) && near(cx(at), middle, 1) && cx(ab) < cx(so) - 10 && cx(ch) > cx(al) + 10, JSON.stringify([s.row, s.touch]));
-  const below = (what, order, fits) => { const row = [...s.row].sort((a, b) => a.l - b.l), rise = [1, 2].map((k) => row[k].at.t - Math.max(row[0].at.t, row[3].at.t));
-    ok(`${size}: ${what}, the other four lie in an arc below it: ${order.join(', ')}; on nothing else${fits ? `, and still on the first screen (they end at ${Math.round(foot())}px)` : ''}`,
-      same(row.map((x) => x.name), order) && s.touch.length === 0 && s.after >= -4 && over(row) && rise.every((x) => x >= 8 && x <= 30) && foot() <= s.bottom + 1 && (!fits || foot() <= screen), JSON.stringify([row, s.touch, s.after, s.bottom, rise])); };
+  const screen = SIZES[size][1] - 62; // what shows above the player's bar
+  const [so, al, ch, at, ga, ab] = s.row, pair = (a, b) => near(a.at.t, b.at.t, 1) && near(cx(a) + cx(b), 2 * middle, 2) && cx(a) < cx(b) - 60;
+  ok(`${size}: six things to click in a ring, a hexagon with its flat side on top: Songbooks and Albums, then Chorus at the right, Atlas and Garlic at the foot, About at the left; each over its name, none touching another, all on the first screen (they end at ${Math.round(foot())}px)`,
+    same(s.row.map((x) => x.name), ['Songbooks', 'Albums', 'Chorus', 'Atlas', 'Garlic', 'About']) && s.touch.length === 0 && foot() <= screen && over(s.row) && pair(so, al) && pair(ab, ch) && pair(ga, at) &&
+    ch.at.t > al.at.b + 40 && at.at.t > ch.at.t + 40 && [so, ga].every((x) => cx(ab) < cx(x) - 10) && [al, at].every((x) => cx(ch) > cx(x) + 10), JSON.stringify([s.row, s.touch]));
+  // The other five, from the left. On a phone the first and the last lie above the three between them.
+  const below = (what, order, fits) => { const row = order.map((n) => s.row.find((x) => x.name === n)), y = row.map((x) => x && x.at.t), flat = (...k) => k.every((i) => near(y[i], y[k[0]], 1)), inLine = (...k) => k.every((i, n) => !n || cx(row[k[n - 1]]) < cx(row[i]) - 30);
+    ok(`${size}: ${what}, the other five lie ${size === 'phone' ? 'two above three' : 'in an arc'} below it: ${order.join(', ')}; on nothing else${fits ? `, and still on the first screen (they end at ${Math.round(foot())}px)` : ''}`,
+      row.every(Boolean) && s.row.length === 5 && s.touch.length === 0 && s.after >= -4 && over(row) && foot() <= s.bottom + 1 && (!fits || foot() <= screen) &&
+      (size === 'phone' ? flat(0, 4) && flat(1, 2, 3) && y[1] > y[0] + 60 && inLine(0, 4) && inLine(1, 2, 3) : flat(0, 4) && flat(1, 3) && y[1] > y[0] + 8 && y[2] > y[1] + 2 && y[2] < y[0] + 30 && inLine(0, 1, 2, 3, 4)), JSON.stringify([row, s.touch, s.after, s.bottom, y])); };
   ok(`${size}: no open or close words`, !/open the|close the|back to/i.test(s.words), s.words);
   await mid('.fan-book:last-child .front'); s = await state(); await shot('books');
   ok(`${size}: a tap on the songbook pile opens the fan`, s.mode === 'books' && s.openBooks === 0 && s.books.open === 'true' && s.tabs === BOOKS.length && !s.sideways, JSON.stringify(s));
-  below('with the songbooks out', ['About', 'Atlas', 'Chorus', 'Albums'], size !== 'phone');
+  below('with the songbooks out', ['About', 'Garlic', 'Atlas', 'Chorus', 'Albums'], size !== 'phone');
   // Bennett, Dec 23, 2026: "reduce the space between the header and the top of the books. They should almost reach the header."
   ok(`${size}: the books start ${s.top}px from the header, ${s.clear}px under its words`, s.top <= 12 && s.clear >= 12, JSON.stringify([s.top, s.clear]));
   if (size === 'computer') {
@@ -458,7 +468,7 @@ for (const size of ['phone', 'tablet', 'computer']) {
   }
   await page.locator('.card--rowing .front .name').click(); await page.mouse.move(1, 1); await settle(); s = await state(); await shot('book');
   ok(`${size}: a tap on a cover opens that book; the page inside is on top, inside the screen, with nothing cut off`, s.openBooks === 1 && s.book === 'rowing' && s.at === '/' && s.turned && s.inside && s.hit && s.spill <= 0 && !s.sideways, JSON.stringify(s));
-  below('with a book open', ['About', 'Atlas', 'Chorus', 'Albums']);
+  below('with a book open', ['About', 'Garlic', 'Atlas', 'Chorus', 'Albums']);
   ok(`${size}: only the open book's links can be reached`, s.bookLinks > 0 && s.bookLinks <= s.leafLinks && s.noteLinks === 0, JSON.stringify(s));
   await page.locator('.card--originals').evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - innerHeight / 2)); // clear of the player bar
   const peek = await page.locator('.card--originals').boundingBox();   // the top of it shows below the open book
@@ -483,9 +493,9 @@ for (const size of ['phone', 'tablet', 'computer']) {
   await mid('.mm-lp:nth-child(1 of .mm-lp) .mm-sleeve'); s = await state(); await shot('albums');
   ok(`${size}: a tap on the small album pile stands the albums on the shelf, and the songbooks wait`, s.mode === 'albums' && s.albums.open === 'true' && s.books.open === 'false' && s.lips === (size === 'phone' ? 2 : 1) && s.tabs === 4 && s.sleeves.every((x) => x.w > 110 && x.l >= 0 && x.r <= SIZES[size][0]) && !s.sideways, JSON.stringify(s));
   ok(`${size}: the albums start ${s.top}px from the header, in view`, s.sleeves[0].t >= 0 && s.sleeves[0].b < SIZES[size][1] && s.top <= 32 && s.clear >= 12, JSON.stringify(s));
-  below('with the albums out', ['Songbooks', 'About', 'Atlas', 'Chorus'], size !== 'phone');
+  below('with the albums out', ['Songbooks', 'About', 'Garlic', 'Atlas', 'Chorus'], size !== 'phone');
   await page.locator('.mm-sleeve').nth(1).click(); await page.mouse.move(1, 1); await settle(); s = await state(); await shot('album');
-  below('with an album open', ['Songbooks', 'About', 'Atlas', 'Chorus']);
+  below('with an album open', ['Songbooks', 'About', 'Garlic', 'Atlas', 'Chorus']);
   ok(`${size}: a tap on an album opens it with its songs`, /^In The Field/.test(s.album || '') && s.albumSongs === 10 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
   await page.keyboard.press('Escape'); await settle(); s = await state();
   ok(`${size}: Escape puts the album back`, !s.album && s.mode === 'albums', JSON.stringify(s));
@@ -521,6 +531,22 @@ console.log('\nThe songs in the books, over eight visits');
   }
   ok('no song shows in two books, none lists more than seven, and a song open to anyone is first when there is one', bad.length === 0, bad.join(', '));
   ok(`the songs change from visit to visit (${seen.size} different sets in 8)`, seen.size > 1);
+}
+
+console.log('\nThe ring of six in real windows, a visitor');
+// The window's height sets its size, so here are windows people have: Bennett's Mac and his iPhone under Chrome's bars first.
+for (const [w, h, what] of [[1512, 828, "Bennett's Mac"], [395, 678, "Bennett's iPhone"], [375, 667, 'a small iPhone'], [320, 568, 'the smallest phone'], [820, 1100, 'a tablet'], [1024, 768, 'a tablet on its side'], [1366, 660, 'a low laptop'], [1920, 1080, 'a big screen']]) {
+  const ctx = await reader(w < 720 ? 'phone' : w < 900 ? 'tablet' : 'computer', 'visitor', w, h);
+  const { page } = await open(ctx, '/');
+  await page.waitForTimeout(900);
+  const d = await page.evaluate(() => {
+    const box = (list) => { const b = list.map((e) => e.getBoundingClientRect()); return { l: Math.min(...b.map((q) => q.left)), r: Math.max(...b.map((q) => q.right)), t: Math.min(...b.map((q) => q.top)), b: Math.max(...b.map((q) => q.bottom)) }; }, all = (q) => [...document.querySelectorAll(q)];
+    const parts = [['books', '[data-pile=books]', '.fan-cover'], ['albums', '[data-pile=albums]', '.mm-sleeve'], ...['chorus-bill', 'atlas-book', 'garlic-bulb', 'about-stamp'].map((k) => [k, '.' + k, `.${k} .it`])].flatMap(([k, by, pic]) => [{ k, ...box(all(pic)) }, { k, name: 1, ...box(all(by + ' .thing-name')) }]);
+    const over = (a, b) => a.r > b.l + 1 && a.l < b.r - 1 && a.b > b.t + 1 && a.t < b.b - 1;
+    return { foot: Math.round(Math.max(...parts.map((q) => q.b))), head: Math.round(Math.min(...parts.map((q) => q.t)) - document.querySelector('.mm-head').getBoundingClientRect().bottom), l: Math.min(...parts.map((q) => q.l)), r: Math.max(...parts.map((q) => q.r)), touch: parts.flatMap((a, i) => parts.slice(i + 1).filter((b) => b.k !== a.k && over(a, b)).map((b) => a.k + (a.name ? ' name' : '') + ' on ' + b.k + (b.name ? ' name' : ''))), sideways: document.documentElement.scrollWidth > innerWidth };
+  });
+  ok(`${what}, ${w} by ${h}: all six and their names show above the player's bar (they end at ${d.foot}px of ${h - 61}), none touches another`, d.foot <= h - 61 && d.head >= -4 && d.l >= 0 && d.r <= w && d.touch.length === 0 && !d.sideways, JSON.stringify(d));
+  await ctx.close();
 }
 
 console.log('\nOther screen widths, a visitor and a free member on the front page');

@@ -43,7 +43,7 @@ The theme carries its own notes in `theme/MOVINGMUSIC.md`. They cover 2.2.0, 2.4
 - `partials/content-cta.hbs` and `partials/mm-cta-line.hbs`: the sentence and button a reader sees in place of a song they cannot open. `content-cta.hbs` holds one line for each case.
 - `assets/css/mm/`: the site's own styles. They load as they are, with no build step.
 - `assets/built/`: Edition's CSS and JS, built by gulp from `assets/css/screen.css` and `assets/js/`. Changing a file under `assets/css/blog`, `general`, `misc` or `site`, or `assets/js/main.js`, needs a build before it shows: `yarn`, then `npx gulp build`. The packages the build needs are named in `package.json` and are not in the zip.
-- `assets/images/mm/`: the nine songbook covers, the four album covers, the map on the cover of the front page's atlas (drawn by `scripts/atlas_cover/make.py`), the Chorus poster (his papercut), the stamp of Bennett and the garlic tag. No template has used the photo `bennett-meet.jpg` since 2.14.0. No template has used the garlic tag since 2.5.0.
+- `assets/images/mm/`: the nine songbook covers, the four album covers, the map on the cover of the front page's atlas (drawn by `scripts/atlas_cover/make.py`), the Chorus poster (his papercut), the garlic bulb (his papercut, traced), the stamp of Bennett and the garlic tag. No template has used the photo `bennett-meet.jpg` since 2.14.0. No template has used the garlic tag since 2.5.0.
 
 ## The live site is the source of truth
 
