@@ -359,12 +359,14 @@ body.mm-inner .mm-card--field-forest{--paint:#6A744C}
 body.mm-inner .mm-card--originals{--paint:#8E3F33}
 body.mm-inner .mm-card--love{--paint:#A2506A}
 body.mm-inner .mm-card--courage{--paint:#A65D2A}
+body.mm-inner .mm-card--maine{--paint:#2F5D46}
 body.mm-inner .mm-card--dance-instrumentals{--paint:#735C7E}
 body.mm-inner .mm-card .mm-art{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;overflow:hidden;margin-bottom:clamp(6px,1.2vw,16px)}
 body.mm-inner .mm-card .mm-art img{display:block;width:100%;height:100%;object-fit:contain}
 body.mm-inner .mm-card h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;font-family:var(--mm-serif);font-weight:var(--mm-hw);font-size:clamp(12.8px,1.65vw,22.4px);line-height:1.2;letter-spacing:0;color:var(--on,var(--mm-card))}
 body.mm-inner .mm-card .mm-name{font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.14}
 body.mm-inner .mm-card .mm-name .line{display:block}
+body.mm-inner .mm-card .mm-name .pre{display:block;font-size:.74em;line-height:1.15;margin-bottom:.12em;text-wrap:balance}
 body.mm-inner .mm-card .mm-ccount{flex:none;white-space:nowrap;font-style:italic;font-weight:400;font-size:clamp(11.2px,1.2vw,16.8px)}
 body.mm-inner .mm-card:hover .mm-name,body.mm-inner .mm-card:focus-visible .mm-name{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 /* Hand-cut books, as on the front page (js/mm/songbook-covers.js draws them and marks each cover .is-cut; Dec 22, 2026) */
@@ -392,8 +394,8 @@ body.mm-inner .mm-pagewrap .gh-content.mm-shelves > details.intro-more > summary
 body.mm-inner .mm-pagewrap .gh-content.mm-shelves > details.intro-more div.intro-body p{font-size:17.6px;line-height:1.5!important;color:var(--mm-ink)}
 body.mm-inner .mm-pagewrap .gh-content.mm-shelves > details.course-section{grid-column:auto;margin:0!important;padding:22px 24px 24px!important;border:0!important;background:var(--mm-card);box-shadow:var(--mm-shadow)}
 body.mm-inner .mm-pagewrap .gh-content.mm-shelves > details.course-section:has(a[href*="/tag/walking/"]):has(a[href*="/tag/dance-instrumentals/"]){display:none}
-/* Love Songs and Songs of Courage are books above (Dec 23, 2026), so their rows in the list below go. */
-body.mm-inner .mm-pagewrap .gh-content.mm-shelves .route:has(h3 a[href*="/tag/love/"],h3 a[href*="/tag/courage/"]){display:none!important}
+/* Love Songs, Songs of Courage and The Maine Course are books above (Dec 23, 2026), so their rows in the list below go. */
+body.mm-inner .mm-pagewrap .gh-content.mm-shelves .route:has(h3 a[href*="/tag/love/"],h3 a[href*="/tag/courage/"],h3 a[href*="/tag/maine/"]){display:none!important}
 body.mm-inner .mm-pagewrap .gh-content.mm-shelves .course-section > summary{display:block;padding:0 0 6px!important;list-style:none;cursor:default;pointer-events:none}
 body.mm-inner .mm-pagewrap .gh-content.mm-shelves .course-section > summary::after{display:none!important}
 body.mm-inner .mm-pagewrap .gh-content.mm-shelves .course-section > summary > h2{display:block;margin:0;font-family:var(--mm-serif);font-style:italic;font-weight:400;font-size:17.6px;line-height:1.3;letter-spacing:0;color:var(--mm-ink-2)}
@@ -522,3 +524,27 @@ body.mm-inner .mm-turns .mm-next{margin-left:auto;text-align:right}
   @keyframes mm-turn-peek{50%{width:58px}}
 }
 @media (prefers-reduced-motion:reduce){body.mm-inner .mm-turn{transition:none;animation:none}}
+
+/* The songs either side, on two slips of paper tucked behind the top of the page like bookmarks. The next one stops
+   short of the bent corner. */
+body.mm-inner .mm-song-grid{position:relative}
+body.mm-inner .mm-song-grid:has(> .mm-slips:not([hidden])){padding-top:66px}
+body.mm-inner .mm-song-main{z-index:1}
+body.mm-inner .mm-slips{position:absolute;z-index:0;grid-column:1/2;grid-row:1/2;left:0;right:0;top:-44px;display:flex;justify-content:space-between;gap:14px;box-sizing:border-box;height:56px;padding:0 74px 0 26px}
+body.mm-inner .mm-slips[hidden]{display:none}
+body.mm-inner .mm-slip{display:flex;align-items:flex-start;gap:9px;box-sizing:border-box;min-width:0;max-width:48%;height:64px;padding:10px 16px 0;background:#e6dac2;color:var(--mm-ink);font-family:var(--mm-serif);font-size:17.6px;line-height:1.3;text-decoration:none;clip-path:polygon(0 3%,38% 0,99.4% 2.5%,100% 100%,.6% 100%);transition:transform .22s cubic-bezier(.2,.8,.3,1.2)}
+body.mm-inner .mm-slip--prev{transform:rotate(-1.4deg)}
+body.mm-inner .mm-slip--next{margin-left:auto;background:#ecd3c6;transform:rotate(1.1deg)}
+body.mm-inner .mm-slip .t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.mm-inner .mm-slip i{flex:none;font-style:normal;font-family:var(--mm-sans);color:var(--mm-red)}
+body.mm-inner .mm-slip .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (hover:hover){body.mm-inner .mm-slip--prev:hover{transform:translateY(-7px) rotate(-1.4deg)}body.mm-inner .mm-slip--next:hover{transform:translateY(-7px) rotate(1.1deg)}}
+body.mm-inner .mm-slip:focus-visible{transform:translateY(-7px);outline:2px solid var(--mm-red);outline-offset:-3px}
+@media (max-width:700px){
+  body.mm-inner .mm-song-grid:has(> .mm-slips:not([hidden])){padding-top:72px}
+  body.mm-inner .mm-slips{padding:0 50px 0 12px;gap:10px}
+  body.mm-inner .mm-slip{gap:7px;height:auto;min-height:64px;padding:8px 11px 24px;font-size:15.68px;line-height:1.16;max-width:52%}
+  body.mm-inner .mm-slip .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;text-wrap:balance}
+  body.mm-inner .mm-slips{align-items:flex-end;height:auto;top:auto;bottom:calc(100% - 20px)}
+}
+@media (prefers-reduced-motion:reduce){body.mm-inner .mm-slip{transition:none}}

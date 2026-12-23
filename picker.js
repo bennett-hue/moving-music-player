@@ -33,7 +33,7 @@
 
   if (!window.MM_PICKER_ENABLED) return;
 
-  var VERSION = '1.3.0';
+  var VERSION = '1.4.0';
   var SYNC_URL = 'https://mmp-sync.bennett-727.workers.dev';
   var CONTENT_KEY = '4bb24d5f52e1f7397cb4fe24a5';
   var CONTENT_HOST = 'https://moving-music.ghost.io';
@@ -42,12 +42,13 @@
   // right. Order matches the homepage grid.
   var PICKABLE = [
     { slug: 'walking',             name: 'Walking & Jogging' },
-    { slug: 'rowing',              name: 'Rowing, Paddling & Sailing' },
+    { slug: 'rowing',              name: 'Shanties and Chanteys for Rowing, Paddling & Sailing' },
     { slug: 'gathering',           name: 'Home, Gathering & Lullabies' },
     { slug: 'field-forest',        name: 'Field & Forest' },
     { slug: 'originals',           name: 'Original Worksongs, Bluegrass & Country' },
     { slug: 'dance-instrumentals', name: 'Dance & Instrumentals' },
-    { slug: 'love',                name: 'Love Songs' }
+    { slug: 'love',                name: 'Love Songs' },
+    { slug: 'maine',               name: 'The Maine Course' }
   ];
   var PICKABLE_SLUGS = PICKABLE.map(function (p) { return p.slug; });
 
@@ -170,13 +171,15 @@
       '#' + MODAL_ID + '{',
       '  position:fixed;inset:0;z-index:99999;',
       '  background:rgba(35,31,27,.55);',
-      '  display:flex;align-items:center;justify-content:center;',
+      '  display:flex;align-items:flex-start;justify-content:center;',
       '  padding:2rem;overflow-y:auto;box-sizing:border-box;',
       '  font-family:"Work Sans",system-ui,sans-serif;',
       '}',
       '#' + MODAL_ID + ' *{box-sizing:border-box;}',
       '#' + MODAL_ID + ' .mm-picker-card{',
-      '  background:#fbf8f2;max-width:560px;width:100%;',
+      // margin:auto centers the box, and when it is taller than the screen it starts at the top, so
+      // no part of it is out of reach.
+      '  background:#fbf8f2;max-width:560px;width:100%;margin:auto;',
       '  padding:2.2rem 2rem 1.8rem;',
       '  box-shadow:0 20px 60px rgba(35,31,27,.3);',
       '}',
@@ -239,8 +242,7 @@
       '  opacity:.45;cursor:not-allowed;',
       '}',
       '#' + MODAL_ID + ' .mm-picker-err{',
-      '  margin:.9rem 0 0;color:#8a2f22;font-size:.9rem;',
-      '  min-height:1.1rem;',
+      '  margin:0;color:#8a2f22;font-size:.9rem;flex:1 1 12rem;',
       '}',
       // After the pick, the box hugs its one line (Bennett, Nov 11).
       '#' + MODAL_ID + ' .mm-picker-card.mm-picker-card--done{',
@@ -252,10 +254,14 @@
       '}',
       '@media(max-width:600px){',
       '  #' + MODAL_ID + '{padding:1rem;}',
-      '  #' + MODAL_ID + ' .mm-picker-grid{grid-template-columns:minmax(0,1fr);}',
+      '  #' + MODAL_ID + ' .mm-picker-grid{grid-template-columns:minmax(0,1fr);gap:.45rem;}',
+      '  #' + MODAL_ID + ' .mm-picker-opt{padding:.7rem 1rem;}',
       '  #' + MODAL_ID + ' .mm-picker-card{padding:1.6rem 1.4rem;max-width:100%;}',
       '  #' + MODAL_ID + ' h2{font-size:1.65rem;}',
-      '  #' + MODAL_ID + ' .mm-picker-actions{justify-content:stretch;}',
+      // The button stays in view while the list of songbooks scrolls.
+      '  #' + MODAL_ID + ' .mm-picker-actions{gap:0;position:sticky;bottom:-1rem;background:#fbf8f2;padding:.6rem 0 1.4rem;margin:-.6rem 0 -1.4rem;}',
+      '  #' + MODAL_ID + ' .mm-picker-err{flex:1 0 100%;}',
+      '  #' + MODAL_ID + ' .mm-picker-err:not(:empty){margin-bottom:.5rem;}',
       '  #' + MODAL_ID + ' .mm-picker-confirm{width:100%;min-width:0;}',
       '  #' + MODAL_ID + ' .mm-picker-card.mm-picker-card--done{padding:1rem 1.2rem;}',
       '}',
@@ -438,6 +444,7 @@
       });
     });
 
+    actions.appendChild(err);
     actions.appendChild(confirm);
 
     card.appendChild(eye);
@@ -445,7 +452,6 @@
     card.appendChild(grid);
     card.appendChild(one);
     card.appendChild(actions);
-    card.appendChild(err);
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 

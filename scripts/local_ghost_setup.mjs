@@ -131,14 +131,16 @@ for (const [slug, title] of PAGES) {
 
 // Tags, with the live site's slugs and names.
 const TAGS = [
-  ['walking', 'Walking & Jogging'], ['rowing', 'Rowing, Paddling & Sailing'], ['gathering', 'Home, Gathering & Lullabies'],
+  ['walking', 'Walking & Jogging'], ['rowing', 'Shanties and Chanteys for Rowing, Paddling & Sailing'], ['gathering', 'Home, Gathering & Lullabies'],
   ['field-forest', 'Field & Forest'], ['originals', 'Original Worksongs, Bluegrass & Country'], ['dance-instrumentals', 'Dance & Instrumentals'],
-  ['free', 'Free'], ['courage', 'Songs of Courage'], ['love', 'Love Songs'], ['nasc', 'NASC'], ['library', 'All Songs & Tunes'],
+  ['free', 'Free'], ['courage', 'Songs of Courage'], ['love', 'Love Songs'], ['maine', 'The Maine Course'], ['nasc', 'NASC'], ['library', 'All Songs & Tunes'],
 ];
 // The four albums, with a song count each. The Albums page prints a tag's description.
 const ALBUMS = [['album-mountain-mover', 'Mountain Mover (2026)', 10], ['album-in-the-field', 'In The Field, In The Dusk, In The Summer (2015)', 10], ['album-edith-and-bennett', 'The Edith & Bennett Album (2011)', 10], ['album-uncommon-kinship', 'Uncommon Kinship - Free Seedlings (2007)', 14]];
 const haveTags = (await api('GET', '/tags/?limit=all')).tags;
 for (const [slug, name] of TAGS) if (!haveTags.find((x) => x.slug === slug)) await api('POST', '/tags/', { tags: [{ slug, name }] });
+// A tag that was renamed since the last run: the name changes, the slug stays, as in Ghost Admin.
+for (const [slug, name] of TAGS) { const t = haveTags.find((x) => x.slug === slug); if (t && t.name !== name) await api('PUT', `/tags/${t.id}/`, { tags: [{ name, updated_at: t.updated_at }] }); }
 for (const [slug, name] of ALBUMS) if (!haveTags.find((x) => x.slug === slug)) await api('POST', '/tags/', { tags: [{ slug, name, description: 'A test description that stands in for the notes on this album. It runs to two or three lines, as the real ones do, so the page has words to lay out.\n\nIt has a second paragraph too.' }] });
 
 // One test song for each case. Tags are listed in the order Ghost stores them.
@@ -157,6 +159,8 @@ const POSTS = [
   ['t-open-nasc', 'Test: open tag nasc', 'members', ['nasc']],
   ['t-open-free', 'Test: open tag free', 'members', ['rowing', 'free']],
   ['t-love', 'Test: Love', 'members', ['love']],
+  ['t-maine', 'Test: Maine', 'members', ['maine']],
+  ['t-maine-love', 'Test: Maine and Love', 'members', ['maine', 'love']],
   ['t-love-two', 'Test: Love and Originals', 'members', ['love', 'originals']],
   ['t-courage-public', 'Test: a public song of courage', 'public', ['courage', 'gathering']],
   ['t-none', 'Test: in no songbook', 'members', ['library']],

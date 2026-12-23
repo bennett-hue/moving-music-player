@@ -98,7 +98,7 @@ Every line the feature adds. The page lines are in `chorus.js`, and the replies 
 | The panel, before joining | "Chorus". "Join to get word of new events by email." "Join the chorus". |
 | The panel, after | "You're in the chorus." "Chorus board". "Add the events to your calendar: Google, Apple or Outlook." "Leave the chorus". "Leave the chorus and take back your RSVPs? Yes, leave. No, stay." |
 | Email off | "Email from this site is off for you, so word of new events will not reach you. Turn it on in your account." |
-| An empty calendar | "Nothing on the calendar right now." |
+| An empty calendar | "We're on break! Gotta sharpen the saw if you wanna cut the wood. Look for our next gathering in April or May 2027." From June 1, 2027: "Nothing on the calendar right now." |
 | A calendar not read for three hours | "The calendar may be out of date." |
 | A failed tap | "That did not work. Try again in a minute." "Too fast. Wait a minute and try again." "That event is over." "That event is not on the calendar any more." "That event takes sign-ups somewhere else." "Log in first." |
 | The worker not answering a member | "The chorus list is not answering. Reload the page to try again." |

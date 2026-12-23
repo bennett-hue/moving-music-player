@@ -3,7 +3,7 @@
    from, in the order of that book's own list. The page never names the book: most songs are in more than one, and he
    does not want people to think about that. A reader who came from anywhere else gets the song's first songbook. */
 (function () {
-  var BOOKS = ['walking', 'rowing', 'gathering', 'field-forest', 'originals', 'dance-instrumentals', 'love', 'courage'], KEY = 'mm_from_book';
+  var BOOKS = ['walking', 'rowing', 'gathering', 'field-forest', 'originals', 'dance-instrumentals', 'love', 'courage', 'maine'], KEY = 'mm_from_book';
   var slugOf = function (path) {
     var m = /\/tag\/([^\/]+)\/?$/.exec(path || '');
     return m && (BOOKS.indexOf(m[1]) > -1 || m[1].indexOf('album-') === 0) ? m[1] : '';
@@ -39,14 +39,25 @@
   corner.setAttribute('aria-label', 'Next song: ' + next.textContent.trim());
   corner.title = 'Next song: ' + next.textContent.trim();
   row.hidden = corner.hidden = false;
+  // The two slips behind the top of the page
+  var slips = document.querySelector('.mm-slips');
+  if (slips) {
+    [['.mm-slip--prev', prev, 'Previous'], ['.mm-slip--next', next, 'Next']].forEach(function (s) {
+      var a = slips.querySelector(s[0]), t = s[1].textContent.trim();
+      a.setAttribute('href', path(s[1])); a.querySelector('.t').textContent = t; a.title = s[2] + ' song: ' + t;
+    });
+    slips.hidden = false;
+  }
 
-  // A click on the corner turns the page over, then opens the song.
+  // A click on the corner, or on the next song's slip, turns the page over, then opens the song.
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  corner.addEventListener('click', function (e) {
+  var turn = function (e) {
     if (still || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     corner.classList.add('is-turning');
     setTimeout(function () { location.href = corner.href; }, 300);
-  });
+  };
+  corner.addEventListener('click', turn);
+  if (slips) slips.querySelector('.mm-slip--next').addEventListener('click', turn);
   window.addEventListener('pageshow', function () { corner.classList.remove('is-turning'); });
 })();

@@ -47,13 +47,13 @@
             </div>
             <div class="fan-book">
                 <div class="fan-leaf">
-                    <h2>Rowing, Paddling &amp; Sailing</h2>
+                    <h2><span class="pre">Shanties and Chanteys for</span> Rowing, Paddling &amp; Sailing</h2>
                     <p class="n">{{#get "tags" filter="slug:rowing" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</p>
                     <ul>{{#get "posts" filter="tag:rowing" limit="100"}}{{#foreach posts}}<li data-access="{{visibility}}"><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
                     <a class="all" href="{{@site.url}}/tag/rowing/">See all {{#get "tags" filter="slug:rowing" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</a>
                 </div>
                 <a class="card card--rowing fan-cover" href="{{@site.url}}/tag/rowing/">
-                    <span class="face front"><img src="{{asset "images/mm/pc-rowing.jpg"}}" alt="Papercut: hands tying a bowline"><span class="name">Rowing, Paddling &amp; Sailing</span></span>
+                    <span class="face front"><img src="{{asset "images/mm/pc-rowing.jpg"}}" alt="Papercut: hands tying a bowline"><span class="name"><span class="pre">Shanties and Chanteys for</span> Rowing, Paddling &amp; Sailing</span></span>
                     <span class="edge"></span>
                     <span class="face in" aria-hidden="true"><img src="{{asset "images/mm/pc-rowing.jpg"}}" alt=""></span>
                 </a>
@@ -108,6 +108,19 @@
                     <span class="face front"><img src="{{asset "images/mm/pc-courage.jpg"}}" alt="Papercut: a puffin on a rock above the sea"><span class="name">Songs of Courage</span></span>
                     <span class="edge"></span>
                     <span class="face in" aria-hidden="true"><img src="{{asset "images/mm/pc-courage.jpg"}}" alt=""></span>
+                </a>
+            </div>
+            <div class="fan-book">
+                <div class="fan-leaf">
+                    <h2>The Maine Course</h2>
+                    <p class="n">{{#get "tags" filter="slug:maine" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</p>
+                    <ul>{{#get "posts" filter="tag:maine" limit="100"}}{{#foreach posts}}<li data-access="{{visibility}}"><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
+                    <a class="all" href="{{@site.url}}/tag/maine/">See all {{#get "tags" filter="slug:maine" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</a>
+                </div>
+                <a class="card card--maine fan-cover" href="{{@site.url}}/tag/maine/">
+                    <span class="face front"><img src="{{asset "images/mm/pc-maine.jpg"}}" alt="Papercut: Simon St. Pierre playing the fiddle, stumps and stacked logs behind him"><span class="name">The Maine Course</span></span>
+                    <span class="edge"></span>
+                    <span class="face in" aria-hidden="true"><img src="{{asset "images/mm/pc-maine.jpg"}}" alt=""></span>
                 </a>
             </div>
             <div class="fan-book">

@@ -116,9 +116,16 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.13.0 (Dec 23, 2026): The Maine Course, shorter covers, songs on slips
+
+- The Maine Course (tag `maine`) is the ninth songbook, with Bennett's papercut of Simon St. Pierre (`pc-maine.jpg`, made from his photo of the cut) on spruce green #2F5D46. A free account can pick it. A songbook holds songs only, so press pieces do not carry its tag.
+- The front page's covers end a little below their titles (Bennett: "the books are too tall... they should be cut off"). `piles.js` measures the titles: in the fans every book takes the height its longest title needs, and on a phone the two side by side do. Nine books lie in fans of five and four on a computer, three rows of three on a tablet, two across on a phone.
+- The songs either side of a song also sit on two slips of paper tucked behind the top of its page ("at the top in a creative way, outside the page"). The words at the end of the song stay. `js/mm/song-turn.js` fills both.
+- The songbook for rowing is now "Shanties and Chanteys for Rowing, Paddling & Sailing". The name is in `home.hbs`, `mm-songbook-cards.hbs` and `content-cta.hbs`, in `picker.js` outside the theme, and on the tag in Ghost. On a cover, "Shanties and Chanteys for" is set smaller, above the rest.
+
 ## 2.12.0 (Dec 23, 2026): Love Songs and Songs of Courage are songbooks
 
-- Bennett chose the covers: The Gift for Love Songs (`pc-love.jpg`, rose #A2506A) and Obligatory Puffin for Songs of Courage (`pc-courage.jpg`, burnt orange #A65D2A). They are the Ghost tags `love` and `courage`. The Maine Course (tag `maine`) is to be the ninth, with his Simon St. Pierre papercut, once there is a picture of it.
+- Bennett chose the covers: The Gift for Love Songs (`pc-love.jpg`, rose #A2506A) and Obligatory Puffin for Songs of Courage (`pc-courage.jpg`, burnt orange #A65D2A). They are the Ghost tags `love` and `courage`. The Maine Course followed in 2.13.0.
 - A free account can pick Love Songs. Songs of Courage is open to everyone, so it is not in the picker, and its count reads "songs, free". `PICKABLE` in `picker.js` and in `worker/worker.js` hold `love`.
 - The front page opens the books into two fans on a wide screen, one above the other. `piles.js` takes any number of books from four up.
 - The sign-up line has no number in it now: not every book on the page is one to pick.

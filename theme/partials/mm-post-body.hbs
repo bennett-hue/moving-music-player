@@ -13,6 +13,9 @@
     </header>
 
     <div class="mm-wrap mm-song-grid">
+        {{!-- Two slips of paper tucked behind the page: the songs either side (js/mm/song-turn.js fills them in). Bennett,
+              Dec 23, 2026: "at the top in a creative way, outside the page"; the words at the end of the song stay too. --}}
+        <nav class="mm-slips" aria-label="Songs either side" hidden><a class="mm-slip mm-slip--prev" rel="prev"><i aria-hidden="true">&larr;</i><span class="vh">Previous song: </span><span class="t"></span></a><a class="mm-slip mm-slip--next" rel="next"><span class="vh">Next song: </span><span class="t"></span><i aria-hidden="true">&rarr;</i></a></nav>
         <div class="mm-island mm-song-main">
             <div class="gh-content mm-prose">
                 {{content}}

@@ -19,16 +19,21 @@
    places the books; .is-on is its mark. The rules before it are the books without the script: covers in a grid,
    each a link. One color per songbook is under "Painted songbooks" below. */
 .books{overflow-x:clip}
-.fan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.fan-book{position:relative;aspect-ratio:100/148}
+.fan{--tall:1.3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fan-book{position:relative;aspect-ratio:1/var(--tall)}
 .fan-book .fan-leaf,.fan-book .edge,.fan-book .in{display:none}
 .fan-cover{position:absolute;inset:0;display:block;color:var(--on,var(--card));text-decoration:none}
 .fan-cover .front{position:absolute;inset:0;background:var(--paint)}
 .fan-cover img{position:absolute;object-fit:contain}
-/* The tall shape of the Songbooks page (Bennett, Dec 23, 2026: "much better for the Art and distinguishes from the albums") */
-.front img{left:10.5%;top:5.5%;width:83%;height:56%;object-position:0 0}
-.front .name{position:absolute;left:10.5%;top:65%;width:83%;/* the header's font, as in "Bennett's Songbook" */font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.1}
+/* The shape of the Songbooks page: the whole picture, the title under it (Bennett, Dec 23, 2026: "much better for the Art and
+   distinguishes from the albums"), and no more cloth than the longest title needs. --tall is a book's height over its width
+   (piles.js measures it), so these places are hundredths of the width. */
+.front img{left:10.5%;top:calc(8.1%/var(--tall));width:83%;height:calc(83%/var(--tall));object-position:0 0}
+.front .name{position:absolute;left:10.5%;top:calc(94.2%/var(--tall));width:83%;/* the header's font, as in "Bennett's Songbook" */font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.1}
 .front .name .line{display:block}
+/* The small first line of a long title */
+.front .name .pre,.fan-leaf h2 .pre{display:block;font-size:.7em;line-height:1.12;margin-bottom:.1em}
+.is-on .front .name .pre{font-size:var(--pre,.7em);text-wrap:balance}
 /* The print is pasted into a shallow well in the cloth, and the title is pressed into it. */
 .is-on .front img{filter:drop-shadow(0 -1px 0 rgba(20,15,10,.45)) drop-shadow(0 1px 0 rgba(255,255,255,.3))}
 .is-on .front .name{text-shadow:0 -1px 0 rgba(20,15,10,.35)}
@@ -132,6 +137,7 @@
 .card--originals{--paint:#8E3F33}
 .card--love{--paint:#A2506A}
 .card--courage{--paint:#A65D2A}
+.card--maine{--paint:#2F5D46}
 .card--dance-instrumentals{--paint:#735C7E}
 
 .pcard .lab{background:rgba(249,206,197,.94)}

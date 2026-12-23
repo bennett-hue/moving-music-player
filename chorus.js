@@ -470,7 +470,10 @@
     h.id = 'coming-up';
     card.appendChild(h);
     if (!cal.events.length) {
-      card.appendChild(el('p', 'mm-ch-how', 'Nothing on the calendar right now.'));
+      // Bennett's words for the winter of 2026-27 (Dec 23, 2026). They name April and May, so from June on the plain line is back.
+      card.appendChild(el('p', 'mm-ch-how', now < Date.parse('2027-06-01T00:00:00-04:00') ?
+        "We're on break! Gotta sharpen the saw if you wanna cut the wood. Look for our next gathering in April or May 2027." :
+        'Nothing on the calendar right now.'));
       return card;
     }
     if (cal.events.some(function (e) { return e.rsvp && Date.parse(e.end) > now; })) {
