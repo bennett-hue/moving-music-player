@@ -122,6 +122,7 @@ Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone a
 - The front page's covers end a little below their titles (Bennett: "the books are too tall... they should be cut off"). `piles.js` measures the titles: in the fans every book takes the height its longest title needs, and on a phone the two side by side do. Nine books lie in fans of five and four on a computer, three rows of three on a tablet, two across on a phone.
 - The songs either side of a song also sit on two slips of paper tucked behind the top of its page ("at the top in a creative way, outside the page"). The words at the end of the song stay. `js/mm/song-turn.js` fills both.
 - The songbook for rowing is now "Shanties and Chanteys for Rowing, Paddling & Sailing". The name is in `home.hbs`, `mm-songbook-cards.hbs` and `content-cta.hbs`, in `picker.js` outside the theme, and on the tag in Ghost. On a cover, "Shanties and Chanteys for" is set smaller, above the rest.
+- v2.13.1, the same day: what is open on the front page starts right under the header (Bennett: "reduce the space between the header and the top of the books. They should almost reach the header"). The waiting pile had a row of its own above. It now comes last: the albums take the place after the last book, and the songbooks stand at the end of the albums' shelf, or below it on a phone.
 
 ## 2.12.0 (Dec 23, 2026): Love Songs and Songs of Courage are songbooks
 

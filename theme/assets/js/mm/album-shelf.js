@@ -77,7 +77,7 @@ window.mmAlbumShelf = function (list, changed) {
       (a.order ? '<a href="' + esc(a.url) + '">' + esc(a.order) + '</a>' : '') + '</p></section>';
   }
 
-  var albums = [].map.call(list.querySelectorAll('a.mm-album'), read), n = albums.length, open = -1, pile = null, timers = [];
+  var albums = [].map.call(list.querySelectorAll('a.mm-album'), read), n = albums.length, open = -1, pile = null, timers = [], foot = 0;
   if (!n) return null;
   seed = 11;
   var el = document.createElement('div');
@@ -103,7 +103,7 @@ window.mmAlbumShelf = function (list, changed) {
       I[i].style.transform = 'perspective(' + S * 3 + 'px) rotateX(' + lean + 'deg) rotate(' + (turn || 0) + 'deg)';
     }
     // The foot of the sleeves stands a third of the way down the board, behind the lip.
-    function shelf(foot, h) { var p = P[used++].style; p.top = foot - h * 0.34 + 'px'; p.height = h + 'px'; p.opacity = 1; }
+    function shelf(y, h) { var p = P[used++].style; foot = y; p.top = y - h * 0.34 + 'px'; p.height = h + 'px'; p.opacity = 1; }
     if (pile) {
       // The first album on top, each one under it pushed a little out of line.
       var f = pile.size / 300;
@@ -156,6 +156,8 @@ window.mmAlbumShelf = function (list, changed) {
 
   return {
     el: el, place: place, reset: reset,
+    // Where the sleeves stand on the last shelf.
+    foot: function () { return foot; },
     // Puts an open album back. False when none is open.
     shut: function () {
       if (open < 0) return false;
