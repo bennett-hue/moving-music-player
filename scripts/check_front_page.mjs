@@ -412,6 +412,8 @@ for (const size of ['phone', 'tablet', 'computer']) {
       ...(() => { const head = document.querySelector('.mm-head'), words = [...head.querySelectorAll('a, button')].filter((a) => a.checkVisibility() && a.textContent.trim()).map((a) => { const g = document.createRange(); g.selectNodeContents(a); return g.getBoundingClientRect().bottom; });
         const top = Math.min(...(document.querySelector('.piles').dataset.mode === 'albums' ? all('.mm-lp.is-open .mm-sleeve').concat(on ? [] : all('.mm-sleeve')) : e ? [leaf] : all('.fan-cover')).map((q) => box(q).t));
         return { top: Math.round(top - box(head).b), clear: Math.round(top - Math.max(...words)) }; })(),
+      // The songbooks on the albums' shelf: the words on their spines, and whether each word stays between the stamped lines.
+      spines: all('.spine').filter((q) => q.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((q) => { const a = box(q), t = box(q.querySelector('b')), h = a.b - a.t; return { word: q.textContent.toUpperCase(), px: Math.round(parseFloat(getComputedStyle(q).fontSize) * 10) / 10, in: t.t >= a.t + h * 0.096 && t.b <= a.t + h * 0.83 && t.l >= a.l && t.r <= a.r, w: Math.round(a.w), r: a.r }; }),
       covered: all('.front .name').filter((q) => { const a = box(q), b = name('albums'); return a.r > b.l && a.l < b.r && a.b > b.t && a.t < b.b; }).length, // book titles under the albums' pile
       bottom: document.querySelector('.piles').getBoundingClientRect().bottom, next: document.querySelector('.books .free').getBoundingClientRect().top, focus: document.activeElement.dataset.pile || document.activeElement.className };
   });
@@ -422,7 +424,7 @@ for (const size of ['phone', 'tablet', 'computer']) {
   ok(`${size}: two piles side by side, each with its name below it; nothing else in them takes the keyboard`, s.mode === 'piles' && s.books.text === 'Songbooks' && s.albums.text === 'Albums' && s.nameW > 45 && s.under && s.books.r < s.albums.l && s.books.h >= 44 && s.sleeves.length === 4 && s.sleeves.every((x) => x.l > s.books.l + s.books.w * 0.9) && s.tabs === 0 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
   ok(`${size}: no open or close words`, !/open the|close the|back to/i.test(s.words), s.words);
   await mid('.fan-book:last-child .front'); s = await state(); await shot('books');
-  ok(`${size}: a tap on the songbook pile opens the fan, and the albums lie after the last book, covering no title`, s.mode === 'books' && s.openBooks === 0 && s.books.open === 'true' && s.albums.t > s.top + 200 && s.albums.l > SIZES[size][0] * 0.45 && s.covered === 0 && s.sleeves.every((x) => x.w > 100 && x.r <= SIZES[size][0]) && s.tabs === BOOKS.length && !s.sideways, JSON.stringify(s));
+  ok(`${size}: a tap on the songbook pile opens the fan, and the albums lie after the last book, covering no title`, s.mode === 'books' && s.openBooks === 0 && s.books.open === 'true' && s.albums.t > s.top + 200 && s.albums.l > SIZES[size][0] * 0.45 && s.covered === 0 && s.spines.length === 0 && s.sleeves.every((x) => x.w > 100 && x.r <= SIZES[size][0]) && s.tabs === BOOKS.length && !s.sideways, JSON.stringify(s));
   // Bennett, Dec 23, 2026: "reduce the space between the header and the top of the books. They should almost reach the header."
   ok(`${size}: the books start ${s.top}px from the header, ${s.clear}px under its words`, s.top <= 12 && s.clear >= 12, JSON.stringify([s.top, s.clear]));
   if (size === 'computer') {
@@ -454,9 +456,12 @@ for (const size of ['phone', 'tablet', 'computer']) {
   await gap(); s = await state();
   ok(`${size}: a tap on the empty space closes the book first`, s.openBooks === 0 && s.mode === 'books', JSON.stringify(s));
   await mid('.mm-lp:nth-child(1 of .mm-lp) .mm-sleeve'); s = await state(); await shot('albums');
-  ok(`${size}: a tap on the small album pile stands the albums on the shelf, and the songbooks wait`, s.mode === 'albums' && s.albums.open === 'true' && s.books.open === 'false' && s.lips === (size === 'phone' ? 2 : 1) && s.tabs === 4 && s.sleeves.every((x) => x.w > 110 && x.l >= 0 && x.r <= SIZES[size][0]) && !s.sideways, JSON.stringify(s));
+  ok(`${size}: a tap on the small album pile stands the albums on the shelf, and the songbooks wait`, s.mode === 'albums' && s.albums.open === 'true' && s.books.open === 'false' && s.lips === (size === 'phone' ? 3 : 1) && s.tabs === 4 && s.sleeves.every((x) => x.w > 110 && x.l >= 0 && x.r <= SIZES[size][0]) && !s.sideways, JSON.stringify(s));
   ok(`${size}: the albums start ${s.top}px from the header, in view, and the songbooks wait after them`, s.sleeves[0].t >= 0 && s.sleeves[0].b < SIZES[size][1] && s.top <= 32 && s.clear >= 12 && s.books.b > Math.max(...s.sleeves.map((x) => x.b)) && (size === 'phone' || s.books.l >= Math.max(...s.sleeves.map((x) => x.r)) - 1), JSON.stringify(s));
+  const SPINES = BOOKS.map(([slug]) => slug.split('-')[0].toUpperCase());
+  ok(`${size}: they stand spine out, ${s.spines.map((x) => x.word).join(' ')}, words ${Math.min(...s.spines.map((x) => x.px))}px and up, each inside its spine`, same(s.spines.map((x) => x.word), SPINES) && s.spines.every((x) => x.in && x.px >= 8 && x.r <= SIZES[size][0]), JSON.stringify(s.spines));
   await page.locator('.mm-sleeve').nth(1).click(); await page.mouse.move(1, 1); await settle(); s = await state(); await shot('album');
+  ok(`${size}: with an album open the songbooks stand on the shelf below it, spine out`, same(s.spines.map((x) => x.word), SPINES) && s.spines.every((x) => x.in), JSON.stringify(s.spines));
   ok(`${size}: a tap on an album opens it with its songs`, /^In The Field/.test(s.album || '') && s.albumSongs === 10 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
   await page.keyboard.press('Escape'); await settle(); s = await state();
   ok(`${size}: Escape puts the album back`, !s.album && s.mode === 'albums', JSON.stringify(s));
