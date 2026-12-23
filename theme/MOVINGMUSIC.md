@@ -127,6 +127,7 @@ Bennett: "Now let's add garlic to this ring, bringing it to a ring of 6."
 - The menu on other pages keeps its five words; Bennett was asked and said no to a sixth. Garlic is also in the footer.
 - v2.16.1, the same day: on a phone the garlic lies "a little to the left. And a smidge down", 0.14 and 0.08 of an album's width. Its stalk had come close to the word About, and the bulb to the Atlas. Its name stays on the line of the Atlas's name.
 - v2.16.2, the same day: on a computer the left side and the right side stand closer together ("The gap between garlic and atlas, and songbooks and albums, is a little big"). Each side moves in as one, so nothing shifts against its neighbors, until the songbooks and the albums are no more than 0.72 of an album apart. In Bennett's window that gap went from 219 pixels to 139. Phones and tablets are as they were.
+- v2.16.3, the same day: the songbooks and the albums rise 4 pixels under the pointer, as the other four do ("Songbooks and Albums should bump up like the others"). The same goes for a pile that waits below an open one.
 
 ## 2.15.0 (Dec 23, 2026): five things in a circle on the front page
 
