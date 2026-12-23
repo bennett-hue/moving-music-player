@@ -1,13 +1,13 @@
 {
- "theme": "movingmusic-2026-12-23-k",
+ "theme": "movingmusic-2026-12-23-l",
  "package": {
   "name": "movingmusic",
-  "version": "2.16.2"
+  "version": "2.16.3"
  },
  "from_ghost": "2026-12-23",
  "zip": {
-  "bytes": 2410054,
-  "sha256": "08b2c22c5fed9ae9bfd7547fb6bd8d798886544f45ed35b7b53f6c08971e99f0"
+  "bytes": 2410734,
+  "sha256": "25e2c8742df25b832cac6e1c51e8eb7d08aa98b103b187359caaff7c0552045f"
  },
  "files": {
   "LICENSE": {
@@ -15,8 +15,8 @@
    "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
   },
   "MOVINGMUSIC.md": {
-   "bytes": 29675,
-   "sha256": "6e1cc053c2a9d74929b04dd520303ea206a934c98bd1c8660605f840343cd189"
+   "bytes": 29895,
+   "sha256": "03155af42e1ad3015722589d12b273e6bd614a732816022bb156bcc270fc939b"
   },
   "README.md": {
    "bytes": 1320,
@@ -115,8 +115,8 @@
    "sha256": "e08c0284d977388e0b3bbdda8cdb4728fed5797ae04d2b54767a0f9121ee80e1"
   },
   "assets/css/mm/home.css": {
-   "bytes": 17109,
-   "sha256": "34a999a2454c9e3445b2b4e2e495a6a9c5450afcae7ad2cb6304095ac79ba8aa"
+   "bytes": 17569,
+   "sha256": "21d08342f83ce86af3f23a8f79a5b96025087191eec27bb8959c2f069587ec2e"
   },
   "assets/css/mm/inner.css": {
    "bytes": 52871,
@@ -424,7 +424,7 @@
   },
   "package.json": {
    "bytes": 2401,
-   "sha256": "d29decdc8a5343fbd336d2db7407eb9bd1ac9944746d2c07c1e751cf32011913"
+   "sha256": "e73bf63faba6867442fd1a81cb3cc83de845495d90dc0989a7f085f10862eaee"
   },
   "page-about.hbs": {
    "bytes": 1882,
