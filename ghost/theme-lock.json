@@ -1,13 +1,13 @@
 {
- "theme": "movingmusic-2026-12-23-h",
+ "theme": "movingmusic-2026-12-23-i",
  "package": {
   "name": "movingmusic",
-  "version": "2.15.1"
+  "version": "2.16.0"
  },
  "from_ghost": "2026-12-23",
  "zip": {
-  "bytes": 2397717,
-  "sha256": "e3394a7a57f12c18a8c182c6f095d83a1deb47523954d1bc45ff960baae827b0"
+  "bytes": 2408743,
+  "sha256": "1a7a6680990c4bcf461be6f6e2eb915b896efc4c089fc1e1a49f3dcc56a767bf"
  },
  "files": {
   "LICENSE": {
@@ -15,8 +15,8 @@
    "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
   },
   "MOVINGMUSIC.md": {
-   "bytes": 27365,
-   "sha256": "766a670820caaf70c6a273e2890a5d9bc601763e366df5b5f9e56333edc6d19d"
+   "bytes": 28970,
+   "sha256": "95f9a6c18ce3663e9b0ed1a60b176b62abe1f1264369fdb2bc1f7d76fb9d23cf"
   },
   "README.md": {
    "bytes": 1320,
@@ -115,12 +115,12 @@
    "sha256": "e08c0284d977388e0b3bbdda8cdb4728fed5797ae04d2b54767a0f9121ee80e1"
   },
   "assets/css/mm/home.css": {
-   "bytes": 16727,
-   "sha256": "f735d734a1018de3b3a4631001a94b58eeaebc97cf81e8bcf63ec1541b742c78"
+   "bytes": 17109,
+   "sha256": "34a999a2454c9e3445b2b4e2e495a6a9c5450afcae7ad2cb6304095ac79ba8aa"
   },
   "assets/css/mm/inner.css": {
-   "bytes": 52580,
-   "sha256": "f7dd9ee62a3e23fdfdcd2a29fa043be3ab97fb5321805cb3404c1253a88e8479"
+   "bytes": 52871,
+   "sha256": "486ebb94b95a20f20941e9291bac28ace0fdd5c21da74bcb090e634899e9ea98"
   },
   "assets/css/mm/player.css": {
    "bytes": 9305,
@@ -286,6 +286,10 @@
    "bytes": 5058,
    "sha256": "0cc0b00cd3b36512838a6ccface703e1ff45dfd4dd8617bdae25804a4036d4c8"
   },
+  "assets/images/mm/garlic-bulb.svg": {
+   "bytes": 7325,
+   "sha256": "3dadf4bac44527569d76b449cd71e963238a10e24ac4575a42da781613d1ca7a"
+  },
   "assets/images/mm/pc-courage.jpg": {
    "bytes": 38951,
    "sha256": "3bfe03f563fad3c54be287ead9a752db7d0f19580fdcd40258678e7986a45c19"
@@ -359,8 +363,8 @@
    "sha256": "501efce97cbcb5844c471a5cb5d934b80e159f3459bf3aed06e70cbd1b45d173"
   },
   "assets/js/mm/piles.js": {
-   "bytes": 20705,
-   "sha256": "d7eee18ad9433cd9781501132fba371eb0d998bf659f0d986875bb08933f89f1"
+   "bytes": 21674,
+   "sha256": "2d323f09f1cff1634732fbf99ab4df01436616a89bc8c097b0922cf81fbcbb2a"
   },
   "assets/js/mm/portal-skin.js": {
    "bytes": 1879,
@@ -403,8 +407,8 @@
    "sha256": "14319cf742611c7671b22562709f091be96685fba6bc767ac5e1a0273874ea8c"
   },
   "home.hbs": {
-   "bytes": 19937,
-   "sha256": "0235e879183b1aaa86f1be4f3900c78a76c24939db27094ccb55965214bbe491"
+   "bytes": 20251,
+   "sha256": "cb48a3b0754a20f78ce159120b374d848971d5bf8bc1f222818eacd4488faa7e"
   },
   "index.hbs": {
    "bytes": 852,
@@ -420,7 +424,7 @@
   },
   "package.json": {
    "bytes": 2401,
-   "sha256": "01b53d02c8cdbe06b8903da897e4b4ed3235f9038554298604b673445bac194a"
+   "sha256": "26af3696c106b9e28f8e83a1ece2a6caeae402bc05721931c359ca0f5459186c"
   },
   "page-about.hbs": {
    "bytes": 1882,
