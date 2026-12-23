@@ -1,13 +1,13 @@
 {
- "theme": "movingmusic-2026-12-23-g",
+ "theme": "movingmusic-2026-12-23-h",
  "package": {
   "name": "movingmusic",
-  "version": "2.15.0"
+  "version": "2.15.1"
  },
  "from_ghost": "2026-12-23",
  "zip": {
-  "bytes": 2395039,
-  "sha256": "b904942ac00318d94114f40c0662543129a10682656069b2896c23cf72e89e12"
+  "bytes": 2397717,
+  "sha256": "e3394a7a57f12c18a8c182c6f095d83a1deb47523954d1bc45ff960baae827b0"
  },
  "files": {
   "LICENSE": {
@@ -15,8 +15,8 @@
    "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
   },
   "MOVINGMUSIC.md": {
-   "bytes": 26676,
-   "sha256": "de7de260ccdd063b5c2b36cc1d7d6883a6d43bbb083abd06e0591acafdfe7a98"
+   "bytes": 27365,
+   "sha256": "766a670820caaf70c6a273e2890a5d9bc601763e366df5b5f9e56333edc6d19d"
   },
   "README.md": {
    "bytes": 1320,
@@ -107,8 +107,8 @@
    "sha256": "62d9339ae0d60e11a4a6b40f43de716f3b4c146e13b52aba70cee97dd585c0c0"
   },
   "assets/css/mm/chrome.css": {
-   "bytes": 11188,
-   "sha256": "6974409eb6fa99a2924e4b038349076c7ff914101495f9905439cb3486ae1706"
+   "bytes": 11676,
+   "sha256": "cdafc65164f5abeb7e28ad9ce3c9c65d70c27527e1748f825caf75485c4e3007"
   },
   "assets/css/mm/garlic.css": {
    "bytes": 3302,
@@ -275,8 +275,8 @@
    "sha256": "c25506e77b47e140593ffbc0af7b41ac2759c760f0553a401847e808e803800d"
   },
   "assets/images/mm/bennett-stamp.jpg": {
-   "bytes": 19143,
-   "sha256": "0efcbf1ae834f856c7c0a4be88b020ecba5ff0dd414b6f0bf4bf1ab70f955bc6"
+   "bytes": 20644,
+   "sha256": "888d80280a2ed5e311b724b80a2bb3ed4dae5d946e384f04685a53493ac16606"
   },
   "assets/images/mm/chorus-print.webp": {
    "bytes": 23458,
@@ -420,7 +420,7 @@
   },
   "package.json": {
    "bytes": 2401,
-   "sha256": "12b101a7d9e5918d06a43de562f8a5988a6931da5a398f9deeb33bd0b5efe3af"
+   "sha256": "01b53d02c8cdbe06b8903da897e4b4ed3235f9038554298604b673445bac194a"
   },
   "page-about.hbs": {
    "bytes": 1882,
