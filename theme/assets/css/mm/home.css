@@ -9,10 +9,9 @@
 
 /* The space over the songbooks is the live site's (code injection "Homepage spacing", Nov 9, 2026: tighter
    gutters above and below the six songbooks): 14px, 8px on tablets, 4px on phones, where 6px follows them. */
-.books{padding-top:14px;padding-bottom:0}
+.books{padding-top:14px;padding-bottom:52px}
 @media (max-width:900px){.books{padding-top:8px}}
-@media (max-width:600px){.books{padding-top:4px;padding-bottom:6px}}
-.feature{padding-top:34px;padding-bottom:52px}
+@media (max-width:600px){.books{padding-top:4px;padding-bottom:40px}}
 
 /* The six songbooks, in a fan (Dec 22, 2026; Bennett: the site could be more dynamic, and the ruled page lines on
    the books felt "stiff, computer generated"). js/mm/piles.js draws the boards and pages, sets the sizes and
@@ -34,9 +33,8 @@
 /* The small first line of a long title */
 .front .name .pre,.fan-leaf h2 .pre{display:block;font-size:.7em;line-height:1.12;margin-bottom:.1em}
 .is-on .front .name .pre{font-size:var(--pre,.7em);text-wrap:balance}
-/* The print is pasted into a shallow well in the cloth, and the title is pressed into it. */
+/* The print is pasted into a shallow well in the cloth. The title stands out from it (chrome.css). */
 .is-on .front img{filter:drop-shadow(0 -1px 0 rgba(20,15,10,.45)) drop-shadow(0 1px 0 rgba(255,255,255,.3))}
-.is-on .front .name{text-shadow:0 -1px 0 rgba(20,15,10,.35)}
 @media (max-width:600px){.fan{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .fan.is-on{display:block;position:absolute;inset:0;pointer-events:none;clip-path:inset(-70px -50vw 0 -50vw)}
@@ -55,7 +53,11 @@
 .is-on .fan-cover,.is-on .fan-cover.mm-has-burst{position:absolute;cursor:pointer;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.45,.05,.25,1)}
 .is-on .is-open .fan-cover{transform:rotateY(-172deg)}
 .is-on .face{display:block;position:absolute;inset:0;background:none;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.is-on .in{transform:rotateY(180deg) translateZ(7px)}
+/* The side of a cover that faces away is also left out, for a browser that would draw it anyway. */
+.is-on .in{visibility:hidden;transform:rotateY(180deg) translateZ(7px);transition:visibility 0s .95s}
+.is-on .is-open .in{visibility:visible;transition-delay:0s}
+.is-on .front{transition:visibility 0s}
+.is-on .is-open .front{visibility:hidden;transition-delay:.5s}
 .is-on .in img{left:9%;top:9%;width:80%;height:80%}
 .is-on .edge{display:block;position:absolute;top:0;bottom:0;right:0;width:7px;transform-origin:100% 50%;transform:rotateY(-90deg);background:color-mix(in srgb,var(--paint) 60%,#1c1612)}
 .fan :focus-visible{outline:3px solid var(--red);outline-offset:4px}
@@ -64,10 +66,10 @@
 .is-on .fan-cover > .mm-free-burst{--b:32%;height:auto;aspect-ratio:1/1;top:-5%;left:-6%;right:auto;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .is-on .fan-cover > .mm-free-burst .mm-free-burst-text{position:absolute;inset:0;font-size:var(--mark,20px)}
 .is-down .fan-cover > .mm-free-burst{--b:27%;left:auto;right:-7%;top:-3%}
-@media (prefers-reduced-motion:reduce){.is-on .fan-book,.is-on .fan-cover,.is-on .fan-leaf,.piles,.pile-name,.pile-name span{transition:none}}
+@media (prefers-reduced-motion:reduce){.is-on .fan-book,.is-on .fan-cover,.is-on .fan-leaf,.piles,.pile-name,.thing-name{transition:none!important}}
 
-/* Two piles, songbooks and albums (Dec 22, 2026). js/mm/piles.js places them; .is-on is its mark, and data-mode says
-   which is open: piles (neither), books or albums. The sleeves and the shelf are in shelf.css. */
+/* Five things to click (Dec 23, 2026): two piles, songbooks and albums, and three links. js/mm/piles.js places them; .is-on
+   is its mark, and data-mode says which pile is open: piles (neither), books or albums. The sleeves and the shelf are in shelf.css. */
 .pile-albums:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
 .pile-albums .mm-album{color:var(--ink);text-decoration:none}
 .pile-albums .mm-album-cover img{width:100%;aspect-ratio:1/1;object-fit:cover}
@@ -75,56 +77,51 @@
 .pile-albums .mm-album-count,.pile-albums .mm-album-desc{display:none}
 .piles.is-on{position:relative;outline:0;scroll-margin-top:24px;transition:height .6s cubic-bezier(.3,.8,.3,1)}
 .piles.is-new,.piles.is-new *{transition:none!important}
-@media (prefers-reduced-motion:reduce){.piles .spines,.piles .spine,.piles .fan-book{transition:none!important}}
 .piles.is-on .mm-shelf{position:absolute;inset:0;margin:0;pointer-events:none}
 .piles[data-mode=albums] .mm-shelf{z-index:2}
-/* The songbooks on the albums' shelf, spine out. The sleeves are at 2 and the shelf's lip at 3, so the lip covers their foot.
-   Each book flies to its spine and thins to it, and the spine shows as the book goes. */
-.spines{position:absolute;inset:0;z-index:2;pointer-events:none;visibility:hidden;opacity:0;filter:drop-shadow(5px 1px 4px rgba(35,31,27,.3))}
-.spine{position:absolute;background:linear-gradient(90deg,rgba(20,15,10,.42),rgba(20,15,10,.08) 16%,rgba(255,255,255,.2) 36%,rgba(255,255,255,.03) 62%,rgba(20,15,10,.36)),linear-gradient(transparent 7%,var(--on) 7% 7.6%,transparent 7.6% 9%,var(--on) 9% 9.6%,transparent 9.6% 83%,var(--on) 83% 83.6%,transparent 83.6% 85%,var(--on) 85% 85.6%,transparent 85.6%),url(../../images/mm/tex-cloth.webp) 0 0/110px,var(--paint);transition:left .6s,top .6s,width .6s,height .6s}
-.spine b{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(90deg);white-space:nowrap;font-family:"Alegreya Sans",sans-serif;font-weight:700;line-height:1;letter-spacing:.09em;text-transform:uppercase;color:var(--on);text-shadow:0 -1px 0 rgba(20,15,10,.35)}
-.piles[data-mode=albums] .spines{visibility:visible;opacity:1;transition:opacity .22s .42s,visibility 0s .42s,transform .25s}
-.piles[data-mode=albums]:has([data-pile=books]:hover) .spines{transform:translateY(-5px)}
-.piles[data-mode=albums] .fan-book{opacity:0;transition:transform .7s cubic-bezier(.2,.9,.25,1),opacity .2s .5s}
 .is-on .fan-cover,.is-on .is-open .fan-leaf,.piles .mm-lp,.piles .mm-lp-notes.is-on{pointer-events:auto}
 .pile-name{position:absolute;left:0;top:0;z-index:30;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .7s cubic-bezier(.2,.9,.25,1.04)}
-/* The names wear the menu's lettering, at the menu's size: bigger, they outdid the site's own name (Dec 23). */
-.pile-name span{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;font:600 .95rem/1.3 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:color .15s,opacity .3s}
-.pile-name:hover span{color:var(--red)}
-.pile-name.is-here span{opacity:0}
-@media (max-width:760px){.pile-name span{font-size:.86rem}.pile-name.is-waiting span{letter-spacing:.04em}}
+/* The five names wear the menu's lettering, at the menu's size: bigger, they outdid the site's own name (Dec 23). */
+.thing-name{display:block;margin-top:8px;text-align:center;white-space:nowrap;font:600 .95rem/1.3 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:color .15s,opacity .3s}
+.is-on .thing-name{position:absolute;left:50%;top:0;margin:0;transition:transform .7s cubic-bezier(.2,.9,.25,1.04),color .15s,opacity .3s}
+.pile-name:hover .thing-name,.thing:hover .thing-name{color:var(--red)}
+.pile-name.is-here .thing-name{opacity:0}
+@media (max-width:760px){.thing-name{font-size:.86rem}}
+@media (max-width:400px){.thing-name{letter-spacing:.05em}}
 .pile-name:focus-visible{outline:3px solid var(--red);outline-offset:6px}
 .pile-name.is-here{pointer-events:none}
 @media (max-width:600px){.pile-albums:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* The Atlas, lying open, with its name under it like the piles' names; and Meet Bennett, a stamp on its corner (Dec 23). */
-.atlas{position:relative;max-width:760px;margin:0 auto}
-.atlas-book{display:block;color:var(--ink);text-decoration:none}
-.atlas-open{position:relative;display:block;container-type:inline-size;transition:transform .35s cubic-bezier(.2,.9,.25,1.1)}
-.atlas-open img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 3px rgba(35,31,27,.22)) drop-shadow(0 16px 16px rgba(35,31,27,.24))}
-/* The songbooks' cloth, on the part of the boards that shows around the pages */
-@supports (mask-composite:exclude){.atlas-open::after{content:"";position:absolute;left:1.35%;right:2%;top:3.2%;bottom:4.2%;padding:.95% 1.7% 1.15%;background:url(../../images/mm/tex-cloth.webp) 0 0/150px,url(../../images/mm/tex-wear.webp) 0 0/100% 100%;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}}
-.atlas-title{position:absolute;left:7.6%;top:7.2%;font-family:var(--serif);font-weight:500;font-size:2.9cqw;line-height:1.05}
-.atlas-title i{display:block;width:6.4em;margin-top:.3em;text-wrap:balance;font-size:max(.61em,13px);font-weight:400;line-height:1.14;color:var(--ink-2)}
-.atlas-name{display:block;margin-top:14px;text-align:center;font:600 .95rem/1.3 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;transition:color .15s}
-.atlas-book:hover .atlas-open{transform:translateY(-4px)}
-.atlas-book:hover .atlas-name{color:var(--red)}
-.atlas-book:focus-visible,.meet-stamp:focus-visible{outline:3px solid var(--red);outline-offset:4px}
-/* The holes along its edges are cut by the first background; the second fills the paper inside them. */
-.meet-stamp{--r:2.6px;position:absolute;left:clamp(-26px,392px - 50vw,-8px);bottom:26px;width:112px;padding:10px 10px 7px;text-align:center;text-decoration:none;color:#6b2419;transform:rotate(-6deg);transform-origin:50% 60%;background:radial-gradient(var(--r),#0000 98%,#fbf8f2) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#fbf8f2 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));filter:drop-shadow(0 1px 1px rgba(35,31,27,.35)) drop-shadow(0 5px 7px rgba(35,31,27,.25));transition:transform .25s cubic-bezier(.2,.9,.25,1.2)}
-.meet-stamp:hover{transform:rotate(-2deg) scale(1.06)}
-.meet-stamp img{display:block;width:100%;height:auto}
-.meet-stamp span{display:block;margin-top:5px;font-family:var(--serif);font-style:italic;font-weight:500;font-size:1.02rem;line-height:1.1;white-space:nowrap}
-.meet-stamp svg{position:absolute;left:73%;top:-16%;width:112%;color:#231f1b;opacity:.66;transform:rotate(9deg);pointer-events:none;font-family:"Alegreya Sans",sans-serif;font-weight:700;letter-spacing:.06em}
-/* The corner of a small map has no room for words of a size to read. */
-@container (max-width:680px){.atlas-title{display:none}}
-@media (max-width:760px){.atlas-name{font-size:.86rem;margin-top:10px}}
-@media (max-width:600px){
-  .meet-stamp{--r:2.1px;left:-8px;bottom:-8px;width:88px;padding:7px 7px 5px}
-  .meet-stamp span{margin-top:3px;font-size:.84rem}
-}
-@media (max-width:360px){.meet-stamp{bottom:-26px}.meet-stamp svg{display:none}}
-@media (prefers-reduced-motion:reduce){.atlas-open,.meet-stamp{transition:none}}
+/* The three links: the Chorus, Bennett's papercut poster; the Atlas, a closed book in the songbooks' make; and About, a stamp.
+   .it is what is drawn. piles.js sets its size and its place; without it the three stand side by side under the piles. */
+.thing{display:inline-block;vertical-align:bottom;width:min(29%,150px);margin:26px 4% 0 0;color:var(--ink);text-decoration:none}
+.thing:focus-visible{outline:3px solid var(--red);outline-offset:6px}
+.it{position:relative;display:block;container-type:inline-size;transform-origin:50% 0}
+.is-on .thing{position:absolute;left:0;top:0;z-index:5;margin:0;transition:transform .7s cubic-bezier(.2,.9,.25,1.04)}
+.is-on .it{position:absolute;left:50%;top:0;translate:-50% 0;transition:transform .7s cubic-bezier(.2,.9,.25,1.04),translate .25s}
+.is-on .thing:hover .it{translate:-50% -4px}
+
+/* The Atlas is 17 by 11, longways, the shape of its map (Bennett, Dec 23, 2026: "so it's just a little different from the
+   other books"). There are no words on it: its name is under it. */
+.ab{--paint:#34495C;aspect-ratio:17/11;background:var(--paint);color:var(--card);rotate:-1deg}
+.ab img{position:absolute;left:9.2%;top:8.9%;width:86.5%;height:auto}
+.is-on .ab{background:none}
+.is-on .ab svg,.ab-front{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ab .mm-cloth{background-size:auto,auto,34cqw} /* as fine as the songbooks' beside it */
+.is-on .ab img{filter:drop-shadow(0 -1px 0 rgba(20,15,10,.45)) drop-shadow(0 1px 0 rgba(255,255,255,.25))}
+.ab-sh{position:absolute;inset:4% -1% -3% 2%;box-shadow:0 10px 24px rgba(35,31,27,.3),0 2px 6px rgba(35,31,27,.22)}
+
+/* The poster is one ink on paper, with a tack at the top. */
+.bill{aspect-ratio:1/1.225;background:linear-gradient(100deg,rgba(35,31,27,.05),transparent 22%,transparent 74%,rgba(35,31,27,.07)),#fbf8f2;color:#2f5d46;rotate:1.3deg;box-shadow:0 1px 2px rgba(35,31,27,.3),0 8px 16px rgba(35,31,27,.2)}
+.bill::after{content:"";position:absolute;left:47%;top:1.6%;width:6.4%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 9%,#d8a94a 26%,#a87a24 68%,#7b5716);box-shadow:1px 3px 3px rgba(35,31,27,.45)}
+.bill img{position:absolute;left:5%;top:7.6%;width:90%;height:auto}
+.bill-name{position:absolute;left:0;right:0;top:83.4%;text-align:center;white-space:nowrap;font:700 13.3cqw/1.1 "Alegreya Sans",sans-serif;letter-spacing:.045em;text-indent:.045em;text-transform:uppercase}
+
+/* The holes along the stamp's edges are cut by the first background; the second fills the paper inside them. */
+.st{--r:1.9cqw;position:relative;display:block;padding:7.4cqw;rotate:3deg;background:radial-gradient(var(--r),#0000 98%,#fbf8f2) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#fbf8f2 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));filter:drop-shadow(0 1px 1px rgba(35,31,27,.35)) drop-shadow(0 5px 7px rgba(35,31,27,.25))}
+.st img{display:block;width:100%;height:auto}
+.st svg{position:absolute;left:-36%;top:-13%;width:104%;color:#231f1b;opacity:.66;transform:rotate(-8deg);pointer-events:none;font-family:"Alegreya Sans",sans-serif;font-weight:700;letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){.piles .thing,.piles .it{transition:none}}
 
 /* Join */
 .join{background:var(--paper-2)}
@@ -185,7 +182,6 @@
 
 
 @media (max-width:600px){
-  .feature{padding-top:30px;padding-bottom:40px}
 }
 
 /* One line for the free account, under the songbooks, for visitors. Above 900px it sits on the page's three

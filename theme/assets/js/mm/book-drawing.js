@@ -3,8 +3,7 @@
    and by the covers on the Songbooks page (songbook-covers.js).
    mmBookDrawing(seed) gives three drawings, each an <svg> to lay behind a book's own words and picture:
    pages(paint): the back board and the page block, front(paint): the front board, lining(paint): its inside.
-   Each is drawn in a 100 by 100 box and stretches to the book. The same seed draws the same books.
-   spine(): the crooked outline of a book seen from its back, as the points of a clip-path. */
+   Each is drawn in a 100 by 100 box and stretches to the book. The same seed draws the same books. */
 window.mmBookDrawing = function (seed) {
   'use strict';
   var DARK = '#1c1612', PAPER = '#fbf8f2';
@@ -55,9 +54,5 @@ window.mmBookDrawing = function (seed) {
   var lining = function (paint) {
     return svg(board(paint, 0.4, 0, 1.5) + '<polygon points="' + pts(sheet(0.6)) + '" transform="translate(2.4 2.4) scale(.952)" fill="' + PAPER + '"/>');
   };
-  var spine = function () {
-    var slope = j(0.5), at = function (x, y) { return 'calc(' + x + '% + ' + j(0.45).toFixed(2) + 'px) ' + y.toFixed(2) + '%'; };
-    return 'polygon(' + [at(1, 0.6 + slope), at(48, 0.2), at(99, 0.6 - slope), at(99, 46), at(99, 100), at(1, 100), at(1, 54)].join(',') + ')';
-  };
-  return { pages: pages, front: front, lining: lining, spine: spine };
+  return { pages: pages, front: front, lining: lining };
 };

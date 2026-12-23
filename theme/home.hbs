@@ -2,11 +2,10 @@
 
 {{!-- Front page. Nov 2026: homepage prototype v3.79, with the songbook counts and the
       membership prices read from Ghost. Dec 21, 2026 (Bennett: "a new front page that is
-      simpler"): the songbooks in one grid; one line for the free account under them; a
-      song, with Meet Bennett beside it; the membership. The two panels
-      with their headings, the Worksong Atlas cover, the sign-up sticker, the Teachers' Kit
-      and papercuttings pennants and the garlic tag are gone from this page. Atlas and Albums
-      are in the menu; the rest can go in the footer (Settings > Navigation > Secondary).
+      simpler"): the songbooks, one line for the free account under them, the membership.
+      Dec 23: five things to click on arrival: the songbooks, the albums, the Atlas, the
+      Chorus and About. The rest (Teachers' Kit, Garlic, Papercuttings) is in the footer
+      (Settings > Navigation > Secondary).
       Words and images are the prototype's and Bennett's. --}}
 
 {{#contentFor "mm_page_css"}}<link rel="stylesheet" href="{{asset "css/mm/home.css"}}"><link rel="stylesheet" href="{{asset "css/mm/shelf.css"}}">{{/contentFor}}
@@ -18,19 +17,18 @@
 <section class="books">
     <div class="wrap">
         <h1 class="vh">Bennett's Songbook: Moving Music</h1>
-        {{!-- Two piles (Dec 22, 2026; Bennett: "an albums pile next to the books pile and if you click on it, it
-              expands them"). The songbooks open into a fan, the albums stand up on a shelf, and the pile not in use
-              waits in the corner. Each pile's button lies over it, with its
-              name below. On this page the menu leaves both words out (Bennett: "pull songbooks and albums out of the
-              header and put them below the stacks"); chrome.css hides them.
+        {{!-- Five things to click (Dec 23, 2026; Bennett: "Think of this as a carousel. When albums or songbooks is clicked
+              the other three go to the bottom of the carousel and the expansion happens above it", and "5 things in a circle,
+              ie. a pentagon ... with the flat side on top"). The songbooks open into a fan and the albums stand up on a shelf; each pile's button lies over it, with its name below. The other three
+              are links.
               Each book is a cover over a first page. assets/js/mm/piles.js draws the boards and the pages, lays the
               books out and opens them; album-shelf.js does the albums. Without the scripts each cover is a plain
               link to its songbook or album. The cover stays an a.card.card--<songbook>: picker.js marks a free
               member's songbook by that. Every song of a songbook is printed; piles.js shows up to seven, at random
               on each visit. --}}
         <div class="piles">
-        <button type="button" class="pile-name" data-pile="books" hidden><span>Songbooks</span></button>
-        <button type="button" class="pile-name" data-pile="albums" hidden><span>Albums</span></button>
+        <button type="button" class="pile-name" data-pile="books" hidden><span class="thing-name">Songbooks</span></button>
+        <button type="button" class="pile-name" data-pile="albums" hidden><span class="thing-name">Albums</span></button>
         <div class="fan">
             <div class="fan-book">
                 <div class="fan-leaf">
@@ -47,13 +45,13 @@
             </div>
             <div class="fan-book">
                 <div class="fan-leaf">
-                    <h2><span class="pre">Shanties and Chanteys for</span> Rowing, Paddling &amp; Sailing</h2>
+                    <h2><span class="pre">Shanties/Chanties for</span> Rowing, Paddling &amp; Sailing</h2>
                     <p class="n">{{#get "tags" filter="slug:rowing" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</p>
                     <ul>{{#get "posts" filter="tag:rowing" limit="100"}}{{#foreach posts}}<li data-access="{{visibility}}"><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
                     <a class="all" href="{{@site.url}}/tag/rowing/">See all {{#get "tags" filter="slug:rowing" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</a>
                 </div>
-                <a class="card card--rowing fan-cover" data-spine="shanties" href="{{@site.url}}/tag/rowing/">
-                    <span class="face front"><img src="{{asset "images/mm/pc-rowing.jpg"}}" alt="Papercut: hands tying a bowline"><span class="name"><span class="pre">Shanties and Chanteys for</span> Rowing, Paddling &amp; Sailing</span></span>
+                <a class="card card--rowing fan-cover" href="{{@site.url}}/tag/rowing/">
+                    <span class="face front"><img src="{{asset "images/mm/pc-rowing.jpg"}}" alt="Papercut: hands tying a bowline"><span class="name"><span class="pre">Shanties/Chanties for</span> Rowing, Paddling &amp; Sailing</span></span>
                     <span class="edge"></span>
                     <span class="face in" aria-hidden="true"><img src="{{asset "images/mm/pc-rowing.jpg"}}" alt=""></span>
                 </a>
@@ -153,6 +151,23 @@
         <div class="mm-albums pile-albums">
             {{> "mm-album-list"}}
         </div>
+        {{!-- Three links to their own pages: the Chorus, Bennett's own papercut poster for a planting song; the Atlas, a
+              closed book, 17 by 11, with the Atlas's own map on its cover; and About, a stamp of him. piles.js sets all
+              five things out in a circle, clockwise from the songbooks. Each has its name under it, so the menu is left out
+              of this page (chrome.css). scripts/atlas_cover/make.py draws the map from the Atlas itself. --}}
+        <a class="thing chorus-bill" href="{{@site.url}}/chorus/">
+            <span class="it bill"><img src="{{asset "images/mm/chorus-print.webp"}}" width="480" height="480" alt=""><span class="bill-name" aria-hidden="true">Sing with us!</span></span>
+            <span class="thing-name">Chorus</span>
+        </a>
+        <a class="thing atlas-book" href="{{@site.url}}/atlas/">
+            <span class="it ab"><img src="{{asset "images/mm/atlas-cover.svg"}}" width="1024" height="628" alt=""></span>
+            <span class="thing-name">Atlas</span>
+        </a>
+        <a class="thing about-stamp" href="{{@site.url}}/about/">
+            <span class="it"><span class="st"><img src="{{asset "images/mm/bennett-stamp.jpg"}}" width="366" height="402" alt="">
+            <svg viewBox="0 0 150 72" aria-hidden="true" focusable="false"><path id="mm-postmark" d="M36 60a24 24 0 1 1 .1 0" fill="none"/><g fill="none" stroke="currentColor"><circle cx="36" cy="36" r="33" stroke-width="2"/><circle cx="36" cy="36" r="17" stroke-width="1.4"/><path d="M71 20q9-7 18 0t18 0 18 0 18 0M73 31q9-7 18 0t18 0 18 0 18 0M73 42q9-7 18 0t18 0 18 0 18 0M71 53q9-7 18 0t18 0 18 0 18 0" stroke-width="2"/></g><text font-size="11.5" fill="currentColor"><textPath href="#mm-postmark" startOffset="2">BELFAST &#8226; MAINE &#8226;</textPath></text></svg></span></span>
+            <span class="thing-name">About</span>
+        </a>
         </div>
         <script src="{{asset "js/mm/book-drawing.js"}}"></script>
         <script src="{{asset "js/mm/album-shelf.js"}}"></script>
@@ -171,29 +186,6 @@
             </div>
         </div>
         {{/unless}}{{/if}}
-    </div>
-</section>
-
-{{!-- The Atlas, lying open (Bennett, Dec 23, 2026: "Replace meet Bennett with an atlas"). Its name stands under it, as under
-      the two piles, so the front page's menu leaves Atlas out (chrome.css). scripts/atlas_spread/make.py draws the map
-      from the Atlas itself: its coastline, and a dot for each tradition with a video. Meet Bennett is a stamp on its corner
-      ("a small stamp that clicks through to about"). --}}
-<section class="feature">
-    <div class="wrap">
-        <div class="atlas">
-            <a class="atlas-book" href="{{@site.url}}/atlas/">
-                <span class="atlas-open">
-                    <img src="{{asset "images/mm/atlas-open.svg"}}" width="1200" height="762" alt="A map of the world, with a dot for each worksong tradition">
-                    <span class="atlas-title">Worksong Atlas <i>Moving music from around the world</i></span>
-                </span>
-                <span class="atlas-name">Atlas</span>
-            </a>
-            <a class="meet-stamp" href="{{@site.url}}/about/">
-                <img src="{{asset "images/mm/bennett-stamp.jpg"}}" width="366" height="402" alt="Bennett Konesni, singing">
-                <span>Meet Bennett</span>
-                <svg viewBox="0 0 150 72" aria-hidden="true" focusable="false"><path id="mm-postmark" d="M36 60a24 24 0 1 1 .1 0" fill="none"/><g fill="none" stroke="currentColor"><circle cx="36" cy="36" r="33" stroke-width="2"/><circle cx="36" cy="36" r="17" stroke-width="1.4"/><path d="M71 20q9-7 18 0t18 0 18 0 18 0M73 31q9-7 18 0t18 0 18 0 18 0M73 42q9-7 18 0t18 0 18 0 18 0M71 53q9-7 18 0t18 0 18 0 18 0" stroke-width="2"/></g><text font-size="11.5" fill="currentColor"><textPath href="#mm-postmark" startOffset="2">BELFAST &#8226; MAINE &#8226;</textPath></text></svg>
-            </a>
-        </div>
     </div>
 </section>
 

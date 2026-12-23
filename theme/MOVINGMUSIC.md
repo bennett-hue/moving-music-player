@@ -116,7 +116,22 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.15.0 (Dec 23, 2026): five things in a circle on the front page
+
+- The front page opens with five things to click, in a circle: "5 things in a circle, ie. a pentagon", "with the flat side on top". Clockwise from the top left: Songbooks, Albums, Chorus, Atlas, About. All five show on the first screen, above the player's bar, so the window's height sets their size (on a phone, its width).
+- Bennett: "Think of this as a carousel. When albums or songbooks is clicked the other three go to the bottom of the carousel and the expansion happens above it. When Atlas or 'About' (formerly Meet Bennett) are clicked, it simply takes you completely to those pages", and "let's add a fifth 'Chorus'". With the songbooks or the albums open, the other four slide round to the bottom of the circle and lie there in an arc. So the albums no longer wait after the last book, and the songbooks no longer stand spine out at the end of the albums' shelf. In `piles.js`, `things` holds each one's size, `circle` sets out the five and `bottom` the four.
+- In a low window the books in the fan are a little smaller (172px at the least), so the four below them show too. Under an open book, the other books lie side by side in one row of small ones.
+- The Atlas is a closed book in the songbooks' make, in its own blue cloth (#34495C), 17 by 11 and lying longways, "so it's just a little different from the other books... and matches the shape of the map of the world". The map on its cover is the Atlas's own: its projection, coastline and colors, and a dot for each tradition that has a video. It has no words on it: "Just let the black 'ATLAS' text say it all under the book." `scripts/atlas_cover/make.py` in the repo draws `images/mm/atlas-cover.svg` from `atlas-map.html`; run it again when the Atlas has grown.
+- The Chorus is a poster: Bennett's own papercut "Come all ye jolly ploughboys, to help plant & sing!" from his gallery, in one green ink (`images/mm/chorus-print.webp`), over the words SING WITH US! He approved the cut and chose the words.
+- About is the stamp of 2.14.0 without its words. Its name is under it, like the other four.
+- All five names are on the page, so the front page's header has no menu words left. `chrome.css` leaves out these five by their addresses; a word added to the menu in Ghost still shows. Every other page keeps the whole menu.
+- The songbook for rowing is now "Shanties/Chanties for Rowing, Paddling & Sailing": in `home.hbs`, `mm-songbook-cards.hbs` and `content-cta.hbs`, in `picker.js` (1.4.1) outside the theme, and on the tag in Ghost.
+- The titles on the books stand out a little from the cloth, as if embossed, on the front page and the Songbooks page: `chrome.css`, after the cloth.
+- The side of a cover that faces away is hidden, not only turned away. A copy of Safari's engine without 3D drew the inside of each closed book over its cover; iPhones do not, and now nothing can.
+
 ## 2.14.0 (Dec 23, 2026): the Atlas on the front page, and Meet Bennett as a stamp
+
+Live for part of one day. 2.15.0 closed the atlas, set the stamp beside it, and took out the spines on the albums' shelf.
 
 - The Atlas lies open where Meet Bennett was (Bennett: "Replace meet Bennett with an atlas, and remove atlas text from top row"). `images/mm/atlas-open.svg` is the Atlas's own map on two pages of a book: its coastline, its colors, and a dot for each tradition that has a video. `scripts/atlas_spread/make.py` in the repo draws it from `atlas-map.html`; run it again when the Atlas has grown.
 - Its name stands under it, as under the two piles, so the front page's menu leaves Atlas out. It has Chorus and About. Every other page keeps all of them.

@@ -131,7 +131,7 @@ for (const [slug, title] of PAGES) {
 
 // Tags, with the live site's slugs and names.
 const TAGS = [
-  ['walking', 'Walking & Jogging'], ['rowing', 'Shanties and Chanteys for Rowing, Paddling & Sailing'], ['gathering', 'Home, Gathering & Lullabies'],
+  ['walking', 'Walking & Jogging'], ['rowing', 'Shanties/Chanties for Rowing, Paddling & Sailing'], ['gathering', 'Home, Gathering & Lullabies'],
   ['field-forest', 'Field & Forest'], ['originals', 'Original Worksongs, Bluegrass & Country'], ['dance-instrumentals', 'Dance & Instrumentals'],
   ['free', 'Free'], ['courage', 'Songs of Courage'], ['love', 'Love Songs'], ['maine', 'The Maine Course'], ['nasc', 'NASC'], ['library', 'All Songs & Tunes'],
 ];

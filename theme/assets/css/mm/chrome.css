@@ -79,10 +79,10 @@
 .mm-foot a:hover{color:var(--mm-red)}
 .mm-foot strong{font-weight:700}
 
-/* The front page's two piles are the way to Songbooks and Albums, and the open book under them is the way to the Atlas,
-   each with its word under it, so the menu there leaves the three out (Bennett, Dec 22 and 23, 2026). Every other page
-   keeps them: there the menu is the only link to them. */
-.home-template .mm-nav > .mm-drop,.home-template .mm-nav > .menu[href$="/albums/"],.home-template .mm-nav > .menu[href$="/songbooks/"],.home-template .mm-nav > .menu[href$="/atlas/"]{display:none}
+/* The front page's five things to click are the menu, each with its word under it, so the header there leaves those words
+   out (Bennett, Dec 22 and 23, 2026). A word added to the menu in Ghost still shows. Every other page keeps them all. */
+.home-template .mm-nav > .mm-drop,.home-template .mm-nav > .menu:is([href$="/songbooks/"],[href$="/albums/"],[href$="/atlas/"],[href$="/chorus/"],[href$="/about/"]){display:none}
+.home-template .mm-head-inner{min-height:58px}   /* as tall as on every other page, where the menu's words set it */
 /* 1120px and under: the name and the account buttons on the first row, the menu on the second. */
 @media (max-width:1120px){
   .mm-head-inner{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand login sub" "nav nav nav";align-items:center;column-gap:10px;row-gap:0;padding-top:12px;padding-bottom:0}
@@ -90,6 +90,7 @@
   .mm-login{grid-area:login;justify-self:end}
   .mm-sub{grid-area:sub;justify-self:end}
   .mm-nav{grid-area:nav;margin:2px 0 0;justify-content:flex-start}
+  .home-template .mm-head-inner{min-height:0;padding-bottom:8px}
   /* A paid member's Account is plain words, so it sits on the name's baseline. */
   .mm-head:not(.mm-head--free):has(.mm-sub[data-portal="account"]) .mm-head-inner > .mm-brand{align-self:baseline}
   .mm-head:not(.mm-head--free) .mm-sub[data-portal="account"]{align-self:baseline!important;padding-top:0!important;padding-bottom:0!important}
@@ -126,3 +127,9 @@
 .mm-cloth::after{content:"";position:absolute;inset:0;background:url(../../images/mm/tex-wear.webp) 0 0/100% 100%}
 .fan-book:nth-child(3n+2) .mm-cloth::after,.mm-card:nth-child(3n+2) .mm-cloth::after{transform:scaleY(-1)}
 .fan-book:nth-child(3n) .mm-cloth::after,.mm-card:nth-child(3n) .mm-cloth::after{transform:rotate(180deg)}
+/* The titles on the cloth stand out a little, as if embossed (Bennett, Dec 23, 2026): each line of letters is lighter at the
+   top and darker at the foot, with a thin light edge above and a shadow below. --on is the color of a title on its cloth,
+   --line the height of a line. */
+.is-on .front .name,.is-on .front .pre,.mm-card.is-cut .mm-name,.mm-card.is-cut .pre{color:transparent;text-decoration-color:var(--on,#fbf8f2);background:linear-gradient(color-mix(in srgb,var(--on,#fbf8f2) 96%,#fff) 30%,color-mix(in srgb,var(--on,#fbf8f2) 74%,var(--paint)) 88%) 0 0/100% var(--line,1.1em);-webkit-background-clip:text;background-clip:text}
+.is-on .front .name,.mm-card.is-cut .mm-name{filter:drop-shadow(-.022em -.035em 0 rgba(255,255,255,.36)) drop-shadow(.025em .055em 0 rgba(20,15,10,.6)) drop-shadow(.03em .08em .055em rgba(20,15,10,.45))}
+.mm-card.is-cut .mm-name{--line:1.14em}
