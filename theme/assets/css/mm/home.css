@@ -75,8 +75,17 @@
 .pile-albums .mm-album-count,.pile-albums .mm-album-desc{display:none}
 .piles.is-on{position:relative;outline:0;scroll-margin-top:24px;transition:height .6s cubic-bezier(.3,.8,.3,1)}
 .piles.is-new,.piles.is-new *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.piles .spines,.piles .spine,.piles .fan-book{transition:none!important}}
 .piles.is-on .mm-shelf{position:absolute;inset:0;margin:0;pointer-events:none}
 .piles[data-mode=albums] .mm-shelf{z-index:2}
+/* The songbooks on the albums' shelf, spine out. The sleeves are at 2 and the shelf's lip at 3, so the lip covers their foot.
+   Each book flies to its spine and thins to it, and the spine shows as the book goes. */
+.spines{position:absolute;inset:0;z-index:2;pointer-events:none;visibility:hidden;opacity:0;filter:drop-shadow(5px 1px 4px rgba(35,31,27,.3))}
+.spine{position:absolute;background:linear-gradient(90deg,rgba(20,15,10,.42),rgba(20,15,10,.08) 16%,rgba(255,255,255,.2) 36%,rgba(255,255,255,.03) 62%,rgba(20,15,10,.36)),linear-gradient(transparent 7%,var(--on) 7% 7.6%,transparent 7.6% 9%,var(--on) 9% 9.6%,transparent 9.6% 83%,var(--on) 83% 83.6%,transparent 83.6% 85%,var(--on) 85% 85.6%,transparent 85.6%),url(../../images/mm/tex-cloth.webp) 0 0/110px,var(--paint);transition:left .6s,top .6s,width .6s,height .6s}
+.spine b{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(90deg);white-space:nowrap;font-family:"Alegreya Sans",sans-serif;font-weight:700;line-height:1;letter-spacing:.09em;text-transform:uppercase;color:var(--on);text-shadow:0 -1px 0 rgba(20,15,10,.35)}
+.piles[data-mode=albums] .spines{visibility:visible;opacity:1;transition:opacity .22s .42s,visibility 0s .42s,transform .25s}
+.piles[data-mode=albums]:has([data-pile=books]:hover) .spines{transform:translateY(-5px)}
+.piles[data-mode=albums] .fan-book{opacity:0;transition:transform .7s cubic-bezier(.2,.9,.25,1),opacity .2s .5s}
 .is-on .fan-cover,.is-on .is-open .fan-leaf,.piles .mm-lp,.piles .mm-lp-notes.is-on{pointer-events:auto}
 .pile-name{position:absolute;left:0;top:0;z-index:30;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .7s cubic-bezier(.2,.9,.25,1.04)}
 /* The names wear the menu's lettering, at the menu's size: bigger, they outdid the site's own name (Dec 23). */

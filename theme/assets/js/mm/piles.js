@@ -2,7 +2,7 @@
    to the books pile and if you click on it, it expands them (not a fan, some other way)", and no open or close words.
    Tap the songbooks and they open into a fan; tap a book and it comes forward and its cover swings open. Tap the albums
    and they come off the pile one at a time and stand up on a shelf (album-shelf.js). What is open starts right under
-   the header, and the pile not in use waits after it: beside the last book, or at the end of the shelf. A clear button
+   the header, and the pile not in use waits after it: the albums beside the last book, the songbooks spine out at the end of the shelf. A clear button
    lies over each pile, with its name below it. The name goes while its pile is
    in use. The space around gathers a pile up again; so does Escape. An open book or
    album goes back first.
@@ -65,6 +65,18 @@
       c.setAttribute('aria-label', c.querySelector('.name').textContent + ', ' + e.querySelector('.n').textContent.trim());
       return c;
     });
+    // On the albums' shelf the songbooks stand spine out, not in a pile (Bennett, Dec 23, 2026: "the books look awkward").
+    // A spine carries the first word of its tag, WALKING or MAINE, and is thicker the more songs its book has.
+    var spines = document.createElement('div'), songs = [], SPINE = [];
+    spines.className = 'spines'; spines.setAttribute('aria-hidden', 'true');
+    covers.forEach(function (c, i) {
+      var b = document.createElement('div'), css = getComputedStyle(c);
+      b.className = 'spine'; b.innerHTML = '<b>' + (c.className.match(/card--([a-z]+)/) || ['', ''])[1] + '</b>';
+      b.style.cssText = '--paint:' + (css.getPropertyValue('--paint').trim() || '#54748D') + ';--on:' + (css.getPropertyValue('--on').trim() || '#fbf8f2') + ';clip-path:' + draw.spine();
+      songs[i] = Math.min(45, parseInt(els[i].querySelector('.n').textContent, 10) || 20);
+      spines.appendChild(b);
+    });
+    shelf.el.appendChild(spines);
     fan.classList.add('is-on');
     names.books.hidden = names.albums.hidden = false;
 
@@ -139,13 +151,25 @@
       return { x: AT[N] * wide + (ROW[N - 1] === ROW[N] ? s * 0.17 : 0), y: rowTop(ROW[N]) + s * 0.035 * AT[N] * AT[N] + (s * TALL[0] - z - 29) / 2, size: z, H: rowTop(rows - 1) + s * low + 58 };
     }
 
-    // Puts the books in their places. pile is where they lie when they are not open: the middle of the pile, its top, the
-    // width of a book in it, and how far out of line they lie.
+    // The songbooks on the albums' shelf: left, foot, and the room they have.
+    function stand(left, foot, width, height) {
+      var thick = songs.map(function (n) { return 9 + n * 0.25; }), sum = thick.reduce(function (a, t) { return a + t; }, 0), x = left;
+      els.forEach(function (e, i) {
+        var t = thick[i] * width / sum, h = height * [1, 0.955, 0.985, 0.94, 0.97, 1, 0.95, 0.98, 0.965][i % 9], b = spines.children[i];
+        b.style.left = x + 'px'; b.style.top = foot - h + 'px'; b.style.width = t + 'px'; b.style.height = h + 'px'; b.style.fontSize = Math.min(16, t * 0.62, h * 0.1) + 'px';
+        SPINE[i] = { x: x + t / 2 - W / 2, y: foot - h, w: t, h: h };
+        x += t;
+      });
+    }
+
+    // Puts the books in their places. pile is where they lie before one is open: the middle of the pile, its top, and the
+    // width of a book in it. While the albums are open each book lies, unseen, where its spine stands.
     function placeBooks(pile) {
       var k = s / O, small = W * 0.3, Oh = open > -1 ? O * TALL[open] : 0; // small: a waiting book under the open one, on a phone
       els.forEach(function (e, i) {
         var d, x, y, r, z = i + 1, sc = k;
-        if (mode !== 'books') { var f = pile.w / 230; d = -2.5 + 5 * i / (N - 1); sc = pile.w / O; x = pile.x + d * 7 * f; y = pile.y + d * 3 * f; r = [2, -1, 6, -3, 4, -7, 3, -5, 5][(N - 1 - i) % 9] * (pile.turn || 1); }
+        if (mode === 'albums') { d = SPINE[i]; x = d.x; y = d.y; r = 0; sc = d.h / (O * TALL[i]); }
+        else if (mode !== 'books') { var f = pile.w / 230; d = -2.5 + 5 * i / (N - 1); sc = pile.w / O; x = pile.x + d * 7 * f; y = pile.y + d * 3 * f; r = [2, -1, 6, -3, 4, -7, 3, -5, 5][(N - 1 - i) % 9]; }
         else if (i === open) { sc = 1; r = down ? 0 : -0.6; x = down ? 0 : O / 2; y = TOP + 4; z = 20; }
         else if (open > -1) {
           if (down) { var m = (i > open ? i - 1 : i) - (N - 2) / 2; m *= 4 / (N - 2); sc = small / O; x = m * W * 0.17; y = TOP + Oh + 30 + Math.abs(m) * 3; r = m * 2.4; }
@@ -157,7 +181,7 @@
           // The book under the pointer rises, but not into the words of the header.
           if (hot > -1) { if (i === hot) { y = Math.max(y - s * 0.13, TOP - 22); r *= 0.25; sc = k * 1.07; z = 10; } else if (ROW[i] === ROW[hot]) x += (i > hot ? 1 : -1) * s * 0.06; }
         }
-        e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y - O * TALL[i] * (1 - sc) / 2).toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+        e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y - O * TALL[i] * (1 - sc) / 2).toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg) scale(' + (mode === 'albums' ? SPINE[i].w / O : sc).toFixed(4) + ',' + sc.toFixed(4) + ')';
         e.style.zIndex = z;
         e.classList.toggle('is-open', i === open);
         covers[i].setAttribute('aria-expanded', String(i === open));
@@ -174,13 +198,14 @@
       if (piles) { shelf.place({ width: W, phone: down, pile: { x: W / 2 + off, y: low, size: big } }); H = foot + (down ? 40 : 48); placeBooks({ x: -off, y: top, w: big * 0.9 }); }
       else if (mode === 'books') { wait = afterBooks(); H = wait.H; at.pile = { x: W / 2 + wait.x, y: wait.y, size: wait.size }; shelf.place(at); placeBooks(); }
       else {
-        // The songbooks stand at the end of the shelf, or below it on a phone.
-        var h = down ? 92 : 112;
-        if (!down && !albumOpen) at.width = W - h / tall - 40;
+        // The songbooks stand at the end of the shelf, or on a shelf of their own on a phone.
+        var room = down ? Math.min(330, W * 0.88) : albumOpen ? 130 : Math.min(190, W * 0.17), high;
+        if (down) at.more = albumOpen ? 118 : 150; else if (!albumOpen) at.width = W - room - 34;
         H = shelf.place(at);
-        wait = down ? { x: 0, y: H + 6, size: h, gap: 14 } : { x: W / 2 - h / tall / 2 - 14, y: shelf.foot() - h, size: h, gap: albumOpen ? 18 : 34 };
-        if (down) H += h + 54;
-        placeBooks({ x: wait.x, y: wait.y, w: h / tall, turn: down ? 1 : 0.2 });
+        high = shelf.last().size * (down ? 1 : 0.92);
+        wait = { x: down ? 0 : W / 2 - room / 2 - 2, y: shelf.last().foot - high, size: room, high: high, gap: albumOpen && !down ? 18 : 31 };
+        stand(W / 2 + wait.x - room / 2, shelf.last().foot, room, high);
+        placeBooks();
       }
       stage.style.height = H + 'px';
       stage.setAttribute('data-mode', mode);
@@ -190,7 +215,7 @@
         n.setAttribute('aria-expanded', String(here));
         // Over its pile. The button of the pile in use frames the whole stage, for the keyboard only.
         box = piles ? { x: k === 'books' ? -off : off, y: top, size: big } : wait;
-        n.style.width = here ? '100%' : box.size + 'px'; n.style.height = here ? '100%' : piles ? foot - top + (down ? 28 : 36) + 'px' : box.size + (box.gap || (down ? 7 : 9)) + 20 + 'px';
+        n.style.width = here ? '100%' : box.size + 'px'; n.style.height = here ? '100%' : piles ? foot - top + (down ? 28 : 36) + 'px' : (box.high || box.size) + (box.gap || (down ? 7 : 9)) + 20 + 'px';
         n.style.transform = here ? 'none' : 'translate(' + (W / 2 + box.x - box.size / 2).toFixed(1) + 'px,' + box.y.toFixed(1) + 'px)';
       });
     }

@@ -77,12 +77,12 @@ window.mmAlbumShelf = function (list, changed) {
       (a.order ? '<a href="' + esc(a.url) + '">' + esc(a.order) + '</a>' : '') + '</p></section>';
   }
 
-  var albums = [].map.call(list.querySelectorAll('a.mm-album'), read), n = albums.length, open = -1, pile = null, timers = [], foot = 0;
+  var albums = [].map.call(list.querySelectorAll('a.mm-album'), read), n = albums.length, open = -1, pile = null, timers = [], last = {};
   if (!n) return null;
   seed = 11;
   var el = document.createElement('div');
   el.className = 'mm-shelf';
-  el.innerHTML = new Array(Math.ceil(n / 2) + 1).join(plank()) + albums.map(sleeve).join('') +
+  el.innerHTML = new Array(Math.ceil(n / 2) + 2).join(plank()) + albums.map(sleeve).join('') +
     albums.map(function (a) { return '<div class="mm-lp-tag" aria-hidden="true">' + esc(a.title) + (a.year ? '<i>' + a.year + '</i>' : '') + '</div>'; }).join('') + albums.map(notes).join('');
   list.parentNode.insertBefore(el, list);
   list.hidden = true;
@@ -92,7 +92,8 @@ window.mmAlbumShelf = function (list, changed) {
   var still = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   // Puts everything in its place and returns the height it takes. at: {width, phone, closed: where the sleeves start on
-  // the shelf, opened: where an open album starts, pile: {x, y, size} to lie in a pile instead (x is its middle)}.
+  // the shelf, opened: where an open album starts, pile: {x, y, size} to lie in a pile instead (x is its middle), more:
+  // the height of what stands on one more shelf below (the front page's songbooks, on a phone)}.
   function place(at) {
     var W = at.width, S = at.phone ? W * 0.64 : Math.min(400, W * 0.37), H = 0, used = 0;
     pile = at.pile || null;
@@ -103,7 +104,7 @@ window.mmAlbumShelf = function (list, changed) {
       I[i].style.transform = 'perspective(' + S * 3 + 'px) rotateX(' + lean + 'deg) rotate(' + (turn || 0) + 'deg)';
     }
     // The foot of the sleeves stands a third of the way down the board, behind the lip.
-    function shelf(y, h) { var p = P[used++].style; foot = y; p.top = y - h * 0.34 + 'px'; p.height = h + 'px'; p.opacity = 1; }
+    function shelf(y, h, size) { var p = P[used++].style; last = { foot: y, size: size }; p.top = y - h * 0.34 + 'px'; p.height = h + 'px'; p.opacity = 1; }
     if (pile) {
       // The first album on top, each one under it pushed a little out of line.
       var f = pile.size / 300;
@@ -119,7 +120,7 @@ window.mmAlbumShelf = function (list, changed) {
           g.style.left = x - 6 + 'px'; g.style.top = y + s + 32 + 'px'; g.style.width = s + 12 + 'px';
           tall = Math.max(tall, g.offsetHeight);
         }
-        shelf(y + s, 36);
+        shelf(y + s, 36, s);
         y += s + 32 + tall + 26;
       }
       H = y;
@@ -129,9 +130,10 @@ window.mmAlbumShelf = function (list, changed) {
       var m = Math.max(3, n - 1), small = Math.min(130, (W - 24 * (m - 1)) / m), h = Math.max(top + S + 24, ny + v.offsetHeight) + 34;
       put(open, at.phone ? 0 : 4, top, S, 0, 0, 5);
       E.forEach(function (e, i) { if (i !== open) put(i, (k++) * (small + 24) + 4, h, small, LEAN); });
-      if (n > 1) shelf(h + small, 24);
+      if (n > 1) shelf(h + small, 24, small);
       H = h + small + 40;
     }
+    if (at.more && !pile) { shelf(H + at.more, 36, at.more); H += at.more + 80; }
     for (; used < P.length; used++) { P[used].style.opacity = 0; if (pile) P[used].style.top = 420 + used * 200 + 'px'; }
     G.forEach(function (t) { t.classList.toggle('is-on', !pile && open < 0); });
     E.forEach(function (e, i) {
@@ -156,8 +158,8 @@ window.mmAlbumShelf = function (list, changed) {
 
   return {
     el: el, place: place, reset: reset,
-    // Where the sleeves stand on the last shelf.
-    foot: function () { return foot; },
+    // The last shelf: foot, where things stand on it, and size, how tall they are.
+    last: function () { return last; },
     // Puts an open album back. False when none is open.
     shut: function () {
       if (open < 0) return false;
