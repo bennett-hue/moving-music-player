@@ -121,9 +121,9 @@ async function session(who) {
 }
 
 // A browser for one reader. who: 'visitor', 'free' or 'paid'.
-async function reader(size, who, width) {
+async function reader(size, who, width, height) {
   const [w, h] = SIZES[size];
-  const ctx = await browser.newContext({ viewport: { width: width || w, height: h }, deviceScaleFactor: SHOTS ? 2 : 1, storageState: await session(who) });
+  const ctx = await browser.newContext({ viewport: { width: width || w, height: height || h }, deviceScaleFactor: SHOTS ? 2 : 1, storageState: await session(who) });
   // Stripe and the member event calls are not needed, and nothing may reach the live site or its worker.
   await ctx.route('**/*', (route) => (/workers\.dev|ghost\.io|movingmusic\.works|stripe\.com|\/members\/api\/(events|feedback)/.test(route.request().url()) ? route.abort() : route.continue()));
   if (CODE) {
@@ -445,7 +445,7 @@ for (const size of ['phone', 'tablet', 'computer']) {
   // "5 things in a circle, ie. a pentagon ... with the flat side on top", then "let's add garlic to this ring, bringing it to a ring of 6".
   const middle = SIZES[size][0] / 2, cx = (x) => (x.at.l + x.at.r) / 2, near = (a, b, by) => Math.abs(a - b) <= by, foot = () => Math.max(...s.row.map((x) => Math.max(x.b, x.at.b)));
   const over = (row) => row.every((x) => x.l >= 0 && x.r <= SIZES[size][0] && x.at.t >= x.b - 12 && near(cx(x), (x.l + x.r) / 2, 24)); // each stands inside the screen, over its name
-  const screen = size === 'phone' ? 620 : SIZES[size][1] - 62; // what shows above the player's bar: 620 on an iPhone under Chrome's bars
+  const screen = SIZES[size][1] - 62; // what shows above the player's bar
   const [so, al, ch, at, ga, ab] = s.row, pair = (a, b) => near(a.at.t, b.at.t, 1) && near(cx(a) + cx(b), 2 * middle, 2) && cx(a) < cx(b) - 60;
   ok(`${size}: six things to click in a ring, a hexagon with its flat side on top: Songbooks and Albums, then Chorus at the right, Atlas and Garlic at the foot, About at the left; each over its name, none touching another, all on the first screen (they end at ${Math.round(foot())}px)`,
     same(s.row.map((x) => x.name), ['Songbooks', 'Albums', 'Chorus', 'Atlas', 'Garlic', 'About']) && s.touch.length === 0 && foot() <= screen && over(s.row) && pair(so, al) && pair(ab, ch) && pair(ga, at) &&
@@ -531,6 +531,22 @@ console.log('\nThe songs in the books, over eight visits');
   }
   ok('no song shows in two books, none lists more than seven, and a song open to anyone is first when there is one', bad.length === 0, bad.join(', '));
   ok(`the songs change from visit to visit (${seen.size} different sets in 8)`, seen.size > 1);
+}
+
+console.log('\nThe ring of six in real windows, a visitor');
+// The window's height sets its size, so here are windows people have: Bennett's Mac and his iPhone under Chrome's bars first.
+for (const [w, h, what] of [[1512, 828, "Bennett's Mac"], [395, 678, "Bennett's iPhone"], [375, 667, 'a small iPhone'], [320, 568, 'the smallest phone'], [820, 1100, 'a tablet'], [1024, 768, 'a tablet on its side'], [1366, 660, 'a low laptop'], [1920, 1080, 'a big screen']]) {
+  const ctx = await reader(w < 720 ? 'phone' : w < 900 ? 'tablet' : 'computer', 'visitor', w, h);
+  const { page } = await open(ctx, '/');
+  await page.waitForTimeout(900);
+  const d = await page.evaluate(() => {
+    const box = (list) => { const b = list.map((e) => e.getBoundingClientRect()); return { l: Math.min(...b.map((q) => q.left)), r: Math.max(...b.map((q) => q.right)), t: Math.min(...b.map((q) => q.top)), b: Math.max(...b.map((q) => q.bottom)) }; }, all = (q) => [...document.querySelectorAll(q)];
+    const parts = [['books', '[data-pile=books]', '.fan-cover'], ['albums', '[data-pile=albums]', '.mm-sleeve'], ...['chorus-bill', 'atlas-book', 'garlic-bulb', 'about-stamp'].map((k) => [k, '.' + k, `.${k} .it`])].flatMap(([k, by, pic]) => [{ k, ...box(all(pic)) }, { k, name: 1, ...box(all(by + ' .thing-name')) }]);
+    const over = (a, b) => a.r > b.l + 1 && a.l < b.r - 1 && a.b > b.t + 1 && a.t < b.b - 1;
+    return { foot: Math.round(Math.max(...parts.map((q) => q.b))), head: Math.round(Math.min(...parts.map((q) => q.t)) - document.querySelector('.mm-head').getBoundingClientRect().bottom), l: Math.min(...parts.map((q) => q.l)), r: Math.max(...parts.map((q) => q.r)), touch: parts.flatMap((a, i) => parts.slice(i + 1).filter((b) => b.k !== a.k && over(a, b)).map((b) => a.k + (a.name ? ' name' : '') + ' on ' + b.k + (b.name ? ' name' : ''))), sideways: document.documentElement.scrollWidth > innerWidth };
+  });
+  ok(`${what}, ${w} by ${h}: all six and their names show above the player's bar (they end at ${d.foot}px of ${h - 61}), none touches another`, d.foot <= h - 61 && d.head >= -4 && d.l >= 0 && d.r <= w && d.touch.length === 0 && !d.sideways, JSON.stringify(d));
+  await ctx.close();
 }
 
 console.log('\nOther screen widths, a visitor and a free member on the front page');
