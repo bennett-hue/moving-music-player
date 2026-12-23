@@ -18,6 +18,8 @@ The theme exactly as Ghost holds it, byte for byte.
 
 The theme before it, `movingmusic-2026-12-23-k` (2.16.2), is still installed in Ghost. Activating it is the way back.
 
+With 2.16.3 the picture that a link to the site shows changed in Ghost too. See "The picture a link shows" below.
+
 With 2.15.0 these changed in Ghost too:
 
 - The site footer code points at `picker.js` from `d3d648a` (1.4.1, with the shanties book's new name). It pointed at `1ede388` before.
@@ -84,6 +86,15 @@ A theme goes live when its zip is uploaded and activated in Ghost Admin, and Ben
 Between the change and the upload, `theme/` is ahead of the live theme. `scripts/check_theme.py` fails then, and names the files the change touched. Any other file in its list means the live theme has moved: bring it in first.
 
 Not built: a GitHub Action that uploads on merge. It needs a Ghost Admin key that Bennett creates and stores as a repository secret.
+
+## The picture a link shows
+
+Paste a link to the site into a text message and a picture comes with it. Since 6:12 pm Eastern on Dec 23, 2026 that is `share-nine-songbooks.jpg`: all nine songbooks, fanned out as on the front page. Bennett chose it out of three. Before that it was `share-songbooks.jpg`, six flat tiles from November.
+
+- Ghost keeps the picture in its settings, not in the theme: `og_image`, `twitter_image` and `cover_image` hold the same address. Change the three together. Never empty `cover_image`: `default.hbs` and `index.hbs` read it as a switch for the look of their header.
+- A page shows this picture unless it has one of its own. The garlic page, the tag `rowing` and the four album tags have their own.
+- `ghost/share-nine-songbooks.jpg` is the file as it was uploaded. Ghost serves a smaller copy of it at the plain address, and the upload itself at the same address with `_o` before `.jpg`.
+- After a new songbook or a new cover, make the picture again: `node scripts/link_picture.mjs /tmp/link-picture.jpg`, with the local Ghost running. Upload it under a new file name, because phones and other sites keep the picture they already have for an address.
 
 ## What went live on Dec 21, 2026
 
