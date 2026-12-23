@@ -161,7 +161,7 @@
     var things = {
       books: { el: names.books, w: 0.9, h: 1.2, l: 0.54, r: 0.61 }, // h follows its top book: sizeBooks
       albums: { el: names.albums, w: 1, h: 1, l: 0.5, r: 0.57 },
-      chorus: { el: stage.querySelector('.chorus-bill'), w: 0.84, h: 1.06, l: 0.43, r: 0.44 },
+      chorus: { el: stage.querySelector('.chorus-bill'), w: 0.84, h: 1.03, l: 0.43, r: 0.44 },
       atlas: { el: stage.querySelector('.atlas-book'), w: 1.36, h: 0.88, l: 0.69, r: 0.78 }, // 17 by 11
       about: { el: stage.querySelector('.about-stamp'), w: 0.78, h: 0.845, l: 0.48, r: 0.41 }
     };

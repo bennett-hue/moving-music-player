@@ -255,7 +255,7 @@ function collect(args) {
   d.pictures = [...main.querySelectorAll('img')].filter((i) => !i.closest('.pile-albums[hidden]')).filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute('src'));
   // The smallest text a reader can see. The player bar and the picker's "Your free songbook"
   // mark are left out: player.js and picker.js draw them, not the theme. The mark's own text
-  // size is reported beside it. So are the words that are part of a picture: on the atlas's cover, the poster and the postmark.
+  // size is reported beside it. So are the words that are part of a picture: on the poster and the postmark.
   let small = null;
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
