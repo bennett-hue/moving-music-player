@@ -8,21 +8,26 @@ The theme exactly as Ghost holds it, byte for byte.
 
 | | |
 |---|---|
-| Name in Ghost | `movingmusic-2026-12-23-f` |
-| Package | `movingmusic` 2.14.0, Edition underneath (MIT, Ghost Foundation) |
-| Went into Ghost | Dec 23, 2026, from `main` at `818caa1`, and was activated at 12:52 pm Eastern |
-| The zip | 2,403,277 bytes, sha256 `3a86cc7de1a5a2dac6c538873b857bd8163b2b68f328e87125abaea0306f2119` |
-| Files | 154, 2,383,157 bytes |
+| Name in Ghost | `movingmusic-2026-12-23-g` |
+| Package | `movingmusic` 2.15.0, Edition underneath (MIT, Ghost Foundation) |
+| Went into Ghost | Dec 23, 2026, from `main` at `d3d648a`, and was activated at 2:40 pm Eastern |
+| The zip | 2,395,039 bytes, sha256 `b904942ac00318d94114f40c0662543129a10682656069b2896c23cf72e89e12` |
+| Files | 155, 2,374,773 bytes |
 
-`ghost/theme-lock.json` records the zip and the sha256 of every file. The zip is the one that was uploaded. After the upload the theme was read back from Ghost: 154 files, each with the sha256 in the lock.
+`ghost/theme-lock.json` records the zip and the sha256 of every file. The zip is the one that was uploaded. After the upload the theme was read back from Ghost: 155 files, each with the sha256 in the lock.
 
-The theme before it, `movingmusic-2026-12-23-e` (2.13.2), is still installed in Ghost. Activating it is the way back.
+The theme before it, `movingmusic-2026-12-23-f` (2.14.0), is still installed in Ghost. Activating it is the way back.
+
+With 2.15.0 these changed in Ghost too:
+
+- The site footer code points at `picker.js` from `d3d648a` (1.4.1, with the shanties book's new name). It pointed at `1ede388` before.
+- The tag `rowing` is named "Shanties/Chanties for Rowing, Paddling & Sailing". It was "Shanties and Chanteys for Rowing, Paddling & Sailing".
 
 With 2.13.0 these changed in Ghost too:
 
-- The site footer code points at `picker.js` from `1ede388` (1.4.0, with The Maine Course). It pointed at `f9a9200` before.
+- The site footer code pointed at `picker.js` from `1ede388` (1.4.0, with The Maine Course). It pointed at `f9a9200` before.
 - The card on the Chorus page points at `chorus.js` from `1ede388`. It pointed at `73b1678` before.
-- The tag `rowing` was named "Shanties and Chanteys for Rowing, Paddling & Sailing". Since 2.15.0 it is "Shanties/Chanties for Rowing, Paddling & Sailing".
+- The tag `rowing` got the name "Shanties and Chanteys for Rowing, Paddling & Sailing".
 - Three press pieces (Flying Shoes Radio Hour, Library of Congress, NPR / Maine Public) no longer carry the tag `maine`, because The Maine Course holds songs only.
 
 The theme carries its own notes in `theme/MOVINGMUSIC.md`. They cover 2.2.0, 2.4.0, 2.5.0, 2.6.0, 2.7.0, 2.8.0 and 2.9.0. Nothing says what 2.3.0 changed.
