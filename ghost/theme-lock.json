@@ -1,13 +1,13 @@
 {
- "theme": "movingmusic-2026-12-23-c",
+ "theme": "movingmusic-2026-12-23-d",
  "package": {
   "name": "movingmusic",
-  "version": "2.13.0"
+  "version": "2.13.1"
  },
  "from_ghost": "2026-12-23",
  "zip": {
-  "bytes": 2276203,
-  "sha256": "f1ce3873538449f2af53b52e4f41d67b5d3433edf29b1da90874e7e72a59db10"
+  "bytes": 2278580,
+  "sha256": "dff7bd4e6316dc489b680052fced814913bebb17fd099716039ace69a814a6c7"
  },
  "files": {
   "LICENSE": {
@@ -15,8 +15,8 @@
    "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
   },
   "MOVINGMUSIC.md": {
-   "bytes": 21777,
-   "sha256": "270ebbadaa1319243593d75b01045e0857b160f184326af9d1e5983150316c68"
+   "bytes": 22167,
+   "sha256": "f506706b894c800588877abb3d76a038486921f32188712e90e6df7d13904ab1"
   },
   "README.md": {
    "bytes": 1320,
@@ -115,8 +115,8 @@
    "sha256": "e08c0284d977388e0b3bbdda8cdb4728fed5797ae04d2b54767a0f9121ee80e1"
   },
   "assets/css/mm/home.css": {
-   "bytes": 14216,
-   "sha256": "5c4f6d9eefdbae794a6805e1941593983aa7bf554dc89e914d42a6a8e442fd6d"
+   "bytes": 14239,
+   "sha256": "c518aa0ed7f4b4cdbff878836887a5f3c20de2e4279ad56a2688acb484e4250a"
   },
   "assets/css/mm/inner.css": {
    "bytes": 52580,
@@ -339,16 +339,16 @@
    "sha256": "2c8dd5b7e2f7d99fb61a55e66c05be818ce496b55c370d06d110e77bf4110e70"
   },
   "assets/js/mm/album-shelf.js": {
-   "bytes": 13544,
-   "sha256": "f2ca7506529110195288e33b6d877d745bc550090ef46fb88c9d068d8223935b"
+   "bytes": 13648,
+   "sha256": "b318468dc8a9aaed7a3d3f3de509eaa85860f9453912222ed56658b8bfdcc7dd"
   },
   "assets/js/mm/book-drawing.js": {
    "bytes": 4755,
    "sha256": "501efce97cbcb5844c471a5cb5d934b80e159f3459bf3aed06e70cbd1b45d173"
   },
   "assets/js/mm/piles.js": {
-   "bytes": 16177,
-   "sha256": "ca7fe610f6a43be40baff212f164d2d6ba79818b42735e86f2bdb14a20876115"
+   "bytes": 18037,
+   "sha256": "65928024a227f8390dc23f7747db37fe392c4a4abd69b9db7663e5058323fa05"
   },
   "assets/js/mm/portal-skin.js": {
    "bytes": 1879,
@@ -408,7 +408,7 @@
   },
   "package.json": {
    "bytes": 2401,
-   "sha256": "014cc6a6f5f54cb1b6cb3caab0db9136421e011b6d97e193fd9a44322fbfaff9"
+   "sha256": "4aabaacf6f604ac62c7a2c14b23010ecd31234a4c82c52d429edd33cf6a1e00b"
   },
   "page-about.hbs": {
    "bytes": 1882,
