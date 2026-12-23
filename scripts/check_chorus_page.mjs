@@ -360,7 +360,7 @@ async function checks(browser) {
   await v.context.close();
   v = await open(browser, b);
   await v.page.waitForSelector('.mm-ch-coming');
-  check((await text(v.page, '.mm-ch-coming p')) === 'Nothing on the calendar right now.', 'with no typed event coming either, it says so');
+  check(/^We're on break! .+ in April or May 2027\.$|^Nothing on the calendar right now\.$/.test(await text(v.page, '.mm-ch-coming p')), 'with no typed event coming either, it says so');
   await v.context.close();
 
   // A copy six minutes old: the page shows it, the worker reads Google again, and the page

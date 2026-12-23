@@ -27,8 +27,10 @@
 .fan-cover img{position:absolute;object-fit:contain}
 /* The tall shape of the Songbooks page (Bennett, Dec 23, 2026: "much better for the Art and distinguishes from the albums") */
 .front img{left:10.5%;top:5.5%;width:83%;height:56%;object-position:0 0}
-.front .name{position:absolute;left:10.5%;top:65%;width:83%;/* the header's font, as in "Bennett's Songbook" */font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.1}
+.front .name{position:absolute;left:10.5%;top:63.6%;width:83%;/* the header's font, as in "Bennett's Songbook" */font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.1}
 .front .name .line{display:block}
+/* The small first line of a long title */
+.front .name .pre,.fan-leaf h2 .pre{display:block;font-size:.7em;line-height:1.12;margin-bottom:.1em}
 /* The print is pasted into a shallow well in the cloth, and the title is pressed into it. */
 .is-on .front img{filter:drop-shadow(0 -1px 0 rgba(20,15,10,.45)) drop-shadow(0 1px 0 rgba(255,255,255,.3))}
 .is-on .front .name{text-shadow:0 -1px 0 rgba(20,15,10,.35)}

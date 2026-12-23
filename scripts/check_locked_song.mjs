@@ -50,7 +50,7 @@ const OPEN = { line: 'Sign up for a free account to see this song.', button: 'Si
 const JOIN = { line: 'This song comes with a membership.', button: "Join Bennett's Songbook", portal: 'signup' };
 const SIGNED_OUT = {
   't-walking': FREE('Walking & Jogging'),
-  't-rowing': FREE('Rowing, Paddling & Sailing'),
+  't-rowing': FREE('Shanties and Chanteys for Rowing, Paddling & Sailing'),
   't-gathering': FREE('Home, Gathering & Lullabies'),
   't-field': FREE('Field & Forest'),
   't-originals': FREE('Original Worksongs, Bluegrass & Country'),
@@ -58,7 +58,7 @@ const SIGNED_OUT = {
   't-love': FREE('Love Songs'),
   't-love-two': FREE('Original Worksongs, Bluegrass & Country'),
   't-two': FREE('Walking & Jogging'), // tagged Originals first; homepage order still decides
-  't-three': FREE('Rowing, Paddling & Sailing'),
+  't-three': FREE('Shanties and Chanteys for Rowing, Paddling & Sailing'),
   't-open-courage': OPEN,
   't-open-nasc': OPEN,
   't-open-free': OPEN,

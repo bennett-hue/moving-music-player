@@ -70,7 +70,7 @@ const CODE = CODE_DIR ? {
 
 const SIZES = { phone: [390, 844], tablet: [820, 1180], computer: [1280, 900] };
 const BOOKS = [
-  ['walking', 'Walking & Jogging'], ['rowing', 'Rowing, Paddling & Sailing'], ['gathering', 'Home, Gathering & Lullabies'],
+  ['walking', 'Walking & Jogging'], ['rowing', 'Shanties and Chanteys for Rowing, Paddling & Sailing'], ['gathering', 'Home, Gathering & Lullabies'],
   ['field-forest', 'Field & Forest'], ['love', 'Love Songs'], ['courage', 'Songs of Courage'], ['dance-instrumentals', 'Dance & Instrumentals'], ['originals', 'Original Worksongs, Bluegrass & Country'],
 ];
 const PRICES = ['Shipmate $5 a month or $48 a year', 'Friend $10 a month or $96 a year', 'Supporter $25 a month or $240 a year', 'Patron $100 a month or $960 a year'];

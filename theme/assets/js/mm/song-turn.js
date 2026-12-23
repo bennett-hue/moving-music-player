@@ -39,14 +39,25 @@
   corner.setAttribute('aria-label', 'Next song: ' + next.textContent.trim());
   corner.title = 'Next song: ' + next.textContent.trim();
   row.hidden = corner.hidden = false;
+  // The two slips behind the top of the page
+  var slips = document.querySelector('.mm-slips');
+  if (slips) {
+    [['.mm-slip--prev', prev, 'Previous'], ['.mm-slip--next', next, 'Next']].forEach(function (s) {
+      var a = slips.querySelector(s[0]), t = s[1].textContent.trim();
+      a.setAttribute('href', path(s[1])); a.querySelector('.t').textContent = t; a.title = s[2] + ' song: ' + t;
+    });
+    slips.hidden = false;
+  }
 
-  // A click on the corner turns the page over, then opens the song.
+  // A click on the corner, or on the next song's slip, turns the page over, then opens the song.
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  corner.addEventListener('click', function (e) {
+  var turn = function (e) {
     if (still || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     corner.classList.add('is-turning');
     setTimeout(function () { location.href = corner.href; }, 300);
-  });
+  };
+  corner.addEventListener('click', turn);
+  if (slips) slips.querySelector('.mm-slip--next').addEventListener('click', turn);
   window.addEventListener('pageshow', function () { corner.classList.remove('is-turning'); });
 })();

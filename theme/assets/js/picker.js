@@ -31,7 +31,7 @@
   // right. Order matches the homepage grid.
   var PICKABLE = [
     { slug: 'walking',             name: 'Walking & Jogging' },
-    { slug: 'rowing',              name: 'Rowing, Paddling & Sailing' },
+    { slug: 'rowing',              name: 'Shanties and Chanteys for Rowing, Paddling & Sailing' },
     { slug: 'gathering',           name: 'Home, Gathering & Lullabies' },
     { slug: 'field-forest',        name: 'Field & Forest' },
     { slug: 'originals',           name: 'Original Worksongs, Bluegrass & Country' },
