@@ -115,7 +115,7 @@
 .bill{aspect-ratio:1/1.225;background:linear-gradient(100deg,rgba(35,31,27,.05),transparent 22%,transparent 74%,rgba(35,31,27,.07)),#fbf8f2;color:#2f5d46;rotate:1.3deg;box-shadow:0 1px 2px rgba(35,31,27,.3),0 8px 16px rgba(35,31,27,.2)}
 .bill::after{content:"";position:absolute;left:47%;top:1.6%;width:6.4%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 9%,#d8a94a 26%,#a87a24 68%,#7b5716);box-shadow:1px 3px 3px rgba(35,31,27,.45)}
 .bill img{position:absolute;left:5%;top:7.6%;width:90%;height:auto}
-.bill-name{position:absolute;left:0;right:0;top:83.4%;text-align:center;white-space:nowrap;font:700 13.6cqw/1.1 "Alegreya Sans",sans-serif;letter-spacing:.045em;text-indent:.045em;text-transform:uppercase}
+.bill-name{position:absolute;left:0;right:0;top:83.4%;text-align:center;white-space:nowrap;font:700 13.3cqw/1.1 "Alegreya Sans",sans-serif;letter-spacing:.045em;text-indent:.045em;text-transform:uppercase}
 
 /* The holes along the stamp's edges are cut by the first background; the second fills the paper inside them. */
 .st{--r:1.9cqw;position:relative;display:block;padding:7.4cqw;rotate:3deg;background:radial-gradient(var(--r),#0000 98%,#fbf8f2) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#fbf8f2 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));filter:drop-shadow(0 1px 1px rgba(35,31,27,.35)) drop-shadow(0 5px 7px rgba(35,31,27,.25))}
