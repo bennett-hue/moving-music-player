@@ -43,6 +43,7 @@ body.mm-inner .mm-title{margin:0;font-family:var(--mm-serif);font-weight:var(--m
 body.mm-inner .mm-from{margin:8.8px 0 0;max-width:62ch;font-family:var(--mm-serif);font-style:italic;font-size:17.92px;line-height:1.4;color:var(--mm-ink-2);text-wrap:pretty}
 body.mm-inner .mm-from a{color:var(--mm-red)}
 body.mm-inner .mm-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:9.6px;margin:0 0 14px}
+body.mm-inner .mm-crumb:empty{display:none}
 body.mm-inner .mm-meta{font-family:var(--mm-sans);font-size:14.08px;color:var(--mm-ink-2)}
 
 /* Songbook chip: the songbook's paint, linking to it */
@@ -488,3 +489,32 @@ body.mm-inner #mm-album-cta a:hover,body.mm-inner #mm-album-cta a:focus-visible{
    column, so inside the left-aligned page card the map slid off the left edge. Let the map fill a full-width card. */
 body.mm-inner.page-atlas .mm-page-island{max-width:none}
 body.mm-inner.page-atlas .atlas-embed-wrap{width:auto;left:auto;right:auto;margin-left:0;margin-right:0;padding:0}
+
+/* Paging through a songbook (js/mm/song-turn.js): a bent corner at the top of the song's page, and the two songs either
+   side at the end of it. The corner is small enough on a phone to clear the player's box beside it. */
+body.mm-inner .mm-song-main{position:relative}
+body.mm-inner .mm-turn{position:absolute;top:0;right:0;z-index:2;width:58px;aspect-ratio:1;transition:width .22s cubic-bezier(.2,.8,.3,1);animation:mm-turn-peek .9s 1s ease-in-out 1;-webkit-tap-highlight-color:transparent}
+/* Words at the top of the page go round the corner */
+body.mm-inner .mm-song-main:has(> .mm-turn:not([hidden])) .gh-content:has(> p:first-child,> .single-cta:first-child)::before{content:"";float:right;width:34px;height:28px}
+/* A recording at the top starts lower, so its button is clear of the corner */
+body.mm-inner .mm-song-main:has(> .mm-turn:not([hidden])) .gh-content:not(:has(> p:first-child,> .single-cta:first-child)){padding-top:18px}
+body.mm-inner .mm-turn[hidden],body.mm-inner .mm-turns[hidden]{display:none}
+body.mm-inner .mm-turn::after{content:"";position:absolute;inset:0 0 -6px -6px}
+/* Where the corner was, the page behind shows: its own color, over the card and the card's shadow */
+body.mm-inner .mm-turn::before{content:"";position:absolute;inset:-12px -12px 0 0;background:var(--mm-paper);clip-path:polygon(0 0,100% 0,100% 100%,calc(100% - 12px) 100%,0 12px)}
+body.mm-inner .mm-turn svg{position:relative;display:block;filter:drop-shadow(-1px 2px 2px rgba(35,31,27,.22));width:100%;height:100%;overflow:visible}
+body.mm-inner .mm-turn:focus-visible{outline:2px solid var(--mm-red);outline-offset:2px}
+@media (hover:hover){body.mm-inner .mm-turn:hover{width:92px}}
+body.mm-inner .mm-turn.is-turning{width:min(78%,460px);transition:width .3s cubic-bezier(.5,0,.8,.5);animation:none}
+@keyframes mm-turn-peek{50%{width:80px}}
+body.mm-inner .mm-turns{display:flex;justify-content:space-between;gap:24px;margin:34px 0 0;padding:16px 0 0;border-top:1px solid var(--mm-rule)}
+body.mm-inner .mm-turns a{flex:0 1 auto;min-width:0;font-family:var(--mm-serif);font-size:19.2px;line-height:1.25;color:var(--mm-red);text-decoration:none}
+body.mm-inner .mm-turns a:hover span,body.mm-inner .mm-turns a:focus-visible span{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+body.mm-inner .mm-turns i{display:block;margin-bottom:2px;font-size:15.68px;color:var(--mm-ink-2)}
+body.mm-inner .mm-turns .mm-next{margin-left:auto;text-align:right}
+@media (max-width:700px){
+  body.mm-inner .mm-turn{width:39px}
+  body.mm-inner .mm-song-main:has(> .mm-turn:not([hidden])) .gh-content:has(> p:first-child,> .single-cta:first-child)::before{width:28px;height:24px}
+  @keyframes mm-turn-peek{50%{width:58px}}
+}
+@media (prefers-reduced-motion:reduce){body.mm-inner .mm-turn{transition:none;animation:none}}

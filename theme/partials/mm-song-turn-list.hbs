@@ -1,0 +1,1 @@
+<template class="mm-turn-list" data-book="{{slug}}">{{#get "posts" filter="tag:{{slug}}" limit="100" order="title asc"}}{{#foreach posts}}<a href="{{url}}">{{title}}</a>{{/foreach}}{{/get}}</template>

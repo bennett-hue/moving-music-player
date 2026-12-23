@@ -4,7 +4,9 @@
 
     <header class="mm-pagehead">
         <div class="mm-wrap">
-            <p class="mm-crumb">{{> "mm-song-chip"}}<time class="mm-meta" datetime="{{date format="YYYY-MM-DD"}}">{{date published_at format="D MMM YYYY"}}</time></p>
+            {{!-- No songbook name and no date here (Bennett, Dec 23, 2026: "Let's get rid of book names on songs", "Get rid
+                 of dates"). The site's footer code puts the album's label in the empty line, on a song from an album. --}}
+            <p class="mm-crumb"></p>
             <h1 class="mm-title">{{title}}</h1>
             {{#if custom_excerpt}}<p class="mm-from">{{custom_excerpt}}</p>{{/if}}
         </div>
@@ -15,6 +17,7 @@
             <div class="gh-content mm-prose">
                 {{content}}
             </div>
+            {{> "mm-song-turn"}}
         </div>
         <aside class="mm-side">
             <div class="mm-panel mm-side-sources" hidden><p class="mm-label">Sources</p></div>

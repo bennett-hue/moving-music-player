@@ -20,7 +20,7 @@
 //   - the six songbooks: the homepage order, one size, three across (two on a phone), each a
 //     link to its songbook with its picture and its song count
 //   - the free account line and its email box: there for a visitor, gone for a member
-//   - the song and Meet Bennett
+//   - Meet Bennett, and no featured song
 //   - the membership: four prices, cheapest first; the button opens the sign-up for a visitor
 //     and the paid plans for a free member; a paid member does not see it
 //   - the look: no text under 12.5px (11.6px for the menu on a 320px phone), 4.5:1 contrast
@@ -236,8 +236,7 @@ function collect(args) {
     button: text(free.querySelector('form button')), buttonH: box(free.querySelector('form button')).h, buttonContrast: contrast(free.querySelector('form button'), true),
     note: vis(free.querySelector('.form-note .ok')),
   } : null;
-  const song = main.querySelector('.feature .song');
-  d.song = song ? { title: text(song.querySelector('h2')), more: [...song.querySelectorAll('.links a')].map((a) => text(a)), ...box(song) } : null;
+  d.song = !!main.querySelector('.song, audio');
   const pcard = main.querySelector('.feature .side .pcard');
   d.meet = pcard ? { to: local(pcard.getAttribute('href')), label: text(pcard.querySelector('.lab')), ...box(pcard) } : null;
   const join = main.querySelector('section.join');
@@ -315,9 +314,8 @@ for (const who of ['visitor', 'free', 'paid']) {
     } else {
       ok(`${at}: no free account line for a member`, d.free === null, JSON.stringify(d.free));
     }
-    ok(`${at}: a song with its link to the full lyrics, and Meet Bennett`,
-      d.song && d.song.title && d.song.more.includes('Full lyrics and the story') && d.meet && d.meet.to === '/about/' && d.meet.label === 'Meet Bennett', JSON.stringify([d.song, d.meet]));
-    if (size !== 'phone') ok(`${at}: the song and Meet Bennett sit side by side, edge to edge with the page`, d.song && d.meet && Math.abs(d.song.x - d.left) <= 1 && d.song.y === d.meet.y && Math.abs(d.meet.r - d.right) <= 1, JSON.stringify([d.song, d.meet, d.left, d.right]));
+    ok(`${at}: Meet Bennett, and no song on its own`, !d.song && d.meet && d.meet.to === '/about/' && d.meet.label === 'Meet Bennett', JSON.stringify([d.song, d.meet]));
+    ok(`${at}: Meet Bennett goes from edge to edge of the page`, d.meet && Math.abs(d.meet.x - d.left) <= 1 && Math.abs(d.meet.r - d.right) <= 1, JSON.stringify([d.meet, d.left, d.right]));
     if (who === 'paid') {
       ok(`${at}: a paid member does not see the membership`, d.join === null);
     } else {
@@ -411,7 +409,7 @@ for (const size of ['phone', 'tablet', 'computer']) {
   const mid = async (sel) => { const r = await page.locator(sel).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.move(1, 1); await settle(); };
   const shot = async (what) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `piles-${size}-${what}.png`), fullPage: true }); };
   await settle(); let s = await state(); await shot('closed');
-  ok(`${size}: two piles side by side, each with its name below it; nothing else in them takes the keyboard`, s.mode === 'piles' && s.books.text === 'Songbooks' && s.albums.text === 'Albums' && s.nameW > 60 && s.under && s.books.r < s.albums.l && s.books.h >= 44 && s.sleeves.length === 4 && s.sleeves.every((x) => x.l > s.books.l + s.books.w * 0.9) && s.tabs === 0 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
+  ok(`${size}: two piles side by side, each with its name below it; nothing else in them takes the keyboard`, s.mode === 'piles' && s.books.text === 'Songbooks' && s.albums.text === 'Albums' && s.nameW > 45 && s.under && s.books.r < s.albums.l && s.books.h >= 44 && s.sleeves.length === 4 && s.sleeves.every((x) => x.l > s.books.l + s.books.w * 0.9) && s.tabs === 0 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
   ok(`${size}: no open or close words`, !/open the|close the|back to/i.test(s.words), s.words);
   await mid('.fan-book:last-child .front'); s = await state(); await shot('books');
   ok(`${size}: a tap on the songbook pile opens the fan, and the albums wait in the corner`, s.mode === 'books' && s.openBooks === 0 && s.books.open === 'true' && s.sleeves.every((x) => x.w < 110) && s.tabs === 6 && !s.sideways, JSON.stringify(s));

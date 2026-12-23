@@ -70,19 +70,22 @@
     // ---- The books. O is a book's size when it is open, s its size in the fan.
     // AT is where each book sits across the fan, in steps from the middle. The fifth, Dance & Instrumentals, shows more of
     // its cover than the others, because its long word has to fit beside the sixth.
+    // A book is TALL times as high as it is wide, as on the Songbooks page; Oh is its height when it is open.
+    var TALL = 1.48, Oh;
     var hot = -1, open = -1, O, s, gap, AT = [-2.5, -1.56, -0.62, 0.32, 1.26, 2.5];
 
     function sizeBooks() {
-      if (down) { O = Math.min(470, W - 14); s = Math.min(340, W * 0.74); gap = s * 0.33; }
-      else { s = Math.min(292, W * 0.26); O = Math.min(470, (W - 50) / 2); gap = (W - s * 1.22) / 5; }
+      if (down) { O = Math.min(400, W - 14); s = Math.min(250, W * 0.455); gap = 0; }
+      else { s = Math.min(250, W * 0.232); O = Math.min(360, (W - 50) / 2); gap = (W - s * 1.34) / 5; }
+      Oh = O * TALL;
       fan.classList.toggle('is-down', down);
       stage.style.setProperty('--mark', O * (down ? 0.27 : 0.32) * 0.13 + 'px');
       els.forEach(function (e, i) {
-        e.style.width = e.style.height = O + 'px'; e.style.marginLeft = -O / 2 + 'px';
+        e.style.width = O + 'px'; e.style.height = Oh + 'px'; e.style.marginLeft = -O / 2 + 'px';
         var n = e.querySelector('.name');
-        n.style.fontSize = O * (down ? 0.072 : 0.0645) + 'px';
-        n.style.width = down || i === 5 ? '86%' : ((AT[i + 1] - AT[i]) * gap / s * 100 - 10.5) + '%';
-        var fit = O < 300 ? 3 : O < 340 ? 4 : O < 400 ? 5 : O < 440 ? 6 : 7;
+        n.style.fontSize = O * (down ? (s < 135 ? 0.104 : 0.1) : Math.max(0.068, 13.1 / s)) + 'px';
+        n.style.width = down || i === 5 ? '83%' : ((AT[i + 1] - AT[i]) * gap / s * 100 - 13.5) + '%';
+        var fit = 7;
         var lis = [].slice.call(e.querySelectorAll('li')), leaf = e.querySelector('.fan-leaf');
         lis.forEach(function (l, k) { l.hidden = k >= fit; });
         // A long title takes two rows: leave out the last songs until the page holds the rest.
@@ -94,21 +97,22 @@
     // On a wide screen the fan rises RISE into that row, because its corner falls away under the pile.
     var RISE = 62;
     function placeBooks(T, pile) {
-      var k = s / O, H = down ? Math.max(T + s * 2.75, open > -1 ? T + O + 34 + s * 1.3 : 0) : T + Math.max(O + 130, s * 1.7);
+      var k = s / O, small = W * 0.3; // small: a waiting book under the open one, on a phone
+      var H = down ? T + (open > -1 ? Oh + 58 + small * TALL : 3 * (s * TALL + 18) + 10) : T + (open > -1 ? Oh + 130 : s * 2.14 - 30);
       els.forEach(function (e, i) {
         var d = i - 2.5, x, y, r, z = i + 1, sc = k;
-        if (mode !== 'books') { var f = pile.size / 300; sc = pile.size / O; x = pile.x + d * 7 * f; y = pile.y + d * 3 * f; r = [-7, 4, -3, 6, -1, 2][i]; }
+        if (mode !== 'books') { var f = pile.h / 340; sc = pile.h / Oh; x = pile.x + d * 7 * f; y = pile.y + d * 3 * f; r = [-7, 4, -3, 6, -1, 2][i]; }
         else if (i === open) { sc = 1; r = down ? 0 : -0.6; x = down ? 0 : O / 2; y = T + 4; z = 20; }
         else if (open > -1) {
-          if (down) { var m = i > open ? i - 1 : i; x = [-8, 8, -5, 9, -6][m]; y = T + O + 30 + m * (H - T - O - 34 - s * 0.5) / 4; r = [-2.4, 1.8, -1.4, 2.2, -1.8][m]; }
-          else { x = AT[i] * gap; y = T + O + 18 + Math.abs(d) * 6 - (i === hot ? 26 : 0); r = d * 4; }
+          if (down) { var m = (i > open ? i - 1 : i) - 2; sc = small / O; x = m * W * 0.17; y = T + Oh + 34 + Math.abs(m) * 3; r = m * 2.4; }
+          else { x = AT[i] * gap; y = T + Oh + 18 + Math.abs(d) * 6 - (i === hot ? 26 : 0); r = d * 4; }
         }
-        else if (down) { x = [-10, 8, -6, 10, -8, 6][i]; y = T + 4 + i * gap; r = [-3.2, 2.2, -1.6, 2.8, -2.4, 1.4][i]; }
+        else if (down) { x = (i % 2 ? 1 : -1) * W * 0.247 + [-1, 1, 2, -1, -2, 1][i]; y = T + 4 + Math.floor(i / 2) * (s * TALL + 18) + [0, 4, 2, -2, 3, 0][i]; r = [-1.5, 1.1, 0.9, -1.2, -0.8, 1.4][i]; } // two across, dealt by hand
         else {
           d = AT[i]; x = d * gap; y = T - RISE + s * 0.2 + d * d * s * 0.035; r = d * 5.6;
           if (hot > -1) { if (i === hot) { y -= s * 0.13; r *= 0.25; sc = k * 1.07; z = 10; } else x += (i > hot ? 1 : -1) * s * 0.06; }
         }
-        e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y - O * (1 - sc) / 2).toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+        e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y - Oh * (1 - sc) / 2).toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
         e.style.zIndex = z;
         e.classList.toggle('is-open', i === open);
         covers[i].setAttribute('aria-expanded', String(i === open));
@@ -119,11 +123,12 @@
 
     // ---- The two piles, their buttons, and the height of it all.
     function layout() {
-      var T = down ? 100 : 126, size = down ? 58 : 84, big = down ? Math.min(230, W * 0.4) : Math.min(290, W * 0.27), off = down ? W * 0.262 : Math.min(230, W * 0.21);
-      var top = down ? 26 : 34, foot = top + big * 1.09, piles = mode === 'piles', corner = { x: W / 2 - size / 2 - 8, y: 12, size: size };
-      var a = placeBooks(T, piles ? { x: -off, y: top, size: big } : corner);
+      var T = down ? 100 : 126, size = down ? 58 : 84, big = down ? Math.min(230, W * 0.4) : Math.min(275, W * 0.26), off = down ? W * 0.262 : Math.min(230, W * 0.21);
+      // The books stand taller than the albums, by HIGH; both piles end on one line.
+      var HIGH = down ? 1.3 : 1.22, top = down ? 26 : 34, foot = top + big * (HIGH + 0.07), low = top + big * (HIGH - 1), piles = mode === 'piles', corner = { x: W / 2 - size / 2 - 8, y: 12, size: size };
+      var a = placeBooks(T, piles ? { x: -off, y: top, h: big * HIGH } : { x: corner.x, y: 12, h: size });
       var at = { width: W, phone: down, closed: T + (down ? 4 : 14), opened: T };
-      if (mode !== 'albums') at.pile = piles ? { x: W / 2 + off, y: top, size: big } : { x: W / 2 + corner.x, y: 12, size: size };
+      if (mode !== 'albums') at.pile = piles ? { x: W / 2 + off, y: low, size: big } : { x: W / 2 + corner.x, y: 12, size: size };
       var b = shelf.place(at);
       stage.style.height = (piles ? foot + (down ? 40 : 48) : mode === 'books' ? a : b) + 'px';
       stage.setAttribute('data-mode', mode);
@@ -171,7 +176,7 @@
       var r = stage.getBoundingClientRect(), y = e.clientY - r.top - 126 + (open > -1 ? 0 : RISE), h = -1;
       var at = (e.clientX - r.left - W / 2) / gap, i = -1, near = 0.7;
       AT.forEach(function (a, k) { if (Math.abs(a - at) < near) { near = Math.abs(a - at); i = k; } });
-      if (open > -1 ? y > O + 16 : y > 0 && y < s * 1.55) h = i;
+      if (open > -1 ? y > Oh + 16 : y > 0 && y < s * 2.05) h = i;
       if (h !== hot) { hot = h; layout(); }
     });
     stage.addEventListener('pointerleave', function () { if (hot > -1) { hot = -1; layout(); } });

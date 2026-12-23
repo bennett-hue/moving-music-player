@@ -2,7 +2,7 @@
    Nov 2026: copied from the homepage prototype (v3.79), in the prototype's order. Left out: the prototype banner,
    the prototype picker modal (picker.js draws the live one), and the header and footer (chrome.css).
    Dec 21, 2026 (Bennett: "a new front page that is simpler"): six songbooks in one grid, one line for the free
-   account, a song with Meet Bennett beside it, the membership. The pennant, garlic tag and
+   account, Meet Bennett, the membership (the song beside him went on Dec 23). The pennant, garlic tag and
    sticker rules are gone. Four blocks of the site footer code injection moved in here with their dates, so those
    blocks can be deleted once this theme is live: wide-screen proportions, the Albums box at 901px and up, the
    book pages, and the spacing over the songbooks. Until then the same rules sit in both places. */
@@ -20,13 +20,14 @@
    each a link. One color per songbook is under "Painted songbooks" below. */
 .books{overflow-x:clip}
 .fan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.fan-book{position:relative;aspect-ratio:1/1}
+.fan-book{position:relative;aspect-ratio:100/148}
 .fan-book .fan-leaf,.fan-book .edge,.fan-book .in{display:none}
 .fan-cover{position:absolute;inset:0;display:block;color:var(--on,var(--card));text-decoration:none}
 .fan-cover .front{position:absolute;inset:0;background:var(--paint)}
 .fan-cover img{position:absolute;object-fit:contain}
-.front img{left:7%;top:6%;width:86%;height:61%;object-position:0 50%}
-.front .name{position:absolute;left:7%;top:70.5%;width:86%;/* the header's font, as in "Bennett's Songbook" */font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.1}
+/* The tall shape of the Songbooks page (Bennett, Dec 23, 2026: "much better for the Art and distinguishes from the albums") */
+.front img{left:10.5%;top:5.5%;width:83%;height:56%;object-position:0 0}
+.front .name{position:absolute;left:10.5%;top:65%;width:83%;/* the header's font, as in "Bennett's Songbook" */font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.1}
 .front .name .line{display:block}
 /* The print is pasted into a shallow well in the cloth, and the title is pressed into it. */
 .is-on .front img{filter:drop-shadow(0 -1px 0 rgba(20,15,10,.45)) drop-shadow(0 1px 0 rgba(255,255,255,.3))}
@@ -52,8 +53,6 @@
 .is-on .in{transform:rotateY(180deg) translateZ(7px)}
 .is-on .in img{left:9%;top:9%;width:80%;height:80%}
 .is-on .edge{display:block;position:absolute;top:0;bottom:0;right:0;width:7px;transform-origin:100% 50%;transform:rotateY(-90deg);background:color-mix(in srgb,var(--paint) 60%,#1c1612)}
-.is-down .front img{top:29%;height:65%;object-position:50% 50%}
-.is-down .front .name{top:7%}
 .fan :focus-visible{outline:3px solid var(--red);outline-offset:4px}
 /* The picker's "Your free songbook" mark. The next book covers a book's right side in the fan, so the mark sits
    at the left there; in the fan that runs down a phone the right corner is clear. */
@@ -75,23 +74,16 @@
 .piles[data-mode=albums] .mm-shelf{z-index:2}
 .is-on .fan-cover,.is-on .is-open .fan-leaf,.piles .mm-lp,.piles .mm-lp-notes.is-on{pointer-events:auto}
 .pile-name{position:absolute;left:0;top:0;z-index:30;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .7s cubic-bezier(.2,.9,.25,1.04)}
-/* The names wear the menu's lettering. */
-.pile-name span{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;font:600 1.2rem/1.2 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:color .15s,opacity .3s}
+/* The names wear the menu's lettering, at the menu's size: bigger, they outdid the site's own name (Dec 23). */
+.pile-name span{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;font:600 .95rem/1.3 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:color .15s,opacity .3s}
 .pile-name:hover span{color:var(--red)}
-.pile-name.is-waiting span{font-size:.86rem}
 .pile-name.is-here span{opacity:0}
-@media (max-width:760px){.pile-name span{font-size:1.06rem}.pile-name.is-waiting span{font-size:.83rem;letter-spacing:.04em}}
+@media (max-width:760px){.pile-name span{font-size:.86rem}.pile-name.is-waiting span{letter-spacing:.04em}}
 .pile-name:focus-visible{outline:3px solid var(--red);outline-offset:6px}
 .pile-name.is-here{pointer-events:none}
 @media (max-width:600px){.pile-albums:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Featured */
-.feature .grid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:40px;align-items:stretch}
-.song{display:flex;flex-direction:column;background:var(--card);box-shadow:0 1px 2px rgba(35,31,27,.08),0 2px 8px rgba(35,31,27,.06);padding:clamp(20px,2.6vw,34px)}
-.song h2{font-size:clamp(1.9rem,2.6vw,2.5rem)}
-.song .from{font-family:var(--serif);font-style:italic;font-size:1rem;line-height:1.35;color:var(--ink-2);margin:.4rem 0 0;max-width:680px;text-wrap:pretty}
-.song .from + .lines{margin-top:14px}
-.side{display:flex;flex-direction:column;gap:16px}
 .side .pcard{box-shadow:0 1px 2px rgba(35,31,27,.08),0 2px 8px rgba(35,31,27,.06);transition:box-shadow .15s,transform .15s}
 .side .pcard:hover{box-shadow:0 8px 22px rgba(35,31,27,.16),0 2px 4px rgba(35,31,27,.10);transform:translateY(-2px)}
 .pcard{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--rule);padding:10px 10px 12px}
@@ -100,16 +92,6 @@
 .pcard blockquote{text-wrap:pretty;margin:8px 2px 0;font-family:var(--serif);font-size:.86rem;line-height:1.28}
 .pcard .lab{position:absolute;line-height:1;white-space:nowrap;left:-18px;top:8px;transform:rotate(-3deg);background:rgba(244,236,214,.94);padding:5px 9px 6px;font-family:var(--serif);font-style:italic;font-size:.85rem;font-size:clamp(.8rem,6.2cqw,1.05rem);color:var(--ink);clip-path:polygon(0 12%,3% 0,6% 10%,9% 2%,91% 4%,94% 0,97% 10%,100% 2%,99% 52%,100% 98%,96% 90%,93% 100%,7% 96%,4% 100%,1% 90%,1% 50%)}
 .pcard cite{display:block;font-family:var(--sans);font-style:normal;font-size:.74rem;color:var(--ink-2);margin-top:.45rem}
-.pcard .go{display:block;margin-top:.25rem;font-family:var(--sans);font-size:.84rem;color:var(--red);font-weight:var(--hw)}
-.lines{list-style:none;padding:0;margin:18px 0 0;font-family:var(--serif);font-size:1.3rem}
-.lines li{padding:.2rem 0}
-.lines .resp{color:var(--red);font-weight:var(--hw);padding-left:1.4rem}
-.player{margin-top:auto;padding-top:26px;max-width:680px}
-.player .s{color:var(--ink-2);font-size:.98rem;margin:.7rem 0 0}
-.player audio{width:100%}
-.player .links{margin-top:14px;display:flex;gap:1.4rem;flex-wrap:wrap}
-.player .links a{color:var(--red)}
-.player .fallback{display:none;color:var(--ink-2);margin-top:.6rem}
 
 /* Join */
 .join{background:var(--paper-2)}
@@ -138,16 +120,8 @@
 .form-note .ok{display:none}
 .form.success + .form-note .ok{display:inline}
 
-@media (max-width:900px){
-  .feature .grid{grid-template-columns:minmax(0,1fr) 220px;gap:28px}
-  .song h2{font-size:1.9rem}
-  .lines{font-size:1.15rem}
-  .player{padding-top:20px}
-  .player .s{font-size:.9rem}
-}
 @media (max-width:600px){
   .form{flex-direction:column}
-  .feature .grid{grid-template-columns:1fr}
 }
 
 /* Painted songbooks (v3.59; muted to the photo's saturation, OKLCH chroma 0.06 or less, in v3.63; the gold v3.68 and the red v3.69 run brighter, Dance plum lightened v3.69): one slöjd color per songbook; the papercut files carry their own cream. Nov 9: Home, Gathering & Lullabies (slug gathering) takes Home & Kitchen's gold and onion; Original Worksongs, Bluegrass & Country (slug originals) takes Gathering's red and banjo. */
@@ -162,24 +136,15 @@
 
 
 
-/* Featured song from songs starred in Ghost (partials/mm-featured-script.hbs): one card shows, the first without scripts,
-   the one the rotation picks with them; parts a song page lacks stay hidden */
-.song [hidden]{display:none!important}
-.song[data-mm-starred] ~ .song[data-mm-starred]{display:none}
-.mm-js .song[data-mm-starred]{display:none}
-.mm-js .song[data-mm-starred].is-on{display:flex}
 
 
-/* Wide screens (from code injection, Nov 9, 2026): above 900px the featured song takes two columns and the side cards
-   the third, and the side cards' text grows a little with the window.
-   The place line on the Meet Bennett card starts at 12.8px, not 11.8px. */
-@media (min-width:901px){
-  .feature .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1vw,12px)}
-  .feature .grid>.song{grid-column:span 2}
-  .pcard img{aspect-ratio:16/10}
-  .pcard blockquote{font-size:clamp(.86rem,calc(.86rem + (100vw - 900px) * .0085),1rem)}
-  .pcard cite{font-size:clamp(.8rem,calc(.74rem + (100vw - 900px) * .005),.82rem)}   /* was .74rem at the low end: 11.8px at 901px */
-  .pcard .go{font-size:clamp(.84rem,calc(.84rem + (100vw - 900px) * .0065),.95rem)}
+/* Meet Bennett across the page: the photo in a third of it, his words beside it. On a phone, the photo over the words. */
+.pcard blockquote{font-size:1.05rem}
+.pcard cite{font-size:.82rem}
+@media (min-width:601px){
+  .pcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;column-gap:clamp(22px,3.4vw,46px);padding:12px}
+  .pcard blockquote{margin:0 clamp(8px,3vw,40px) 0 0;max-width:34em;font-size:clamp(1.2rem,1.9vw,1.55rem);line-height:1.35}
+  .pcard cite{font-size:.9rem;margin-top:.7rem}
 }
 
 
@@ -222,4 +187,3 @@
 }
 
 /* No text on the page under 12.8px: the place line on the Meet Bennett card was 11.8px on phones and tablets */
-@media (max-width:900px){.pcard cite{font-size:.8rem}}

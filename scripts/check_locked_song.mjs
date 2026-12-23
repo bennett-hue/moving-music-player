@@ -11,7 +11,7 @@
 // It opens one test song for each case, on a phone and on a computer:
 //   - signed out, a song in one songbook: the sentence names that songbook
 //   - signed out, a song in two or three songbooks: the sentence names one, the first in
-//     homepage order, the same one the chip above the title names
+//     homepage order
 //   - signed out, a song with an open tag (free, courage, nasc): any free account opens it
 //   - signed out, a song in no songbook, and a paid song: the membership
 //   - signed out, a song with a part above the cut: that part shows, then the sentence
@@ -150,7 +150,7 @@ for (const size of ['phone', 'desk']) {
       ok(`/${slug}/: no box, the song's type, a button ${d.buttonHeight}px tall, no sideways scroll`, d.box === '0px 0px 0px 0px' && /rgba\(0, 0, 0, 0\)|transparent/.test(d.ground) && d.align === 'left' && d.type === 'EB Garamond 19.2px' && d.buttonHeight >= 44 && !d.sideways, JSON.stringify([d.box, d.ground, d.align, d.type, d.buttonHeight, d.sideways]));
       ok(`/${slug}/: contrast ${d.contrast.line} for the sentence, ${d.contrast.signin} for the sign-in link, ${d.contrast.button} for the button`, d.contrast.line >= MIN && d.contrast.signin >= MIN && d.contrast.button >= MIN);
       if (slug === 't-preview') ok(`/${slug}/: the part above the cut shows, and the sentence comes after it`, d.preview && d.afterPreview);
-      if (slug === 't-two' || slug === 't-three') ok(`/${slug}/: the chip above the title names the same songbook`, (d.chip || '').startsWith(want.line.match(/choose (.+) as your/)[1]), 'chip: ' + d.chip);
+      ok(`/${slug}/: no songbook is named above the title`, d.chip === null, 'chip: ' + d.chip);
     }
     if (SHOTS && PICTURES.includes(slug)) await page.screenshot({ path: path.join(SHOTS, `${size}-${slug}.png`) });
     await page.close();

@@ -135,40 +135,11 @@
     </div>
 </section>
 
-{{!-- Featured song. Star songs in Ghost Admin (a song's settings > Feature this post) and
-      the card rotates among them: each visitor gets one starred song, picked in the browser by
-      partials/mm-featured-script.hbs, which also reads the song page's first recording and
-      the first four lines of its Lyrics section. Up to the 10 starred songs updated last take
-      part. With no song starred, the card is the prototype's Walk Along Talk Along, credit
-      line included. --}}
+{{!-- Meet Bennett. The featured song that stood beside it is gone (Bennett, Dec 23, 2026: "Maybe we just get rid of
+      that section"), so starring a song in Ghost no longer changes this page. --}}
 <section class="feature">
     <div class="wrap">
-        <div class="grid">
-            {{#get "posts" filter="featured:true" limit="10" order="updated_at desc"}}
-            {{#foreach posts}}
-            <div class="song" data-mm-starred="{{slug}}">
-                <div>
-                    <h2>{{title}}</h2>
-                    {{#if custom_excerpt}}<p class="from">{{custom_excerpt}}</p>{{/if}}
-                    <ul class="lines" hidden></ul>
-                </div>
-                <div class="player">
-                    <audio controls preload="metadata" hidden onerror="this.nextElementSibling.style.display='block'"></audio>
-                    <div class="fallback">Audio didn't load here. Listen on the song page.</div>
-                    <div class="links">
-                        <a href="{{url}}">Full lyrics and the story</a>
-                    </div>
-                </div>
-                {{#if access}}<template class="mm-song-src">{{content}}</template>{{/if}}
-            </div>
-            {{else}}
-            {{> "mm-featured-default"}}
-            {{/foreach}}
-            {{else}}
-            {{> "mm-featured-default"}}
-            {{/get}}
-            {{> "mm-featured-script"}}
-            <aside class="side">
+        <div class="side">
                 <a class="pcard" href="{{@site.url}}/about/">
                     <span class="ph">
                         <img src="{{asset "images/mm/bennett-meet.jpg"}}" alt="Bennett Konesni">
@@ -179,7 +150,6 @@
                         <cite>Belfast, Maine</cite>
                     </blockquote>
                 </a>
-            </aside>
         </div>
     </div>
 </section>
