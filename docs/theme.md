@@ -8,17 +8,22 @@ The theme exactly as Ghost holds it, byte for byte.
 
 | | |
 |---|---|
-| Name in Ghost | `movingmusic-2026-12-23-b` |
-| Package | `movingmusic` 2.12.0, Edition underneath (MIT, Ghost Foundation) |
-| Went into Ghost | Dec 23, 2026, from `main` at `f9a9200`, and was activated at 9:58 am Eastern |
-| The zip | 2,179,007 bytes, sha256 `4c0662c44b950ff5ba5cac6cbc5fd48bb9c30036de090bfb37ba6a9af54a2acc` |
-| Files | 151, 2,159,303 bytes |
+| Name in Ghost | `movingmusic-2026-12-23-c` |
+| Package | `movingmusic` 2.13.0, Edition underneath (MIT, Ghost Foundation) |
+| Went into Ghost | Dec 23, 2026, from `main` at `1ede388`, and was activated at 10:53 am Eastern |
+| The zip | 2,276,203 bytes, sha256 `f1ce3873538449f2af53b52e4f41d67b5d3433edf29b1da90874e7e72a59db10` |
+| Files | 152, 2,256,365 bytes |
 
-`ghost/theme-lock.json` records the zip and the sha256 of every file. The zip is the one that was uploaded. After the upload the theme was read back from Ghost: 151 files, each with the sha256 in the lock.
+`ghost/theme-lock.json` records the zip and the sha256 of every file. The zip is the one that was uploaded. After the upload the theme was read back from Ghost: 152 files, each with the sha256 in the lock.
 
-The theme before it, `movingmusic-2026-12-23` (2.11.0), is still installed in Ghost. Activating it is the way back.
+The theme before it, `movingmusic-2026-12-23-b` (2.12.0), is still installed in Ghost. Activating it is the way back.
 
-With 2.12.0 the site footer code injection points at `picker.js` from `f9a9200` (1.3.0, with Love Songs). It pointed at `1820999` before. The Songbooks page in Ghost says "one of these songbooks" where it said six.
+With 2.13.0 these changed in Ghost too:
+
+- The site footer code points at `picker.js` from `1ede388` (1.4.0, with The Maine Course). It pointed at `f9a9200` before.
+- The card on the Chorus page points at `chorus.js` from `1ede388`. It pointed at `73b1678` before.
+- The tag `rowing` is named "Shanties and Chanteys for Rowing, Paddling & Sailing".
+- Three press pieces (Flying Shoes Radio Hour, Library of Congress, NPR / Maine Public) no longer carry the tag `maine`, because The Maine Course holds songs only.
 
 The theme carries its own notes in `theme/MOVINGMUSIC.md`. They cover 2.2.0, 2.4.0, 2.5.0, 2.6.0, 2.7.0, 2.8.0 and 2.9.0. Nothing says what 2.3.0 changed.
 
@@ -100,7 +105,7 @@ What Ghost holds now, to compare with before you paste anything into it:
 | | Characters | sha256 |
 |---|---|---|
 | Site header | 23,872 | `32f3df95bf7682b3704ed41f0f8828904071c865df9a62d3bd6a77873a5304db` |
-| Site footer | 16,726 | `9ce2a356a2bbbfb497956d49eb1c346260e81946b4b59b6c8881b5341e41a4f6` |
+| Site footer | 16,726 | `42be309fca8b7be7177a5c2a4ced2099e2146f4d8704355db978aa075e64706d` |
 
 `ghost/codeinjection-head.html` equals the live header code. `ghost/codeinjection-foot.html` lacks one live block, the Mountain Mover pre-order buttons (Dec 7), which pull request 70 holds. With that merged it equals the live footer code.
 

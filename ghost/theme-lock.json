@@ -1,13 +1,13 @@
 {
- "theme": "movingmusic-2026-12-23-b",
+ "theme": "movingmusic-2026-12-23-c",
  "package": {
   "name": "movingmusic",
-  "version": "2.12.0"
+  "version": "2.13.0"
  },
  "from_ghost": "2026-12-23",
  "zip": {
-  "bytes": 2179007,
-  "sha256": "4c0662c44b950ff5ba5cac6cbc5fd48bb9c30036de090bfb37ba6a9af54a2acc"
+  "bytes": 2276203,
+  "sha256": "f1ce3873538449f2af53b52e4f41d67b5d3433edf29b1da90874e7e72a59db10"
  },
  "files": {
   "LICENSE": {
@@ -15,8 +15,8 @@
    "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
   },
   "MOVINGMUSIC.md": {
-   "bytes": 20626,
-   "sha256": "65ce2cdd1256eab35832838a97f1faf16173dddbe0f7d097bd3bf657aa6e7754"
+   "bytes": 21777,
+   "sha256": "270ebbadaa1319243593d75b01045e0857b160f184326af9d1e5983150316c68"
   },
   "README.md": {
    "bytes": 1320,
@@ -115,12 +115,12 @@
    "sha256": "e08c0284d977388e0b3bbdda8cdb4728fed5797ae04d2b54767a0f9121ee80e1"
   },
   "assets/css/mm/home.css": {
-   "bytes": 13699,
-   "sha256": "932a986529984e82657d1dd3b47f3f8690a16c8e2f65c618cfe57f706d9f2f00"
+   "bytes": 14216,
+   "sha256": "5c4f6d9eefdbae794a6805e1941593983aa7bf554dc89e914d42a6a8e442fd6d"
   },
   "assets/css/mm/inner.css": {
-   "bytes": 50040,
-   "sha256": "4351d065800fb7b78cb411e29b1944e707bebf5e6f7142a52240718cf804ab21"
+   "bytes": 52580,
+   "sha256": "f7dd9ee62a3e23fdfdcd2a29fa043be3ab97fb5321805cb3404c1253a88e8479"
   },
   "assets/css/mm/player.css": {
    "bytes": 9305,
@@ -294,6 +294,10 @@
    "bytes": 94715,
    "sha256": "f509e29eee5ffc424323bd520228c8a1edf4e11d664606ccc2096771e43658ba"
   },
+  "assets/images/mm/pc-maine.jpg": {
+   "bytes": 87729,
+   "sha256": "6fd2968f7fa6812fd4fdef2433ad63c5d04cf92762b37e022ea8dafc3813135c"
+  },
   "assets/images/mm/pc-originals.jpg": {
    "bytes": 145994,
    "sha256": "6657a595cf3d13921b1cd4a3902d1861e704ecab58047d05a4c1b489c589626c"
@@ -343,16 +347,16 @@
    "sha256": "501efce97cbcb5844c471a5cb5d934b80e159f3459bf3aed06e70cbd1b45d173"
   },
   "assets/js/mm/piles.js": {
-   "bytes": 14753,
-   "sha256": "7b50462a99933b239bf5186ecf362448cee55e1106f106ce871ad633294148e0"
+   "bytes": 16177,
+   "sha256": "ca7fe610f6a43be40baff212f164d2d6ba79818b42735e86f2bdb14a20876115"
   },
   "assets/js/mm/portal-skin.js": {
    "bytes": 1879,
    "sha256": "39586a1b9b23a9e0292998886edd35cb0e170c999d76f4b458a54104fa059c5f"
   },
   "assets/js/mm/song-turn.js": {
-   "bytes": 3254,
-   "sha256": "a06edfc2d11888359c5b235f8d9aedc409df942f114c33e4f776807c4139c07b"
+   "bytes": 3828,
+   "sha256": "9c87a53f0f53f6923affa31071f814155b9573b20f874a7b38822595cf204a0a"
   },
   "assets/js/mm/songbook-covers.js": {
    "bytes": 874,
@@ -387,8 +391,8 @@
    "sha256": "14319cf742611c7671b22562709f091be96685fba6bc767ac5e1a0273874ea8c"
   },
   "home.hbs": {
-   "bytes": 17697,
-   "sha256": "05c691c2d04528d071b4a928179d485b206b8a629b41a458a2abf4f4881582ff"
+   "bytes": 19109,
+   "sha256": "a34aa5595d5354762070e724f80f6f1866086be4f6f0e00084b97bc694b438a3"
   },
   "index.hbs": {
    "bytes": 852,
@@ -404,7 +408,7 @@
   },
   "package.json": {
    "bytes": 2401,
-   "sha256": "cf603502d817b3101488b02fbf1724820f4387876dc000137f6e2ec8c44221b1"
+   "sha256": "014cc6a6f5f54cb1b6cb3caab0db9136421e011b6d97e193fd9a44322fbfaff9"
   },
   "page-about.hbs": {
    "bytes": 1882,
@@ -431,8 +435,8 @@
    "sha256": "b1969757e6191c98390742bb03533bbc2229bcbf8696835098a00a434ab2fd7a"
   },
   "partials/content-cta.hbs": {
-   "bytes": 4345,
-   "sha256": "6e59573ff4d99c8cb31d25102253ee250cc650dc3c27cc6875eba49127e8a6eb"
+   "bytes": 4608,
+   "sha256": "376ffd83314beb05e2ba171b4994e1b52d9be8b8b9b8900103b74ffb832d3d4b"
   },
   "partials/icons/arrow-left.hbs": {
    "bytes": 197,
@@ -551,36 +555,36 @@
    "sha256": "4d31c1f98062b2c8c2b3553698ff99139782c7f71bc84ca7e9608ee91c41f087"
   },
   "partials/mm-post-body.hbs": {
-   "bytes": 2294,
-   "sha256": "de741a6ac80c65673eab01ac240b50023dd6ec154123ffa2587443eb77ccfa9a"
+   "bytes": 2899,
+   "sha256": "69be4ac512427c032ed9738c57b3d6f568976e42a3f714a4be0b223c9f93f540"
   },
   "partials/mm-row.hbs": {
    "bytes": 940,
    "sha256": "5e32ee6ba6f7fcd69ac4f938ecb1864936bc6063fef1c0e20d1b22ff536a960a"
   },
   "partials/mm-song-more.hbs": {
-   "bytes": 1059,
-   "sha256": "66ac786e0d047b06fc422168478128efa3367d68a4e8cd0dfbe875cc717b73db"
+   "bytes": 1154,
+   "sha256": "984cebe3344975ef833852097e5f6f97b0c254db2ef0482bd973ff878a6a3351"
   },
   "partials/mm-song-turn-list.hbs": {
    "bytes": 201,
    "sha256": "2d0240ab2fc0da32ae62580f07097a6c68b513c4ab42dc6b5c6ea2b012ed4b85"
   },
   "partials/mm-song-turn.hbs": {
-   "bytes": 1193,
-   "sha256": "29326fa4297ab38e9398ebeec2d47b821ea37ed68893d4098ddfeccb887440e3"
+   "bytes": 1199,
+   "sha256": "13b31781b3b5d6c4d836843c0699510a0b86a210c1e3fbd54d1803ea8089707a"
   },
   "partials/mm-songbook-cards.hbs": {
-   "bytes": 4224,
-   "sha256": "1aefacc79712ca37fd9bf1e5ace687ddbbb5d61eade298a1f83baf2e7aef0c34"
+   "bytes": 4789,
+   "sha256": "67d4e43aeb4331172e45514b931b51551a3918b4cadc976213120f396f0867b7"
   },
   "partials/mm-tag-count.hbs": {
    "bytes": 173,
    "sha256": "dac048716337fc0853bc23efe53ab1d9be6f3a9724cf9579beb57766b05e9cbc"
   },
   "partials/mm-tag-cover.hbs": {
-   "bytes": 1472,
-   "sha256": "df2b0d460c3e217140fb75971cb65223e46dc65d9e4ef3ad454b56f62a86b121"
+   "bytes": 1653,
+   "sha256": "29159e6794d5df7b0aa8d2cc5793e9cd485ba109d82d5ff8ac5db7167d5f766a"
   },
   "partials/mm-tag-rows.hbs": {
    "bytes": 951,
