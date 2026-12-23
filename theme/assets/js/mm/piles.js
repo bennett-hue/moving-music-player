@@ -1,8 +1,9 @@
 /* The front page's two piles (Dec 22, 2026): the songbooks and the albums, side by side. Bennett: "an albums pile next
    to the books pile and if you click on it, it expands them (not a fan, some other way)", and no open or close words.
    Tap the songbooks and they open into a fan; tap a book and it comes forward and its cover swings open. Tap the albums
-   and they come off the pile one at a time and stand up on a shelf (album-shelf.js). The pile not in use waits, small,
-   in the corner. A clear button lies over each pile, with its name below it. The name goes while its pile is
+   and they come off the pile one at a time and stand up on a shelf (album-shelf.js). What is open starts right under
+   the header, and the pile not in use waits after it: beside the last book, or at the end of the shelf. A clear button
+   lies over each pile, with its name below it. The name goes while its pile is
    in use. The space around gathers a pile up again; so does Escape. An open book or
    album goes back first.
    home.hbs prints each book as a cover (a link) over a first page of songs, and the albums as a plain list. This runs
@@ -69,26 +70,27 @@
 
     // ---- The books. O is a book's width when it is open, s when it is not. Any number of books from four up works.
     // On a wide screen they open into fans, one above the other: two on a computer, or three where two would make the books
-    // small (nine books, Dec 23, 2026). Each book shows nine tenths of its cover. On a phone they lie two across. ROW is the
-    // fan a book is in and AT its place there, in steps of `wide` from the middle; a fan as wide as the page runs from -2.5
-    // to 2.5. STRIP is where it waits, in one row, under a book that is open.
+    // small. Each book shows nine tenths of its cover. On a phone they lie two across. The albums' pile takes the place
+    // after the last book, so N + 1 things are dealt. ROW is the fan a book is in and AT its place there, in steps of `wide`
+    // from the middle; a fan as wide as the page runs from -2.5 to 2.5. STRIP is where it waits, in one row, under a book
+    // that is open.
     // TALL is each book's height over its width. A cover ends a little below its title, so none has a stretch of bare cloth
     // (Bennett, Dec 23, 2026: "the books are too tall... they should be cut off"). In the fans every book takes the height
     // that the longest title needs; on a phone, the two side by side do. Where the title starts (TITLE) and the cloth under it
     // (UNDER) are parts of the width: home.css places the picture and the title from --tall, so they stay put.
-    var TITLE = 0.942, UNDER = 0.085, TALL = [], ROW = [], AT = [];
+    var TITLE = 0.942, UNDER = 0.085, TALL = [], ROW = [], AT = [], STRIP = [];
     var hot = -1, open = -1, O, s, step, wide, pitch, rows, N = els.length;
-    var STRIP = els.map(function (e, i) { return -2.5 + 5 * i / (N - 1); });
 
     function sizeBooks() {
-      var per = 2, fits = function (n) { return Math.min(225, W / (0.9 * (n - 1) + 1.34)); };
+      TOP = down ? 4 : -6;
+      var M = N + 1, per = 2, fits = function (n) { return Math.min(225, W / (0.9 * (n - 1) + 1.34)); };
       if (down) { O = Math.min(400, W - 14); s = Math.min(250, W * 0.455); step = wide = 1; }
       else {
-        per = Math.ceil(N / 2); if (fits(per) < 190) per = Math.ceil(N / 3);
+        per = Math.ceil(M / 2); if (fits(per) < 190) per = Math.ceil(M / 3);
         s = fits(per); O = Math.min(360, (W - 50) / 2); wide = (W - s * 1.34) / 5; step = Math.min(wide * 5 / (per - 1), s * 0.93);
       }
-      rows = Math.ceil(N / per);
-      els.forEach(function (e, i) { ROW[i] = Math.floor(i / per); AT[i] = (i % per - (Math.min(per, N - ROW[i] * per) - 1) / 2) * step / wide; });
+      rows = Math.ceil(M / per);
+      for (var j = 0; j < M; j++) { ROW[j] = Math.floor(j / per); AT[j] = (j % per - (Math.min(per, M - ROW[j] * per) - 1) / 2) * step / wide; }
       fan.classList.toggle('is-down', down);
       stage.style.setProperty('--mark', O * (down ? 0.27 : 0.32) * 0.13 + 'px');
       var size = down ? Math.max(0.094, 13.1 / s) : Math.max(0.068, 13.1 / s);
@@ -97,11 +99,12 @@
         var n = e.querySelector('.name');
         n.style.fontSize = O * size + 'px';
         n.style.setProperty('--pre', O * Math.max(size * 0.7, 10.4 / s) + 'px');
-        n.style.width = down || ROW[i + 1] !== ROW[i] ? '83%' : Math.min(83, step / s * 100 - 13.5) + '%';
+        n.style.width = down || i === N - 1 || ROW[i + 1] !== ROW[i] ? '83%' : Math.min(83, step / s * 100 - 13.5) + '%';
         return n;
       });
       var need = titles.map(function (n) { return Math.max(1.2, TITLE + n.offsetHeight / O + UNDER); });
       els.forEach(function (e, i) {
+        STRIP[i] = -2.5 + (5 - SMALL * 1.4 / wide) * i / (N - 1);
         TALL[i] = down ? Math.max(need[i], need[i ^ 1] || 0) : Math.max.apply(null, need);
         e.style.setProperty('--tall', TALL[i].toFixed(4)); e.style.height = O * TALL[i] + 'px';
         var fit = 7;
@@ -113,27 +116,46 @@
       pitch = s * (TALL[0] + 0.1);
     }
 
-    // Puts the books in their places and returns the height they take. T is the height of the row with the waiting pile.
-    // On a wide screen the fan rises RISE into that row, because its corner falls away under the pile.
-    var RISE = 62;
-    function placeBooks(T, pile) {
-      var k = s / O, small = W * 0.3; // small: a waiting book under the open one, on a phone
-      var Oh = open > -1 ? O * TALL[open] : 0, tops = [T + 4], H;
-      for (var q = 0; down && q < rows; q++) tops.push(tops[q] + s * TALL[q * 2] + 18); // where each pair of books starts, on a phone
-      if (down) H = open > -1 ? T + Oh + 58 + small * Math.max.apply(null, TALL) : tops[rows] + 6;
-      else H = T + (open > -1 ? Oh + 130 : (rows - 1) * pitch + s * (TALL[0] + 0.66) - 30);
+    // What is open starts at TOP: right under the header (Bennett, Dec 23, 2026: "They should almost reach the header").
+    // SMALL is the size of the waiting pile beside the row of books under an open one. tops: where each pair of books
+    // starts, on a phone.
+    var TOP, SMALL = 84, tops;
+    var rowTop = function (row) { return TOP + row * pitch; };
+
+    // Where the albums' pile waits, and the height of it all, while the songbooks are open. x is from the middle.
+    function afterBooks() {
+      var Oh = open > -1 ? O * TALL[open] : 0, y, z;
+      if (down) {
+        tops = [TOP];
+        for (var q = 0; q < rows; q++) tops.push(tops[q] + s * (TALL[q * 2] || 1.1) + 18);
+        if (open > -1) { y = TOP + Oh + 44 + W * 0.3 * Math.max.apply(null, TALL); return { x: 0, y: y, size: 72, H: y + 72 + 42 }; }
+        z = s * 0.9;
+        return { x: N % 2 ? W * 0.247 : 0, y: tops[ROW[N]] + Math.max(6, (s * (TALL[N - 1] || 1.1) - z - 25) / 2), size: z, H: tops[rows] + 6 };
+      }
+      if (open > -1) return { x: W / 2 - SMALL / 2 - 8, y: TOP + Oh + 26, size: SMALL, H: TOP + Oh + 150 };
+      // The first book of the last row leans furthest: its low corner is the foot of it all.
+      var d = AT[ROW.indexOf(rows - 1)], a = Math.abs(d) * 5.6 * Math.PI / 180, low = 0.035 * d * d + (TALL[0] * (1 + Math.cos(a)) + Math.sin(a)) / 2;
+      z = s * 0.9;
+      return { x: AT[N] * wide + (ROW[N - 1] === ROW[N] ? s * 0.17 : 0), y: rowTop(ROW[N]) + s * 0.035 * AT[N] * AT[N] + (s * TALL[0] - z - 29) / 2, size: z, H: rowTop(rows - 1) + s * low + 58 };
+    }
+
+    // Puts the books in their places. pile is where they lie when they are not open: the middle of the pile, its top, the
+    // width of a book in it, and how far out of line they lie.
+    function placeBooks(pile) {
+      var k = s / O, small = W * 0.3, Oh = open > -1 ? O * TALL[open] : 0; // small: a waiting book under the open one, on a phone
       els.forEach(function (e, i) {
-        var d = STRIP[i], x, y, r, z = i + 1, sc = k;
-        if (mode !== 'books') { var f = pile.w / 230; sc = pile.w / O; x = pile.x + d * 7 * f; y = pile.y + d * 3 * f; r = [2, -1, 6, -3, 4, -7, 3, -5, 5][(N - 1 - i) % 9]; }
-        else if (i === open) { sc = 1; r = down ? 0 : -0.6; x = down ? 0 : O / 2; y = T + 4; z = 20; }
+        var d, x, y, r, z = i + 1, sc = k;
+        if (mode !== 'books') { var f = pile.w / 230; d = -2.5 + 5 * i / (N - 1); sc = pile.w / O; x = pile.x + d * 7 * f; y = pile.y + d * 3 * f; r = [2, -1, 6, -3, 4, -7, 3, -5, 5][(N - 1 - i) % 9] * (pile.turn || 1); }
+        else if (i === open) { sc = 1; r = down ? 0 : -0.6; x = down ? 0 : O / 2; y = TOP + 4; z = 20; }
         else if (open > -1) {
-          if (down) { var m = (i > open ? i - 1 : i) - (N - 2) / 2; m *= 4 / (N - 2); sc = small / O; x = m * W * 0.17; y = T + Oh + 34 + Math.abs(m) * 3; r = m * 2.4; }
-          else { x = d * wide; y = T + Oh + 18 + Math.abs(d) * 6 - (i === hot ? 26 : 0); r = d * 4; }
+          if (down) { var m = (i > open ? i - 1 : i) - (N - 2) / 2; m *= 4 / (N - 2); sc = small / O; x = m * W * 0.17; y = TOP + Oh + 30 + Math.abs(m) * 3; r = m * 2.4; }
+          else { d = -2.5 + 5 * i / (N - 1); x = STRIP[i] * wide; y = TOP + Oh + 18 + Math.abs(d) * 6 - (i === hot ? 26 : 0); r = d * 4; }
         }
-        else if (down) { x = N % 2 && i === N - 1 ? 0 : (i % 2 ? 1 : -1) * W * 0.247 + [-1, 1, 2, -1, -2, 1][i % 6]; y = tops[ROW[i]] + [0, 4, 2, -2, 3, 0][i % 6]; r = [-1.5, 1.1, 0.9, -1.2, -0.8, 1.4][i % 6]; } // two across, dealt by hand
+        else if (down) { x = (i % 2 ? 1 : -1) * W * 0.247 + [-1, 1, 2, -1, -2, 1][i % 6]; y = tops[ROW[i]] + [0, 4, 2, -2, 3, 0][i % 6]; r = [-1.5, 1.1, 0.9, -1.2, -0.8, 1.4][i % 6]; } // two across, dealt by hand
         else {
-          d = AT[i]; x = d * wide; y = T - RISE + ROW[i] * pitch + s * 0.2 + d * d * s * 0.035; r = d * 5.6;
-          if (hot > -1) { if (i === hot) { y -= s * 0.13; r *= 0.25; sc = k * 1.07; z = 10; } else if (ROW[i] === ROW[hot]) x += (i > hot ? 1 : -1) * s * 0.06; }
+          d = AT[i]; x = d * wide; y = rowTop(ROW[i]) + d * d * s * 0.035; r = d * 5.6;
+          // The book under the pointer rises, but not into the words of the header.
+          if (hot > -1) { if (i === hot) { y = Math.max(y - s * 0.13, TOP - 22); r *= 0.25; sc = k * 1.07; z = 10; } else if (ROW[i] === ROW[hot]) x += (i > hot ? 1 : -1) * s * 0.06; }
         }
         e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y - O * TALL[i] * (1 - sc) / 2).toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
         e.style.zIndex = z;
@@ -141,28 +163,35 @@
         covers[i].setAttribute('aria-expanded', String(i === open));
         covers[i].tabIndex = mode === 'books' ? 0 : -1; // a pile is reached by its button
       });
-      return H;
     }
 
     // ---- The two piles, their buttons, and the height of it all.
     function layout() {
-      var T = down ? 100 : 126, size = down ? 58 : 84, big = down ? Math.min(230, W * 0.4) : Math.min(275, W * 0.26), off = down ? W * 0.262 : Math.min(230, W * 0.21);
+      var big = down ? Math.min(230, W * 0.4) : Math.min(275, W * 0.26), off = down ? W * 0.262 : Math.min(230, W * 0.21);
       // A book in the pile is nine tenths as wide as an album, and taller; both piles end on one line. The last book is on top.
-      var HIGH = 0.9 * TALL[N - 1], top = down ? 26 : 34, foot = top + big * (HIGH + 0.07), low = top + big * (HIGH - 1), piles = mode === 'piles', corner = { x: W / 2 - size / 2 - 8, y: 12, size: size };
-      var a = placeBooks(T, piles ? { x: -off, y: top, w: big * 0.9 } : { x: corner.x, y: 12, w: size / TALL[N - 1] });
-      var at = { width: W, phone: down, closed: T + (down ? 4 : 14), opened: T };
-      if (mode !== 'albums') at.pile = piles ? { x: W / 2 + off, y: low, size: big } : { x: W / 2 + corner.x, y: 12, size: size };
-      var b = shelf.place(at);
-      stage.style.height = (piles ? foot + (down ? 40 : 48) : mode === 'books' ? a : b) + 'px';
+      var tall = TALL[N - 1], HIGH = 0.9 * tall, top = down ? 26 : 34, foot = top + big * (HIGH + 0.07), low = top + big * (HIGH - 1), piles = mode === 'piles';
+      var at = { width: W, phone: down, closed: 4, opened: down ? 6 : 0 }, wait, H, box;
+      if (piles) { shelf.place({ width: W, phone: down, pile: { x: W / 2 + off, y: low, size: big } }); H = foot + (down ? 40 : 48); placeBooks({ x: -off, y: top, w: big * 0.9 }); }
+      else if (mode === 'books') { wait = afterBooks(); H = wait.H; at.pile = { x: W / 2 + wait.x, y: wait.y, size: wait.size }; shelf.place(at); placeBooks(); }
+      else {
+        // The songbooks stand at the end of the shelf, or below it on a phone.
+        var h = down ? 92 : 112;
+        if (!down && !albumOpen) at.width = W - h / tall - 40;
+        H = shelf.place(at);
+        wait = down ? { x: 0, y: H + 6, size: h, gap: 14 } : { x: W / 2 - h / tall / 2 - 14, y: shelf.foot() - h, size: h, gap: albumOpen ? 18 : 34 };
+        if (down) H += h + 54;
+        placeBooks({ x: wait.x, y: wait.y, w: h / tall, turn: down ? 1 : 0.2 });
+      }
+      stage.style.height = H + 'px';
       stage.setAttribute('data-mode', mode);
       Object.keys(names).forEach(function (k) {
         var n = names[k], here = mode === k;
         n.classList.toggle('is-here', here); n.classList.toggle('is-waiting', !piles && !here);
         n.setAttribute('aria-expanded', String(here));
         // Over its pile. The button of the pile in use frames the whole stage, for the keyboard only.
-        var box = piles ? { x: W / 2 + (k === 'books' ? -off : off), y: top, size: big } : { x: W / 2 + corner.x, y: 12, size: size };
-        n.style.width = here ? '100%' : box.size + 'px'; n.style.height = here ? '100%' : piles ? foot - top + (down ? 28 : 36) + 'px' : size + (down ? 25 : 29) + 'px';
-        n.style.transform = here ? 'none' : 'translate(' + (box.x - box.size / 2).toFixed(1) + 'px,' + box.y + 'px)';
+        box = piles ? { x: k === 'books' ? -off : off, y: top, size: big } : wait;
+        n.style.width = here ? '100%' : box.size + 'px'; n.style.height = here ? '100%' : piles ? foot - top + (down ? 28 : 36) + 'px' : box.size + (box.gap || (down ? 7 : 9)) + 20 + 'px';
+        n.style.transform = here ? 'none' : 'translate(' + (W / 2 + box.x - box.size / 2).toFixed(1) + 'px,' + box.y.toFixed(1) + 'px)';
       });
     }
 
@@ -196,11 +225,11 @@
     });
     stage.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse' || down || mode !== 'books') return;
-      var r = stage.getBoundingClientRect(), y = e.clientY - r.top - 126 + (open > -1 ? 0 : RISE), h = -1;
+      var r = stage.getBoundingClientRect(), y = e.clientY - r.top - TOP, h = -1;
       var shut = open < 0, at = (e.clientX - r.left - W / 2) / wide, i = -1, near = shut ? Math.max(step * 0.55, s * 0.5) / wide : 1;
-      var row = Math.max(0, Math.min(rows - 1, Math.floor((y - s * (0.2 + at * at * 0.035)) / pitch)));
-      (shut ? AT : STRIP).forEach(function (a, k) { if ((!shut || ROW[k] === row) && Math.abs(a - at) < near) { near = Math.abs(a - at); i = k; } });
-      if (shut ? y > 0 && y < (rows - 1) * pitch + s * (TALL[0] + 0.57) : y > O * TALL[open] + 16) h = i;
+      var row = Math.max(0, Math.min(rows - 1, Math.floor((y - s * at * at * 0.035) / pitch)));
+      (shut ? AT : STRIP).forEach(function (a, k) { if (k < N && (!shut || ROW[k] === row) && Math.abs(a - at) < near) { near = Math.abs(a - at); i = k; } });
+      if (shut ? y > -s * 0.13 && y < (rows - 1) * pitch + s * (TALL[0] + 0.37) : y > O * TALL[open] + 16) h = i;
       if (h !== hot) { hot = h; layout(); }
     });
     stage.addEventListener('pointerleave', function () { if (hot > -1) { hot = -1; layout(); } });

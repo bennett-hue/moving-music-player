@@ -408,16 +408,28 @@ for (const size of ['phone', 'tablet', 'computer']) {
       bookLinks: all('.fan-leaf a').filter(shown).length, leafLinks: leaf ? leaf.querySelectorAll('a').length : 0,
       album: on && on.querySelector('h2').textContent, albumSongs: on ? on.querySelectorAll('li a').length : 0, noteLinks: all('.mm-lp-notes a').filter(shown).length, sleeves: all('.mm-sleeve').map(box),
       lips: all('.mm-plank').filter((q) => q.style.opacity === '1').length, nameW: Math.min(...all('.pile-name span').map((n) => n.offsetWidth)), under: ['.fan-book:last-child .fan-cover', '.mm-sleeve'].every((q, i) => box(document.querySelectorAll('.pile-name span')[i]).t >= box(document.querySelector(q)).b - 2), ring: getComputedStyle(document.activeElement).outlineStyle, tabs: all('.piles [tabindex="0"], .piles .mm-sleeve:not([tabindex="-1"])').length, words: document.querySelector('.piles').innerText,
+      // How far below the header what is open starts, and how far below the header's lowest word.
+      ...(() => { const head = document.querySelector('.mm-head'), words = [...head.querySelectorAll('a, button')].filter((a) => a.checkVisibility() && a.textContent.trim()).map((a) => { const g = document.createRange(); g.selectNodeContents(a); return g.getBoundingClientRect().bottom; });
+        const top = Math.min(...(document.querySelector('.piles').dataset.mode === 'albums' ? all('.mm-lp.is-open .mm-sleeve').concat(on ? [] : all('.mm-sleeve')) : e ? [leaf] : all('.fan-cover')).map((q) => box(q).t));
+        return { top: Math.round(top - box(head).b), clear: Math.round(top - Math.max(...words)) }; })(),
+      covered: all('.front .name').filter((q) => { const a = box(q), b = name('albums'); return a.r > b.l && a.l < b.r && a.b > b.t && a.t < b.b; }).length, // book titles under the albums' pile
       bottom: document.querySelector('.piles').getBoundingClientRect().bottom, next: document.querySelector('.books .free').getBoundingClientRect().top, focus: document.activeElement.dataset.pile || document.activeElement.className };
   });
   const settle = () => page.waitForTimeout(1700);
-  const mid = async (sel) => { const r = await page.locator(sel).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.move(1, 1); await settle(); };
+  const mid = async (sel) => { await page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 80) scrollBy({ top: r.top + r.height / 2 - innerHeight / 2, behavior: 'instant' }); }); const r = await page.locator(sel).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.move(1, 1); await settle(); };
   const shot = async (what) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `piles-${size}-${what}.png`), fullPage: true }); };
   await settle(); let s = await state(); await shot('closed');
   ok(`${size}: two piles side by side, each with its name below it; nothing else in them takes the keyboard`, s.mode === 'piles' && s.books.text === 'Songbooks' && s.albums.text === 'Albums' && s.nameW > 45 && s.under && s.books.r < s.albums.l && s.books.h >= 44 && s.sleeves.length === 4 && s.sleeves.every((x) => x.l > s.books.l + s.books.w * 0.9) && s.tabs === 0 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
   ok(`${size}: no open or close words`, !/open the|close the|back to/i.test(s.words), s.words);
   await mid('.fan-book:last-child .front'); s = await state(); await shot('books');
-  ok(`${size}: a tap on the songbook pile opens the fan, and the albums wait in the corner`, s.mode === 'books' && s.openBooks === 0 && s.books.open === 'true' && s.sleeves.every((x) => x.w < 110) && s.tabs === BOOKS.length && !s.sideways, JSON.stringify(s));
+  ok(`${size}: a tap on the songbook pile opens the fan, and the albums lie after the last book, covering no title`, s.mode === 'books' && s.openBooks === 0 && s.books.open === 'true' && s.albums.t > s.top + 200 && s.albums.l > SIZES[size][0] * 0.45 && s.covered === 0 && s.sleeves.every((x) => x.w > 100 && x.r <= SIZES[size][0]) && s.tabs === BOOKS.length && !s.sideways, JSON.stringify(s));
+  // Bennett, Dec 23, 2026: "reduce the space between the header and the top of the books. They should almost reach the header."
+  ok(`${size}: the books start ${s.top}px from the header, ${s.clear}px under its words`, s.top <= 12 && s.clear >= 12, JSON.stringify([s.top, s.clear]));
+  if (size === 'computer') {
+    const r = await page.locator('.card--gathering').boundingBox(); await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await settle(); const up = await state();
+    ok(`computer: a book under the pointer rises, and stays ${up.clear}px under the header's words`, up.top < s.top - 8 && up.clear >= 0, JSON.stringify([s.top, up.top, up.clear]));
+    await page.mouse.move(1, 1); await settle();
+  }
   await page.locator('.card--rowing .front .name').click(); await page.mouse.move(1, 1); await settle(); s = await state(); await shot('book');
   ok(`${size}: a tap on a cover opens that book; the page inside is on top, inside the screen, with nothing cut off`, s.openBooks === 1 && s.book === 'rowing' && s.at === '/' && s.turned && s.inside && s.hit && s.spill <= 0 && !s.sideways, JSON.stringify(s));
   ok(`${size}: only the open book's links can be reached`, s.bookLinks > 0 && s.bookLinks <= s.leafLinks && s.noteLinks === 0, JSON.stringify(s));
@@ -425,11 +437,25 @@ for (const size of ['phone', 'tablet', 'computer']) {
   const peek = await page.locator('.card--originals').boundingBox();   // the top of it shows below the open book
   await page.mouse.click(peek.x + peek.width / 2, peek.y + 36); await settle(); s = await state();
   ok(`${size}: a tap on another book opens that one instead`, s.openBooks === 1 && s.book === 'originals', JSON.stringify(s));
-  const gap = async () => { await page.evaluate(() => scrollTo(0, 0)); const b = await page.locator('.piles').boundingBox(); await page.mouse.click(b.x + b.width * 0.42, b.y + 12); await settle(); };
+  // A tap on a bare spot of the piles' box, at least 24px across, found the way a reader finds one: scrolling down to it.
+  const gap = async () => {
+    const at = await page.evaluate(() => {
+      const stage = document.querySelector('.piles'), bare = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && stage.contains(e) && !e.closest('.fan-cover, .fan-leaf, .mm-lp, .mm-lp-notes, .pile-name'); };
+      for (let down = 0; down < stage.offsetHeight; down += 200) {
+        scrollTo({ top: down, behavior: 'instant' }); const r = stage.getBoundingClientRect();
+        for (let y = Math.max(r.top, 0) + 14; y < Math.min(r.bottom, innerHeight - 80) - 12; y += 12) for (let x = r.left + 13; x < r.right - 12; x += 12)
+          if ([[0, 0], [-12, -12], [12, -12], [-12, 12], [12, 12]].every(([a, b]) => bare(x + a, y + b))) return [x, y];
+      }
+      return null;
+    });
+    if (at) { await page.mouse.click(...at); await settle(); }
+    return at;
+  };
   await gap(); s = await state();
   ok(`${size}: a tap on the empty space closes the book first`, s.openBooks === 0 && s.mode === 'books', JSON.stringify(s));
   await mid('.mm-lp:nth-child(1 of .mm-lp) .mm-sleeve'); s = await state(); await shot('albums');
   ok(`${size}: a tap on the small album pile stands the albums on the shelf, and the songbooks wait`, s.mode === 'albums' && s.albums.open === 'true' && s.books.open === 'false' && s.lips === (size === 'phone' ? 2 : 1) && s.tabs === 4 && s.sleeves.every((x) => x.w > 110 && x.l >= 0 && x.r <= SIZES[size][0]) && !s.sideways, JSON.stringify(s));
+  ok(`${size}: the albums start ${s.top}px from the header, in view, and the songbooks wait after them`, s.sleeves[0].t >= 0 && s.sleeves[0].b < SIZES[size][1] && s.top <= 32 && s.clear >= 12 && s.books.b > Math.max(...s.sleeves.map((x) => x.b)) && (size === 'phone' || s.books.l >= Math.max(...s.sleeves.map((x) => x.r)) - 1), JSON.stringify(s));
   await page.locator('.mm-sleeve').nth(1).click(); await page.mouse.move(1, 1); await settle(); s = await state(); await shot('album');
   ok(`${size}: a tap on an album opens it with its songs`, /^In The Field/.test(s.album || '') && s.albumSongs === 10 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
   await page.keyboard.press('Escape'); await settle(); s = await state();
