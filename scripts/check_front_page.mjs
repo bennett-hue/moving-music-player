@@ -456,6 +456,18 @@ for (const size of ['phone', 'tablet', 'computer']) {
     ok(`${size}: ${what}, the other five lie ${size === 'phone' ? 'two above three' : 'in an arc'} below it: ${order.join(', ')}; on nothing else${fits ? `, and still on the first screen (they end at ${Math.round(foot())}px)` : ''}`,
       row.every(Boolean) && s.row.length === 5 && s.touch.length === 0 && s.after >= -4 && over(row) && foot() <= s.bottom + 1 && (!fits || foot() <= screen) &&
       (size === 'phone' ? flat(0, 4) && flat(1, 2, 3) && y[1] > y[0] + 60 && inLine(0, 4) && inLine(1, 2, 3) : flat(0, 4) && flat(1, 3) && y[1] > y[0] + 8 && y[2] > y[1] + 2 && y[2] < y[0] + 30 && inLine(0, 1, 2, 3, 4)), JSON.stringify([row, s.touch, s.after, s.bottom, y])); };
+  if (size === 'computer') {
+    // Bennett, Dec 23, 2026: "Songbooks and Albums should bump up like the others".
+    const PICS = { Songbooks: ['[data-pile=books]', '.fan-cover'], Albums: ['[data-pile=albums]', '.mm-sleeve'], Chorus: ['.chorus-bill', '.chorus-bill .it'], Atlas: ['.atlas-book', '.atlas-book .it'], Garlic: ['.garlic-bulb', '.garlic-bulb .it'], About: ['.about-stamp', '.about-stamp .it'] };
+    const rises = async (names) => { const out = {}; for (const n of names) { const [by, pic] = PICS[n], top = () => page.evaluate(([a, b]) => [Math.min(...[...document.querySelectorAll(b)].map((e) => e.getBoundingClientRect().top)), document.querySelector(a + ' .thing-name').getBoundingClientRect().top], [by, pic]);
+      await page.mouse.move(1, 1); await page.waitForTimeout(450); const a = await top(), r = await page.locator(by).boundingBox(); await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await page.waitForTimeout(450); const b = await top(); out[n] = [+(a[0] - b[0]).toFixed(1), +(a[1] - b[1]).toFixed(1)]; } await page.mouse.move(1, 1); await page.waitForTimeout(450); return out; };
+    const up = await rises(Object.keys(PICS));
+    ok(`computer: each of the six rises 4px under the pointer, and its name stays`, Object.values(up).every(([pic, name]) => Math.abs(pic - 4) <= 0.3 && Math.abs(name) <= 0.1), JSON.stringify(up));
+    await page.click('[data-pile=books]'); await settle(); const low = await rises(['Albums', 'Garlic']); await page.keyboard.press('Escape'); await settle();
+    await page.click('[data-pile=albums]'); await settle(); const low2 = await rises(['Songbooks', 'About']); await page.keyboard.press('Escape'); await settle();
+    ok(`computer: so does each one that waits below an open pile`, [...Object.values(low), ...Object.values(low2)].every(([pic, name]) => Math.abs(pic - 4) <= 0.3 && Math.abs(name) <= 0.1), JSON.stringify([low, low2]));
+    await page.mouse.move(1, 1); s = await state();
+  }
   ok(`${size}: no open or close words`, !/open the|close the|back to/i.test(s.words), s.words);
   await mid('.fan-book:last-child .front'); s = await state(); await shot('books');
   ok(`${size}: a tap on the songbook pile opens the fan`, s.mode === 'books' && s.openBooks === 0 && s.books.open === 'true' && s.tabs === BOOKS.length && !s.sideways, JSON.stringify(s));

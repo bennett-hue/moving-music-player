@@ -87,6 +87,10 @@
 .thing-name{display:block;margin-top:8px;text-align:center;white-space:nowrap;font:600 .95rem/1.3 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:color .15s,opacity .3s}
 .is-on .thing-name{position:absolute;left:50%;top:0;margin:0;transition:transform .7s cubic-bezier(.2,.9,.25,1.04),color .15s,opacity .3s}
 .pile-name:hover .thing-name,.thing:hover .thing-name{color:var(--red)}
+/* A pile rises under the pointer as far and as fast as the four links do (Bennett, Dec 23, 2026: "Songbooks and Albums should bump
+   up like the others"). Its button lies over it and stays put, so the pointer never slips off. */
+.fan.is-on,.piles.is-on .mm-shelf{transition:translate .25s}
+.pile-name[data-pile=books]:not(.is-here):hover ~ .fan,.pile-name[data-pile=albums]:not(.is-here):hover ~ .mm-shelf{translate:0 -4px}
 .pile-name.is-here .thing-name{opacity:0}
 @media (max-width:760px){.thing-name{font-size:.86rem}}
 @media (max-width:400px){.thing-name{letter-spacing:.05em}}
@@ -126,7 +130,7 @@
 .st{--r:1.9cqw;position:relative;display:block;padding:7.4cqw;rotate:3deg;background:radial-gradient(var(--r),#0000 98%,#fbf8f2) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#fbf8f2 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));filter:drop-shadow(0 1px 1px rgba(35,31,27,.35)) drop-shadow(0 5px 7px rgba(35,31,27,.25))}
 .st img{display:block;width:100%;height:auto}
 .st svg{position:absolute;left:-36%;top:-13%;width:104%;color:#231f1b;opacity:.66;transform:rotate(-8deg);pointer-events:none;font-family:"Alegreya Sans",sans-serif;font-weight:700;letter-spacing:.06em}
-@media (prefers-reduced-motion:reduce){.piles .thing,.piles .it{transition:none}}
+@media (prefers-reduced-motion:reduce){.piles .thing,.piles .it,.fan.is-on,.piles.is-on .mm-shelf{transition:none}}
 
 /* Join */
 .join{background:var(--paper-2)}
