@@ -66,12 +66,13 @@
       return c;
     });
     // On the albums' shelf the songbooks stand spine out, not in a pile (Bennett, Dec 23, 2026: "the books look awkward").
-    // A spine carries the first word of its tag, WALKING or MAINE, and is thicker the more songs its book has.
+    // A spine carries the first word of its tag, WALKING or MAINE, or the word home.hbs gives it in data-spine (SHANTIES),
+    // and is thicker the more songs its book has.
     var spines = document.createElement('div'), songs = [], SPINE = [];
     spines.className = 'spines'; spines.setAttribute('aria-hidden', 'true');
     covers.forEach(function (c, i) {
       var b = document.createElement('div'), css = getComputedStyle(c);
-      b.className = 'spine'; b.innerHTML = '<b>' + (c.className.match(/card--([a-z]+)/) || ['', ''])[1] + '</b>';
+      b.className = 'spine'; b.innerHTML = '<b>' + (c.getAttribute('data-spine') || (c.className.match(/card--([a-z]+)/) || ['', ''])[1]) + '</b>';
       b.style.cssText = '--paint:' + (css.getPropertyValue('--paint').trim() || '#54748D') + ';--on:' + (css.getPropertyValue('--on').trim() || '#fbf8f2') + ';clip-path:' + draw.spine();
       songs[i] = Math.min(45, parseInt(els[i].querySelector('.n').textContent, 10) || 20);
       spines.appendChild(b);
