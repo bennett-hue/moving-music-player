@@ -116,7 +116,16 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.15.0 (Dec 23, 2026): four things to click on the front page
+
+- The front page opens with four things: the songbooks, the albums, the Atlas and Meet Bennett (Bennett: "actually make the atlas half as wide ... closed and just showing a cover of an atlas. And then have the Meet Bennett be a stamp that's to the right of that. So then you have sort of 4 things you can click on"). They stand in one row on a computer and a tablet, two by two on a phone, and all of them show before you scroll.
+- The Atlas is a closed book in the songbooks' make, in its own blue cloth (#34495C). `images/mm/atlas-globe.svg` on its cover is a globe with the Atlas's coastline, its colors, and a dot for each tradition on that side of the world that has a video. `scripts/atlas_globe/make.py` in the repo draws it from `atlas-map.html`; run it again when the Atlas has grown. The open atlas of 2.14.0, its picture and its script are gone.
+- Both are plain links inside `.piles`, so they work without a script. `placeThings` in `piles.js` sets them out: in the row on arrival, and side by side below whatever is open. The section `.feature` is gone from `home.hbs`.
+- The row of books under an open one shows whole. It was cut off by the end of the box before, and now the Atlas and the stamp come after it.
+
 ## 2.14.0 (Dec 23, 2026): the Atlas on the front page, and Meet Bennett as a stamp
+
+Live for part of one day. 2.15.0 closed the atlas and set the stamp beside it.
 
 - The Atlas lies open where Meet Bennett was (Bennett: "Replace meet Bennett with an atlas, and remove atlas text from top row"). `images/mm/atlas-open.svg` is the Atlas's own map on two pages of a book: its coastline, its colors, and a dot for each tradition that has a video. `scripts/atlas_spread/make.py` in the repo draws it from `atlas-map.html`; run it again when the Atlas has grown.
 - Its name stands under it, as under the two piles, so the front page's menu leaves Atlas out. It has Chorus and About. Every other page keeps all of them.

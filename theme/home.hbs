@@ -2,11 +2,10 @@
 
 {{!-- Front page. Nov 2026: homepage prototype v3.79, with the songbook counts and the
       membership prices read from Ghost. Dec 21, 2026 (Bennett: "a new front page that is
-      simpler"): the songbooks in one grid; one line for the free account under them; a
-      song, with Meet Bennett beside it; the membership. The two panels
-      with their headings, the Worksong Atlas cover, the sign-up sticker, the Teachers' Kit
-      and papercuttings pennants and the garlic tag are gone from this page. Atlas and Albums
-      are in the menu; the rest can go in the footer (Settings > Navigation > Secondary).
+      simpler"): the songbooks, one line for the free account under them, the membership.
+      Dec 23: four things to click on arrival: the songbooks, the albums, the Atlas and
+      Meet Bennett. The rest (Teachers' Kit, Garlic, Papercuttings) is in the footer
+      (Settings > Navigation > Secondary).
       Words and images are the prototype's and Bennett's. --}}
 
 {{#contentFor "mm_page_css"}}<link rel="stylesheet" href="{{asset "css/mm/home.css"}}"><link rel="stylesheet" href="{{asset "css/mm/shelf.css"}}">{{/contentFor}}
@@ -153,6 +152,19 @@
         <div class="mm-albums pile-albums">
             {{> "mm-album-list"}}
         </div>
+        {{!-- The Atlas, a closed book with a globe on its cover, and Meet Bennett, a stamp (Bennett, Dec 23, 2026: "4 things
+              you can click on when you arrive"). Two links. piles.js sets them out beside the piles, and after whatever is
+              open. The Atlas has its name under it, so the menu here leaves it out. scripts/atlas_globe/make.py draws the
+              globe from the Atlas itself. --}}
+        <a class="thing atlas-book" href="{{@site.url}}/atlas/">
+            <span class="ab"><img src="{{asset "images/mm/atlas-globe.svg"}}" width="400" height="400" alt=""><span class="ab-name">Worksong Atlas</span></span>
+            <span class="thing-name">Atlas</span>
+        </a>
+        <a class="thing meet-stamp" href="{{@site.url}}/about/"><span class="st">
+            <img src="{{asset "images/mm/bennett-stamp.jpg"}}" width="366" height="402" alt="Bennett Konesni, singing">
+            <span>Meet Bennett</span>
+            <svg viewBox="0 0 150 72" aria-hidden="true" focusable="false"><path id="mm-postmark" d="M36 60a24 24 0 1 1 .1 0" fill="none"/><g fill="none" stroke="currentColor"><circle cx="36" cy="36" r="33" stroke-width="2"/><circle cx="36" cy="36" r="17" stroke-width="1.4"/><path d="M71 20q9-7 18 0t18 0 18 0 18 0M73 31q9-7 18 0t18 0 18 0 18 0M73 42q9-7 18 0t18 0 18 0 18 0M71 53q9-7 18 0t18 0 18 0 18 0" stroke-width="2"/></g><text font-size="11.5" fill="currentColor"><textPath href="#mm-postmark" startOffset="2">BELFAST &#8226; MAINE &#8226;</textPath></text></svg>
+        </span></a>
         </div>
         <script src="{{asset "js/mm/book-drawing.js"}}"></script>
         <script src="{{asset "js/mm/album-shelf.js"}}"></script>
@@ -171,29 +183,6 @@
             </div>
         </div>
         {{/unless}}{{/if}}
-    </div>
-</section>
-
-{{!-- The Atlas, lying open (Bennett, Dec 23, 2026: "Replace meet Bennett with an atlas"). Its name stands under it, as under
-      the two piles, so the front page's menu leaves Atlas out (chrome.css). scripts/atlas_spread/make.py draws the map
-      from the Atlas itself: its coastline, and a dot for each tradition with a video. Meet Bennett is a stamp on its corner
-      ("a small stamp that clicks through to about"). --}}
-<section class="feature">
-    <div class="wrap">
-        <div class="atlas">
-            <a class="atlas-book" href="{{@site.url}}/atlas/">
-                <span class="atlas-open">
-                    <img src="{{asset "images/mm/atlas-open.svg"}}" width="1200" height="762" alt="A map of the world, with a dot for each worksong tradition">
-                    <span class="atlas-title">Worksong Atlas <i>Moving music from around the world</i></span>
-                </span>
-                <span class="atlas-name">Atlas</span>
-            </a>
-            <a class="meet-stamp" href="{{@site.url}}/about/">
-                <img src="{{asset "images/mm/bennett-stamp.jpg"}}" width="366" height="402" alt="Bennett Konesni, singing">
-                <span>Meet Bennett</span>
-                <svg viewBox="0 0 150 72" aria-hidden="true" focusable="false"><path id="mm-postmark" d="M36 60a24 24 0 1 1 .1 0" fill="none"/><g fill="none" stroke="currentColor"><circle cx="36" cy="36" r="33" stroke-width="2"/><circle cx="36" cy="36" r="17" stroke-width="1.4"/><path d="M71 20q9-7 18 0t18 0 18 0 18 0M73 31q9-7 18 0t18 0 18 0 18 0M73 42q9-7 18 0t18 0 18 0 18 0M71 53q9-7 18 0t18 0 18 0 18 0" stroke-width="2"/></g><text font-size="11.5" fill="currentColor"><textPath href="#mm-postmark" startOffset="2">BELFAST &#8226; MAINE &#8226;</textPath></text></svg>
-            </a>
-        </div>
     </div>
 </section>
 

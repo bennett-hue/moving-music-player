@@ -38,7 +38,7 @@ The theme carries its own notes in `theme/MOVINGMUSIC.md`. They cover 2.2.0, 2.4
 - `partials/content-cta.hbs` and `partials/mm-cta-line.hbs`: the sentence and button a reader sees in place of a song they cannot open. `content-cta.hbs` holds one line for each case.
 - `assets/css/mm/`: the site's own styles. They load as they are, with no build step.
 - `assets/built/`: Edition's CSS and JS, built by gulp from `assets/css/screen.css` and `assets/js/`. Changing a file under `assets/css/blog`, `general`, `misc` or `site`, or `assets/js/main.js`, needs a build before it shows: `yarn`, then `npx gulp build`. The packages the build needs are named in `package.json` and are not in the zip.
-- `assets/images/mm/`: the nine songbook covers, the four album covers, the open atlas (drawn by `scripts/atlas_spread/make.py`), the stamp of Bennett and the garlic tag. No template has used the photo `bennett-meet.jpg` since 2.14.0. No template has used the garlic tag since 2.5.0.
+- `assets/images/mm/`: the nine songbook covers, the four album covers, the globe on the front page's atlas (drawn by `scripts/atlas_globe/make.py`), the stamp of Bennett and the garlic tag. No template has used the photo `bennett-meet.jpg` since 2.14.0. No template has used the garlic tag since 2.5.0.
 
 ## The live site is the source of truth
 
@@ -168,7 +168,7 @@ To start over with an empty site, stop Ghost and delete `content/data/ghost-dev.
 The checks that need the local Ghost:
 
 - `scripts/check_locked_song.mjs`: what a reader sees in place of a song they cannot open, for every kind of locked song, signed out, as a free member and as a paid member.
-- `scripts/check_front_page.mjs`: the header and the front page with its two piles, as a visitor, a free member and a paid member, on a phone, a tablet and a computer, then the header on five other pages and the front page at twelve widths from 320px to 1600px. `--shots <folder>` saves pictures.
+- `scripts/check_front_page.mjs`: the header and the front page with its two piles, the Atlas and the stamp, as a visitor, a free member and a paid member, on a phone, a tablet and a computer, then the header on five other pages and the front page at twelve widths from 320px to 1600px. `--shots <folder>` saves pictures.
 - `scripts/check_albums_page.mjs`: the Albums page as a shelf, on a phone, a tablet and a computer, with four albums and with five and without its script. It takes `--shots` and `--with-code` too.
 - `scripts/check_song_pages.mjs`: a song's page: the bent corner, the previous and next song at the end and on the two slips behind the page, from every way a reader can arrive.
 - `scripts/check_pick_window.mjs`: the window where a free member picks a songbook, drawn by this repo's `picker.js`: all of it can be reached on a phone and in a low window, and the picker and the worker know the same songbooks.

@@ -9,10 +9,9 @@
 
 /* The space over the songbooks is the live site's (code injection "Homepage spacing", Nov 9, 2026: tighter
    gutters above and below the six songbooks): 14px, 8px on tablets, 4px on phones, where 6px follows them. */
-.books{padding-top:14px;padding-bottom:0}
+.books{padding-top:14px;padding-bottom:52px}
 @media (max-width:900px){.books{padding-top:8px}}
-@media (max-width:600px){.books{padding-top:4px;padding-bottom:6px}}
-.feature{padding-top:34px;padding-bottom:52px}
+@media (max-width:600px){.books{padding-top:4px;padding-bottom:40px}}
 
 /* The six songbooks, in a fan (Dec 22, 2026; Bennett: the site could be more dynamic, and the ruled page lines on
    the books felt "stiff, computer generated"). js/mm/piles.js draws the boards and pages, sets the sizes and
@@ -97,34 +96,35 @@
 .pile-name.is-here{pointer-events:none}
 @media (max-width:600px){.pile-albums:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* The Atlas, lying open, with its name under it like the piles' names; and Meet Bennett, a stamp on its corner (Dec 23). */
-.atlas{position:relative;max-width:760px;margin:0 auto}
-.atlas-book{display:block;color:var(--ink);text-decoration:none}
-.atlas-open{position:relative;display:block;container-type:inline-size;transition:transform .35s cubic-bezier(.2,.9,.25,1.1)}
-.atlas-open img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 3px rgba(35,31,27,.22)) drop-shadow(0 16px 16px rgba(35,31,27,.24))}
-/* The songbooks' cloth, on the part of the boards that shows around the pages */
-@supports (mask-composite:exclude){.atlas-open::after{content:"";position:absolute;left:1.35%;right:2%;top:3.2%;bottom:4.2%;padding:.95% 1.7% 1.15%;background:url(../../images/mm/tex-cloth.webp) 0 0/150px,url(../../images/mm/tex-wear.webp) 0 0/100% 100%;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}}
-.atlas-title{position:absolute;left:7.6%;top:7.2%;font-family:var(--serif);font-weight:500;font-size:2.9cqw;line-height:1.05}
-.atlas-title i{display:block;width:6.4em;margin-top:.3em;text-wrap:balance;font-size:max(.61em,13px);font-weight:400;line-height:1.14;color:var(--ink-2)}
-.atlas-name{display:block;margin-top:14px;text-align:center;font:600 .95rem/1.3 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;transition:color .15s}
-.atlas-book:hover .atlas-open{transform:translateY(-4px)}
-.atlas-book:hover .atlas-name{color:var(--red)}
-.atlas-book:focus-visible,.meet-stamp:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+/* The other two things on the table (Dec 23): the Atlas, a closed book in the songbooks' make, and Meet Bennett, a stamp.
+   piles.js sets their size and their place; without it they stand side by side under the piles. */
+.thing{display:inline-block;vertical-align:bottom;color:var(--ink);text-decoration:none}
+.atlas-book{--paint:#34495C;width:min(42%,208px);margin:26px 8% 0 0}
+.ab{position:relative;display:block;aspect-ratio:1/1.24;background:var(--paint);color:var(--card);container-type:inline-size;transform-origin:50% 0}
+.ab img{position:absolute;left:9.5%;top:7.4%;width:82%;height:auto}
+.ab-name{position:absolute;left:10.5%;top:74.6%;font:700 9.5cqw/1.08 "Alegreya Sans",sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.thing-name{display:block;text-align:center;white-space:nowrap;font:600 .95rem/1.3 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;transition:color .15s}
+.atlas-book:hover .thing-name{color:var(--red)}
+.is-on .thing{position:absolute;left:50%;top:0;z-index:5;margin:0;transition:transform .7s cubic-bezier(.2,.9,.25,1.04)}
+.is-on .ab{position:absolute;left:50%;top:0;translate:-50% 0;background:none;transition:transform .7s cubic-bezier(.2,.9,.25,1.04),translate .25s}
+.is-on .ab svg,.ab-front{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ab .mm-cloth{background-size:auto,auto,42cqw} /* as fine as the songbooks' beside it */
+.is-on .ab img{filter:drop-shadow(0 -1px 0 rgba(20,15,10,.45)) drop-shadow(0 1px 0 rgba(255,255,255,.25))}
+.is-on .ab-name{text-shadow:0 -1px 0 rgba(20,15,10,.35)}
+.ab-sh{position:absolute;inset:4% -1% -3% 2%;box-shadow:0 10px 24px rgba(35,31,27,.3),0 2px 6px rgba(35,31,27,.22)}
+.is-on .thing-name{position:absolute;left:50%;top:0;transition:transform .7s cubic-bezier(.2,.9,.25,1.04),color .15s}
+.is-on .atlas-book:hover .ab{translate:-50% -4px}
+.thing:focus-visible{outline:3px solid var(--red);outline-offset:6px}
 /* The holes along its edges are cut by the first background; the second fills the paper inside them. */
-.meet-stamp{--r:2.6px;position:absolute;left:clamp(-26px,392px - 50vw,-8px);bottom:26px;width:112px;padding:10px 10px 7px;text-align:center;text-decoration:none;color:#6b2419;transform:rotate(-6deg);transform-origin:50% 60%;background:radial-gradient(var(--r),#0000 98%,#fbf8f2) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#fbf8f2 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));filter:drop-shadow(0 1px 1px rgba(35,31,27,.35)) drop-shadow(0 5px 7px rgba(35,31,27,.25));transition:transform .25s cubic-bezier(.2,.9,.25,1.2)}
-.meet-stamp:hover{transform:rotate(-2deg) scale(1.06)}
+.meet-stamp{width:min(30%,140px);container-type:inline-size;transform-origin:50% 100%}
+.meet-stamp .st{--r:2.6px;position:relative;display:block;padding:10px 10px 8px;text-align:center;color:#6b2419;transform:rotate(3deg);background:radial-gradient(var(--r),#0000 98%,#fbf8f2) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#fbf8f2 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));filter:drop-shadow(0 1px 1px rgba(35,31,27,.35)) drop-shadow(0 5px 7px rgba(35,31,27,.25));transition:transform .25s cubic-bezier(.2,.9,.25,1.2)}
+.meet-stamp:hover .st{transform:rotate(0) scale(1.05)}
 .meet-stamp img{display:block;width:100%;height:auto}
-.meet-stamp span{display:block;margin-top:5px;font-family:var(--serif);font-style:italic;font-weight:500;font-size:1.02rem;line-height:1.1;white-space:nowrap}
-.meet-stamp svg{position:absolute;left:73%;top:-16%;width:112%;color:#231f1b;opacity:.66;transform:rotate(9deg);pointer-events:none;font-family:"Alegreya Sans",sans-serif;font-weight:700;letter-spacing:.06em}
-/* The corner of a small map has no room for words of a size to read. */
-@container (max-width:680px){.atlas-title{display:none}}
-@media (max-width:760px){.atlas-name{font-size:.86rem;margin-top:10px}}
-@media (max-width:600px){
-  .meet-stamp{--r:2.1px;left:-8px;bottom:-8px;width:88px;padding:7px 7px 5px}
-  .meet-stamp span{margin-top:3px;font-size:.84rem}
-}
-@media (max-width:360px){.meet-stamp{bottom:-26px}.meet-stamp svg{display:none}}
-@media (prefers-reduced-motion:reduce){.atlas-open,.meet-stamp{transition:none}}
+.meet-stamp .st > span{display:block;margin-top:.3em;font-family:var(--serif);font-style:italic;font-weight:500;font-size:13.2cqw;line-height:1.1;white-space:nowrap}
+.meet-stamp svg{position:absolute;left:-46%;top:-13%;width:104%;color:#231f1b;opacity:.66;transform:rotate(-8deg);pointer-events:none;font-family:"Alegreya Sans",sans-serif;font-weight:700;letter-spacing:.06em}
+@media (max-width:1000px){.meet-stamp .st{--r:2.1px;padding:7px 7px 6px}}
+@media (max-width:760px){.thing-name{font-size:.86rem}}
+@media (prefers-reduced-motion:reduce){.piles .thing,.piles .ab,.piles .thing-name,.meet-stamp .st{transition:none}}
 
 /* Join */
 .join{background:var(--paper-2)}
@@ -185,7 +185,6 @@
 
 
 @media (max-width:600px){
-  .feature{padding-top:30px;padding-bottom:40px}
 }
 
 /* One line for the free account, under the songbooks, for visitors. Above 900px it sits on the page's three
