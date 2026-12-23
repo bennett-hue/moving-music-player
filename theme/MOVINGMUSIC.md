@@ -124,7 +124,8 @@ Bennett: "Now let's add garlic to this ring, bringing it to a ring of 6."
 - Garlic goes to `/garlic/`. The picture is his papercut of a bulb, the one on the Garlic page ("use the papercutting garlic you already have"). That file is 93 by 144 pixels, so `assets/images/mm/garlic-bulb.svg` is traced from it (potrace, on a copy ten times as big): black paper over white, the same amount of black as the original to within a tenth of a percent. If a larger scan turns up, trace it again from that.
 - With a pile open, the other five lie below it: in an arc on a computer, two above three on a phone, where five names do not fit side by side.
 - Every title stands on one line near the foot of its cover, where "Country" is on Original Worksongs, Bluegrass & Country: "all the books should have their last word on that part of each cover". This holds on the front page (`.front .name` in home.css) and on the Songbooks page (`.mm-card h3` in inner.css). There the number of songs stands on the same line, or under the title on a phone. How tall a book is still comes from the longest title.
-- The menu on other pages keeps its five words. Garlic is also in the footer.
+- The menu on other pages keeps its five words; Bennett was asked and said no to a sixth. Garlic is also in the footer.
+- v2.16.1, the same day: on a phone the garlic lies "a little to the left. And a smidge down", 0.14 and 0.08 of an album's width. Its stalk had come close to the word About, and the bulb to the Atlas. Its name stays on the line of the Atlas's name.
 
 ## 2.15.0 (Dec 23, 2026): five things in a circle on the front page
 

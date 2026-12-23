@@ -446,9 +446,10 @@ for (const size of ['phone', 'tablet', 'computer']) {
   const middle = SIZES[size][0] / 2, cx = (x) => (x.at.l + x.at.r) / 2, near = (a, b, by) => Math.abs(a - b) <= by, foot = () => Math.max(...s.row.map((x) => Math.max(x.b, x.at.b)));
   const over = (row) => row.every((x) => x.l >= 0 && x.r <= SIZES[size][0] && x.at.t >= x.b - 12 && near(cx(x), (x.l + x.r) / 2, 24)); // each stands inside the screen, over its name
   const screen = SIZES[size][1] - 62; // what shows above the player's bar
-  const [so, al, ch, at, ga, ab] = s.row, pair = (a, b) => near(a.at.t, b.at.t, 1) && near(cx(a) + cx(b), 2 * middle, 2) && cx(a) < cx(b) - 60;
+  const [so, al, ch, at, ga, ab] = s.row, pair = (a, b, left = 0) => near(a.at.t, b.at.t, 1) && near(cx(a) + cx(b), 2 * middle - left, 2) && cx(a) < cx(b) - 60;
+  // On a phone the garlic lies a little further left (Bennett: "move the garlic a little to the left. And a smidge down").
   ok(`${size}: six things to click in a ring, a hexagon with its flat side on top: Songbooks and Albums, then Chorus at the right, Atlas and Garlic at the foot, About at the left; each over its name, none touching another, all on the first screen (they end at ${Math.round(foot())}px)`,
-    same(s.row.map((x) => x.name), ['Songbooks', 'Albums', 'Chorus', 'Atlas', 'Garlic', 'About']) && s.touch.length === 0 && foot() <= screen && over(s.row) && pair(so, al) && pair(ab, ch) && pair(ga, at) &&
+    same(s.row.map((x) => x.name), ['Songbooks', 'Albums', 'Chorus', 'Atlas', 'Garlic', 'About']) && s.touch.length === 0 && foot() <= screen && over(s.row) && pair(so, al) && pair(ab, ch) && pair(ga, at, size === 'phone' ? 15 : 0) &&
     ch.at.t > al.at.b + 40 && at.at.t > ch.at.t + 40 && [so, ga].every((x) => cx(ab) < cx(x) - 10) && [al, at].every((x) => cx(ch) > cx(x) + 10), JSON.stringify([s.row, s.touch]));
   // The other five, from the left. On a phone the first and the last lie above the three between them.
   const below = (what, order, fits) => { const row = order.map((n) => s.row.find((x) => x.name === n)), y = row.map((x) => x && x.at.t), flat = (...k) => k.every((i) => near(y[i], y[k[0]], 1)), inLine = (...k) => k.every((i, n) => !n || cx(row[k[n - 1]]) < cx(row[i]) - 30);
