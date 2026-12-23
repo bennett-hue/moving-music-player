@@ -1,13 +1,13 @@
 {
- "theme": "movingmusic-2026-12-23-e",
+ "theme": "movingmusic-2026-12-23-f",
  "package": {
   "name": "movingmusic",
-  "version": "2.13.2"
+  "version": "2.14.0"
  },
  "from_ghost": "2026-12-23",
  "zip": {
-  "bytes": 2283204,
-  "sha256": "27f60927eb42d0dd788e50d95b89142c3f00399a2c9ed762ebcef20200bbba71"
+  "bytes": 2403277,
+  "sha256": "3a86cc7de1a5a2dac6c538873b857bd8163b2b68f328e87125abaea0306f2119"
  },
  "files": {
   "LICENSE": {
@@ -15,8 +15,8 @@
    "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
   },
   "MOVINGMUSIC.md": {
-   "bytes": 22517,
-   "sha256": "84f9a370a558d24f64d567c8b4d8c8d55a9358cd58896b5f965a42b29ab076a3"
+   "bytes": 23629,
+   "sha256": "b6f3d0960896bf9629f6eee01d487fc2c8dee0e5c1ec395aa7549d926f14a3c3"
   },
   "README.md": {
    "bytes": 1320,
@@ -107,16 +107,16 @@
    "sha256": "62d9339ae0d60e11a4a6b40f43de716f3b4c146e13b52aba70cee97dd585c0c0"
   },
   "assets/css/mm/chrome.css": {
-   "bytes": 10082,
-   "sha256": "be6d580c7951d1b217422a382f03769f6c2aa57981a6a0691d42d390ed9a5720"
+   "bytes": 10194,
+   "sha256": "d5c01addda1581b9dbe97423827b56a0787042d7cd9e4bdf3f2466ca4563cd92"
   },
   "assets/css/mm/garlic.css": {
    "bytes": 3302,
    "sha256": "e08c0284d977388e0b3bbdda8cdb4728fed5797ae04d2b54767a0f9121ee80e1"
   },
   "assets/css/mm/home.css": {
-   "bytes": 15790,
-   "sha256": "19a8758c270a315ff4826cfe73ad33d9bbe24ab7b6bb57c773cdaa038fd1ad0f"
+   "bytes": 17938,
+   "sha256": "017d59bf8cd90a73fffb990d2b40ef808562dc2ac1be59eec9e9a4d809393784"
   },
   "assets/css/mm/inner.css": {
    "bytes": 52580,
@@ -266,9 +266,17 @@
    "bytes": 11544,
    "sha256": "8c98e37c47f86f2abfa8c632d3d66284b49184266fe906977e606c7bbbe775e2"
   },
+  "assets/images/mm/atlas-open.svg": {
+   "bytes": 96262,
+   "sha256": "d97fab0fd8026ab3ec31def9323694a648385c2830c21580a1856225e9862628"
+  },
   "assets/images/mm/bennett-meet.jpg": {
    "bytes": 61895,
    "sha256": "c25506e77b47e140593ffbc0af7b41ac2759c760f0553a401847e808e803800d"
+  },
+  "assets/images/mm/bennett-stamp.jpg": {
+   "bytes": 19143,
+   "sha256": "0efcbf1ae834f856c7c0a4be88b020ecba5ff0dd414b6f0bf4bf1ab70f955bc6"
   },
   "assets/images/mm/garlic-bulb-tag.png": {
    "bytes": 5058,
@@ -347,8 +355,8 @@
    "sha256": "4dc5aa7c89298b29c18c3fbfd588ff6c5ecdb71489d4db5bab0e16e0917fd4b0"
   },
   "assets/js/mm/piles.js": {
-   "bytes": 20089,
-   "sha256": "37ae0f05d2213732ea13fcfdafa4a350a9cc903310ced402c2d0770bbdf96a75"
+   "bytes": 20186,
+   "sha256": "84059853da6b1112a68916d33c91a6f6f144f5b4975cf5eebd2d0151eced163f"
   },
   "assets/js/mm/portal-skin.js": {
    "bytes": 1879,
@@ -391,8 +399,8 @@
    "sha256": "14319cf742611c7671b22562709f091be96685fba6bc767ac5e1a0273874ea8c"
   },
   "home.hbs": {
-   "bytes": 19109,
-   "sha256": "a34aa5595d5354762070e724f80f6f1866086be4f6f0e00084b97bc694b438a3"
+   "bytes": 20026,
+   "sha256": "b945481e6430a5490c59475d25434888c91c254df181a0ef50f75cd00bb3439b"
   },
   "index.hbs": {
    "bytes": 852,
@@ -408,7 +416,7 @@
   },
   "package.json": {
    "bytes": 2401,
-   "sha256": "f18e10d58714e6d46615bc2f33aeef55a2f31ecc8c2e25e462a60d1e41e96a5f"
+   "sha256": "1887b8d7b91f7b92b4d76ffd5e15924dd29e53633d08c62de35e8602e821f57f"
   },
   "page-about.hbs": {
    "bytes": 1882,
