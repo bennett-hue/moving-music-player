@@ -8,15 +8,15 @@ The theme exactly as Ghost holds it, byte for byte.
 
 | | |
 |---|---|
-| Name in Ghost | `movingmusic-2026-12-23-e` |
-| Package | `movingmusic` 2.13.2, Edition underneath (MIT, Ghost Foundation) |
-| Went into Ghost | Dec 23, 2026, from `main` at `6c9c6d1`, and was activated at 12:11 pm Eastern |
-| The zip | 2,283,204 bytes, sha256 `27f60927eb42d0dd788e50d95b89142c3f00399a2c9ed762ebcef20200bbba71` |
-| Files | 152, 2,263,366 bytes |
+| Name in Ghost | `movingmusic-2026-12-23-f` |
+| Package | `movingmusic` 2.14.0, Edition underneath (MIT, Ghost Foundation) |
+| Went into Ghost | Dec 23, 2026, from `main` at `818caa1`, and was activated at 12:52 pm Eastern |
+| The zip | 2,403,277 bytes, sha256 `3a86cc7de1a5a2dac6c538873b857bd8163b2b68f328e87125abaea0306f2119` |
+| Files | 154, 2,383,157 bytes |
 
-`ghost/theme-lock.json` records the zip and the sha256 of every file. The zip is the one that was uploaded. After the upload the theme was read back from Ghost: 152 files, each with the sha256 in the lock.
+`ghost/theme-lock.json` records the zip and the sha256 of every file. The zip is the one that was uploaded. After the upload the theme was read back from Ghost: 154 files, each with the sha256 in the lock.
 
-The theme before it, `movingmusic-2026-12-23-d` (2.13.1), is still installed in Ghost. Activating it is the way back.
+The theme before it, `movingmusic-2026-12-23-e` (2.13.2), is still installed in Ghost. Activating it is the way back.
 
 With 2.13.0 these changed in Ghost too:
 
