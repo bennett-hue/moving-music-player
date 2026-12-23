@@ -168,15 +168,15 @@
     var RING = Object.keys(things), FULL, albumsAt; // FULL: the four links are drawn twice as big and scaled down, as the books are, so the cloth is as fine and they move smoothly
 
     // Stands a thing on the line y with its middle at x (0 is the middle of the page). b is the width of an album in its pile.
-    // Returns the foot of its name.
-    function put(k, x, y, b) {
+    // `drop` lowers the picture alone, not its name. Returns the foot of its name.
+    function put(k, x, y, b, drop) {
       var t = things[k], w = t.w * b, h = t.h * b, low = y + b * 0.1 + 30, it = t.el.querySelector('.it');
       t.el.style.width = w + 'px'; t.el.style.height = low - y + h + 'px';
       t.el.style.transform = 'translate(' + (W / 2 + x - w / 2).toFixed(1) + 'px,' + (y - h).toFixed(1) + 'px)';
       t.el.querySelector('.thing-name').style.transform = 'translate(-50%,' + (low - 20 - y + h).toFixed(1) + 'px)';
       if (k === 'books') placeBooks({ x: x, y: y - h, w: w });
       else if (k === 'albums') albumsAt = { x: W / 2 + x, y: y - h, size: b };
-      else { it.style.width = t.w * FULL + 'px'; it.style.transform = 'scale(' + (b / FULL).toFixed(4) + ')'; }
+      else { it.style.width = t.w * FULL + 'px'; it.style.transform = 'translateY(' + (drop || 0).toFixed(1) + 'px) scale(' + (b / FULL).toFixed(4) + ')'; }
       return low;
     }
 
@@ -200,8 +200,8 @@
       FULL = 2 * b;
       var x = [Math.max(rx / 2, 0.555 * t + 6), rx, Math.max(rx / 2, (things.garlic.r + things.atlas.l) * b / 2 + 5)];
       RING.forEach(function (k, i) {
-        var row = [0, 0, 1, 2, 2, 1][i];
-        low = Math.max(low, put(k, (i > 0 && i < 4 ? 1 : -1) * x[row], top + hb * t + row * v, row ? b : t));
+        var row = [0, 0, 1, 2, 2, 1][i], nudge = down && k === 'garlic'; // on a phone the garlic lies a little further left and lower (Bennett, Dec 23, 2026)
+        low = Math.max(low, put(k, (i > 0 && i < 4 ? 1 : -1) * x[row] - (nudge ? 0.14 * b : 0), top + hb * t + row * v, row ? b : t, nudge ? 0.08 * b : 0));
       });
       return low + 10;
     }
