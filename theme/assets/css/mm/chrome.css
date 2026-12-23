@@ -127,9 +127,12 @@
 .mm-cloth::after{content:"";position:absolute;inset:0;background:url(../../images/mm/tex-wear.webp) 0 0/100% 100%}
 .fan-book:nth-child(3n+2) .mm-cloth::after,.mm-card:nth-child(3n+2) .mm-cloth::after{transform:scaleY(-1)}
 .fan-book:nth-child(3n) .mm-cloth::after,.mm-card:nth-child(3n) .mm-cloth::after{transform:rotate(180deg)}
-/* The titles on the cloth stand out a little, as if embossed (Bennett, Dec 23, 2026): each line of letters is lighter at the
-   top and darker at the foot, with a thin light edge above and a shadow below. --on is the color of a title on its cloth,
-   --line the height of a line. */
-.is-on .front .name,.is-on .front .pre,.mm-card.is-cut .mm-name,.mm-card.is-cut .pre{color:transparent;text-decoration-color:var(--on,#fbf8f2);background:linear-gradient(color-mix(in srgb,var(--on,#fbf8f2) 96%,#fff) 30%,color-mix(in srgb,var(--on,#fbf8f2) 74%,var(--paint)) 88%) 0 0/100% var(--line,1.1em);-webkit-background-clip:text;background-clip:text}
-.is-on .front .name,.mm-card.is-cut .mm-name{filter:drop-shadow(-.022em -.035em 0 rgba(255,255,255,.36)) drop-shadow(.025em .055em 0 rgba(20,15,10,.6)) drop-shadow(.03em .08em .055em rgba(20,15,10,.45))}
+/* The titles are embossed in the cloth (Bennett, Dec 23, 2026: "an embossed title is the same color as the cover, but darker
+   or lighter"). The letters are the cover's own color made lighter, or darker on the gold book, whose cloth is light. Each
+   line of letters is brighter at the top than at the foot, with a thin light edge above and a shadow below. --up and --low
+   are how much of the cover's color is left at the top and the foot of a line, --line is its height. */
+.is-on .front .name,.is-on .front .pre,.mm-card.is-cut .mm-name,.mm-card.is-cut .pre{color:transparent;text-decoration-color:color-mix(in srgb,var(--paint) var(--up,38%),var(--tint,#fff));background:linear-gradient(color-mix(in srgb,var(--paint) var(--up,38%),var(--tint,#fff)) 25%,color-mix(in srgb,var(--paint) var(--low,56%),var(--tint,#fff)) 90%) 0 0/100% var(--line,1.1em);-webkit-background-clip:text;background-clip:text}
+.is-on .front .name,.mm-card.is-cut .mm-name{filter:drop-shadow(-.03em -.045em 0 rgba(255,255,255,.3)) drop-shadow(.03em .055em 0 rgba(15,10,6,.6)) drop-shadow(.04em .09em .06em rgba(15,10,6,.4))}
+.card--gathering,.mm-card--gathering{--tint:#140e08;--up:46%;--low:36%}
 .mm-card.is-cut .mm-name{--line:1.14em}
+body.mm-inner .mm-card.is-cut .mm-ccount{color:color-mix(in srgb,var(--paint) 28%,var(--tint,#fff))}   /* the number of songs, printed in the same color */

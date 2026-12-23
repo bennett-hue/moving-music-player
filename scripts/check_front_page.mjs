@@ -227,6 +227,8 @@ function collect(args) {
       img: [...a.querySelectorAll('img')].every((i) => i.complete && i.naturalWidth > 0), px: +(parseFloat(getComputedStyle(name).fontSize) * Math.hypot(m.a, m.b)).toFixed(1),
       cloth: +((e.offsetHeight - name.offsetTop - name.offsetHeight) / e.offsetWidth).toFixed(3), tall: +(e.offsetHeight / e.offsetWidth).toFixed(3), // the bare cloth under the title, and the book's height, over its width
       fits: name.offsetTop + name.offsetHeight <= e.offsetHeight && name.scrollWidth <= name.clientWidth + 1, // no word runs past its strip of the cover
+      // The embossed letters against the cloth: the brighter end of their color. 3 to 1 or close to it is what Bennett chose on Dec 23, 2026.
+      tone: (() => { const l = (getComputedStyle(name).backgroundImage.match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/) || []).slice(1).map((v) => v * 255), h = getComputedStyle(a).getPropertyValue('--paint').trim(), p = [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)); if (l.length < 3) return 0; const [x, y] = [lum(l), lum(p)].sort((u, v) => v - u); return +((x + 0.05) / (y + 0.05)).toFixed(2); })(),
       mark: !!a.querySelector('.mm-free-burst'), role: a.getAttribute('role'), open: a.getAttribute('aria-expanded') === 'true',
     };
   });
@@ -310,6 +312,7 @@ for (const who of ['visitor', 'free', 'paid']) {
       same(d.cards.map((c) => [c.slug, c.name, c.to]), BOOKS.map(([slug, name]) => [slug, name, `/tag/${slug}/`])) && d.cards.every((c) => (c.slug === 'courage' ? /^\d+ songs?, free$/ : /^\d+ songs?$/).test(c.count) && c.img), JSON.stringify(d.cards.map((c) => [c.slug, c.name, c.to, c.count, c.img])));
     ok(`${at}: with the fan open, no book is; every songbook and album title is in the header's font, and each name fits its cover at ${d.cards.length ? Math.min(...d.cards.map((c) => c.px)) : '?'}px or more`,
       d.cards.length === BOOKS.length && d.cards.every((c) => c.role === 'button' && !c.open && c.fits && c.px >= 13) && d.face, JSON.stringify([d.face, d.cards]));
+    ok(`${at}: the titles are embossed in the cover's own color, ${d.cards.length ? Math.min(...d.cards.map((c) => c.tone)) : '?'} to 1 or more against the cloth`, d.cards.every((c) => c.tone >= 2.8), JSON.stringify(d.cards.map((c) => [c.slug, c.tone])));
     // Bennett, Dec 23, 2026: "the books are too tall... they should be cut off". A fan's books share one height; on a phone, the two side by side do.
     const sets = size === 'phone' ? d.cards.filter((c, i) => i % 2 === 0).map((c, i) => d.cards.slice(i * 2, i * 2 + 2)) : [d.cards];
     ok(`${at}: no cover has more cloth than its longest title needs (books ${[...new Set(d.cards.map((c) => c.tall))].join(', ')} times as tall as wide)`,
