@@ -8,15 +8,15 @@ The theme exactly as Ghost holds it, byte for byte.
 
 | | |
 |---|---|
-| Name in Ghost | `movingmusic-2026-12-23-l` |
-| Package | `movingmusic` 2.16.3, Edition underneath (MIT, Ghost Foundation) |
-| Went into Ghost | Dec 23, 2026, from `main` at `41f579e`, and was activated at 6:10 pm Eastern |
-| The zip | 2,410,734 bytes, sha256 `25e2c8742df25b832cac6e1c51e8eb7d08aa98b103b187359caaff7c0552045f` |
-| Files | 156, 2,390,328 bytes |
+| Name in Ghost | `movingmusic-2026-12-23-m` |
+| Package | `movingmusic` 2.16.4, Edition underneath (MIT, Ghost Foundation) |
+| Went into Ghost | Dec 23, 2026, from `main` at `4cae477`, and was activated at 6:41 pm Eastern |
+| The zip | 2,411,739 bytes, sha256 `99d6f9670dd934a742fa6a424b8f923fa87cb85d77bc779efce8faa32b5aaac8` |
+| Files | 156, 2,391,333 bytes |
 
 `ghost/theme-lock.json` records the zip and the sha256 of every file. The zip is the one that was uploaded. After the upload the theme was read back from Ghost: 156 files, each with the sha256 in the lock.
 
-The theme before it, `movingmusic-2026-12-23-k` (2.16.2), is still installed in Ghost. Activating it is the way back.
+The theme before it, `movingmusic-2026-12-23-l` (2.16.3), is still installed in Ghost. Activating it is the way back.
 
 With 2.16.3 the picture that a link to the site shows changed in Ghost too. See "The picture a link shows" below.
 
@@ -92,7 +92,7 @@ Not built: a GitHub Action that uploads on merge. It needs a Ghost Admin key tha
 Paste a link to the site into a text message and a picture comes with it. Since 6:12 pm Eastern on Dec 23, 2026 that is `share-nine-songbooks.jpg`: all nine songbooks, fanned out as on the front page. Bennett chose it out of three. Before that it was `share-songbooks.jpg`, six flat tiles from November.
 
 - Ghost keeps the picture in its settings, not in the theme: `og_image`, `twitter_image` and `cover_image` hold the same address. Change the three together. Never empty `cover_image`: `default.hbs` and `index.hbs` read it as a switch for the look of their header.
-- A page shows this picture unless it has one of its own. The garlic page, the tag `rowing` and the four album tags have their own.
+- A page shows this picture unless it has one of its own. The garlic page, the tag `rowing` and the four album tags have their own. The album In the Field got a JPEG at 6:33 pm on Dec 23, 2026, in its tag's `og_image` and `twitter_image`. Before that its link showed the tag's `feature_image`, an AVIF file at Bandcamp, a format that some apps do not show. The `feature_image` is as it was.
 - `ghost/share-nine-songbooks.jpg` is the file as it was uploaded. Ghost serves a smaller copy of it at the plain address, and the upload itself at the same address with `_o` before `.jpg`.
 - After a new songbook or a new cover, make the picture again: `node scripts/link_picture.mjs /tmp/link-picture.jpg`, with the local Ghost running. Upload it under a new file name, because phones and other sites keep the picture they already have for an address.
 
