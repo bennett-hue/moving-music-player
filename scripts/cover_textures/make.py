@@ -26,20 +26,21 @@ def save(name, light, dark, levels=20):
     im = np.stack([g, g, g, np.clip(a, 0, 255)], -1).astype(np.uint8)
     Image.fromarray(im, 'RGBA').save(OUT + name, lossless=True, quality=100, method=6)
 
-# Cloth: a plain weave, over one and under one. Threads vary in width and shade, and a few are thick (slubs).
-n, pitch = 320, 8
+# Cloth: a plain weave, over one and under one. Cotton: fine, even threads.
+n, pitch = 320, 4   # a thread is 2px wide on the page (Bennett: "finer cotton cloth")
 y, x = np.mgrid[0:n, 0:n].astype(float)
-wx, wy = x + 0.9 * smooth((n, n), (5, 20)), y + 0.9 * smooth((n, n), (20, 5))
+wx, wy = x + 0.4 * smooth((n, n), (6, 24)), y + 0.4 * smooth((n, n), (24, 6))
 u, v = wx / pitch, wy / pitch
 over = np.cos(np.pi * u) * np.cos(np.pi * v)               # which thread is on top
 warp = np.abs(np.sin(np.pi * u)); weft = np.abs(np.sin(np.pi * v))   # a thread is round: high in its middle
 h = np.where(np.sin(np.pi * (np.floor(u) + np.floor(v))) ** 2 + ((np.floor(u) + np.floor(v)) % 2) > .5, warp * (.55 + .45 * weft), weft * (.55 + .45 * warp))
 k = n // pitch
-tw = np.repeat(R.standard_normal(k), pitch)[None, :]; tf = np.repeat(R.standard_normal(k), pitch)[:, None]
+Q = np.random.default_rng(5); R.standard_normal(80)          # the 80 keep the three pictures below as they were when the threads were wider
+tw = np.repeat(Q.standard_normal(k), pitch)[None, :]; tf = np.repeat(Q.standard_normal(k), pitch)[:, None]
 fib = smooth((n, n), (90, 14)) * .5 + smooth((n, n), (14, 90)) * .5
 s = (h - h.mean()) / h.std()
 light = np.roll(s, 1, (0, 1)) - s                           # lit from the top left
-val = .058 * s - .036 * light + .007 * (tw + tf) + .022 * fib
+val = .056 * s - .024 * light + .004 * (tw + tf) + .014 * fib
 save('tex-cloth.webp', np.clip(val, 0, .5), np.clip(-val * 1.15, 0, .5))
 
 # Card: fine fibers and a little speckle.
