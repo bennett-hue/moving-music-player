@@ -1,13 +1,13 @@
 {
- "theme": "movingmusic-2026-12-23-j",
+ "theme": "movingmusic-2026-12-23-k",
  "package": {
   "name": "movingmusic",
-  "version": "2.16.1"
+  "version": "2.16.2"
  },
  "from_ghost": "2026-12-23",
  "zip": {
-  "bytes": 2409297,
-  "sha256": "b490b0d4507b0e7ca629d99f04396f8490f2a9383d180e8fbd18ecb0746a49c2"
+  "bytes": 2410054,
+  "sha256": "08b2c22c5fed9ae9bfd7547fb6bd8d798886544f45ed35b7b53f6c08971e99f0"
  },
  "files": {
   "LICENSE": {
@@ -15,8 +15,8 @@
    "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
   },
   "MOVINGMUSIC.md": {
-   "bytes": 29261,
-   "sha256": "05256d10321e13e2b33eb0f955ee1cf9cba569313426ecd8c78301f0bd628e6a"
+   "bytes": 29675,
+   "sha256": "6e1cc053c2a9d74929b04dd520303ea206a934c98bd1c8660605f840343cd189"
   },
   "README.md": {
    "bytes": 1320,
@@ -363,8 +363,8 @@
    "sha256": "501efce97cbcb5844c471a5cb5d934b80e159f3459bf3aed06e70cbd1b45d173"
   },
   "assets/js/mm/piles.js": {
-   "bytes": 21937,
-   "sha256": "118b9937667e5f8f7344fa1c87e9bab66b6c3c58050df7e1baab67e7b1a5a044"
+   "bytes": 22280,
+   "sha256": "4b1ba4cb7df410ef5289bf9a7cb387ed897210c779e971814f960981a04027f7"
   },
   "assets/js/mm/portal-skin.js": {
    "bytes": 1879,
@@ -424,7 +424,7 @@
   },
   "package.json": {
    "bytes": 2401,
-   "sha256": "86f69722d0247058ea8ca3a2306ac86b2390db7fb755b58f036f91e2c731d827"
+   "sha256": "d29decdc8a5343fbd336d2db7407eb9bd1ac9944746d2c07c1e751cf32011913"
   },
   "page-about.hbs": {
    "bytes": 1882,
