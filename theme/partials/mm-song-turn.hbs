@@ -4,4 +4,4 @@
       fills in the links. Without the script nothing shows. --}}
 <nav class="mm-turns" aria-label="Next and previous song" hidden><a class="mm-prev" rel="prev"><i>Previous song</i><span></span></a><a class="mm-next" rel="next"><i>Next song</i><span></span></a></nav>
 <a class="mm-turn" rel="next" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="mm-turn-a" x1="0" y1="1" x2=".5" y2=".5"><stop offset="0" stop-color="#f7f0e2"/><stop offset="1" stop-color="#e6dbc6"/></linearGradient></defs><path d="M0 0L1 93Q1 99 7 99L100 100Z" fill="url(#mm-turn-a)"/></svg></a>
-{{#foreach tags}}{{#match slug "~^" "album-"}}{{> "mm-song-turn-list"}}{{else match " walking rowing gathering field-forest originals dance-instrumentals " "~" (concat " " slug " ")}}{{> "mm-song-turn-list"}}{{/match}}{{/foreach}}
+{{#foreach tags}}{{#match slug "~^" "album-"}}{{> "mm-song-turn-list"}}{{else match " walking rowing gathering field-forest originals dance-instrumentals love courage " "~" (concat " " slug " ")}}{{> "mm-song-turn-list"}}{{/match}}{{/foreach}}

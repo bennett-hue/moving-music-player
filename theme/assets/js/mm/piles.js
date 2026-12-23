@@ -1,4 +1,4 @@
-/* The front page's two piles (Dec 22, 2026): six songbooks and the albums, side by side. Bennett: "an albums pile next
+/* The front page's two piles (Dec 22, 2026): the songbooks and the albums, side by side. Bennett: "an albums pile next
    to the books pile and if you click on it, it expands them (not a fan, some other way)", and no open or close words.
    Tap the songbooks and they open into a fan; tap a book and it comes forward and its cover swings open. Tap the albums
    and they come off the pile one at a time and stand up on a shelf (album-shelf.js). The pile not in use waits, small,
@@ -17,7 +17,7 @@
     if (!stage || stage.getAttribute('data-mode')) return;
     var fan = stage.querySelector('.fan'), els = [].slice.call(stage.querySelectorAll('.fan-book'));
     var names = { books: stage.querySelector('[data-pile=books]'), albums: stage.querySelector('[data-pile=albums]') };
-    if (!fan || els.length !== 6 || !names.books || !names.albums || !window.mmBookDrawing || !window.mmAlbumShelf) return;
+    if (!fan || els.length < 4 || !names.books || !names.albums || !window.mmBookDrawing || !window.mmAlbumShelf) return;
     var still = matchMedia('(prefers-reduced-motion:reduce)').matches;
     var mode = 'piles', W = 0, down = false; // mode: piles, books or albums. Under 720px the fan runs down the page.
     var albumOpen = false;
@@ -68,15 +68,21 @@
     names.books.hidden = names.albums.hidden = false;
 
     // ---- The books. O is a book's size when it is open, s its size in the fan.
-    // AT is where each book sits across the fan, in steps from the middle. The fifth, Dance & Instrumentals, shows more of
-    // its cover than the others, because its long word has to fit beside the sixth.
+    // Eight books do not fit one fan with their names showing, so on a wide screen they open into two, one above the
+    // other (Dec 23, 2026). AT is where each book sits across its fan, in steps from the middle, ROW which fan it is in.
+    // STRIP is where it waits, in one row, under a book that is open. Any number of books from four up works.
     // A book is TALL times as high as it is wide, as on the Songbooks page; Oh is its height when it is open.
     var TALL = 1.48, Oh;
-    var hot = -1, open = -1, O, s, gap, AT = [-2.5, -1.56, -0.62, 0.32, 1.26, 2.5];
+    var hot = -1, open = -1, O, s, gap, wide, pitch, N = els.length, HALF = Math.ceil(N / 2);
+    var spread = function (k, n) { return n > 1 ? -2.5 + 5 * k / (n - 1) : 0; };
+    var ROW = els.map(function (e, i) { return i < HALF ? 0 : 1; });
+    var AT = els.map(function (e, i) { return ROW[i] ? spread(i - HALF, N - HALF) : spread(i, HALF); });
+    var STRIP = els.map(function (e, i) { return spread(i, N); });
 
     function sizeBooks() {
-      if (down) { O = Math.min(400, W - 14); s = Math.min(250, W * 0.455); gap = 0; }
-      else { s = Math.min(250, W * 0.232); O = Math.min(360, (W - 50) / 2); gap = (W - s * 1.34) / 5; }
+      if (down) { O = Math.min(400, W - 14); s = Math.min(250, W * 0.455); gap = wide = 0; }
+      else { s = Math.min(225, W * 0.232); O = Math.min(360, (W - 50) / 2); wide = (W - s * 1.34) / 5; gap = Math.min(wide, s * 0.93 * (HALF - 1) / 5); }
+      pitch = s * (TALL + 0.1);
       Oh = O * TALL;
       fan.classList.toggle('is-down', down);
       stage.style.setProperty('--mark', O * (down ? 0.27 : 0.32) * 0.13 + 'px');
@@ -84,7 +90,7 @@
         e.style.width = O + 'px'; e.style.height = Oh + 'px'; e.style.marginLeft = -O / 2 + 'px';
         var n = e.querySelector('.name');
         n.style.fontSize = O * (down ? (s < 135 ? 0.104 : 0.1) : Math.max(0.068, 13.1 / s)) + 'px';
-        n.style.width = down || i === 5 ? '83%' : ((AT[i + 1] - AT[i]) * gap / s * 100 - 13.5) + '%';
+        n.style.width = down || i === N - 1 || ROW[i + 1] !== ROW[i] ? '83%' : Math.min(83, (AT[i + 1] - AT[i]) * gap / s * 100 - 13.5) + '%';
         var fit = 7;
         var lis = [].slice.call(e.querySelectorAll('li')), leaf = e.querySelector('.fan-leaf');
         lis.forEach(function (l, k) { l.hidden = k >= fit; });
@@ -98,19 +104,19 @@
     var RISE = 62;
     function placeBooks(T, pile) {
       var k = s / O, small = W * 0.3; // small: a waiting book under the open one, on a phone
-      var H = down ? T + (open > -1 ? Oh + 58 + small * TALL : 3 * (s * TALL + 18) + 10) : T + (open > -1 ? Oh + 130 : s * 2.14 - 30);
+      var H = down ? T + (open > -1 ? Oh + 58 + small * TALL : HALF * (s * TALL + 18) + 10) : T + (open > -1 ? Oh + 130 : pitch + s * 2.14 - 30);
       els.forEach(function (e, i) {
-        var d = i - 2.5, x, y, r, z = i + 1, sc = k;
-        if (mode !== 'books') { var f = pile.h / 340; sc = pile.h / Oh; x = pile.x + d * 7 * f; y = pile.y + d * 3 * f; r = [-7, 4, -3, 6, -1, 2][i]; }
+        var d = STRIP[i], x, y, r, z = i + 1, sc = k;
+        if (mode !== 'books') { var f = pile.h / 340; sc = pile.h / Oh; x = pile.x + d * 7 * f; y = pile.y + d * 3 * f; r = [2, -1, 6, -3, 4, -7, 3, -5, 5][(N - 1 - i) % 9]; }
         else if (i === open) { sc = 1; r = down ? 0 : -0.6; x = down ? 0 : O / 2; y = T + 4; z = 20; }
         else if (open > -1) {
-          if (down) { var m = (i > open ? i - 1 : i) - 2; sc = small / O; x = m * W * 0.17; y = T + Oh + 34 + Math.abs(m) * 3; r = m * 2.4; }
-          else { x = AT[i] * gap; y = T + Oh + 18 + Math.abs(d) * 6 - (i === hot ? 26 : 0); r = d * 4; }
+          if (down) { var m = (i > open ? i - 1 : i) - (N - 2) / 2; m *= 4 / (N - 2); sc = small / O; x = m * W * 0.17; y = T + Oh + 34 + Math.abs(m) * 3; r = m * 2.4; }
+          else { x = d * wide; y = T + Oh + 18 + Math.abs(d) * 6 - (i === hot ? 26 : 0); r = d * 4; }
         }
-        else if (down) { x = (i % 2 ? 1 : -1) * W * 0.247 + [-1, 1, 2, -1, -2, 1][i]; y = T + 4 + Math.floor(i / 2) * (s * TALL + 18) + [0, 4, 2, -2, 3, 0][i]; r = [-1.5, 1.1, 0.9, -1.2, -0.8, 1.4][i]; } // two across, dealt by hand
+        else if (down) { x = N % 2 && i === N - 1 ? 0 : (i % 2 ? 1 : -1) * W * 0.247 + [-1, 1, 2, -1, -2, 1][i % 6]; y = T + 4 + Math.floor(i / 2) * (s * TALL + 18) + [0, 4, 2, -2, 3, 0][i % 6]; r = [-1.5, 1.1, 0.9, -1.2, -0.8, 1.4][i % 6]; } // two across, dealt by hand
         else {
-          d = AT[i]; x = d * gap; y = T - RISE + s * 0.2 + d * d * s * 0.035; r = d * 5.6;
-          if (hot > -1) { if (i === hot) { y -= s * 0.13; r *= 0.25; sc = k * 1.07; z = 10; } else x += (i > hot ? 1 : -1) * s * 0.06; }
+          d = AT[i]; x = d * gap; y = T - RISE + ROW[i] * pitch + s * 0.2 + d * d * s * 0.035; r = d * 5.6;
+          if (hot > -1) { if (i === hot) { y -= s * 0.13; r *= 0.25; sc = k * 1.07; z = 10; } else if (ROW[i] === ROW[hot]) x += (i > hot ? 1 : -1) * s * 0.06; }
         }
         e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y - Oh * (1 - sc) / 2).toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
         e.style.zIndex = z;
@@ -174,9 +180,10 @@
     stage.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse' || down || mode !== 'books') return;
       var r = stage.getBoundingClientRect(), y = e.clientY - r.top - 126 + (open > -1 ? 0 : RISE), h = -1;
-      var at = (e.clientX - r.left - W / 2) / gap, i = -1, near = 0.7;
-      AT.forEach(function (a, k) { if (Math.abs(a - at) < near) { near = Math.abs(a - at); i = k; } });
-      if (open > -1 ? y > Oh + 16 : y > 0 && y < s * 2.05) h = i;
+      var shut = open < 0, at = (e.clientX - r.left - W / 2) / (shut ? gap : wide), i = -1, near = 1;
+      var row = y > pitch + s * (0.2 + at * at * 0.035) ? 1 : 0;
+      (shut ? AT : STRIP).forEach(function (a, k) { if ((!shut || ROW[k] === row) && Math.abs(a - at) < near) { near = Math.abs(a - at); i = k; } });
+      if (shut ? y > 0 && y < pitch + s * 2.05 : y > Oh + 16) h = i;
       if (h !== hot) { hot = h; layout(); }
     });
     stage.addEventListener('pointerleave', function () { if (hot > -1) { hot = -1; layout(); } });
@@ -192,7 +199,7 @@
       }
       var i = covers.indexOf(e.target); if (i < 0) return;
       var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-      if (step) { e.preventDefault(); covers[(i + step + 6) % 6].focus(); }
+      if (step) { e.preventDefault(); covers[(i + step + N) % N].focus(); }
       else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(i); }
     });
 

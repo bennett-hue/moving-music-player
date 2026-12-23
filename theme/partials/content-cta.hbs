@@ -10,7 +10,9 @@
         - else the song is in a songbook: a free account that picks that songbook opens it.
           The sentence names one songbook only, the first in homepage order, the same one
           the chip above the title names. A song page never says that a song sits in more
-          than one songbook. Keep this order in step with js/mm/song-turn.js.
+          than one songbook. Love Songs (Dec 23, 2026) comes last
+          here, so a song keeps the songbook it was named with before. Keep this order in step with
+          js/mm/song-turn.js and PICKABLE in picker.js.
         - else: only a membership opens it
       Signed out, on a paid or tier-only song (none today): the membership.
       Signed in without access (a free member on a paid or tier-only song): the membership.
@@ -35,6 +37,7 @@
             {{else match (concat " " (post_class) " ") "~" " tag-field-forest "}}{{> "mm-cta-line" line="Sign up for a free account and choose Field & Forest as your free songbook." button="Sign up free" portal="signup"}}
             {{else match (concat " " (post_class) " ") "~" " tag-originals "}}{{> "mm-cta-line" line="Sign up for a free account and choose Original Worksongs, Bluegrass & Country as your free songbook." button="Sign up free" portal="signup"}}
             {{else match (concat " " (post_class) " ") "~" " tag-dance-instrumentals "}}{{> "mm-cta-line" line="Sign up for a free account and choose Dance & Instrumentals as your free songbook." button="Sign up free" portal="signup"}}
+            {{else match (concat " " (post_class) " ") "~" " tag-love "}}{{> "mm-cta-line" line="Sign up for a free account and choose Love Songs as your free songbook." button="Sign up free" portal="signup"}}
             {{else}}{{> "mm-cta-line" line="This song comes with a membership." button="Join Bennett's Songbook" portal="signup"}}
             {{/match}}
         {{else}}

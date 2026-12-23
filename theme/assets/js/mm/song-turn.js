@@ -3,7 +3,7 @@
    from, in the order of that book's own list. The page never names the book: most songs are in more than one, and he
    does not want people to think about that. A reader who came from anywhere else gets the song's first songbook. */
 (function () {
-  var BOOKS = ['walking', 'rowing', 'gathering', 'field-forest', 'originals', 'dance-instrumentals'], KEY = 'mm_from_book';
+  var BOOKS = ['walking', 'rowing', 'gathering', 'field-forest', 'originals', 'dance-instrumentals', 'love', 'courage'], KEY = 'mm_from_book';
   var slugOf = function (path) {
     var m = /\/tag\/([^\/]+)\/?$/.exec(path || '');
     return m && (BOOKS.indexOf(m[1]) > -1 || m[1].indexOf('album-') === 0) ? m[1] : '';

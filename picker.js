@@ -33,7 +33,7 @@
 
   if (!window.MM_PICKER_ENABLED) return;
 
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
   var SYNC_URL = 'https://mmp-sync.bennett-727.workers.dev';
   var CONTENT_KEY = '4bb24d5f52e1f7397cb4fe24a5';
   var CONTENT_HOST = 'https://moving-music.ghost.io';
@@ -46,7 +46,8 @@
     { slug: 'gathering',           name: 'Home, Gathering & Lullabies' },
     { slug: 'field-forest',        name: 'Field & Forest' },
     { slug: 'originals',           name: 'Original Worksongs, Bluegrass & Country' },
-    { slug: 'dance-instrumentals', name: 'Dance & Instrumentals' }
+    { slug: 'dance-instrumentals', name: 'Dance & Instrumentals' },
+    { slug: 'love',                name: 'Love Songs' }
   ];
   var PICKABLE_SLUGS = PICKABLE.map(function (p) { return p.slug; });
 
