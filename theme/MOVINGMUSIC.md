@@ -116,6 +116,14 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.12.0 (Dec 23, 2026): Love Songs and Songs of Courage are songbooks
+
+- Bennett chose the covers: The Gift for Love Songs (`pc-love.jpg`, rose #A2506A) and Obligatory Puffin for Songs of Courage (`pc-courage.jpg`, burnt orange #A65D2A). They are the Ghost tags `love` and `courage`. The Maine Course (tag `maine`) is to be the ninth, with his Simon St. Pierre papercut, once there is a picture of it.
+- A free account can pick Love Songs. Songs of Courage is open to everyone, so it is not in the picker, and its count reads "songs, free". `PICKABLE` in `picker.js` and in `worker/worker.js` hold `love`.
+- The front page opens the books into two fans on a wide screen, one above the other. `piles.js` takes any number of books from four up.
+- The sign-up line has no number in it now: not every book on the page is one to pick.
+- On the Songbooks page, the rows for the two in the list below the books are hidden.
+
 ## Tested on a local Ghost 6.75 with the step 8 code injection
 
 Homepage, garlic, a song, a tag page, and the Chorus page at 1280, 1000, 820, and 390 px: no sideways scroll, all four fonts load, no new script errors. Signed in as a free member: Account in the header, no sticker. Also renders correctly with the Nov 8 code injection still in place.

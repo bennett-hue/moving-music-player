@@ -2,7 +2,7 @@
 
 {{!-- Front page. Nov 2026: homepage prototype v3.79, with the songbook counts and the
       membership prices read from Ghost. Dec 21, 2026 (Bennett: "a new front page that is
-      simpler"): the six songbooks in one grid; one line for the free account under them; a
+      simpler"): the songbooks in one grid; one line for the free account under them; a
       song, with Meet Bennett beside it; the membership. The two panels
       with their headings, the Worksong Atlas cover, the sign-up sticker, the Teachers' Kit
       and papercuttings pennants and the garlic tag are gone from this page. Atlas and Albums
@@ -13,7 +13,7 @@
 
 <main class="mm-home">
 
-{{!-- The six songbooks, in the order the Songbooks page uses. The section is "books",
+{{!-- The songbooks, in the order the Songbooks page uses. The section is "books",
       not "find": old site footer scripts looked for section.find (theme/MOVINGMUSIC.md, v2.5.0). --}}
 <section class="books">
     <div class="wrap">
@@ -86,6 +86,32 @@
             </div>
             <div class="fan-book">
                 <div class="fan-leaf">
+                    <h2>Love Songs</h2>
+                    <p class="n">{{#get "tags" filter="slug:love" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</p>
+                    <ul>{{#get "posts" filter="tag:love" limit="100"}}{{#foreach posts}}<li data-access="{{visibility}}"><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
+                    <a class="all" href="{{@site.url}}/tag/love/">See all {{#get "tags" filter="slug:love" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</a>
+                </div>
+                <a class="card card--love fan-cover" href="{{@site.url}}/tag/love/">
+                    <span class="face front"><img src="{{asset "images/mm/pc-love.jpg"}}" alt="Papercut: a boy holding an egg, a gift from the hen on her nest"><span class="name">Love Songs</span></span>
+                    <span class="edge"></span>
+                    <span class="face in" aria-hidden="true"><img src="{{asset "images/mm/pc-love.jpg"}}" alt=""></span>
+                </a>
+            </div>
+            <div class="fan-book">
+                <div class="fan-leaf">
+                    <h2>Songs of Courage</h2>
+                    <p class="n">{{#get "tags" filter="slug:courage" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}, free</p>
+                    <ul>{{#get "posts" filter="tag:courage" limit="100"}}{{#foreach posts}}<li data-access="{{visibility}}"><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
+                    <a class="all" href="{{@site.url}}/tag/courage/">See all {{#get "tags" filter="slug:courage" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</a>
+                </div>
+                <a class="card card--courage fan-cover" href="{{@site.url}}/tag/courage/">
+                    <span class="face front"><img src="{{asset "images/mm/pc-courage.jpg"}}" alt="Papercut: a puffin on a rock above the sea"><span class="name">Songs of Courage</span></span>
+                    <span class="edge"></span>
+                    <span class="face in" aria-hidden="true"><img src="{{asset "images/mm/pc-courage.jpg"}}" alt=""></span>
+                </a>
+            </div>
+            <div class="fan-book">
+                <div class="fan-leaf">
                     <h2>Dance &amp; Instrumentals</h2>
                     <p class="n">{{#get "tags" filter="slug:dance-instrumentals" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</p>
                     <ul>{{#get "posts" filter="tag:dance-instrumentals" limit="100"}}{{#foreach posts}}<li data-access="{{visibility}}"><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
@@ -121,7 +147,7 @@
         {{!-- The free account, once, where the songbooks are. Visitors only. The words are the old sticker's. --}}
         {{#if @site.members_enabled}}{{#unless @member}}
         <div class="free">
-            <p class="free-line">Sign up for a free account and get one of these six songbooks.</p>
+            <p class="free-line">Sign up for a free account and get one of these songbooks.</p>
             <div class="free-form">
                 <form class="form" data-members-form="signup">
                     <input type="email" placeholder="you@example.com" aria-label="Email address" required data-members-email autocomplete="email">

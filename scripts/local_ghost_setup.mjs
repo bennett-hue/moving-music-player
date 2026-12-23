@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Fills a local Ghost with what a theme test needs: an owner, the theme from this repo made
 // active, the menus, the four paid tiers with the live site's names and prices, the pages
-// the menus open, the six songbook tags and the open tags, one test song for each kind of
+// the menus open, the songbook tags and the open tags, one test song for each kind of
 // locked song, and two members (one free, one with a complimentary membership).
 //
 // It talks only to the local Ghost at http://127.0.0.1:2368. It never touches movingmusic.works.
@@ -133,7 +133,7 @@ for (const [slug, title] of PAGES) {
 const TAGS = [
   ['walking', 'Walking & Jogging'], ['rowing', 'Rowing, Paddling & Sailing'], ['gathering', 'Home, Gathering & Lullabies'],
   ['field-forest', 'Field & Forest'], ['originals', 'Original Worksongs, Bluegrass & Country'], ['dance-instrumentals', 'Dance & Instrumentals'],
-  ['free', 'Free'], ['courage', 'Songs of Courage'], ['nasc', 'NASC'], ['library', 'All Songs & Tunes'],
+  ['free', 'Free'], ['courage', 'Songs of Courage'], ['love', 'Love Songs'], ['nasc', 'NASC'], ['library', 'All Songs & Tunes'],
 ];
 // The four albums, with a song count each. The Albums page prints a tag's description.
 const ALBUMS = [['album-mountain-mover', 'Mountain Mover (2026)', 10], ['album-in-the-field', 'In The Field, In The Dusk, In The Summer (2015)', 10], ['album-edith-and-bennett', 'The Edith & Bennett Album (2011)', 10], ['album-uncommon-kinship', 'Uncommon Kinship - Free Seedlings (2007)', 14]];
@@ -156,6 +156,9 @@ const POSTS = [
   ['t-open-courage', 'Test: open tag courage', 'members', ['courage', 'walking']],
   ['t-open-nasc', 'Test: open tag nasc', 'members', ['nasc']],
   ['t-open-free', 'Test: open tag free', 'members', ['rowing', 'free']],
+  ['t-love', 'Test: Love', 'members', ['love']],
+  ['t-love-two', 'Test: Love and Originals', 'members', ['love', 'originals']],
+  ['t-courage-public', 'Test: a public song of courage', 'public', ['courage', 'gathering']],
   ['t-none', 'Test: in no songbook', 'members', ['library']],
   ['t-paid', 'Test: paid song', 'paid', ['walking']],
   ['t-public', 'Test: public song', 'public', ['walking']],

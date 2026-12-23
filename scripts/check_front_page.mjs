@@ -17,7 +17,7 @@
 //     reader, and nothing left of the sign-up sticker
 //   - the Songbooks list: closed at first; a tap or Enter opens it; it holds Contents and
 //     Index; Escape, a tap elsewhere and the keyboard moving on close it
-//   - the six songbooks: the homepage order, one size, three across (two on a phone), each a
+//   - the songbooks: the homepage order, one size, two fans one above the other (two across on a phone), each a
 //     link to its songbook with its picture and its song count
 //   - the free account line and its email box: there for a visitor, gone for a member
 //   - Meet Bennett, and no featured song
@@ -71,7 +71,7 @@ const CODE = CODE_DIR ? {
 const SIZES = { phone: [390, 844], tablet: [820, 1180], computer: [1280, 900] };
 const BOOKS = [
   ['walking', 'Walking & Jogging'], ['rowing', 'Rowing, Paddling & Sailing'], ['gathering', 'Home, Gathering & Lullabies'],
-  ['field-forest', 'Field & Forest'], ['dance-instrumentals', 'Dance & Instrumentals'], ['originals', 'Original Worksongs, Bluegrass & Country'],
+  ['field-forest', 'Field & Forest'], ['love', 'Love Songs'], ['courage', 'Songs of Courage'], ['dance-instrumentals', 'Dance & Instrumentals'], ['originals', 'Original Worksongs, Bluegrass & Country'],
 ];
 const PRICES = ['Shipmate $5 a month or $48 a year', 'Friend $10 a month or $96 a year', 'Supporter $25 a month or $240 a year', 'Patron $100 a month or $960 a year'];
 const BUTTONS = {
@@ -79,7 +79,7 @@ const BUTTONS = {
   free: [['Free Account', 'account'], ['Support the songbook', 'account/plans']],
   paid: [['Account', 'account']],
 };
-const FREE_LINE = 'Sign up for a free account and get one of these six songbooks.';
+const FREE_LINE = 'Sign up for a free account and get one of these songbooks.';
 const GONE = '.mm-strap, .mm-lockup .l2, .mm-sticker, .gutter, .pennant, .tag--gutter, .tag--side, section.find, .mm-arc, .mm-pennant, [class*="mm2-door"]';
 
 let pass = 0, fail = 0;
@@ -215,7 +215,7 @@ function collect(args) {
   if (!main) return d;
   d.sections = [...main.children].filter((e) => e.tagName === 'SECTION').map((e) => e.className);
   d.h1 = text(main.querySelector('h1'));
-  // The six songbooks, in a fan (theme 2.6.0). A cover is scaled in the fan, so its text size is measured with that scale.
+  // The songbooks, in a fan (theme 2.6.0). A cover is scaled in the fan, so its text size is measured with that scale.
   const wrap = main.querySelector('.books .wrap').getBoundingClientRect(), pad = parseFloat(getComputedStyle(main.querySelector('.books .wrap')).paddingLeft);
   d.left = Math.round(wrap.x + pad); d.right = Math.round(wrap.right - pad);
   d.cards = [...main.querySelectorAll('.fan.is-on .fan-book')].map((e) => {
@@ -303,10 +303,10 @@ for (const who of ['visitor', 'free', 'paid']) {
 
     // The front page
     ok(`${at}: the page is the songbooks, a song, ${who === 'paid' ? 'and nothing after it' : 'then the membership'}`, same(d.sections, who === 'paid' ? ['books', 'feature'] : ['books', 'feature', 'join']), d.sections.join(' '));
-    ok(`${at}: six songbooks in the homepage order, each a link to its songbook with its name, its song count and its picture`,
-      same(d.cards.map((c) => [c.slug, c.name, c.to]), BOOKS.map(([slug, name]) => [slug, name, `/tag/${slug}/`])) && d.cards.every((c) => /^\d+ songs?$/.test(c.count) && c.img), JSON.stringify(d.cards.map((c) => [c.slug, c.name, c.to, c.count, c.img])));
+    ok(`${at}: eight songbooks in the homepage order, each a link to its songbook with its name, its song count and its picture`,
+      same(d.cards.map((c) => [c.slug, c.name, c.to]), BOOKS.map(([slug, name]) => [slug, name, `/tag/${slug}/`])) && d.cards.every((c) => (c.slug === 'courage' ? /^\d+ songs?, free$/ : /^\d+ songs?$/).test(c.count) && c.img), JSON.stringify(d.cards.map((c) => [c.slug, c.name, c.to, c.count, c.img])));
     ok(`${at}: with the fan open, no book is; every songbook and album title is in the header's font, and each name fits its cover at ${d.cards.length ? Math.min(...d.cards.map((c) => c.px)) : '?'}px or more`,
-      d.cards.length === 6 && d.cards.every((c) => c.role === 'button' && !c.open && c.fits && c.px >= 13) && d.face, JSON.stringify([d.face, d.cards]));
+      d.cards.length === BOOKS.length && d.cards.every((c) => c.role === 'button' && !c.open && c.fits && c.px >= 13) && d.face, JSON.stringify([d.face, d.cards]));
     if (who === 'visitor') {
       ok(`${at}: "${FREE_LINE}" with an email box and a Sign up free button`, d.free && d.free.line === FREE_LINE && d.free.form === 'signup' && d.free.email && d.free.button === 'Sign up free' && !d.free.note, JSON.stringify(d.free));
       ok(`${at}: the email box and the button are ${d.free ? d.free.emailH + ' and ' + d.free.buttonH : '?'}px tall; contrast ${d.free ? d.free.contrast + ' for the line, ' + d.free.buttonContrast + ' for the button' : '?'}`, d.free && d.free.emailH >= 44 && d.free.buttonH >= 44 && d.free.contrast >= MIN && d.free.buttonContrast >= MIN);
@@ -328,7 +328,7 @@ for (const who of ['visitor', 'free', 'paid']) {
     if (CODE) {
       ok(`${at}: the old page-building code did nothing: the page is not hidden and the footer shows`, !d.wait && d.footShown);
       if (who === 'free') {
-        ok(`${at}: the picker marks Walking & Jogging as "Your free songbook", and no other songbook`, same(d.cards.map((c) => c.mark), [true, false, false, false, false, false]), JSON.stringify(d.cards.map((c) => [c.slug, c.mark])));
+        ok(`${at}: the picker marks Walking & Jogging as "Your free songbook", and no other songbook`, same(d.cards.map((c) => c.mark), BOOKS.map(([slug]) => slug === 'walking')), JSON.stringify(d.cards.map((c) => [c.slug, c.mark])));
         note(`${at}: the words in that mark are ${d.markPx}px (picker.js draws it, not the theme)`);
       }
       else ok(`${at}: the picker marks no songbook`, d.cards.every((c) => !c.mark));
@@ -412,7 +412,7 @@ for (const size of ['phone', 'tablet', 'computer']) {
   ok(`${size}: two piles side by side, each with its name below it; nothing else in them takes the keyboard`, s.mode === 'piles' && s.books.text === 'Songbooks' && s.albums.text === 'Albums' && s.nameW > 45 && s.under && s.books.r < s.albums.l && s.books.h >= 44 && s.sleeves.length === 4 && s.sleeves.every((x) => x.l > s.books.l + s.books.w * 0.9) && s.tabs === 0 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
   ok(`${size}: no open or close words`, !/open the|close the|back to/i.test(s.words), s.words);
   await mid('.fan-book:last-child .front'); s = await state(); await shot('books');
-  ok(`${size}: a tap on the songbook pile opens the fan, and the albums wait in the corner`, s.mode === 'books' && s.openBooks === 0 && s.books.open === 'true' && s.sleeves.every((x) => x.w < 110) && s.tabs === 6 && !s.sideways, JSON.stringify(s));
+  ok(`${size}: a tap on the songbook pile opens the fan, and the albums wait in the corner`, s.mode === 'books' && s.openBooks === 0 && s.books.open === 'true' && s.sleeves.every((x) => x.w < 110) && s.tabs === BOOKS.length && !s.sideways, JSON.stringify(s));
   await page.locator('.card--rowing .front .name').click(); await page.mouse.move(1, 1); await settle(); s = await state(); await shot('book');
   ok(`${size}: a tap on a cover opens that book; the page inside is on top, inside the screen, with nothing cut off`, s.openBooks === 1 && s.book === 'rowing' && s.at === '/' && s.turned && s.inside && s.hit && s.spill <= 0 && !s.sideways, JSON.stringify(s));
   ok(`${size}: only the open book's links can be reached`, s.bookLinks > 0 && s.bookLinks <= s.leafLinks && s.noteLinks === 0, JSON.stringify(s));
@@ -470,8 +470,8 @@ for (const who of ['visitor', 'free']) {
     const { page } = await open(ctx, '/');
     await fanOut(page);
     const d = await page.evaluate(collect, { GONE, SITE });
-    ok(`${who}, ${width}px: no sideways scroll, the menu on one row, the buttons inside the screen, the six names fit their covers, smallest text ${d.small.px}px (header ${d.headH}px)`,
-      !d.sideways && new Set(d.row.map((x) => x.y)).size === 1 && d.buttons.every((b) => b.r <= width) && d.cards.length === 6 && d.cards.every((c) => c.fits && c.px >= 13) && d.small.px >= smallest(width),
+    ok(`${who}, ${width}px: no sideways scroll, the menu on one row, the buttons inside the screen, the names fit their covers, smallest text ${d.small.px}px (header ${d.headH}px)`,
+      !d.sideways && new Set(d.row.map((x) => x.y)).size === 1 && d.buttons.every((b) => b.r <= width) && d.cards.length === BOOKS.length && d.cards.every((c) => c.fits && c.px >= 13) && d.small.px >= smallest(width),
       JSON.stringify([d.sideways, d.row.map((x) => [x.t, x.y]), d.buttons.map((b) => b.r), d.cards.map((c) => [c.name, c.px, c.fits]), d.small]));
     await ctx.close();
   }

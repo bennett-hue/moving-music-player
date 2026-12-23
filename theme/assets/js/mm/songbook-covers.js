@@ -1,4 +1,4 @@
-/* The six songbooks on the Songbooks page, drawn like the books on the front page: hand-cut boards and pages, no fan.
+/* The songbooks on the Songbooks page, drawn like the books on the front page: hand-cut boards and pages, no fan.
    Without this script the covers are the plain painted cards. player.js sends DOMContentLoaded again after it puts a
    page in place, so it runs on that too; a cover that is already drawn is left alone. */
 (function () {

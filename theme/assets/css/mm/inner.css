@@ -347,7 +347,7 @@ body.mm-inner .mm-pagewrap .gh-content.mm-prose .mm-ev-what a{color:var(--mm-red
 body.mm-inner .mm-pagewrap .gh-content.mm-prose .mm-ev-what a:hover,
 body.mm-inner .mm-pagewrap .gh-content.mm-prose .mm-ev-what a:focus-visible{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 
-/* Songbooks: the six cards, as on the homepage */
+/* Songbooks: the cards, as on the homepage */
 body.mm-inner .mm-books{padding:22px 0 0}
 body.mm-inner .mm-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1vw,12px)}
 body.mm-inner .mm-card{display:block;padding:clamp(8px,1.7vw,22px);background:var(--paint);box-shadow:var(--mm-shadow);text-decoration:none;transition:box-shadow .15s,transform .15s;opacity:1}
@@ -357,6 +357,8 @@ body.mm-inner .mm-card--rowing{--paint:#4F796F}
 body.mm-inner .mm-card--gathering{--paint:#DCB970;--on:#231f1b}
 body.mm-inner .mm-card--field-forest{--paint:#6A744C}
 body.mm-inner .mm-card--originals{--paint:#8E3F33}
+body.mm-inner .mm-card--love{--paint:#A2506A}
+body.mm-inner .mm-card--courage{--paint:#A65D2A}
 body.mm-inner .mm-card--dance-instrumentals{--paint:#735C7E}
 body.mm-inner .mm-card .mm-art{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;overflow:hidden;margin-bottom:clamp(6px,1.2vw,16px)}
 body.mm-inner .mm-card .mm-art img{display:block;width:100%;height:100%;object-fit:contain}
@@ -390,6 +392,8 @@ body.mm-inner .mm-pagewrap .gh-content.mm-shelves > details.intro-more > summary
 body.mm-inner .mm-pagewrap .gh-content.mm-shelves > details.intro-more div.intro-body p{font-size:17.6px;line-height:1.5!important;color:var(--mm-ink)}
 body.mm-inner .mm-pagewrap .gh-content.mm-shelves > details.course-section{grid-column:auto;margin:0!important;padding:22px 24px 24px!important;border:0!important;background:var(--mm-card);box-shadow:var(--mm-shadow)}
 body.mm-inner .mm-pagewrap .gh-content.mm-shelves > details.course-section:has(a[href*="/tag/walking/"]):has(a[href*="/tag/dance-instrumentals/"]){display:none}
+/* Love Songs and Songs of Courage are books above (Dec 23, 2026), so their rows in the list below go. */
+body.mm-inner .mm-pagewrap .gh-content.mm-shelves .route:has(h3 a[href*="/tag/love/"],h3 a[href*="/tag/courage/"]){display:none!important}
 body.mm-inner .mm-pagewrap .gh-content.mm-shelves .course-section > summary{display:block;padding:0 0 6px!important;list-style:none;cursor:default;pointer-events:none}
 body.mm-inner .mm-pagewrap .gh-content.mm-shelves .course-section > summary::after{display:none!important}
 body.mm-inner .mm-pagewrap .gh-content.mm-shelves .course-section > summary > h2{display:block;margin:0;font-family:var(--mm-serif);font-style:italic;font-weight:400;font-size:17.6px;line-height:1.3;letter-spacing:0;color:var(--mm-ink-2)}

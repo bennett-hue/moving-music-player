@@ -78,7 +78,7 @@ const ALLOWED_ROUTES = [
 // tag slugs. Keep in sync with picker.js PICKABLE.
 const PICKABLE = [
   'walking', 'rowing', 'gathering', 'field-forest',
-  'originals', 'dance-instrumentals'
+  'originals', 'dance-instrumentals', 'love'
 ];
 
 // Ghost normalizes the colon in a label name `pick:walking` to a
