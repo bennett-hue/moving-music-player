@@ -20,15 +20,17 @@
         <h1 class="vh">Bennett's Songbook: Moving Music</h1>
         {{!-- Two piles (Dec 22, 2026; Bennett: "an albums pile next to the books pile and if you click on it, it
               expands them"). The songbooks open into a fan, the albums stand up on a shelf, and the pile not in use
-              waits in the corner. Each pile's name is the button that opens it and gathers it up.
+              waits in the corner. Each pile's button lies over it, with its
+              name below. On this page the menu leaves both words out (Bennett: "pull songbooks and albums out of the
+              header and put them below the stacks"); chrome.css hides them.
               Each book is a cover over a first page. assets/js/mm/piles.js draws the boards and the pages, lays the
               books out and opens them; album-shelf.js does the albums. Without the scripts each cover is a plain
               link to its songbook or album. The cover stays an a.card.card--<songbook>: picker.js marks a free
               member's songbook by that. Every song of a songbook is printed; piles.js shows up to seven, at random
               on each visit. --}}
         <div class="piles">
-        <button type="button" class="pile-name" data-pile="books" hidden>Songbooks</button>
-        <button type="button" class="pile-name" data-pile="albums" hidden>Albums</button>
+        <button type="button" class="pile-name" data-pile="books" hidden><span>Songbooks</span></button>
+        <button type="button" class="pile-name" data-pile="albums" hidden><span>Albums</span></button>
         <div class="fan">
             <div class="fan-book">
                 <div class="fan-leaf">

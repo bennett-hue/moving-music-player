@@ -2,7 +2,8 @@
    to the books pile and if you click on it, it expands them (not a fan, some other way)", and no open or close words.
    Tap the songbooks and they open into a fan; tap a book and it comes forward and its cover swings open. Tap the albums
    and they come off the pile one at a time and stand up on a shelf (album-shelf.js). The pile not in use waits, small,
-   in the corner. A pile's name opens it and gathers it up again; so does the space around, and Escape. An open book or
+   in the corner. A clear button lies over each pile, with its name below it. The name goes while its pile is
+   in use. The space around gathers a pile up again; so does Escape. An open book or
    album goes back first.
    home.hbs prints each book as a cover (a link) over a first page of songs, and the albums as a plain list. This runs
    right after them, before they are painted. player.js puts pages in place without a reload and sends DOMContentLoaded
@@ -89,7 +90,9 @@
       });
     }
 
-    // Puts the books in their places and returns the height they take. T is the height of the row with the names.
+    // Puts the books in their places and returns the height they take. T is the height of the row with the waiting pile.
+    // On a wide screen the fan rises RISE into that row, because its corner falls away under the pile.
+    var RISE = 62;
     function placeBooks(T, pile) {
       var k = s / O, H = down ? Math.max(T + s * 2.75, open > -1 ? T + O + 34 + s * 1.3 : 0) : T + Math.max(O + 130, s * 1.7);
       els.forEach(function (e, i) {
@@ -102,34 +105,36 @@
         }
         else if (down) { x = [-10, 8, -6, 10, -8, 6][i]; y = T + 4 + i * gap; r = [-3.2, 2.2, -1.6, 2.8, -2.4, 1.4][i]; }
         else {
-          d = AT[i]; x = d * gap; y = T + s * 0.2 + d * d * s * 0.035; r = d * 5.6;
+          d = AT[i]; x = d * gap; y = T - RISE + s * 0.2 + d * d * s * 0.035; r = d * 5.6;
           if (hot > -1) { if (i === hot) { y -= s * 0.13; r *= 0.25; sc = k * 1.07; z = 10; } else x += (i > hot ? 1 : -1) * s * 0.06; }
         }
         e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y - O * (1 - sc) / 2).toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
         e.style.zIndex = z;
         e.classList.toggle('is-open', i === open);
         covers[i].setAttribute('aria-expanded', String(i === open));
-        covers[i].tabIndex = mode === 'books' ? 0 : -1; // a pile is reached by its name
+        covers[i].tabIndex = mode === 'books' ? 0 : -1; // a pile is reached by its button
       });
       return H;
     }
 
-    // ---- The two piles, their names, and the height of it all.
+    // ---- The two piles, their buttons, and the height of it all.
     function layout() {
-      var T = down ? 86 : 104, size = down ? 58 : 84, big = down ? Math.min(230, W * 0.4) : Math.min(290, W * 0.27), off = down ? W * 0.262 : Math.min(230, W * 0.21);
+      var T = down ? 100 : 126, size = down ? 58 : 84, big = down ? Math.min(230, W * 0.4) : Math.min(290, W * 0.27), off = down ? W * 0.262 : Math.min(230, W * 0.21);
       var top = down ? 26 : 34, foot = top + big * 1.09, piles = mode === 'piles', corner = { x: W / 2 - size / 2 - 8, y: 12, size: size };
       var a = placeBooks(T, piles ? { x: -off, y: top, size: big } : corner);
-      var at = { width: W, phone: down, closed: T + (down ? 4 : 26), opened: T };
+      var at = { width: W, phone: down, closed: T + (down ? 4 : 14), opened: T };
       if (mode !== 'albums') at.pile = piles ? { x: W / 2 + off, y: top, size: big } : { x: W / 2 + corner.x, y: 12, size: size };
       var b = shelf.place(at);
-      stage.style.height = (piles ? foot + 64 : mode === 'books' ? a : b) + 'px';
+      stage.style.height = (piles ? foot + (down ? 40 : 48) : mode === 'books' ? a : b) + 'px';
       stage.setAttribute('data-mode', mode);
       Object.keys(names).forEach(function (k) {
         var n = names[k], here = mode === k;
         n.classList.toggle('is-here', here); n.classList.toggle('is-waiting', !piles && !here);
         n.setAttribute('aria-expanded', String(here));
-        var w = n.offsetWidth, x = piles ? W / 2 + (k === 'books' ? -off : off) - w / 2 : here ? 0 : W - size - 30 - w;
-        n.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (piles ? foot + 6 : down ? 18 : 28) + 'px)';
+        // Over its pile. The button of the pile in use frames the whole stage, for the keyboard only.
+        var box = piles ? { x: W / 2 + (k === 'books' ? -off : off), y: top, size: big } : { x: W / 2 + corner.x, y: 12, size: size };
+        n.style.width = here ? '100%' : box.size + 'px'; n.style.height = here ? '100%' : piles ? foot - top + (down ? 28 : 36) + 'px' : size + (down ? 25 : 29) + 'px';
+        n.style.transform = here ? 'none' : 'translate(' + (box.x - box.size / 2).toFixed(1) + 'px,' + box.y + 'px)';
       });
     }
 
@@ -150,7 +155,10 @@
     }
     function press(i) { open = open === i ? -1 : i; hot = -1; layout(); if (open > -1) toTop(); }
 
-    Object.keys(names).forEach(function (k) { names[k].addEventListener('click', function () { if (mode === k) back(); else show(k); }); });
+    Object.keys(names).forEach(function (k) { names[k].addEventListener('click', function (e) {
+      if (mode === k) back(); else show(k);
+      if (e.detail) stage.focus({ preventScroll: true }); // a click, not a key: no outline when the next key is pressed
+    }); });
     fan.addEventListener('click', function (e) {
       var c = e.target.closest('.fan-cover');
       if (c) { if (mode === 'books') press(covers.indexOf(c)); else show('books'); }
@@ -160,7 +168,7 @@
     });
     stage.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse' || down || mode !== 'books') return;
-      var r = stage.getBoundingClientRect(), y = e.clientY - r.top - 104, h = -1;
+      var r = stage.getBoundingClientRect(), y = e.clientY - r.top - 126 + (open > -1 ? 0 : RISE), h = -1;
       var at = (e.clientX - r.left - W / 2) / gap, i = -1, near = 0.7;
       AT.forEach(function (a, k) { if (Math.abs(a - at) < near) { near = Math.abs(a - at); i = k; } });
       if (open > -1 ? y > O + 16 : y > 0 && y < s * 1.55) h = i;
@@ -185,6 +193,7 @@
 
     function fit() { W = stage.clientWidth; if (!W) return; down = W < 720; sizeBooks(); shelf.resized(); layout(); }
     // Put everything in its place without moving there, then let it move.
+    stage.tabIndex = -1; // so Escape works after a click
     stage.classList.add('is-on', 'is-new'); fit(); void stage.offsetHeight; stage.classList.remove('is-new');
     if (window.ResizeObserver) new ResizeObserver(function () { if (stage.clientWidth !== W) fit(); }).observe(stage);
     else addEventListener('resize', fit);

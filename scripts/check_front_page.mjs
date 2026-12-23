@@ -276,6 +276,7 @@ const dropState = (page) => page.evaluate(() => {
 });
 
 let want = null;
+const front = (row) => row.filter((x) => x !== 'Songbooks' && x !== 'Albums'); // the front page's menu leaves these two out
 for (const who of ['visitor', 'free', 'paid']) {
   for (const size of Object.keys(SIZES)) {
     console.log(`\nFront page, ${who === 'visitor' ? 'a visitor' : `a ${who} member`}, ${size} (${SIZES[size][0]}px)${CODE ? ', with the code injection' : ''}`);
@@ -291,7 +292,7 @@ for (const who of ['visitor', 'free', 'paid']) {
     // The header
     ok(`${at}: one header; the name reads BENNETT'S SONGBOOK and opens the front page`, d.heads === 1 && d.name.text === "BENNETT'S SONGBOOK" && d.name.to === '/' && d.name.kids === 1, JSON.stringify(d.name));
     ok(`${at}: nothing is left of the links under the name, the sticker, the pennants, the garlic tag or the two panels`, d.gone.length === 0, d.gone.join(' '));
-    ok(`${at}: the menu reads ${want.row.join(', ')}, on one row`, same(d.row.map((x) => x.t), want.row) && new Set(d.row.map((x) => x.y)).size === 1, JSON.stringify(d.row.map((x) => [x.t, x.y])));
+    ok(`${at}: the menu reads ${front(want.row).join(', ')}, on one row: Songbooks and Albums are under the piles`, same(d.row.map((x) => x.t), front(want.row)) && new Set(d.row.map((x) => x.y)).size === 1, JSON.stringify(d.row.map((x) => [x.t, x.y])));
     if (want.drop) ok(`${at}: ${want.word} is a closed list that holds ${want.list.map((x) => x[0]).join(' and ')}`, d.drop && !d.drop.open && d.drop.summary === want.word && same(d.drop.list.map((x) => x.slice(0, 2)), want.list), JSON.stringify(d.drop));
     ok(`${at}: every menu word is at least 44px tall (${[...new Set(d.row.map((x) => x.h))].join(', ')}px) with contrast of ${Math.min(...d.row.map((x) => x.contrast))} or more`, d.row.every((x) => x.h >= 44 && x.contrast >= MIN));
     ok(`${at}: the account buttons are ${BUTTONS[who].map((b) => b[0]).join(' and ')}, wired to Portal`, same(d.buttons.map((b) => [b.t, b.portal]), BUTTONS[who]) && d.buttons.every((b) => b.wired), JSON.stringify(d.buttons));
@@ -343,6 +344,7 @@ for (const who of ['visitor', 'free', 'paid']) {
     // The Songbooks list (once for each size, as a visitor)
     if (who === 'visitor' && want.drop) {
       const sum = '.mm-head details.mm-drop > summary';
+      await page.goto(new URL('/t-public/', page.url()).href); // a song: the front page's menu has no Songbooks list
       let s = await dropState(page);
       const closedH = s.headH;
       await page.click(sum);
@@ -402,34 +404,38 @@ for (const size of ['phone', 'tablet', 'computer']) {
       spill: leaf ? leaf.scrollHeight - leaf.clientHeight : 0, inside: !r || (r.left >= 0 && r.right <= innerWidth), hit: !!leaf && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest('.fan-leaf') === leaf,
       bookLinks: all('.fan-leaf a').filter(shown).length, leafLinks: leaf ? leaf.querySelectorAll('a').length : 0,
       album: on && on.querySelector('h2').textContent, albumSongs: on ? on.querySelectorAll('li a').length : 0, noteLinks: all('.mm-lp-notes a').filter(shown).length, sleeves: all('.mm-sleeve').map(box),
-      lips: all('.mm-plank').filter((q) => q.style.opacity === '1').length, tabs: all('.piles [tabindex="0"], .piles .mm-sleeve:not([tabindex="-1"])').length, words: document.querySelector('.piles').innerText,
+      lips: all('.mm-plank').filter((q) => q.style.opacity === '1').length, nameW: Math.min(...all('.pile-name span').map((n) => n.offsetWidth)), under: ['.fan-book:last-child .fan-cover', '.mm-sleeve'].every((q, i) => box(document.querySelectorAll('.pile-name span')[i]).t >= box(document.querySelector(q)).b - 2), ring: getComputedStyle(document.activeElement).outlineStyle, tabs: all('.piles [tabindex="0"], .piles .mm-sleeve:not([tabindex="-1"])').length, words: document.querySelector('.piles').innerText,
       bottom: document.querySelector('.piles').getBoundingClientRect().bottom, next: document.querySelector('.books .free').getBoundingClientRect().top, focus: document.activeElement.dataset.pile || document.activeElement.className };
   });
   const settle = () => page.waitForTimeout(1700);
   const mid = async (sel) => { const r = await page.locator(sel).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.move(1, 1); await settle(); };
   const shot = async (what) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `piles-${size}-${what}.png`), fullPage: true }); };
   await settle(); let s = await state(); await shot('closed');
-  ok(`${size}: two piles side by side with their names under them; nothing in them takes the keyboard`, s.mode === 'piles' && s.books.text === 'Songbooks' && s.albums.text === 'Albums' && s.books.r < s.albums.l && s.books.h >= 44 && s.sleeves.length === 4 && s.sleeves.every((x) => x.l > s.books.r) && s.tabs === 0 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
+  ok(`${size}: two piles side by side, each with its name below it; nothing else in them takes the keyboard`, s.mode === 'piles' && s.books.text === 'Songbooks' && s.albums.text === 'Albums' && s.nameW > 60 && s.under && s.books.r < s.albums.l && s.books.h >= 44 && s.sleeves.length === 4 && s.sleeves.every((x) => x.l > s.books.l + s.books.w * 0.9) && s.tabs === 0 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
   ok(`${size}: no open or close words`, !/open the|close the|back to/i.test(s.words), s.words);
   await mid('.fan-book:last-child .front'); s = await state(); await shot('books');
   ok(`${size}: a tap on the songbook pile opens the fan, and the albums wait in the corner`, s.mode === 'books' && s.openBooks === 0 && s.books.open === 'true' && s.sleeves.every((x) => x.w < 110) && s.tabs === 6 && !s.sideways, JSON.stringify(s));
   await page.locator('.card--rowing .front .name').click(); await page.mouse.move(1, 1); await settle(); s = await state(); await shot('book');
   ok(`${size}: a tap on a cover opens that book; the page inside is on top, inside the screen, with nothing cut off`, s.openBooks === 1 && s.book === 'rowing' && s.at === '/' && s.turned && s.inside && s.hit && s.spill <= 0 && !s.sideways, JSON.stringify(s));
   ok(`${size}: only the open book's links can be reached`, s.bookLinks > 0 && s.bookLinks <= s.leafLinks && s.noteLinks === 0, JSON.stringify(s));
+  await page.locator('.card--originals').evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - innerHeight / 2)); // clear of the player bar
   const peek = await page.locator('.card--originals').boundingBox();   // the top of it shows below the open book
   await page.mouse.click(peek.x + peek.width / 2, peek.y + 36); await settle(); s = await state();
   ok(`${size}: a tap on another book opens that one instead`, s.openBooks === 1 && s.book === 'originals', JSON.stringify(s));
-  await page.click('[data-pile=books]'); await settle(); s = await state();
-  ok(`${size}: a tap on the name closes the book first`, s.openBooks === 0 && s.mode === 'books', JSON.stringify(s));
+  const gap = async () => { await page.evaluate(() => scrollTo(0, 0)); const b = await page.locator('.piles').boundingBox(); await page.mouse.click(b.x + b.width * 0.42, b.y + 12); await settle(); };
+  await gap(); s = await state();
+  ok(`${size}: a tap on the empty space closes the book first`, s.openBooks === 0 && s.mode === 'books', JSON.stringify(s));
   await mid('.mm-lp:nth-child(1 of .mm-lp) .mm-sleeve'); s = await state(); await shot('albums');
   ok(`${size}: a tap on the small album pile stands the albums on the shelf, and the songbooks wait`, s.mode === 'albums' && s.albums.open === 'true' && s.books.open === 'false' && s.lips === (size === 'phone' ? 2 : 1) && s.tabs === 4 && s.sleeves.every((x) => x.w > 110 && x.l >= 0 && x.r <= SIZES[size][0]) && !s.sideways, JSON.stringify(s));
   await page.locator('.mm-sleeve').nth(1).click(); await page.mouse.move(1, 1); await settle(); s = await state(); await shot('album');
   ok(`${size}: a tap on an album opens it with its songs`, /^In The Field/.test(s.album || '') && s.albumSongs === 10 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
   await page.keyboard.press('Escape'); await settle(); s = await state();
   ok(`${size}: Escape puts the album back`, !s.album && s.mode === 'albums', JSON.stringify(s));
-  await page.evaluate(() => scrollTo(0, 0));
-  const top = await page.locator('.piles').boundingBox(); await page.mouse.click(top.x + top.width * 0.42, top.y + 12); await settle(); s = await state();
+  await gap(); s = await state();
   ok(`${size}: a tap on the empty space gathers both piles`, s.mode === 'piles', JSON.stringify(s));
+  await page.click('[data-pile=books]'); await settle(); await page.keyboard.press('Shift'); s = await state();
+  ok(`${size}: a click and then a key draws no outline`, s.mode === 'books' && s.ring === 'none', JSON.stringify(s));
+  await page.keyboard.press('Escape'); await settle();
   await page.focus('[data-pile=books]'); await page.keyboard.press('Enter'); await settle();
   await page.focus('.card--walking'); await page.keyboard.press('Enter'); await settle(); s = await state();
   ok(`${size}: Enter opens the pile and a book from the keyboard`, s.book === 'walking', JSON.stringify(s));
