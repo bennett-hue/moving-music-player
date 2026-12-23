@@ -57,7 +57,6 @@ Bennett asked for "an albums pile next to the books pile and if you click on it,
 - v2.10.0, the same day: Songbooks and Albums are out of the front page's menu and under the two piles instead (Bennett: "pull songbooks and albums out of the header and put them below the stacks"). The other pages keep both in the menu, because there it is the only link to either. `chrome.css` does it with `.home-template`, so the menu in Ghost does not change.
 - v2.10.0 also gives the covers a surface (Bennett: "texture the front of the books and the albums so they look a little more physical"): fine cotton book cloth on the songbooks, here and on the Songbooks page, and worn card on the album sleeves, here and on the Albums page. Four small pictures, `images/mm/tex-*.webp`, drawn by `scripts/cover_textures/make.py`.
 - v2.11.0, Dec 23: the featured song (Walk Along Talk Along) is off the front page, and Meet Bennett goes across it. The words under the two piles are the menu's size. A song no longer names its songbook ("Let's get rid of book names on songs") or its date; the album label stays. The front page's songbooks have the tall shape of the Songbooks page; on a phone they lie two across, with the whole picture showing. A song's page has a bent corner, and at the end the previous and next song: they page through the songbook or album the reader came from, in the order of its own list (`partials/mm-song-turn.hbs`, `js/mm/song-turn.js`). From anywhere else they page through the song's first songbook.
-- v2.12.0, Dec 23: the songs either side also sit on two slips of paper tucked behind the top of the page ("at the top in a creative way, outside the page"). The words at the end of the song stay. The songbook for rowing is now "Shanties and Chanteys for Rowing, Paddling & Sailing": the name is in `home.hbs`, `mm-songbook-cards.hbs`, `content-cta.hbs`, in `picker.js` outside the theme, and on the tag in Ghost.
 - On phones the Songbooks page shows two books across, not three, so the titles are big enough to read.
 
 ## v2.8.0: the Albums page as a shelf (Dec 22, 2026)
@@ -117,9 +116,16 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.13.0 (Dec 23, 2026): The Maine Course, shorter covers, songs on slips
+
+- The Maine Course (tag `maine`) is the ninth songbook, with Bennett's papercut of Simon St. Pierre (`pc-maine.jpg`, made from his photo of the cut) on spruce green #2F5D46. A free account can pick it. A songbook holds songs only, so press pieces do not carry its tag.
+- The front page's covers end a little below their titles (Bennett: "the books are too tall... they should be cut off"). `piles.js` measures the titles: in the fans every book takes the height its longest title needs, and on a phone the two side by side do. Nine books lie in fans of five and four on a computer, three rows of three on a tablet, two across on a phone.
+- The songs either side of a song also sit on two slips of paper tucked behind the top of its page ("at the top in a creative way, outside the page"). The words at the end of the song stay. `js/mm/song-turn.js` fills both.
+- The songbook for rowing is now "Shanties and Chanteys for Rowing, Paddling & Sailing". The name is in `home.hbs`, `mm-songbook-cards.hbs` and `content-cta.hbs`, in `picker.js` outside the theme, and on the tag in Ghost. On a cover, "Shanties and Chanteys for" is set smaller, above the rest.
+
 ## 2.12.0 (Dec 23, 2026): Love Songs and Songs of Courage are songbooks
 
-- Bennett chose the covers: The Gift for Love Songs (`pc-love.jpg`, rose #A2506A) and Obligatory Puffin for Songs of Courage (`pc-courage.jpg`, burnt orange #A65D2A). They are the Ghost tags `love` and `courage`. The Maine Course (tag `maine`) is to be the ninth, with his Simon St. Pierre papercut, once there is a picture of it.
+- Bennett chose the covers: The Gift for Love Songs (`pc-love.jpg`, rose #A2506A) and Obligatory Puffin for Songs of Courage (`pc-courage.jpg`, burnt orange #A65D2A). They are the Ghost tags `love` and `courage`. The Maine Course followed in 2.13.0.
 - A free account can pick Love Songs. Songs of Courage is open to everyone, so it is not in the picker, and its count reads "songs, free". `PICKABLE` in `picker.js` and in `worker/worker.js` hold `love`.
 - The front page opens the books into two fans on a wide screen, one above the other. `piles.js` takes any number of books from four up.
 - The sign-up line has no number in it now: not every book on the page is one to pick.

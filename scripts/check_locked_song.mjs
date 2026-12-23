@@ -56,6 +56,8 @@ const SIGNED_OUT = {
   't-originals': FREE('Original Worksongs, Bluegrass & Country'),
   't-dance': FREE('Dance & Instrumentals'),
   't-love': FREE('Love Songs'),
+  't-maine': FREE('The Maine Course'),
+  't-maine-love': FREE('Love Songs'),
   't-love-two': FREE('Original Worksongs, Bluegrass & Country'),
   't-two': FREE('Walking & Jogging'), // tagged Originals first; homepage order still decides
   't-three': FREE('Shanties and Chanteys for Rowing, Paddling & Sailing'),

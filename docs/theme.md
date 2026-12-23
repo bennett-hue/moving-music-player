@@ -33,7 +33,7 @@ The theme carries its own notes in `theme/MOVINGMUSIC.md`. They cover 2.2.0, 2.4
 - `partials/content-cta.hbs` and `partials/mm-cta-line.hbs`: the sentence and button a reader sees in place of a song they cannot open. `content-cta.hbs` holds one line for each case.
 - `assets/css/mm/`: the site's own styles. They load as they are, with no build step.
 - `assets/built/`: Edition's CSS and JS, built by gulp from `assets/css/screen.css` and `assets/js/`. Changing a file under `assets/css/blog`, `general`, `misc` or `site`, or `assets/js/main.js`, needs a build before it shows: `yarn`, then `npx gulp build`. The packages the build needs are named in `package.json` and are not in the zip.
-- `assets/images/mm/`: the six songbook covers, the four album covers, the photo of Bennett and the garlic tag. No template has used the garlic tag since 2.5.0.
+- `assets/images/mm/`: the nine songbook covers, the four album covers, the photo of Bennett and the garlic tag. No template has used the garlic tag since 2.5.0.
 
 ## The live site is the source of truth
 
@@ -144,6 +144,8 @@ It needs Node 22, pnpm (through corepack) and about 600 MB of disk.
    node scripts/check_locked_song.mjs
    node scripts/check_front_page.mjs
    node scripts/check_albums_page.mjs
+   node scripts/check_song_pages.mjs
+   node scripts/check_pick_window.mjs
    ```
 
    `local_ghost_setup.mjs` makes an owner, switches to the theme, sets the menus, and adds the four paid tiers with the live site's names and prices, the pages the menus open, the songbook tags, one test song for each kind of locked song, a free member and a paid member. Ghost checks the theme as it switches, and the script prints any errors and warnings. The owner's password and the members' sign-in links go into `~/ghost-local/test-site.json`, outside the repo. Open a member's link in a browser to see the site signed in.
@@ -163,6 +165,8 @@ The checks that need the local Ghost:
 - `scripts/check_locked_song.mjs`: what a reader sees in place of a song they cannot open, for every kind of locked song, signed out, as a free member and as a paid member.
 - `scripts/check_front_page.mjs`: the header and the front page with its two piles, as a visitor, a free member and a paid member, on a phone, a tablet and a computer, then the header on five other pages and the front page at twelve widths from 320px to 1600px. `--shots <folder>` saves pictures.
 - `scripts/check_albums_page.mjs`: the Albums page as a shelf, on a phone, a tablet and a computer, with four albums and with five and without its script. It takes `--shots` and `--with-code` too.
+- `scripts/check_song_pages.mjs`: a song's page: the bent corner, the previous and next song at the end and on the two slips behind the page, from every way a reader can arrive.
+- `scripts/check_pick_window.mjs`: the window where a free member picks a songbook, drawn by this repo's `picker.js`: all of it can be reached on a phone and in a low window, and the picker and the worker know the same songbooks.
 
 `check_front_page.mjs --with-code <folder>` runs the same checks with the site's code injection in every page, to show that the code saved in Ghost Admin leaves a theme change alone. The folder holds `codeinjection-head.html` and `codeinjection-foot.html`: use `ghost/` in this repo, or a folder with a fresh copy of the live values. The script puts the code where Ghost puts it. It stops every call to the live site and its worker before the call leaves your computer, and it answers the one question the picker asks the worker itself, so no test member reaches the worker.
 

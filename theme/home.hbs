@@ -112,6 +112,19 @@
             </div>
             <div class="fan-book">
                 <div class="fan-leaf">
+                    <h2>The Maine Course</h2>
+                    <p class="n">{{#get "tags" filter="slug:maine" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</p>
+                    <ul>{{#get "posts" filter="tag:maine" limit="100"}}{{#foreach posts}}<li data-access="{{visibility}}"><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>
+                    <a class="all" href="{{@site.url}}/tag/maine/">See all {{#get "tags" filter="slug:maine" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</a>
+                </div>
+                <a class="card card--maine fan-cover" href="{{@site.url}}/tag/maine/">
+                    <span class="face front"><img src="{{asset "images/mm/pc-maine.jpg"}}" alt="Papercut: Simon St. Pierre playing the fiddle, stumps and stacked logs behind him"><span class="name">The Maine Course</span></span>
+                    <span class="edge"></span>
+                    <span class="face in" aria-hidden="true"><img src="{{asset "images/mm/pc-maine.jpg"}}" alt=""></span>
+                </a>
+            </div>
+            <div class="fan-book">
+                <div class="fan-leaf">
                     <h2>Dance &amp; Instrumentals</h2>
                     <p class="n">{{#get "tags" filter="slug:dance-instrumentals" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</p>
                     <ul>{{#get "posts" filter="tag:dance-instrumentals" limit="100"}}{{#foreach posts}}<li data-access="{{visibility}}"><a href="{{url}}">{{title}}</a></li>{{/foreach}}{{/get}}</ul>

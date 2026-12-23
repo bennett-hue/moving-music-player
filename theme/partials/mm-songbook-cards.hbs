@@ -25,6 +25,10 @@
         <div class="mm-art"><img src="{{asset "images/mm/pc-courage.jpg"}}" alt="Papercut: a puffin on a rock above the sea"></div>
         <h3><span class="mm-name">Songs of Courage</span> <span class="mm-ccount">{{#get "tags" filter="slug:courage" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}, free</span></h3>
     </a>
+    <a class="mm-card mm-card--maine" href="{{@site.url}}/tag/maine/">
+        <div class="mm-art"><img src="{{asset "images/mm/pc-maine.jpg"}}" alt="Papercut: Simon St. Pierre playing the fiddle, stumps and stacked logs behind him"></div>
+        <h3><span class="mm-name">The Maine Course</span> <span class="mm-ccount">{{#get "tags" filter="slug:maine" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</span></h3>
+    </a>
     <a class="mm-card mm-card--dance-instrumentals" href="{{@site.url}}/tag/dance-instrumentals/">
         <div class="mm-art"><img src="{{asset "images/mm/pc-dance-instrumentals.jpg"}}" alt="Papercut: contra dancers in a hall"></div>
         <h3><span class="mm-name">Dance &amp; <span class="line">Instrumentals</span></span> <span class="mm-ccount">{{#get "tags" filter="slug:dance-instrumentals" include="count.posts" limit="1"}}{{#foreach tags}}{{plural count.posts empty="" singular="% song" plural="% songs"}}{{/foreach}}{{/get}}</span></h3>
