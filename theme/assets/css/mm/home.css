@@ -75,12 +75,11 @@
 .piles[data-mode=albums] .mm-shelf{z-index:2}
 .is-on .fan-cover,.is-on .is-open .fan-leaf,.piles .mm-lp,.piles .mm-lp-notes.is-on{pointer-events:auto}
 .pile-name{position:absolute;left:0;top:0;z-index:30;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .7s cubic-bezier(.2,.9,.25,1.04)}
-/* The names wear the menu's lettering. */
-.pile-name span{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;font:600 1.2rem/1.2 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:color .15s,opacity .3s}
+/* The names wear the menu's lettering, at the menu's size: bigger, they outdid the site's own name (Dec 23). */
+.pile-name span{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;font:600 .95rem/1.3 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:color .15s,opacity .3s}
 .pile-name:hover span{color:var(--red)}
-.pile-name.is-waiting span{font-size:.86rem}
 .pile-name.is-here span{opacity:0}
-@media (max-width:760px){.pile-name span{font-size:1.06rem}.pile-name.is-waiting span{font-size:.83rem;letter-spacing:.04em}}
+@media (max-width:760px){.pile-name span{font-size:.86rem}.pile-name.is-waiting span{letter-spacing:.04em}}
 .pile-name:focus-visible{outline:3px solid var(--red);outline-offset:6px}
 .pile-name.is-here{pointer-events:none}
 @media (max-width:600px){.pile-albums:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
