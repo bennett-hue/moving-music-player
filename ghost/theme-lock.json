@@ -1,13 +1,13 @@
 {
- "theme": "movingmusic-2026-12-23-d",
+ "theme": "movingmusic-2026-12-23-e",
  "package": {
   "name": "movingmusic",
-  "version": "2.13.1"
+  "version": "2.13.2"
  },
  "from_ghost": "2026-12-23",
  "zip": {
-  "bytes": 2278580,
-  "sha256": "dff7bd4e6316dc489b680052fced814913bebb17fd099716039ace69a814a6c7"
+  "bytes": 2283204,
+  "sha256": "27f60927eb42d0dd788e50d95b89142c3f00399a2c9ed762ebcef20200bbba71"
  },
  "files": {
   "LICENSE": {
@@ -15,8 +15,8 @@
    "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
   },
   "MOVINGMUSIC.md": {
-   "bytes": 22167,
-   "sha256": "f506706b894c800588877abb3d76a038486921f32188712e90e6df7d13904ab1"
+   "bytes": 22517,
+   "sha256": "84f9a370a558d24f64d567c8b4d8c8d55a9358cd58896b5f965a42b29ab076a3"
   },
   "README.md": {
    "bytes": 1320,
@@ -115,8 +115,8 @@
    "sha256": "e08c0284d977388e0b3bbdda8cdb4728fed5797ae04d2b54767a0f9121ee80e1"
   },
   "assets/css/mm/home.css": {
-   "bytes": 14239,
-   "sha256": "c518aa0ed7f4b4cdbff878836887a5f3c20de2e4279ad56a2688acb484e4250a"
+   "bytes": 15790,
+   "sha256": "19a8758c270a315ff4826cfe73ad33d9bbe24ab7b6bb57c773cdaa038fd1ad0f"
   },
   "assets/css/mm/inner.css": {
    "bytes": 52580,
@@ -339,16 +339,16 @@
    "sha256": "2c8dd5b7e2f7d99fb61a55e66c05be818ce496b55c370d06d110e77bf4110e70"
   },
   "assets/js/mm/album-shelf.js": {
-   "bytes": 13648,
-   "sha256": "b318468dc8a9aaed7a3d3f3de509eaa85860f9453912222ed56658b8bfdcc7dd"
+   "bytes": 13906,
+   "sha256": "c3db47d2870b538700a98fc9728ba6b7a895ca94a71628ed7eca259fc6373f0f"
   },
   "assets/js/mm/book-drawing.js": {
-   "bytes": 4755,
-   "sha256": "501efce97cbcb5844c471a5cb5d934b80e159f3459bf3aed06e70cbd1b45d173"
+   "bytes": 5168,
+   "sha256": "4dc5aa7c89298b29c18c3fbfd588ff6c5ecdb71489d4db5bab0e16e0917fd4b0"
   },
   "assets/js/mm/piles.js": {
-   "bytes": 18037,
-   "sha256": "65928024a227f8390dc23f7747db37fe392c4a4abd69b9db7663e5058323fa05"
+   "bytes": 20089,
+   "sha256": "37ae0f05d2213732ea13fcfdafa4a350a9cc903310ced402c2d0770bbdf96a75"
   },
   "assets/js/mm/portal-skin.js": {
    "bytes": 1879,
@@ -408,7 +408,7 @@
   },
   "package.json": {
    "bytes": 2401,
-   "sha256": "4aabaacf6f604ac62c7a2c14b23010ecd31234a4c82c52d429edd33cf6a1e00b"
+   "sha256": "f18e10d58714e6d46615bc2f33aeef55a2f31ecc8c2e25e462a60d1e41e96a5f"
   },
   "page-about.hbs": {
    "bytes": 1882,
