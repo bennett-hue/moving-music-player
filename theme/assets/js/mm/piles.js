@@ -199,6 +199,9 @@
       rx = Math.min(W / 2 - 0.48 * b, down ? W : Math.max(2.25 * v, 2 * b + 16));
       FULL = 2 * b;
       var x = [Math.max(rx / 2, 0.555 * t + 6), rx, Math.max(rx / 2, (things.garlic.r + things.atlas.l) * b / 2 + 5)];
+      // On a wide page the left side and the right side come in together, until the songbooks and the albums are no more than
+      // 0.72 of an album apart (Bennett, Dec 23, 2026: "bring the two sides a little closer together").
+      if (!down) { var close = Math.max(0, x[0] - 0.915 * b); x = x.map(function (q) { return q - close; }); }
       RING.forEach(function (k, i) {
         var row = [0, 0, 1, 2, 2, 1][i], nudge = down && k === 'garlic'; // on a phone the garlic lies a little further left and lower (Bennett, Dec 23, 2026)
         low = Math.max(low, put(k, (i > 0 && i < 4 ? 1 : -1) * x[row] - (nudge ? 0.14 * b : 0), top + hb * t + row * v, row ? b : t, nudge ? 0.08 * b : 0));

@@ -536,7 +536,7 @@ console.log('\nThe songs in the books, over eight visits');
 
 console.log('\nThe ring of six in real windows, a visitor');
 // The window's height sets its size, so here are windows people have: Bennett's Mac and his iPhone under Chrome's bars first.
-for (const [w, h, what] of [[1512, 828, "Bennett's Mac"], [395, 678, "Bennett's iPhone"], [375, 667, 'a small iPhone'], [320, 568, 'the smallest phone'], [820, 1100, 'a tablet'], [1024, 768, 'a tablet on its side'], [1366, 660, 'a low laptop'], [1920, 1080, 'a big screen']]) {
+for (const [w, h, what] of [[1512, 828, "Bennett's Mac"], [1186, 871, "Ghost's own view of the site on his Mac"], [395, 678, "Bennett's iPhone"], [375, 667, 'a small iPhone'], [320, 568, 'the smallest phone'], [820, 1100, 'a tablet'], [1024, 768, 'a tablet on its side'], [1366, 660, 'a low laptop'], [1920, 1080, 'a big screen']]) {
   const ctx = await reader(w < 720 ? 'phone' : w < 900 ? 'tablet' : 'computer', 'visitor', w, h);
   const { page } = await open(ctx, '/');
   await page.waitForTimeout(900);
@@ -544,9 +544,9 @@ for (const [w, h, what] of [[1512, 828, "Bennett's Mac"], [395, 678, "Bennett's 
     const box = (list) => { const b = list.map((e) => e.getBoundingClientRect()); return { l: Math.min(...b.map((q) => q.left)), r: Math.max(...b.map((q) => q.right)), t: Math.min(...b.map((q) => q.top)), b: Math.max(...b.map((q) => q.bottom)) }; }, all = (q) => [...document.querySelectorAll(q)];
     const parts = [['books', '[data-pile=books]', '.fan-cover'], ['albums', '[data-pile=albums]', '.mm-sleeve'], ...['chorus-bill', 'atlas-book', 'garlic-bulb', 'about-stamp'].map((k) => [k, '.' + k, `.${k} .it`])].flatMap(([k, by, pic]) => [{ k, ...box(all(pic)) }, { k, name: 1, ...box(all(by + ' .thing-name')) }]);
     const over = (a, b) => a.r > b.l + 1 && a.l < b.r - 1 && a.b > b.t + 1 && a.t < b.b - 1;
-    return { foot: Math.round(Math.max(...parts.map((q) => q.b))), head: Math.round(Math.min(...parts.map((q) => q.t)) - document.querySelector('.mm-head').getBoundingClientRect().bottom), l: Math.min(...parts.map((q) => q.l)), r: Math.max(...parts.map((q) => q.r)), touch: parts.flatMap((a, i) => parts.slice(i + 1).filter((b) => b.k !== a.k && over(a, b)).map((b) => a.k + (a.name ? ' name' : '') + ' on ' + b.k + (b.name ? ' name' : ''))), sideways: document.documentElement.scrollWidth > innerWidth };
+    return { foot: Math.round(Math.max(...parts.map((q) => q.b))), head: Math.round(Math.min(...parts.map((q) => q.t)) - document.querySelector('.mm-head').getBoundingClientRect().bottom), l: Math.min(...parts.map((q) => q.l)), r: Math.max(...parts.map((q) => q.r)), gap: Math.round(parts.find((q) => q.k === 'albums').l - parts.find((q) => q.k === 'books').r), touch: parts.flatMap((a, i) => parts.slice(i + 1).filter((b) => b.k !== a.k && over(a, b)).map((b) => a.k + (a.name ? ' name' : '') + ' on ' + b.k + (b.name ? ' name' : ''))), sideways: document.documentElement.scrollWidth > innerWidth };
   });
-  ok(`${what}, ${w} by ${h}: all six and their names show above the player's bar (they end at ${d.foot}px of ${h - 61}), none touches another`, d.foot <= h - 61 && d.head >= -4 && d.l >= 0 && d.r <= w && d.touch.length === 0 && !d.sideways, JSON.stringify(d));
+  ok(`${what}, ${w} by ${h}: all six and their names show above the player's bar (they end at ${d.foot}px of ${h - 61}), none touches another; ${d.gap}px between the songbooks and the albums`, (w < 1000 || (d.gap >= 90 && d.gap <= 180)) && d.foot <= h - 61 && d.head >= -4 && d.l >= 0 && d.r <= w && d.touch.length === 0 && !d.sideways, JSON.stringify(d));
   await ctx.close();
 }
 
