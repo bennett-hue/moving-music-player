@@ -160,10 +160,10 @@
     var things = {
       books: { el: names.books, w: 0.9, h: 1.2, l: 0.54, r: 0.61 }, // h follows its top book: sizeBooks
       albums: { el: names.albums, w: 1, h: 1, l: 0.5, r: 0.57 },
-      chorus: { el: stage.querySelector('.chorus-bill'), w: 0.84, h: 1.03, l: 0.43, r: 0.44 },
+      chorus: { el: stage.querySelector('.chorus-bill'), w: 0.94, h: 1.152, l: 0.48, r: 0.49 },
       atlas: { el: stage.querySelector('.atlas-book'), w: 1.36, h: 0.88, l: 0.69, r: 0.78 }, // 17 by 11
       garlic: { el: stage.querySelector('.garlic-bulb'), w: 0.7, h: 1.104, l: 0.36, r: 0.36 },
-      about: { el: stage.querySelector('.about-stamp'), w: 0.78, h: 0.845, l: 0.48, r: 0.41 }
+      about: { el: stage.querySelector('.about-stamp'), w: 0.92, h: 0.997, l: 0.566, r: 0.484 }
     };
     var RING = Object.keys(things), FULL, albumsAt; // FULL: the four links are drawn twice as big and scaled down, as the books are, so the cloth is as fine and they move smoothly
 
@@ -185,26 +185,30 @@
     // two, and the middle two stand further out. All of it shows on the first screen, above the player's bar, so the window's
     // height sets the size, and on a phone the width does. Returns the foot of it.
     function circle() {
-      var room = innerHeight - stage.getBoundingClientRect().top - scrollY - 62, top = down ? 24 : 16, hb = things.books.h, b, t, v, rx, low = 0, beside = false;
-      if (down) { b = Math.min(190, (W / 2 - 44) / 1.2); t = b * 1.15; } // the top two are a little bigger on a phone
+      var room = innerHeight - stage.getBoundingClientRect().top - scrollY - 62, side = stage.getBoundingClientRect().left, top = 16, hb = things.books.h, b, t, v, rx, low = 0, beside = false;
+      if (down) { b = Math.min(190, (W / 2 - 44) / 1.2); t = b * 1.12; } // the top two are a little bigger on a phone
       else {
         // In a wide window the middle two stand beside the others, so the rows can lie closer and everything is bigger. In a
         // narrow one they stand clear below the names of the row above.
-        var one = Math.min((room - 86) / (hb + 1.95), (W / 4 - 8) / 1.24), two = (room - 136) / (hb + 2.36);
+        var one = Math.min((room - 86) / (hb + 1.95), (W / 2 + side - 21) / 2.73), two = (room - 136) / (hb + 2.48);
         beside = one >= two; b = t = Math.min(216, Math.max(130, one, two));
       }
-      // v is how far each row stands below the one before.
-      var least = beside ? 0.925 * b + 15 : 1.03 * b + 0.1 * t + (down ? 37 : 40), most = 1.17 * b + 0.1 * t + 42;
-      v = Math.max(least, Math.min(most, (room - top - hb * t - 0.1 * b - 40) / 2));
+      // v is how far each row stands below the one before. The poster is taller than what is in the last row, so where it has
+      // to clear the names above it, the middle row stands `tall` further down.
+      var tall = beside ? 0 : 0.12 * b, least = beside ? 0.925 * b + 15 : 1.03 * b + 0.1 * t + (down ? 37 : 40), most = 1.17 * b + 0.1 * t + 42;
+      v = Math.max(least, Math.min(most, (room - top - hb * t - tall - 0.1 * b - 40) / 2));
       rx = Math.min(W / 2 - 0.48 * b, down ? W : Math.max(2.25 * v, 2 * b + 16));
       FULL = 2 * b;
       var x = [Math.max(rx / 2, 0.555 * t + 6), rx, Math.max(rx / 2, (things.garlic.r + things.atlas.l) * b / 2 + 5)];
       // On a wide page the left side and the right side come in together, until the songbooks and the albums are no more than
       // 0.72 of an album apart (Bennett, Dec 23, 2026: "bring the two sides a little closer together").
       if (!down) { var close = Math.max(0, x[0] - 0.915 * b); x = x.map(function (q) { return q - close; }); }
+      // The poster and the stamp stand far enough out to clear the piles, and far enough in for the postmark, which reaches 0.76
+      // to the left of the stamp's middle, to show whole. It may use the page's margin (side).
+      x[1] = Math.min(W / 2 + side - 5 - 0.76 * b, x[1] + 0.06 * b);
       RING.forEach(function (k, i) {
         var row = [0, 0, 1, 2, 2, 1][i], nudge = down && k === 'garlic'; // on a phone the garlic lies a little further left and lower (Bennett, Dec 23, 2026)
-        low = Math.max(low, put(k, (i > 0 && i < 4 ? 1 : -1) * x[row] - (nudge ? 0.14 * b : 0), top + hb * t + row * v, row ? b : t, nudge ? 0.08 * b : 0));
+        low = Math.max(low, put(k, (i > 0 && i < 4 ? 1 : -1) * x[row] - (nudge ? 0.14 * b : 0), top + hb * t + row * v + (row ? tall : 0), row ? b : t, nudge ? 0.08 * b : 0));
       });
       return low + 10;
     }
