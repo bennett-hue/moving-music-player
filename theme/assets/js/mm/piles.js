@@ -1,6 +1,6 @@
-/* The front page's five things to click (Bennett, Dec 23, 2026: "Think of this as a carousel"): the songbooks, the albums,
-   the Atlas, the Chorus and About, in a circle. The first two are piles that open here; the other four slide round to the
-   bottom of the circle, below what is open. The other three are links that go to their own pages.
+/* The front page's six things to click (Bennett, Dec 23, 2026: "Think of this as a carousel"): the songbooks, the albums,
+   the Chorus, the Atlas, the garlic and About, in a ring. The first two are piles that open here; the other five slide
+   round to the bottom of the ring, below what is open. The other four are links that go to their own pages.
    Tap the songbooks and they open into a fan; tap a book and it comes forward and its cover swings open. Tap the albums
    and they come off the pile one at a time and stand up on a shelf (album-shelf.js). What is open starts right under the
    header. A clear button lies over each pile, with its name below it. The space around gathers a pile up again; so does
@@ -17,7 +17,7 @@
     if (!stage || stage.getAttribute('data-mode')) return;
     var fan = stage.querySelector('.fan'), els = [].slice.call(stage.querySelectorAll('.fan-book'));
     var names = { books: stage.querySelector('[data-pile=books]'), albums: stage.querySelector('[data-pile=albums]') };
-    if (!fan || els.length < 4 || !names.books || !names.albums || stage.querySelectorAll('.thing').length !== 3 || !window.mmBookDrawing || !window.mmAlbumShelf) return;
+    if (!fan || els.length < 4 || !names.books || !names.albums || stage.querySelectorAll('.thing').length !== 4 || !window.mmBookDrawing || !window.mmAlbumShelf) return;
     var still = matchMedia('(prefers-reduced-motion:reduce)').matches;
     var mode = 'piles', W = 0, down = false; // mode: piles, books or albums. Under 720px the fan runs down the page.
     var albumOpen = false;
@@ -76,8 +76,8 @@
     // a book that waits, in one row, under an open one.
     // TALL is each book's height over its width. A cover ends a little below its title, so none has a stretch of bare cloth
     // (Bennett, Dec 23, 2026: "the books are too tall... they should be cut off"). In the fans every book takes the height
-    // that the longest title needs; on a phone, the two side by side do. Where the title starts (TITLE) and the cloth under it
-    // (UNDER) are parts of the width: home.css places the picture and the title from --tall, so they stay put.
+    // that the longest title needs; on a phone, the two side by side do. Where the longest title starts (TITLE) and the cloth
+    // under every title (UNDER) are parts of the width: home.css places the picture and the titles from --tall.
     var TITLE = 0.942, UNDER = 0.085, TALL = [], ROW = [], AT = [], SMALL;
     var hot = -1, open = -1, O, s, step, wide, pitch, rows, N = els.length;
 
@@ -155,17 +155,17 @@
       return down ? tops[rows] - 14 : rowTop(rows - 1) + reach(s, Math.abs(last) * 5.6, last * last * s * 0.035);
     }
 
-    // ---- The five things, clockwise from the top left, with the wide one at the foot. w and h are a thing's width and height; l and r are
-    // how far it reaches to the left and the right of its middle, with the edges that stick out. All are in widths of an
-    // album in its pile.
+    // ---- The six things, clockwise from the top left. w and h are a thing's width and height; l and r are how far it reaches
+    // to the left and the right of its middle, with the edges that stick out. All are in widths of an album in its pile.
     var things = {
       books: { el: names.books, w: 0.9, h: 1.2, l: 0.54, r: 0.61 }, // h follows its top book: sizeBooks
       albums: { el: names.albums, w: 1, h: 1, l: 0.5, r: 0.57 },
       chorus: { el: stage.querySelector('.chorus-bill'), w: 0.84, h: 1.03, l: 0.43, r: 0.44 },
       atlas: { el: stage.querySelector('.atlas-book'), w: 1.36, h: 0.88, l: 0.69, r: 0.78 }, // 17 by 11
+      garlic: { el: stage.querySelector('.garlic-bulb'), w: 0.7, h: 1.104, l: 0.36, r: 0.36 },
       about: { el: stage.querySelector('.about-stamp'), w: 0.78, h: 0.845, l: 0.48, r: 0.41 }
     };
-    var RING = Object.keys(things), FULL, albumsAt; // FULL: the three links are drawn twice as big and scaled down, as the books are, so the cloth is as fine and they move smoothly
+    var RING = Object.keys(things), FULL, albumsAt; // FULL: the four links are drawn twice as big and scaled down, as the books are, so the cloth is as fine and they move smoothly
 
     // Stands a thing on the line y with its middle at x (0 is the middle of the page). b is the width of an album in its pile.
     // Returns the foot of its name.
@@ -180,40 +180,52 @@
       return low;
     }
 
-    // On arrival the five stand in a circle: a pentagon with its flat side on top (Bennett, Dec 23, 2026). All of it shows on
-    // the first screen, above the player's bar, so the window's height sets the size, and on a phone the width does. Returns
-    // the foot of it.
+    // On arrival the six stand in a ring: a hexagon with its flat side on top (Bennett, Dec 23, 2026: "Now let's add garlic to
+    // this ring, bringing it to a ring of 6"; before that, "a pentagon ... with the flat side on top"). They make three rows of
+    // two, and the middle two stand further out. All of it shows on the first screen, above the player's bar, so the window's
+    // height sets the size, and on a phone the width does. Returns the foot of it.
     function circle() {
-      var room = innerHeight - stage.getBoundingClientRect().top - scrollY - 62, top = down ? 24 : 16, hb = things.books.h, b, t, rx, ry, least, rest, low = 0;
-      // The top two are a little bigger on a phone. ry is at least what keeps the names of the top two clear of the two below
-      // them, and on a phone, where there is no room beside the Atlas, the feet of those two clear of the Atlas.
-      b = down ? Math.min(190, (W / 2 - 44) / 1.2) : Math.min(216, Math.max(130, (room - 144) / (hb + 2)));
-      t = down ? b * 1.15 : b;
-      least = Math.max((1.06 * b + 0.1 * t + (down ? 36 : 60)) / 1.118, down ? (0.88 * b + 8) / 0.691 : 0); rest = top + hb * t + 0.1 * b + 30;
-      ry = Math.max(least, Math.min(least * 1.13, (room - rest) / 1.809));
-      rx = Math.min(down ? W : ry * 1.2, (W / 2 - 0.48 * b) / 0.951);
+      var room = innerHeight - stage.getBoundingClientRect().top - scrollY - 62, top = down ? 24 : 16, hb = things.books.h, b, t, v, rx, low = 0, beside = false;
+      if (down) { b = Math.min(190, (W / 2 - 44) / 1.2); t = b * 1.15; } // the top two are a little bigger on a phone
+      else {
+        // In a wide window the middle two stand beside the others, so the rows can lie closer and everything is bigger. In a
+        // narrow one they stand clear below the names of the row above.
+        var one = Math.min((room - 86) / (hb + 1.95), (W / 4 - 8) / 1.24), two = (room - 136) / (hb + 2.36);
+        beside = one >= two; b = t = Math.min(216, Math.max(130, one, two));
+      }
+      // v is how far each row stands below the one before.
+      var least = beside ? 0.925 * b + 15 : 1.03 * b + 0.1 * t + (down ? 37 : 40), most = 1.17 * b + 0.1 * t + 42;
+      v = Math.max(least, Math.min(most, (room - top - hb * t - 0.1 * b - 40) / 2));
+      rx = Math.min(W / 2 - 0.48 * b, down ? W : Math.max(2.25 * v, 2 * b + 16));
       FULL = 2 * b;
+      var x = [Math.max(rx / 2, 0.555 * t + 6), rx, Math.max(rx / 2, (things.garlic.r + things.atlas.l) * b / 2 + 5)];
       RING.forEach(function (k, i) {
-        var a = (i * 72 - 36) * Math.PI / 180, x = Math.sin(a) * rx, two = i < 2;
-        if (two && down) x = (i ? 1 : -1) * Math.max(Math.abs(x), 0.555 * t + 6);
-        low = Math.max(low, put(k, x, top + hb * t + (0.809 - Math.cos(a)) * ry, two ? t : b));
+        var row = [0, 0, 1, 2, 2, 1][i];
+        low = Math.max(low, put(k, (i > 0 && i < 4 ? 1 : -1) * x[row], top + hb * t + row * v, row ? b : t));
       });
       return low + 10;
     }
 
-    // With a pile open, the other four slide round to the bottom of the circle and lie there in an arc, from y down: the next
-    // one clockwise at the right. Returns the foot of them.
+    // With a pile open, the other five slide round to the bottom of the ring, from y down: the next one clockwise at the right.
+    // On a computer they lie in an arc. A phone is too narrow for five names, so there the outer two lie above the middle
+    // three. Returns the foot of them.
     function bottom(y) {
-      var o = RING.indexOf(mode), four = [4, 3, 2, 1].map(function (n) { return RING[(o + n) % 5]; });
-      var sum = four.reduce(function (a, k) { return a + things[k].l + things[k].r; }, 0);
-      var b = Math.min(down ? 120 : 104, W / (sum + 0.72)), gap = down ? b * 0.24 : 40, lift = down ? 12 : 22, x = -(sum * b + gap * 3) / 2, low = 0;
-      y += b * Math.max.apply(null, four.map(function (k, i) { return things[k].h + (i % 3 ? 0 : lift / b); }));
-      four.forEach(function (k, i) { x += things[k].l * b; low = Math.max(low, put(k, x, y - (i % 3 ? 0 : lift), b)); x += things[k].r * b + gap; });
+      var o = RING.indexOf(mode), five = [5, 4, 3, 2, 1].map(function (n) { return RING[(o + n) % 6]; }), low = 0;
+      // One row of them, evenly spread over the width w, their feet on one line but for a lift at the ends.
+      var line = function (row, b, w, lift) {
+        var sum = row.reduce(function (a, k) { return a + things[k].l + things[k].r; }, 0) * b, gap = (w - sum) / (row.length - 1), x = -w / 2, m = (row.length - 1) / 2;
+        var up = row.map(function (_, i) { return lift * Math.pow((i - m) / m, 2); });
+        y += Math.max.apply(null, row.map(function (k, i) { return things[k].h * b + up[i]; }));
+        row.forEach(function (k, i) { x += things[k].l * b; low = Math.max(low, put(k, x, y - up[i], b)); x += things[k].r * b + gap; });
+        y = low + 10;
+      };
+      if (down) { var b = Math.min(112, (W - 26) / 3.6); line([five[0], five[4]], b, W * 0.8, 0); line(five.slice(1, 4), b, Math.min(W - 8, 3.6 * b + 40), 0); }
+      else line(five, 104, Math.min(W - 10, 690), 18);
       return low + 14;
     }
 
     function layout() {
-      var H = mode === 'piles' ? circle() : bottom(mode === 'books' ? placeBooks() + 18 : shelf.place({ width: W, phone: down, closed: 4, opened: down ? 6 : 0 }) + 2);
+      var H = mode === 'piles' ? circle() : bottom(mode === 'books' ? placeBooks() + 24 : shelf.place({ width: W, phone: down, closed: 4, opened: down ? 6 : 0 }) + 2);
       if (mode !== 'albums') shelf.place({ width: W, phone: down, pile: albumsAt });
       stage.style.height = H + 'px';
       stage.setAttribute('data-mode', mode);

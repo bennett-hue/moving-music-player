@@ -350,7 +350,7 @@ body.mm-inner .mm-pagewrap .gh-content.mm-prose .mm-ev-what a:focus-visible{text
 /* Songbooks: the cards, as on the homepage */
 body.mm-inner .mm-books{padding:22px 0 0}
 body.mm-inner .mm-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1vw,12px)}
-body.mm-inner .mm-card{display:block;padding:clamp(8px,1.7vw,22px);background:var(--paint);box-shadow:var(--mm-shadow);text-decoration:none;transition:box-shadow .15s,transform .15s;opacity:1}
+body.mm-inner .mm-card{display:flex;flex-direction:column;padding:clamp(8px,1.7vw,22px);background:var(--paint);box-shadow:var(--mm-shadow);text-decoration:none;transition:box-shadow .15s,transform .15s;opacity:1}
 body.mm-inner .mm-card:hover{box-shadow:0 8px 22px rgba(35,31,27,.16),0 2px 4px rgba(35,31,27,.10);transform:translateY(-2px);opacity:1}
 body.mm-inner .mm-card--walking{--paint:#54748D}
 body.mm-inner .mm-card--rowing{--paint:#4F796F}
@@ -363,7 +363,8 @@ body.mm-inner .mm-card--maine{--paint:#2F5D46}
 body.mm-inner .mm-card--dance-instrumentals{--paint:#735C7E}
 body.mm-inner .mm-card .mm-art{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;overflow:hidden;margin-bottom:clamp(6px,1.2vw,16px)}
 body.mm-inner .mm-card .mm-art img{display:block;width:100%;height:100%;object-fit:contain}
-body.mm-inner .mm-card h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;font-family:var(--mm-serif);font-weight:var(--mm-hw);font-size:clamp(12.8px,1.65vw,22.4px);line-height:1.2;letter-spacing:0;color:var(--on,var(--mm-card))}
+/* The title stands at the foot of the cover, its last word on one line with the others in its row and with the number of songs (Dec 23, 2026) */
+body.mm-inner .mm-card h3{display:flex;justify-content:space-between;align-items:last baseline;gap:8px;margin:auto 0 0;font-family:var(--mm-serif);font-weight:var(--mm-hw);font-size:clamp(12.8px,1.65vw,22.4px);line-height:1.2;letter-spacing:0;color:var(--on,var(--mm-card))}
 body.mm-inner .mm-card .mm-name{font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.14}
 body.mm-inner .mm-card .mm-name .line{display:block}
 body.mm-inner .mm-card .mm-name .pre{display:block;font-size:.74em;line-height:1.15;margin-bottom:.12em;text-wrap:balance}
@@ -466,7 +467,7 @@ body.mm-inner.mm-albums-page .mm-pagewrap{overflow-x:clip}
 }
 @media (max-width:600px){
   body.mm-inner .mm-pagewrap .gh-content.mm-shelves{grid-template-columns:1fr}
-  body.mm-inner .mm-card h3{flex-wrap:wrap}
+  body.mm-inner .mm-card h3{flex-direction:column;align-items:flex-start}   /* the number of songs under every title, so the last words stay on one line */
   body.mm-inner .mm-pagewrap{padding:20px 0 32px}
   body.mm-inner #mm-picker-modal{padding:16px}
   body.mm-inner #mm-picker-modal .mm-picker-card{padding:25.6px 22.4px}

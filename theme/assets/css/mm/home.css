@@ -25,10 +25,12 @@
 .fan-cover .front{position:absolute;inset:0;background:var(--paint)}
 .fan-cover img{position:absolute;object-fit:contain}
 /* The shape of the Songbooks page: the whole picture, the title under it (Bennett, Dec 23, 2026: "much better for the Art and
-   distinguishes from the albums"), and no more cloth than the longest title needs. --tall is a book's height over its width
+   distinguishes from the albums"), and no more cloth than the longest title needs. Every title stands on one line near the
+   foot of its book (Dec 23: "all the books should have their last word on that part of each cover", where "Country" is on
+   the longest). --tall is a book's height over its width
    (piles.js measures it), so these places are hundredths of the width. */
 .front img{left:10.5%;top:calc(8.1%/var(--tall));width:83%;height:calc(83%/var(--tall));object-position:0 0}
-.front .name{position:absolute;left:10.5%;top:calc(94.2%/var(--tall));width:83%;/* the header's font, as in "Bennett's Songbook" */font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.1}
+.front .name{position:absolute;left:10.5%;bottom:calc(8.5%/var(--tall));width:83%;/* the header's font, as in "Bennett's Songbook" */font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.1}
 .front .name .line{display:block}
 /* The small first line of a long title */
 .front .name .pre,.fan-leaf h2 .pre{display:block;font-size:.7em;line-height:1.12;margin-bottom:.1em}
@@ -68,7 +70,7 @@
 .is-down .fan-cover > .mm-free-burst{--b:27%;left:auto;right:-7%;top:-3%}
 @media (prefers-reduced-motion:reduce){.is-on .fan-book,.is-on .fan-cover,.is-on .fan-leaf,.piles,.pile-name,.thing-name{transition:none!important}}
 
-/* Five things to click (Dec 23, 2026): two piles, songbooks and albums, and three links. js/mm/piles.js places them; .is-on
+/* Six things to click (Dec 23, 2026): two piles, songbooks and albums, and four links. js/mm/piles.js places them; .is-on
    is its mark, and data-mode says which pile is open: piles (neither), books or albums. The sleeves and the shelf are in shelf.css. */
 .pile-albums:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
 .pile-albums .mm-album{color:var(--ink);text-decoration:none}
@@ -81,7 +83,7 @@
 .piles[data-mode=albums] .mm-shelf{z-index:2}
 .is-on .fan-cover,.is-on .is-open .fan-leaf,.piles .mm-lp,.piles .mm-lp-notes.is-on{pointer-events:auto}
 .pile-name{position:absolute;left:0;top:0;z-index:30;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .7s cubic-bezier(.2,.9,.25,1.04)}
-/* The five names wear the menu's lettering, at the menu's size: bigger, they outdid the site's own name (Dec 23). */
+/* The six names wear the menu's lettering, at the menu's size: bigger, they outdid the site's own name (Dec 23). */
 .thing-name{display:block;margin-top:8px;text-align:center;white-space:nowrap;font:600 .95rem/1.3 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:color .15s,opacity .3s}
 .is-on .thing-name{position:absolute;left:50%;top:0;margin:0;transition:transform .7s cubic-bezier(.2,.9,.25,1.04),color .15s,opacity .3s}
 .pile-name:hover .thing-name,.thing:hover .thing-name{color:var(--red)}
@@ -92,8 +94,8 @@
 .pile-name.is-here{pointer-events:none}
 @media (max-width:600px){.pile-albums:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* The three links: the Chorus, Bennett's papercut poster; the Atlas, a closed book in the songbooks' make; and About, a stamp.
-   .it is what is drawn. piles.js sets its size and its place; without it the three stand side by side under the piles. */
+/* The four links: the Chorus, Bennett's papercut poster; the Atlas, a closed book in the songbooks' make; the garlic; and
+   About, a stamp. .it is what is drawn. piles.js sets its size and its place; without it the four stand under the piles. */
 .thing{display:inline-block;vertical-align:bottom;width:min(29%,150px);margin:26px 4% 0 0;color:var(--ink);text-decoration:none}
 .thing:focus-visible{outline:3px solid var(--red);outline-offset:6px}
 .it{position:relative;display:block;container-type:inline-size;transform-origin:50% 0}
@@ -116,6 +118,9 @@
 .bill::after{content:"";position:absolute;left:47%;top:1.6%;width:6.4%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 9%,#d8a94a 26%,#a87a24 68%,#7b5716);box-shadow:1px 3px 3px rgba(35,31,27,.45)}
 .bill img{position:absolute;left:5%;top:7.6%;width:90%;height:auto}
 .bill-name{position:absolute;left:0;right:0;top:83.4%;text-align:center;white-space:nowrap;font:700 13.3cqw/1.1 "Alegreya Sans",sans-serif;letter-spacing:.045em;text-indent:.045em;text-transform:uppercase}
+
+/* The garlic is his papercut of a bulb, black paper over white. */
+.gb img{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 1px rgba(35,31,27,.35)) drop-shadow(0 5px 7px rgba(35,31,27,.25))}
 
 /* The holes along the stamp's edges are cut by the first background; the second fills the paper inside them. */
 .st{--r:1.9cqw;position:relative;display:block;padding:7.4cqw;rotate:3deg;background:radial-gradient(var(--r),#0000 98%,#fbf8f2) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#fbf8f2 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));filter:drop-shadow(0 1px 1px rgba(35,31,27,.35)) drop-shadow(0 5px 7px rgba(35,31,27,.25))}

@@ -116,7 +116,20 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.16.0 (Dec 23, 2026): garlic in the ring, and titles on one line
+
+Bennett: "Now let's add garlic to this ring, bringing it to a ring of 6."
+
+- The front page has six things to click. Clockwise from the top left: Songbooks, Albums, Chorus, Atlas, Garlic, About. They stand in a hexagon with its flat side on top: three rows of two, with the middle two further out. `circle()` in `assets/js/mm/piles.js` sizes the ring so all of it shows above the player's bar.
+- Garlic goes to `/garlic/`. The picture is his papercut of a bulb, the one on the Garlic page ("use the papercutting garlic you already have"). That file is 93 by 144 pixels, so `assets/images/mm/garlic-bulb.svg` is traced from it (potrace, on a copy ten times as big): black paper over white, the same amount of black as the original to within a tenth of a percent. If a larger scan turns up, trace it again from that.
+- With a pile open, the other five lie below it: in an arc on a computer, two above three on a phone, where five names do not fit side by side.
+- Every title stands on one line near the foot of its cover, where "Country" is on Original Worksongs, Bluegrass & Country: "all the books should have their last word on that part of each cover". This holds on the front page (`.front .name` in home.css) and on the Songbooks page (`.mm-card h3` in inner.css). There the number of songs stands on the same line, or under the title on a phone. How tall a book is still comes from the longest title.
+- The menu on other pages keeps its five words. Garlic is also in the footer.
+
 ## 2.15.0 (Dec 23, 2026): five things in a circle on the front page
+
+The circle has been a ring of six since 2.16.0.
+
 
 - The front page opens with five things to click, in a circle: "5 things in a circle, ie. a pentagon", "with the flat side on top". Clockwise from the top left: Songbooks, Albums, Chorus, Atlas, About. All five show on the first screen, above the player's bar, so the window's height sets their size (on a phone, its width).
 - Bennett: "Think of this as a carousel. When albums or songbooks is clicked the other three go to the bottom of the carousel and the expansion happens above it. When Atlas or 'About' (formerly Meet Bennett) are clicked, it simply takes you completely to those pages", and "let's add a fifth 'Chorus'". With the songbooks or the albums open, the other four slide round to the bottom of the circle and lie there in an arc. So the albums no longer wait after the last book, and the songbooks no longer stand spine out at the end of the albums' shelf. In `piles.js`, `things` holds each one's size, `circle` sets out the five and `bottom` the four.
