@@ -120,6 +120,8 @@
    pictures come from scripts/cover_textures). Top to bottom: the groove by the spine, light from the top
    left, the weave. The rubbed edges lie over all of it, turned a different way on each book. */
 .mm-cloth{position:absolute;inset:0;display:block;pointer-events:none;background:linear-gradient(90deg,transparent 4.2%,rgba(20,15,10,.3) 5.3%,rgba(20,15,10,.12) 6%,rgba(255,255,255,.16) 6.8%,transparent 7.8%),linear-gradient(118deg,rgba(255,255,255,.12),transparent 42%,transparent 60%,rgba(20,15,10,.16)),url(../../images/mm/tex-cloth.webp) 0 0/160px}
+/* The Songbooks page shows a book at full size, the front page at about two thirds: the same thread on both */
+.mm-card .mm-cloth{background-size:auto,auto,110px}
 .mm-cloth::after{content:"";position:absolute;inset:0;background:url(../../images/mm/tex-wear.webp) 0 0/100% 100%}
 .fan-book:nth-child(3n+2) .mm-cloth::after,.mm-card:nth-child(3n+2) .mm-cloth::after{transform:scaleY(-1)}
 .fan-book:nth-child(3n) .mm-cloth::after,.mm-card:nth-child(3n) .mm-cloth::after{transform:rotate(180deg)}

@@ -33,7 +33,7 @@ for (const [size, width, height] of [['small phone', 320, 640], ['phone', 390, 8
   await page.locator(`article.feed a.u-permalink[href*="${walking[0]}"]`).click(); await page.waitForLoadState('load'); await page.waitForTimeout(2300);
   let s = await see();
   ok(`${size}: a song opened from a songbook has the bent corner in the card's top right`, s.corner && Math.abs(s.corner.r - s.card.r) < 1 && Math.abs(s.corner.t - s.card.t) < 1 && s.hit >= 44, JSON.stringify(s));
-  ok(`${size}: no songbook name, the date stays`, !s.label.length && s.date, JSON.stringify(s));
+  ok(`${size}: no songbook name and no date`, !s.label.length && !s.date, JSON.stringify(s));
   ok(`${size}: nothing sticks out sideways`, s.wide <= 0, JSON.stringify(s));
   if (shots) await page.screenshot({ path: path.join(shots, `song-${width}.png`), fullPage: true });
   const seen = []; for (let i = 0; i < walking.length; i++) { seen.push(at()); await page.locator('.mm-turn').click(); await page.waitForURL((u) => u.pathname !== seen[i]); await page.waitForLoadState('load'); await page.waitForTimeout(150); }

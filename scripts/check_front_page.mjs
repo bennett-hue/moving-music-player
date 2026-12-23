@@ -20,7 +20,7 @@
 //   - the six songbooks: the homepage order, one size, three across (two on a phone), each a
 //     link to its songbook with its picture and its song count
 //   - the free account line and its email box: there for a visitor, gone for a member
-//   - the song and Meet Bennett
+//   - Meet Bennett, and no featured song
 //   - the membership: four prices, cheapest first; the button opens the sign-up for a visitor
 //     and the paid plans for a free member; a paid member does not see it
 //   - the look: no text under 12.5px (11.6px for the menu on a 320px phone), 4.5:1 contrast
@@ -236,8 +236,7 @@ function collect(args) {
     button: text(free.querySelector('form button')), buttonH: box(free.querySelector('form button')).h, buttonContrast: contrast(free.querySelector('form button'), true),
     note: vis(free.querySelector('.form-note .ok')),
   } : null;
-  const song = main.querySelector('.feature .song');
-  d.song = song ? { title: text(song.querySelector('h2')), more: [...song.querySelectorAll('.links a')].map((a) => text(a)), ...box(song) } : null;
+  d.song = !!main.querySelector('.song, audio');
   const pcard = main.querySelector('.feature .side .pcard');
   d.meet = pcard ? { to: local(pcard.getAttribute('href')), label: text(pcard.querySelector('.lab')), ...box(pcard) } : null;
   const join = main.querySelector('section.join');
@@ -315,9 +314,8 @@ for (const who of ['visitor', 'free', 'paid']) {
     } else {
       ok(`${at}: no free account line for a member`, d.free === null, JSON.stringify(d.free));
     }
-    ok(`${at}: a song with its link to the full lyrics, and Meet Bennett`,
-      d.song && d.song.title && d.song.more.includes('Full lyrics and the story') && d.meet && d.meet.to === '/about/' && d.meet.label === 'Meet Bennett', JSON.stringify([d.song, d.meet]));
-    if (size !== 'phone') ok(`${at}: the song and Meet Bennett sit side by side, edge to edge with the page`, d.song && d.meet && Math.abs(d.song.x - d.left) <= 1 && d.song.y === d.meet.y && Math.abs(d.meet.r - d.right) <= 1, JSON.stringify([d.song, d.meet, d.left, d.right]));
+    ok(`${at}: Meet Bennett, and no song on its own`, !d.song && d.meet && d.meet.to === '/about/' && d.meet.label === 'Meet Bennett', JSON.stringify([d.song, d.meet]));
+    ok(`${at}: Meet Bennett goes from edge to edge of the page`, d.meet && Math.abs(d.meet.x - d.left) <= 1 && Math.abs(d.meet.r - d.right) <= 1, JSON.stringify([d.meet, d.left, d.right]));
     if (who === 'paid') {
       ok(`${at}: a paid member does not see the membership`, d.join === null);
     } else {
