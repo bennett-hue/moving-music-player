@@ -46,9 +46,10 @@ window.mmBookDrawing = function (seed) {
       '<polygon points="' + pts([at(TL, 0), at(TR, 0), at(BR, 0), at(BL, 0)]) + '" fill="' + PAPER + '" stroke="#7d6c50" stroke-width=".2"/>' +
       '<g fill="#5a4630" fill-opacity=".1" transform="translate(0 1.8) scale(1 .99)"><path d="M0 .5H1.4V99.5H0z"/><path d="M0 .5H3V99.5H0z"/><path d="M0 .5H5V99.5H0z"/></g>');
   };
+  // The front board is covered in cloth: .mm-cloth, a picture laid over the drawing (chrome.css).
   var front = function (paint) {
     return svg(board(paint, 0.4, 1.3, 1.5) + '<polygon points="-.7,-.5 4.7,-.3 4.9,50 4.6,100.4 -.6,100.7 -.8,48" style="fill:' + mix(paint, 74, DARK) + '"/>' +
-      '<path d="M1.3 .2L1.2 99.9" stroke="#fff" stroke-opacity=".13" stroke-width="1.3"/><path d="M5.2 .3L5.4 50L5.1 99.9" fill="none" stroke="' + DARK + '" stroke-opacity=".2" stroke-width=".8"/>');
+      '<path d="M1.3 .2L1.2 99.9" stroke="#fff" stroke-opacity=".13" stroke-width="1.3"/><path d="M5.2 .3L5.4 50L5.1 99.9" fill="none" stroke="' + DARK + '" stroke-opacity=".2" stroke-width=".8"/>') + '<span class="mm-cloth" aria-hidden="true"></span>';
   };
   var lining = function (paint) {
     return svg(board(paint, 0.4, 0, 1.5) + '<polygon points="' + pts(sheet(0.6)) + '" transform="translate(2.4 2.4) scale(.952)" fill="' + PAPER + '"/>');

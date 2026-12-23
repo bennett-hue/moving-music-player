@@ -67,7 +67,8 @@ window.mmAlbumShelf = function (list, changed) {
       '<div class="mm-lp-in"><div class="mm-lp-sh"></div>' + (a.cd ? '<div class="mm-rec mm-cd" aria-hidden="true"><i></i></div>' : record(a.label)) +
       '<button type="button" class="mm-sleeve" aria-expanded="false" aria-controls="mm-lp-notes-' + i + '" aria-label="' + esc(a.name + (a.count ? ', ' + a.count : '')) + '">' +
       '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="' + pts(square(0.5)) + '" transform="translate(.9 0)" fill="#e6dcc6" stroke="#7d6c50" stroke-width=".25"/></svg>' +
-      (a.cover ? '<img src="' + esc(a.cover) + '" alt="" style="clip-path:polygon(' + clip + ')">' : '') + '</button></div></div>';
+      (a.cover ? '<img src="' + esc(a.cover) + '" alt="" style="clip-path:polygon(' + clip + ')">' : '') +
+      '<span class="mm-worn' + (a.cd ? '' : ' mm-worn--ring') + '" aria-hidden="true" style="clip-path:polygon(' + clip + ')"><i style="transform:rotate(' + i % 4 * 90 + 'deg)"></i></span></button></div></div>';
   }
 
   function notes(a, i) {

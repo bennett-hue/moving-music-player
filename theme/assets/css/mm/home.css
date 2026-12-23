@@ -28,6 +28,9 @@
 .front img{left:7%;top:6%;width:86%;height:61%;object-position:0 50%}
 .front .name{position:absolute;left:7%;top:70.5%;width:86%;/* the header's font, as in "Bennett's Songbook" */font-family:"Alegreya Sans",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;line-height:1.1}
 .front .name .line{display:block}
+/* The print is pasted into a shallow well in the cloth, and the title is pressed into it. */
+.is-on .front img{filter:drop-shadow(0 -1px 0 rgba(20,15,10,.45)) drop-shadow(0 1px 0 rgba(255,255,255,.3))}
+.is-on .front .name{text-shadow:0 -1px 0 rgba(20,15,10,.35)}
 @media (max-width:600px){.fan{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .fan.is-on{display:block;position:absolute;inset:0;pointer-events:none;clip-path:inset(-70px -50vw 0 -50vw)}

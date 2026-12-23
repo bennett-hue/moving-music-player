@@ -56,6 +56,7 @@ Bennett asked for "an albums pile next to the books pile and if you click on it,
 - Original Worksongs, Bluegrass & Country comes last, on top of the pile, after Dance & Instrumentals, on the front page and the Songbooks page (Bennett asked to swap them, and for "Instrumentals" on its own line). The picker and the songbook a song page names keep the old order.
 - v2.9.1, the same day: on a phone the Albums page no longer grows about 30px wider for a second while the records peek out.
 - v2.10.0, the same day: Songbooks and Albums are out of the front page's menu and under the two piles instead (Bennett: "pull songbooks and albums out of the header and put them below the stacks"). The other pages keep both in the menu, because there it is the only link to either. `chrome.css` does it with `.home-template`, so the menu in Ghost does not change.
+- v2.10.0 also gives the covers a surface (Bennett: "texture the front of the books and the albums so they look a little more physical"): book cloth on the songbooks, here and on the Songbooks page, and worn card on the album sleeves, here and on the Albums page. Four small pictures, `images/mm/tex-*.webp`, drawn by `scripts/cover_textures/make.py`.
 - On phones the Songbooks page shows two books across, not three, so the titles are big enough to read.
 
 ## v2.8.0: the Albums page as a shelf (Dec 22, 2026)
