@@ -33,7 +33,7 @@
 
   if (!window.MM_PICKER_ENABLED) return;
 
-  var VERSION = '1.4.0';
+  var VERSION = '1.4.1';
   var SYNC_URL = 'https://mmp-sync.bennett-727.workers.dev';
   var CONTENT_KEY = '4bb24d5f52e1f7397cb4fe24a5';
   var CONTENT_HOST = 'https://moving-music.ghost.io';
@@ -42,7 +42,7 @@
   // right. Order matches the homepage grid.
   var PICKABLE = [
     { slug: 'walking',             name: 'Walking & Jogging' },
-    { slug: 'rowing',              name: 'Shanties and Chanteys for Rowing, Paddling & Sailing' },
+    { slug: 'rowing',              name: 'Shanties/Chanties for Rowing, Paddling & Sailing' },
     { slug: 'gathering',           name: 'Home, Gathering & Lullabies' },
     { slug: 'field-forest',        name: 'Field & Forest' },
     { slug: 'originals',           name: 'Original Worksongs, Bluegrass & Country' },
