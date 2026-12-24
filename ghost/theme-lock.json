@@ -1,13 +1,13 @@
 {
- "theme": "movingmusic-2026-12-23-t",
+ "theme": "movingmusic-2026-12-23-u",
  "package": {
   "name": "movingmusic",
-  "version": "2.19.1"
+  "version": "2.20.0"
  },
  "from_ghost": "2026-12-23",
  "zip": {
-  "bytes": 2427993,
-  "sha256": "2c478540441efabdd63f6668d32756cb8d2f580a91736a5ac4f521d90af895e2"
+  "bytes": 2445709,
+  "sha256": "0686561475dddfe634fc048e70d8bf511a6a99dac83024446b868f497ca2c474"
  },
  "files": {
   "LICENSE": {
@@ -15,8 +15,8 @@
    "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
   },
   "MOVINGMUSIC.md": {
-   "bytes": 35683,
-   "sha256": "08ae91b4618e56b6b8914c0e42695e4737adc35eed1444bb52f02690c9695ac9"
+   "bytes": 37522,
+   "sha256": "1c51c05ba92dffa7b1d57a4715c5e5a47cc78e0b9ce0bf51880aea9a86b0507a"
   },
   "README.md": {
    "bytes": 1320,
@@ -119,8 +119,8 @@
    "sha256": "2851995905fb004ee7fa0ac0c17c98718680e1ad873b435338475801b0a76484"
   },
   "assets/css/mm/home.css": {
-   "bytes": 17569,
-   "sha256": "21d08342f83ce86af3f23a8f79a5b96025087191eec27bb8959c2f069587ec2e"
+   "bytes": 17664,
+   "sha256": "f77b15959d424d1474fdccd04eae510367938668ce6cc89ed8cbcfa6aadb75f4"
   },
   "assets/css/mm/inner.css": {
    "bytes": 52768,
@@ -291,8 +291,8 @@
    "sha256": "0cc0b00cd3b36512838a6ccface703e1ff45dfd4dd8617bdae25804a4036d4c8"
   },
   "assets/images/mm/garlic-bulb.svg": {
-   "bytes": 7325,
-   "sha256": "3dadf4bac44527569d76b449cd71e963238a10e24ac4575a42da781613d1ca7a"
+   "bytes": 7371,
+   "sha256": "da6df532bf96e92c25da0e67301b9f51f9c1ba514a3250a1c53e13ab7c0980ab"
   },
   "assets/images/mm/pc-courage.jpg": {
    "bytes": 38951,
@@ -329,6 +329,10 @@
   "assets/images/mm/pc-walking.jpg": {
    "bytes": 105812,
    "sha256": "517506bf23013f3c22328c50621876abaf6c587c3a734803848ca3b279359766"
+  },
+  "assets/images/mm/teachers-burgee.svg": {
+   "bytes": 14275,
+   "sha256": "d0c790d9ba11b7822abd748af72d73f98252e634714fd6620ab14bc2f7f1f776"
   },
   "assets/images/mm/tex-card.webp": {
    "bytes": 22096,
@@ -367,8 +371,8 @@
    "sha256": "501efce97cbcb5844c471a5cb5d934b80e159f3459bf3aed06e70cbd1b45d173"
   },
   "assets/js/mm/piles.js": {
-   "bytes": 24085,
-   "sha256": "59ebdcb06e619b0477ea7b060a526c482fc6c24ee198cf37288f4bde626e1b73"
+   "bytes": 24996,
+   "sha256": "a681b581f353d8feaaf4e7e2a4ebf2dc4a3cb9f7c5bf8fe71f7bc792a9af2eb5"
   },
   "assets/js/mm/portal-skin.js": {
    "bytes": 1879,
@@ -411,8 +415,8 @@
    "sha256": "14319cf742611c7671b22562709f091be96685fba6bc767ac5e1a0273874ea8c"
   },
   "home.hbs": {
-   "bytes": 20251,
-   "sha256": "cb48a3b0754a20f78ce159120b374d848971d5bf8bc1f222818eacd4488faa7e"
+   "bytes": 20653,
+   "sha256": "242fe939b0bdab5ebe98d6c250b39e17863464bc9d071b9132b93ce1bf734eac"
   },
   "index.hbs": {
    "bytes": 852,
@@ -428,7 +432,7 @@
   },
   "package.json": {
    "bytes": 2401,
-   "sha256": "e7174b4c263b27f8646b57c09e6b46363b01f652b3de93eac2882f5243a76c23"
+   "sha256": "bb5d1a248200c144ac3b4fdef5e4221a2e89b91323e3fe5f5faf8a6b4439097b"
   },
   "page-about.hbs": {
    "bytes": 2046,
