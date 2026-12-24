@@ -114,6 +114,15 @@ The words, the photos, the prices and the Stripe links are in the page's one HTM
 - The bulbs lie below the prices at every size. With the cover on top they pushed the prices below the first screen on a computer. Bennett said yes to the move.
 - When Ghost draws the page it adds `?ref=movingmusic.works` to the Stripe links. The card itself doesn't have it. Copy the card from Ghost Admin, not from the page.
 
+## The Papercuttings page
+
+`/papercuttings/` sells Bennett's framed papercuts (Dec 24, 2026). The words, the 16 pictures, the prices and the Stripe links are in the page's one HTML card in Ghost, with its own styles. Nothing of it is in the theme but the Art frame on the front page, which opens it.
+
+- The pictures are in Ghost, in `content/images/2026/12/papercut-*.jpg`.
+- Each piece has a Stripe payment link that takes one sale, then says the piece is sold. The buyer picks up in Belfast, Maine, for free, or pays flat shipping in the US: $35, or $75 for the Hay Fork. No sales tax is added.
+- When a piece sells another way, turn off its link in Stripe and mark it sold in the card.
+- The footer's Papercuttings link opens this page. Before, it opened duckbackfarm.com/art.
+
 ## The press clippings
 
 `theme/partials/mm-clippings.hbs` holds the press clippings beside the story on About (theme 2.19.0). They were on the front page too for an evening. They are written in the theme, not read from the Media page, because a post's title there also holds the outlet and the year.
@@ -231,7 +240,7 @@ To start over with an empty site, stop Ghost and delete `content/data/ghost-dev.
 The checks that need the local Ghost:
 
 - `scripts/check_locked_song.mjs`: what a reader sees in place of a song they cannot open, for every kind of locked song, signed out, as a free member and as a paid member.
-- `scripts/check_front_page.mjs`: the header and the front page with its five things to click, as a visitor, a free member and a paid member, on a phone, a tablet and a computer, then the header on five other pages and the front page at twelve widths from 320px to 1600px. `--shots <folder>` saves pictures.
+- `scripts/check_front_page.mjs`: the header and the front page with its eight things to click, as a visitor, a free member and a paid member, on a phone, a tablet and a computer, then the header on five other pages and the front page at twelve widths from 320px to 1600px. `--shots <folder>` saves pictures.
 - `scripts/check_albums_page.mjs`: the Albums page as a shelf, on a phone, a tablet and a computer, with four albums and with five and without its script. It takes `--shots` and `--with-code` too.
 - `scripts/check_song_pages.mjs`: a song's page: the bent corner, the previous and next song at the end and on the two slips behind the page, from every way a reader can arrive.
 - `scripts/check_pick_window.mjs`: the window where a free member picks a songbook, drawn by this repo's `picker.js`: all of it can be reached on a phone and in a low window, and the picker and the worker know the same songbooks.

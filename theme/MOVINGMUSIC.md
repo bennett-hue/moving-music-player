@@ -116,6 +116,15 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.23.0 (Dec 24, 2026): an eighth thing, Art
+
+Bennett sells his papercuts on the Papercuttings page now, and asked: "Should there be an "art" icon on the front page?" He saw a picture of it, then said: "yes but tilt it to the right".
+
+- `.art-frame` in `home.hbs`: his papercut A Is for Axe in its black frame (`assets/images/mm/art-frame.webp`), with the name Art under it. It opens `/papercuttings/`. `.af` in `home.css` tilts it 2.2 degrees to the right.
+- The ring has eight now, clockwise: the songbooks, the albums, the Chorus, the burgee, Art, the Atlas, the garlic, About. On a computer the Atlas and Art stand side by side at the foot, `PAIR` apart in piles.js. On a phone and an upright tablet Art hangs between About and the Chorus, and on a phone those two are a little smaller to make room.
+- With a pile open, the other seven lie in an arc, or on a phone four above three.
+- The page's words, pictures, prices and Stripe links are in its one HTML card in Ghost.
+
 ## 2.22.0 (Dec 24, 2026): a picture of the page itself
 
 Bennett, about the Times page: "I would rather use my screenshot". In a story with no feature image, a picture at the very top of the text is now the page.
