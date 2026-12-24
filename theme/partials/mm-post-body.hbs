@@ -1,5 +1,7 @@
-{{!-- The song page body, shared by post.hbs and the custom-*.hbs templates. --}}
+{{!-- The song page body, shared by post.hbs and the custom-*.hbs templates. A post with the tag Media is a story in the
+      press, not a song: it gets the newspaper page instead (mm-press-body.hbs). --}}
 {{#post}}
+{{#match (concat " " (post_class) " ") "~" " tag-media "}}{{> "mm-press-body"}}{{else}}
 <article class="mm-song-article {{post_class}}">
 
     <header class="mm-pagehead">
@@ -29,6 +31,7 @@
     </div>
 
 </article>
+{{/match}}
 {{/post}}
 
 {{> "mm-join-band"}}

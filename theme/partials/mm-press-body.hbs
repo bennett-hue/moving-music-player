@@ -1,0 +1,45 @@
+{{!-- A story about the work, laid out like the page of the paper it ran in, Dec 24, 2026. Bennett sent a picture of his
+      New York Times story and asked: "Make something like this for each of the media pages". Every post with the tag
+      Media gets it (partials/mm-post-body.hbs). It is filled from Ghost's own fields, so a new story needs no code:
+
+        Title           Outlet: Headline   the part before the first colon goes over the page
+        Feature image   the photo; its caption stands beside it, and what is in italics there is the credit
+        Excerpt         By Kathryn Shattuck, or With Chrissy Fowler
+        Publish date    the day the story ran
+        The text        Bennett's own words. In a story with no photo, a video at the top takes the photo's place.
+
+      The outlets are named in words, as on the press clippings (partials/mm-clippings.hbs): their logos, their photos
+      and their paragraphs are theirs. A short quote and a link to the story stand in for them. --}}
+{{#contentFor "body_class"}} mm-press{{/contentFor}}
+{{#contentFor "mm_page_css"}}<link rel="stylesheet" href="{{asset "css/mm/press.css"}}">{{/contentFor}}
+<article class="mm-press-page {{post_class}}">
+    <div class="mm-wrap">
+        <div class="mm-island mm-sheet{{#unless feature_image}} no-photo{{/unless}}">
+            <span class="mm-newsprint" aria-hidden="true"></span>
+            <header class="mm-press-head">
+                {{#split title separator=": "}}
+                {{#if this.[1]}}<p class="mm-masthead{{#match this.[0] "~^" "TEDx"}} as-is{{/match}}">{{this.[0]}}</p>{{/if}}
+                <h1 class="mm-title">{{#if this.[1]}}{{#foreach this from="2"}}{{#unless @first}}: {{/unless}}{{this}}{{/foreach}}{{else}}{{this.[0]}}{{/if}}</h1>
+                {{/split}}
+            </header>
+            {{#if feature_image}}
+            <figure class="mm-press-photo">
+                <img src="{{img_url feature_image size="l"}}" srcset="{{img_url feature_image size="s"}} 400w, {{img_url feature_image size="m"}} 750w, {{img_url feature_image size="l"}} 960w, {{img_url feature_image size="xl"}} 1140w" sizes="(max-width: 700px) 86vw, 450px" alt="{{feature_image_alt}}">
+                {{#if feature_image_caption}}<figcaption>{{feature_image_caption}}</figcaption>{{/if}}
+            </figure>
+            {{/if}}
+            <p class="mm-byline">{{#if custom_excerpt}}<b>{{custom_excerpt}}</b>{{/if}}<time datetime="{{date published_at format="YYYY-MM-DD"}}">{{date published_at format="MMMM D, YYYY"}}</time></p>
+            <div class="gh-content mm-prose">
+                {{content}}
+            </div>
+        </div>
+        {{#get "posts" filter="tag:media+id:-{{id}}" limit="50" order="published_at desc"}}
+        {{#if posts}}
+        <nav class="mm-press-more" aria-label="More media">
+            <p class="mm-label">More media</p>
+            <ul>{{#foreach posts}}<li><a href="{{url}}">{{title}}</a></li>{{/foreach}}</ul>
+        </nav>
+        {{/if}}
+        {{/get}}
+    </div>
+</article>
