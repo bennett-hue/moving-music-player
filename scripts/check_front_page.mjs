@@ -561,7 +561,12 @@ for (const [w, h, what] of [[1512, 828, "Bennett's Mac"], [1186, 871, "Ghost's o
   });
   ok(`${what}, ${w} by ${h}: all six and their names show above the player's bar (they end at ${d.foot}px of ${h - 61}), none touches another; ${d.gap}px between the songbooks and the albums`, (w < 1000 || (d.gap >= 90 && d.gap <= 180)) && d.foot <= h - 61 && d.head >= -4 && d.l >= 0 && d.r <= w && d.touch.length === 0 && !d.sideways, JSON.stringify(d));
   // The poster and the stamp are in balance with the rest (Bennett, Dec 23, 2026). On a phone the two piles on top are bigger.
-  ok(`${what}: the poster covers ${d.poster} of the pile of albums and the stamp ${d.stamp}, and the postmark shows whole (${d.mark}px from the edge)`, d.poster >= (w < 720 ? 0.72 : 0.9) && d.stamp >= (w < 720 ? 0.64 : 0.8) && d.mark >= 2, JSON.stringify([d.poster, d.stamp, d.mark]));
+  ok(`${what}: the poster covers ${d.poster} of the pile of albums and the stamp ${d.stamp}, and the postmark shows whole (${d.mark}px from the edge)`, d.poster >= (w < 720 ? 0.85 : 1.05) && d.stamp >= (w < 720 ? 0.76 : 0.95) && d.mark >= 4, JSON.stringify([d.poster, d.stamp, d.mark]));
+  if (what === "Bennett's Mac") {
+    await page.locator('[data-pile=books]').click(); await page.mouse.move(2, 2); await page.waitForTimeout(2300);
+    const low = await page.evaluate(() => Math.round(Math.max(...[...document.querySelectorAll('.thing .thing-name,[data-pile=albums] .thing-name')].map((e) => e.getBoundingClientRect().bottom))));
+    ok(`${what}, the songbooks open: the names of the other five show above the player's bar too (they end at ${low}px of ${h - 61})`, low <= h - 61, String(low));
+  }
   await ctx.close();
 }
 
