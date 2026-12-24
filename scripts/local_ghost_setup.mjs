@@ -180,7 +180,8 @@ for (const [slug, title, visibility, tags, body] of POSTS) {
 }
 console.log(`test songs: ${POSTS.length} (${made} new)`);
 
-// Stories in the press (the tag Media), which get the newspaper page: one with a photo, one with a video, one with neither and an
+// Stories in the press (the tag Media), which get the newspaper page: one with a photo, one with a video, one with a picture of the
+// whole page (a papercut stands in for it) as the first thing in its text, one with neither and an
 // outlet's name as long as the longest on the live site, and one whose title names no outlet. A papercut stands in for the photo.
 const STORY = '<blockquote>\u201cA short quote that stands in for a line of the story.\u201d<br><em>Test Speaker</em></blockquote><p>A test paragraph that stands in for what Bennett wrote about the story. It runs over a few lines, as the real ones do, so that the page has words to lay out.</p><h3>Read it</h3><ul><li><a href="https://example.com/story">The whole story</a></li></ul>';
 const VIDEO = '<figure class="kg-card kg-embed-card"><iframe width="560" height="315" src="https://www.youtube.com/embed/test" title="YouTube video" frameborder="0" allowfullscreen=""></iframe><figcaption>A test caption beside the video. <em>Video: Test Name</em></figcaption></figure>';
@@ -188,20 +189,23 @@ const PRESS = [
   ['t-press-photo', 'The Test Times: Walkers Take to the Road, With Song', 'By Test Reporter', '2010-05-27T17:00:00.000Z', STORY, 'A test caption that runs to two lines beside the photo. <em>Photo: Test Name</em>'],
   ['t-press-video', 'TEDxTest: Turning a Test Into a Tune', 'With Test Singer', '2011-10-14T17:00:00.000Z', VIDEO + STORY],
   ['t-press-long', 'Spirit of Leadership Podcast: A Long Headline About Bringing Some Joy into Work and Life', 'With Test Host', '2025-12-01T17:00:00.000Z', STORY],
+  ['t-press-page', 'The Test Herald: A Story Shown as a Picture of Its Page', 'By Test Reporter', '2012-03-04T17:00:00.000Z', 'PAGE' + STORY],
   ['t-press-plain', 'A story with no outlet in its title', '', '2019-05-20T17:00:00.000Z', STORY],
 ];
 if (!haveTags.find((x) => x.slug === 'media')) await api('POST', '/tags/', { tags: [{ slug: 'media', name: 'Media' }] });
 for (const [slug, title, custom_excerpt, published_at, html, feature_image_caption] of PRESS) {
   if (havePosts.find((x) => x.slug === slug)) continue;
-  let feature_image = null;
-  if (feature_image_caption) {
+  let feature_image = null, text = html;
+  if (feature_image_caption || html.startsWith('PAGE')) {
     const form = new FormData();
     form.append('file', new Blob([fs.readFileSync(new URL('../theme/assets/images/mm/pc-maine.jpg', import.meta.url))], { type: 'image/jpeg' }), 'test-photo.jpg');
     form.append('purpose', 'image');
     const res = await fetch(BASE + '/ghost/api/admin/images/upload/', { method: 'POST', headers: { Origin: ORIGIN, Cookie: cookie, 'Accept-Version': 'v6.0' }, body: form });
-    feature_image = (await res.json()).images[0].url;
+    const url = (await res.json()).images[0].url;
+    if (feature_image_caption) feature_image = url;
+    else text = html.replace('PAGE', `<figure class="kg-card kg-image-card"><img src="${url}" class="kg-image" alt="The page as it ran" width="1000" height="1000"></figure>`);
   }
-  await api('POST', '/posts/?source=html', { posts: [{ slug, title, html, status: 'published', visibility: 'public', tags: [{ slug: 'media' }], published_at, ...(custom_excerpt ? { custom_excerpt } : {}), ...(feature_image ? { feature_image, feature_image_alt: 'A papercut that stands in for a photo', feature_image_caption } : {}) }] });
+  await api('POST', '/posts/?source=html', { posts: [{ slug, title, html: text, status: 'published', visibility: 'public', tags: [{ slug: 'media' }], published_at, ...(custom_excerpt ? { custom_excerpt } : {}), ...(feature_image ? { feature_image, feature_image_alt: 'A papercut that stands in for a photo', feature_image_caption } : {}) }] });
 }
 console.log(`test stories in the press: ${PRESS.length}`);
 

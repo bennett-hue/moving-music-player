@@ -136,9 +136,10 @@ Every post with the tag Media is laid out like the page of a newspaper (theme 2.
 | The text | A quote block for one short quote, then Bennett's own words, then a heading 3 ("Read it") with the links as a list. In a quote, a line in italics is the name of the one who said it. |
 
 - No photo but a video: put the YouTube video at the top of the text, with a caption. It takes the photo's place.
+- A picture of the page itself (theme 2.22.0): leave the feature image empty and put the picture at the very top of the text, with an alt text that says what is in it. It becomes the page, with the headline above it and the words under it. A picture about 1,600px wide reads well on every screen. Set the picture for shared links by hand, under the post's Facebook and X settings, or Ghost has none to show.
 - Use a photo Bennett may use, with its photographer's name. The outlet's photo belongs to the outlet or its photographer, and so do its logo and its paragraphs. Quote under 15 words, and link to the story.
 - The pictures go into Ghost, never into this repo: it is public, and people are in them.
-- `node scripts/check_front_page.mjs` reads four test stories at fifteen widths: with a photo, with a video, with neither, and one whose title names no outlet.
+- `node scripts/check_front_page.mjs` reads five test stories at fifteen widths: with a photo, with a video, with a picture of the page, with none of these, and one whose title names no outlet.
 
 ## What went live on Dec 21, 2026
 
