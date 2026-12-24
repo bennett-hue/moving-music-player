@@ -116,12 +116,16 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.19.1 (Dec 23, 2026): the clippings are on About only
+
+Bennett, the same evening: "i'm having second thoughts on the newspaper clippings on the home page". The front page is as it was in 2.18.0: the six things, the sign-up line, the membership. About keeps its five clippings.
+
 ## 2.19.0 (Dec 23, 2026): press clippings on the front page and About
 
 Bennett, on his Media page: "you know some websites have a section with the logos of all of the media they've gotten?" Out of two looks and three places he chose: "Clippings, no dates... and add logos", on the front page and About.
 
 - `partials/mm-clippings.hbs` holds them for both pages: the outlet's name over a double rule, then the headline, on newsprint cut out by hand. Each opens its story on this site. `css/mm/clippings.css` has the styles.
-- Front page: four, between the sign-up line and the membership. A paid member, who has no membership panel there, does not see them. About: five, under "Support the work" beside the story, for everyone. That column no longer stays in place while the story scrolls, because it is taller than most windows now.
+- Front page (until 2.19.1): four, between the sign-up line and the membership. A paid member, who has no membership panel there, does not see them. About: five, under "Support the work" beside the story, for everyone. That column no longer stays in place while the story scrolls, because it is taller than most windows now.
 - The names are in this site's letters. The logos belong to the outlets, so each needs its outlet's permission. Offered letters to three of them, Bennett chose "the names are enough". `docs/theme.md` says how to put a logo in, should one come.
 - The Library of Congress is on About only, away from the prices. It was a concert, and its name may not be used to suggest that it endorses a product (36 CFR 701.5). The radio story says Maine Public, not NPR: it ran on Maine Public, WBUR and other NPR stations in the region. TEDxFruitvale is the event's full name, as TED asks.
 - The letters follow the width of the paper, so the longest name stays on one line from a 320px phone up.

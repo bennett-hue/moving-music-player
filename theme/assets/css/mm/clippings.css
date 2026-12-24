@@ -1,7 +1,9 @@
-/* Press clippings (partials/mm-clippings.hbs), on the front page and beside the story on About, Dec 23, 2026. Sizes are in px:
-   the root font size is 16px on the front page and 10px on About. */
-.mm-clips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;align-items:start}
+/* Press clippings (partials/mm-clippings.hbs) beside the story on About, Dec 23, 2026. Sizes are in px, as in inner.css: the root
+   font size is 10px there. One under the other, below "Support the work", each a little to one side. */
+.mm-clips{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 .mm-clips li{margin:0;padding:0;container-type:inline-size;--w:100cqw}
+.mm-clips li:nth-child(odd){margin-right:14px}
+.mm-clips li:nth-child(even){margin-left:14px}
 .mm-clip{display:block;color:#26221d!important;text-decoration:none!important;filter:drop-shadow(0 1px 1px rgba(35,31,27,.22)) drop-shadow(0 5px 9px rgba(35,31,27,.14));transition:transform .18s}
 .mm-clip:hover,.mm-clip:focus-visible{transform:translateY(-4px)}
 /* The paper: newsprint, cut out by hand, so no edge is quite straight and no two are alike */
@@ -29,17 +31,10 @@
 .mm-clip b.as-is{font-size:clamp(13px,var(--w)*.095,18.5px);letter-spacing:.03em}
 .mm-clip i{font-size:clamp(17px,var(--w)*.11,21px)}
 }
-/* On the front page: under the sign-up line, over the membership */
-.mm-press{padding:2px 0 50px}
-/* On About: one under the other, below "Support the work", each a little to one side */
-.mm-about-side .mm-clips{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:6px}
-.mm-about-side .mm-clips li:nth-child(odd){margin-right:14px}
-.mm-about-side .mm-clips li:nth-child(even){margin-left:14px}
 /* Two across on a phone. The fifth, on a row of its own, keeps the letters of the other four. */
-@media (max-width:760px){.mm-press{padding:0 0 36px}.mm-press .mm-clips{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}}
 @media (max-width:700px){
-.mm-about-side .mm-clips{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
-.mm-about-side .mm-clips li:nth-child(n){margin:0}
-.mm-about-side .mm-clips li:last-child:nth-child(odd){grid-column:1/-1;--w:calc(50cqw - 7px)}
+.mm-clips{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
+.mm-clips li:nth-child(n){margin:0}
+.mm-clips li:last-child:nth-child(odd){grid-column:1/-1;--w:calc(50cqw - 7px)}
 }
 @media (prefers-reduced-motion:reduce){.mm-clip{transition:none}}
