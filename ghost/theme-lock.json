@@ -1,13 +1,13 @@
 {
- "theme": "movingmusic-2026-12-23-s",
+ "theme": "movingmusic-2026-12-23-t",
  "package": {
   "name": "movingmusic",
-  "version": "2.19.0"
+  "version": "2.19.1"
  },
  "from_ghost": "2026-12-23",
  "zip": {
-  "bytes": 2428328,
-  "sha256": "5ce6e50fb515c354dbff68254112c96c2dcb0f1a7f9dd84d2917c22ed70398c2"
+  "bytes": 2427993,
+  "sha256": "2c478540441efabdd63f6668d32756cb8d2f580a91736a5ac4f521d90af895e2"
  },
  "files": {
   "LICENSE": {
@@ -15,8 +15,8 @@
    "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
   },
   "MOVINGMUSIC.md": {
-   "bytes": 35386,
-   "sha256": "3e48bd82f9d80a9da2f9d48c2d62e13a84121c8569bc45f9cab3f9a39573ad36"
+   "bytes": 35683,
+   "sha256": "08ae91b4618e56b6b8914c0e42695e4737adc35eed1444bb52f02690c9695ac9"
   },
   "README.md": {
    "bytes": 1320,
@@ -111,8 +111,8 @@
    "sha256": "8cc272f9a49a360ddbaf9bfd199437a1da644af69b3581eef3b8da2803fce47e"
   },
   "assets/css/mm/clippings.css": {
-   "bytes": 4039,
-   "sha256": "27272a2a84cd72677c650a663cbb7c05ad1b688ccbbb907792fe275ece96bca5"
+   "bytes": 3590,
+   "sha256": "0cb1c38cd28854149589a441acc8bf9ecbf0fa5082822d00d149d4000b024c8f"
   },
   "assets/css/mm/garlic.css": {
    "bytes": 4918,
@@ -411,8 +411,8 @@
    "sha256": "14319cf742611c7671b22562709f091be96685fba6bc767ac5e1a0273874ea8c"
   },
   "home.hbs": {
-   "bytes": 20418,
-   "sha256": "5dc5851d1e863d83915ad8248e5f46c65af40ade1d40df1bfd55e80e16bfcd0c"
+   "bytes": 20251,
+   "sha256": "cb48a3b0754a20f78ce159120b374d848971d5bf8bc1f222818eacd4488faa7e"
   },
   "index.hbs": {
    "bytes": 852,
@@ -428,11 +428,11 @@
   },
   "package.json": {
    "bytes": 2401,
-   "sha256": "1a14971d0f76edacae4c526a75bed4d0c7eb89f3e4edbd1da4b263087625550f"
+   "sha256": "e7174b4c263b27f8646b57c09e6b46363b01f652b3de93eac2882f5243a76c23"
   },
   "page-about.hbs": {
-   "bytes": 2055,
-   "sha256": "6749d369be1e808c9e2939ed7265398893b246ca310939fb99122e27231aa35b"
+   "bytes": 2046,
+   "sha256": "3fdef05adde68ed8573a519133474d146dfcac902baed219d0f1ffb9bd3de8be"
   },
   "page-albums.hbs": {
    "bytes": 1494,
@@ -539,8 +539,8 @@
    "sha256": "0f1d1074ccb9e948d166047109390e6a0398dc305b34b4aebb08882d8104da3a"
   },
   "partials/mm-clippings.hbs": {
-   "bytes": 2219,
-   "sha256": "97479584a19f1dad76d1a368c7921f90dc09694261f5d1fd3fa751981c6b075d"
+   "bytes": 2212,
+   "sha256": "10aa32994cf8e003381401ac82e607d33daf834bb969113039e38adf2e813ac9"
   },
   "partials/mm-cover-book.hbs": {
    "bytes": 517,
