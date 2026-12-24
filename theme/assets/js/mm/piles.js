@@ -1,6 +1,6 @@
-/* The front page's six things to click (Bennett, Dec 23, 2026: "Think of this as a carousel"): the songbooks, the albums,
+/* The front page's seven things to click (Bennett, Dec 23, 2026: "Think of this as a carousel"): the songbooks, the albums,
    the Chorus, the Atlas, the garlic and About, in a ring. The first two are piles that open here; the other five slide
-   round to the bottom of the ring, below what is open. The other four are links that go to their own pages.
+   round to the bottom of the ring, below what is open. The other five are links that go to their own pages.
    Tap the songbooks and they open into a fan; tap a book and it comes forward and its cover swings open. Tap the albums
    and they come off the pile one at a time and stand up on a shelf (album-shelf.js). What is open starts right under the
    header. A clear button lies over each pile, with its name below it. The space around gathers a pile up again; so does
@@ -17,7 +17,7 @@
     if (!stage || stage.getAttribute('data-mode')) return;
     var fan = stage.querySelector('.fan'), els = [].slice.call(stage.querySelectorAll('.fan-book'));
     var names = { books: stage.querySelector('[data-pile=books]'), albums: stage.querySelector('[data-pile=albums]') };
-    if (!fan || els.length < 4 || !names.books || !names.albums || stage.querySelectorAll('.thing').length !== 4 || !window.mmBookDrawing || !window.mmAlbumShelf) return;
+    if (!fan || els.length < 4 || !names.books || !names.albums || stage.querySelectorAll('.thing').length !== 5 || !window.mmBookDrawing || !window.mmAlbumShelf) return;
     var still = matchMedia('(prefers-reduced-motion:reduce)').matches;
     var mode = 'piles', W = 0, down = false; // mode: piles, books or albums. Under 720px the fan runs down the page.
     var albumOpen = false;
@@ -155,87 +155,81 @@
       return down ? tops[rows] - 14 : rowTop(rows - 1) + reach(s, Math.abs(last) * 5.6, last * last * s * 0.035);
     }
 
-    // ---- The six things, clockwise from the top left. w and h are a thing's width and height; l and r are how far it reaches
+    // ---- The seven things, clockwise from the top left. w and h are a thing's width and height; l and r are how far it reaches
     // to the left and the right of its middle, with the edges that stick out. All are in widths of an album in its pile.
     var things = {
       books: { el: names.books, w: 0.9, h: 1.2, l: 0.58, r: 0.61 }, // h follows its top book: sizeBooks
       albums: { el: names.albums, w: 1, h: 1, l: 0.5, r: 0.57 },
       chorus: { el: stage.querySelector('.chorus-bill'), w: 1.03, h: 1.262, l: 0.53, r: 0.54 },
+      teach: { el: stage.querySelector('.teach-burgee'), w: 1.5, h: 0.927, l: 0.76, r: 0.76 }, // its name is on it, so none stands under it
       atlas: { el: stage.querySelector('.atlas-book'), w: 1.36, h: 0.88, l: 0.69, r: 0.78 }, // 17 by 11
-      garlic: { el: stage.querySelector('.garlic-bulb'), w: 0.7, h: 1.104, l: 0.36, r: 0.36 },
+      garlic: { el: stage.querySelector('.garlic-bulb'), w: 1.026, h: 0.862, l: 0.52, r: 0.52, n: 0.19 }, // n: its name stands under the bulb, not under the stalk
       about: { el: stage.querySelector('.about-stamp'), w: 1.01, h: 1.095, l: 0.62, r: 0.53, mark: 0.83 } // mark: the postmark's reach to the left
     };
-    var RING = Object.keys(things), FULL, albumsAt; // FULL: the four links are drawn twice as big and scaled down, as the books are, so the cloth is as fine and they move smoothly
+    var RING = Object.keys(things), FULL, albumsAt; // FULL: the links are drawn twice as big and scaled down, as the books are, so the cloth is as fine and they move smoothly
 
     // How far below a thing its name starts. b is the width of an album in its pile.
     var under = function (b) { return down ? 0.07 * b + 9 : 0.1 * b + 10; };
 
     // Stands a thing on the line y with its middle at x (0 is the middle of the page). b is the width of an album in its pile.
-    // `drop` lowers the picture alone, not its name. Returns the foot of its name.
-    function put(k, x, y, b, drop) {
-      var t = things[k], w = t.w * b, h = t.h * b, low = y + under(b) + 20, it = t.el.querySelector('.it');
+    // Returns the foot of its name.
+    function put(k, x, y, b) {
+      var t = things[k], w = t.w * b, h = t.h * b, it = t.el.querySelector('.it'), name = t.el.querySelector('.thing-name'), low = y + (name ? under(b) + 20 : 0);
       t.el.style.width = w + 'px'; t.el.style.height = low - y + h + 'px';
       t.el.style.transform = 'translate(' + (W / 2 + x - w / 2).toFixed(1) + 'px,' + (y - h).toFixed(1) + 'px)';
-      t.el.querySelector('.thing-name').style.transform = 'translate(-50%,' + (low - 20 - y + h).toFixed(1) + 'px)';
+      if (name) name.style.transform = 'translate(calc(-50% + ' + ((t.n || 0) * b).toFixed(1) + 'px),' + (low - 20 - y + h).toFixed(1) + 'px)';
       if (k === 'books') placeBooks({ x: x, y: y - h, w: w });
       else if (k === 'albums') albumsAt = { x: W / 2 + x, y: y - h, size: b };
-      else { it.style.width = t.w * FULL + 'px'; it.style.transform = 'translateY(' + (drop || 0).toFixed(1) + 'px) scale(' + (b / FULL).toFixed(4) + ')'; }
+      else { it.style.width = t.w * FULL + 'px'; it.style.transform = 'scale(' + (b / FULL).toFixed(4) + ')'; }
       return low;
     }
 
-    // On arrival the six stand in a ring: a hexagon with its flat side on top (Bennett, Dec 23, 2026: "Now let's add garlic to
-    // this ring, bringing it to a ring of 6"; before that, "a pentagon ... with the flat side on top"). They make three rows of
-    // two, and the middle two stand further out. All of it shows on the first screen, above the player's bar, so the window's
-    // height sets the size, and on a phone the width does. Returns the foot of it.
-    // On a computer the gaps between neighbors are the same all the way round (Bennett, Dec 23, 2026: "all elements in the ring
-    // should feel equally spaced around the ring"): GAP between the two at the top and the two at the bottom, SIDE from those
-    // rows out to the stamp and the poster, in widths of an album. Two things side by side feel closer than two that stand on
-    // a slant, so GAP is the wider one.
-    var GAP = 0.26, SIDE = 0.16;
+    // On arrival the seven stand in a ring with its flat side on top (Bennett, Dec 23, 2026: "Let's make a seventh thing";
+    // before that, "a pentagon ... with the flat side on top" and "a ring of 6"). All of it shows on the first screen, above the
+    // player's bar, so the window's height sets the size, and on a phone the width does. Returns the foot of it.
+    // On a computer: the songbooks and the albums on top, About and the Chorus out at the sides, the garlic and the burgee below
+    // them and further in, and the Atlas at the bottom. The gaps between neighbors are the same all the way round, or close
+    // (Bennett: "all elements in the ring should feel equally spaced around the ring"). GAP is between the two on top, SIDE from
+    // those out to the stamp and the poster, FOOT either side of the Atlas, all in widths of an album. Two things side by side
+    // feel closer than two that stand on a slant, so GAP is the wider one. The garlic stands OUT further, and lower than the
+    // burgee: its bulb lies at the right of the drawing (Bennett: "move the garlic down and left a little bit so the circle feels
+    // more balanced", then "down and to the left more").
+    var GAP = 0.26, SIDE = 0.2, FOOT = 0.2, DOWN = 0.56, LOW = 0.18, OUT = 0.34;
     function circle() {
       var T = things, box = stage.getBoundingClientRect(), room = innerHeight - box.top - scrollY - 62, side = box.left, top = 16;
-      var hb = T.books.h, over = T.chorus.h - 1.03, x = {}, low = 0, beside = false, b, t, v;
-      var half = function (p, q) { return (T[p].l + T[p].r + GAP + T[q].l + T[q].r) / 2; }, up = half('books', 'albums'), dn = half('garlic', 'atlas'), out = Math.max(up, dn) + SIDE;
-      if (down) { b = Math.min(190, (W / 2 - 44) / 1.2); t = b * 1.12; } // the top two are a little bigger on a phone
-      else {
-        // On a computer the middle two stand beside the others, so the rows can lie closer and everything is bigger. In a window
-        // too narrow for that they stand clear below the names of the row above.
-        var one = Math.min((room - 86) / (hb + 1.95), (W / 2 + side - 8) / (out + T.about.r + T.about.mark)), two = (room - 136) / (hb + 2.36 + over);
-        beside = one >= Math.min(two, 175); b = t = Math.min(216, Math.max(130, beside ? one : two));
-      }
-      // v is how far each row stands below the one before. The poster is taller than what is in the last row (by `over`), so
-      // where it has to clear the names above it, the middle row stands that much further down.
-      var tall = beside ? 0 : over * b, least = beside ? 0.925 * b + 15 : 1.03 * b + under(t) + (down ? 27 : 30), most = beside ? 1.02 * b + 15 : 1.17 * b + under(t) + 32;
-      v = Math.max(least, Math.min(most, (room - top - hb * t - tall - under(b) - 30) / 2));
-      FULL = 2 * b;
-      if (beside) {
-        x.books = (T.books.l - up) * b; x.albums = (up - T.albums.r) * b;
-        x.garlic = (T.garlic.l - dn) * b; x.atlas = (dn - T.atlas.r) * b;
-        x.about = -(out + T.about.r) * b; x.chorus = (out + T.chorus.l) * b;
+      var hb = T.books.h, x = {}, y = {}, at = {}, low = 0, b, t;
+      var up = (T.books.l + T.books.r + GAP + T.albums.l + T.albums.r) / 2, out = up + SIDE, name = function (q) { return under(q) + 20; };
+      var one = Math.min((room - 98) / (hb + DOWN + LOW + T.teach.h + 0.2), (W / 2 + side - 8) / (out + T.about.r + T.about.mark)), two = (room - 144) / (hb + 2.49);
+      if (!down && one >= Math.min(two, 175)) {
+        b = t = Math.min(216, Math.max(130, one));
+        x.books = (T.books.l - up) * b; x.albums = (up - T.albums.r) * b; x.about = -(out + T.about.r) * b; x.chorus = (out + T.chorus.l) * b;
+        var half = (T.atlas.l + T.atlas.r) / 2 + FOOT; x.atlas = (T.atlas.l - T.atlas.r) / 2 * b; x.teach = (half + T.teach.l) * b; x.garlic = -(half + T.garlic.r + OUT) * b;
+        y.books = y.albums = top + hb * b; y.chorus = y.books + DOWN * b; y.about = y.chorus - 0.083 * b; // the stamp is shorter: their middles are on one line
+        y.teach = y.chorus + name(b) + 12 + T.teach.h * b; y.garlic = y.teach + LOW / 2 * b; y.atlas = y.teach + LOW * b;
       } else {
-        var rx = Math.min(W / 2 - 0.48 * b, down ? W : Math.max(2.25 * v, 2 * b + 16));
-        // The gap between the two at the top, and the two at the bottom, is never wider than 0.36 of an album.
-        x.albums = Math.max(Math.min(rx / 2, (T.books.r + T.albums.l + 0.36) * b / 2), 0.555 * t + 6); x.books = -x.albums;
-        x.atlas = Math.max(Math.min(rx / 2, (T.garlic.r + T.atlas.l + 0.36) * b / 2), (T.garlic.r + T.atlas.l) * b / 2 + 5); x.garlic = -x.atlas;
-        // The postmark shows whole. It may use the page's margin (side).
-        x.chorus = Math.min(W / 2 + side - 8 - T.about.mark * b, rx + (T.chorus.l - 0.42) * b); x.about = -x.chorus;
+        // A window too narrow for that, and a phone: three rows, with three things in the last one, as big as the width allows.
+        // g is the space between a row's names and the next row: as much as the window's height gives, up to 28.
+        var wide = W + 2 * Math.min(side - 8, 14), last = ['garlic', 'atlas', 'teach'], sum = last.reduce(function (a, k) { return a + T[k].l + T[k].r; }, 0), c = (wide - (down ? 20 : 100)) / sum;
+        b = down ? Math.min(190, (W / 2 - 44) / 1.2) : Math.min(216, 1.12 * c, Math.max(130, two)); t = down ? b * 1.12 : b; c = Math.min(b, c); // the top two are a little bigger on a phone
+        var gap = Math.min(0.3 * c, (wide - sum * c) / 2), from = -(sum * c + 2 * gap) / 2, rx = W / 2 - 0.48 * b;
+        last.forEach(function (k) { x[k] = from + T[k].l * c; from += (T[k].l + T[k].r) * c + gap; at[k] = c; });
+        var g = Math.max(8, Math.min(28, (room - top - hb * t - name(t) - T.chorus.h * b - name(b) - T.teach.h * c - name(c) - 10) / 2));
+        x.albums = Math.max(Math.min(rx / 2, (T.books.r + T.albums.l + 0.36) * b / 2), 0.555 * t + 6); x.books = -x.albums; // the gap between the two is never wider than 0.36 of an album
+        x.chorus = Math.min(W / 2 + side - 8 - T.about.mark * b, rx + (T.chorus.l - 0.42) * b); x.about = -x.chorus; // the postmark shows whole: it may use the page's margin (side)
+        y.books = y.albums = top + hb * t; y.chorus = y.books + name(t) + g + T.chorus.h * b; y.about = y.chorus - (down ? 0 : 0.04 * b);
+        y.garlic = y.atlas = y.chorus + name(b) + g + T.teach.h * c; y.teach = y.atlas + (down ? 6 : 0);
       }
-      // On a phone the garlic lies a little further left and lower (Bennett, Dec 23, 2026). It hangs lower wherever the word
-      // About stands over the tip of its stalk or close beside it, so on a tablet held upright too.
-      var drop = x.garlic - T.garlic.l * b - x.about < 54 ? 0.08 * b : 0;
-      if (down) x.garlic -= 0.14 * b;
-      RING.forEach(function (k, i) {
-        var row = [0, 0, 1, 2, 2, 1][i];
-        low = Math.max(low, put(k, x[k], top + hb * t + row * v + (row ? tall : 0), row ? b : t, k === 'garlic' ? drop : 0));
-      });
+      FULL = 2 * b;
+      RING.forEach(function (k) { low = Math.max(low, put(k, x[k], y[k], at[k] || (k === 'books' || k === 'albums' ? t : b))); });
       return low + 10;
     }
 
-    // With a pile open, the other five slide round to the bottom of the ring, from y down: the next one clockwise at the right.
-    // On a computer they lie in an arc. A phone is too narrow for five names, so there the outer two lie above the middle
-    // three. Returns the foot of them.
+    // With a pile open, the other six slide round to the bottom of the ring, from y down. On a computer they lie in an arc: the
+    // next one clockwise at the right, and past it the burgee, which always ends the row (Bennett, Dec 23, 2026: "move the teachers'
+    // kit to the far right of the bottom"). A phone is too narrow for that, so there they lie three above three, as they stood:
+    // About, the other pile and the Chorus, then the garlic, the Atlas and the burgee. Returns the foot of them.
     function bottom(y) {
-      var o = RING.indexOf(mode), five = [5, 4, 3, 2, 1].map(function (n) { return RING[(o + n) % 6]; }), low = 0;
+      var o = RING.indexOf(mode), low = 0;
       // One row of them, evenly spread over the width w, their feet on one line but for a lift at the ends.
       var line = function (row, b, w, lift) {
         var sum = row.reduce(function (a, k) { return a + things[k].l + things[k].r; }, 0) * b, gap = (w - sum) / (row.length - 1), x = -w / 2, m = (row.length - 1) / 2;
@@ -244,8 +238,8 @@
         row.forEach(function (k, i) { x += things[k].l * b; low = Math.max(low, put(k, x, y - up[i], b)); x += things[k].r * b + gap; });
         y = low + 10;
       };
-      if (down) { var b = Math.min(112, (W - 26) / 3.6); line([five[0], five[4]], b, W * 0.8, 0); line(five.slice(1, 4), b, Math.min(W - 8, 3.6 * b + 40), 0); }
-      else line(five, 96, Math.min(W - 10, 690), 18);
+      if (down) { var b = Math.min(112, (W - 24) / 4.03); line(['about', mode === 'books' ? 'albums' : 'books', 'chorus'], b, Math.min(W - 24, 3.9 * b), 0); line(['garlic', 'atlas', 'teach'], b, Math.min(W - 8, 4.03 * b + 40), 0); }
+      else { var w = Math.min(W - 10, 860); line([6, 5, 4, 3, 2, 1].map(function (n) { return RING[(o + n) % 7]; }).filter(function (k) { return k !== 'teach'; }).concat('teach'), Math.min(96, (w - 80) / 7.44), w, 18); }
       return low + 14;
     }
 

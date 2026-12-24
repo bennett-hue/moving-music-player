@@ -116,6 +116,16 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.20.0 (Dec 23, 2026): a seventh thing, the Teachers' Kit burgee
+
+Bennett: "Let's make a seventh thing "teacher's kit" burgee", then "could you modify the banner from the beachhead?" Beachhead is a papercut of his: someone plants a pole on a beach, with a black banner flying from it.
+
+- `images/mm/teachers-burgee.svg` is that banner, let out to the right for the words and with a burgee's two tails. `scripts/teachers_burgee/make.py` draws it from the scan and says what is his and what is new. The page shows through between the cloth and the pole ("remove the black between the banner and the pole"). It opens `/teachers/`.
+- Its name is on it, so none stands under it. The other six keep their names below.
+- The ring has seven now, clockwise: the songbooks, the albums, the Chorus, the burgee, the Atlas at the foot, the garlic, About. He had the burgee and the Atlas swap places. On a computer the gaps are even, as he asked for the ring of six; `GAP`, `SIDE`, `FOOT`, `DOWN` and `LOW` in piles.js set them. On a phone and on a tablet held upright the garlic, the Atlas and the burgee lie side by side in the last row, a little smaller than the rest.
+- The garlic is turned 30 degrees counterclockwise, as he asked. The drawing itself is turned, so its shadow falls straight down. Its name stands under the bulb. On a computer it stands further out and lower than the even gaps would have it ("move the garlic down and left a little bit so the circle feels more balanced", then "down and to the left more"); he chose the place out of two. `OUT` in piles.js sets it.
+- With the songbooks or the albums open the other six lie below them, and the burgee ends the row at the right ("move the teachers' kit to the far right of the bottom" - he said it of the songbooks, and the albums follow). On a phone they lie three above three.
+
 ## 2.19.1 (Dec 23, 2026): the clippings are on About only
 
 Bennett, the same evening: "i'm having second thoughts on the newspaper clippings on the home page". The front page is as it was in 2.18.0: the six things, the sign-up line, the membership. About keeps its five clippings.
