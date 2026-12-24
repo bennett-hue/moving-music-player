@@ -96,6 +96,14 @@ Paste a link to the site into a text message and a picture comes with it. Since 
 - `ghost/share-nine-songbooks.jpg` is the file as it was uploaded. Ghost serves a smaller copy of it at the plain address, and the upload itself at the same address with `_o` before `.jpg`.
 - After a new songbook or a new cover, make the picture again: `node scripts/link_picture.mjs /tmp/link-picture.jpg`, with the local Ghost running. Upload it under a new file name, because phones and other sites keep the picture they already have for an address.
 
+## The Garlic page
+
+The words, the photos, the prices and the Stripe links are in the page's one HTML card in Ghost. `page-garlic.hbs` and `assets/css/mm/garlic.css` lay them out. `ghost/garlic.card.html` is a copy of the card as it was saved on Dec 23, 2026 at 8:30 pm Eastern. Read the card in Ghost before you change it: Bennett edits the pounds left there himself.
+
+- The photos are only in Ghost, in `content/images/2026/12/`: `garlic-crew.jpg` and `garlic-crew-phone.jpg` for the cover, nine `garlic-year-*.jpg`, and `garlic-crew-link.jpg` for link previews (the page's `og_image` and `twitter_image`). They are not in this repo, because people's faces are in them, and they carry no location data.
+- The bulbs lie below the prices at every size. With the cover on top they pushed the prices below the first screen on a computer. Bennett said yes to the move.
+- When Ghost draws the page it adds `?ref=movingmusic.works` to the Stripe links. The card itself doesn't have it. Copy the card from Ghost Admin, not from the page.
+
 ## What went live on Dec 21, 2026
 
 Bennett said to merge and go live. Pull requests 74, 75 and 76 were merged, and theme 2.5.0 was uploaded and activated through his signed-in Chrome.
