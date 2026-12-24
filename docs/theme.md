@@ -8,15 +8,23 @@ The theme exactly as Ghost holds it, byte for byte.
 
 | | |
 |---|---|
-| Name in Ghost | `movingmusic-2026-12-23-u` |
-| Package | `movingmusic` 2.20.0, Edition underneath (MIT, Ghost Foundation) |
-| Went into Ghost | Dec 23, 2026, from `main` at `92feda8`, and was activated at 11:52 pm Eastern |
-| The zip | 2,445,709 bytes, sha256 `0686561475dddfe634fc048e70d8bf511a6a99dac83024446b868f497ca2c474` |
-| Files | 159, 2,424,899 bytes |
+| Name in Ghost | `movingmusic-2026-12-24-a` |
+| Package | `movingmusic` 2.21.0, Edition underneath (MIT, Ghost Foundation) |
+| Went into Ghost | Dec 24, 2026, from `main` at `5695b09`, and was activated at 8:44 am Eastern |
+| The zip | 2,457,892 bytes, sha256 `39ab504ae20fe846cd0107ff6682de74ce94c065219b3fc97535a7acbc3373d9` |
+| Files | 161, 2,436,832 bytes |
 
-`ghost/theme-lock.json` records the zip and the sha256 of every file. The zip is the one that was uploaded. After the upload the theme was read back from Ghost: 159 files, each with the sha256 in the lock.
+`ghost/theme-lock.json` records the zip and the sha256 of every file. The zip is the one that was uploaded. After the upload the theme was read back from Ghost: 161 files, each with the sha256 in the lock.
 
-The theme before it, `movingmusic-2026-12-23-t` (2.19.1), is still installed in Ghost. Activating it is the way back.
+The theme before it, `movingmusic-2026-12-23-u` (2.20.0), is still installed in Ghost. Activating it is the way back.
+
+With 2.21.0 the seven posts with the tag Media changed in Ghost too (Dec 24, 2026, 8:44 am). Ghost keeps each one as it was in its post history.
+
+- Titles, so that the outlet's full name goes over the page: "The New York Times:" (was "NYTimes:"), "Associated Press:" (was "AP News:"), "Maine Public:" (was "NPR / Maine Public:") and "TEDxFruitvale:" (was "TEDx:").
+- Excerpts: who wrote the story, or whose program it was. David Sharp wrote the Associated Press story.
+- Publish dates, set to the day it happened: TEDxFruitvale October 14, 2011 (was the 15th), Flying Shoes January 28, 2026 (was April 12) and Spirit of Leadership December 1, 2025 (was April 13, 2026).
+- Five photos, each with a caption and a credit: by Edith Gawler (the Times), Dylan Ladds (Associated Press, Maine Public, Flying Shoes) and Molly Haley (Spirit of Leadership). The two videos have captions too.
+- Text: one short quote on four of them, the last line that repeats the top of the page taken out, and a leftover note in brackets on the Associated Press page taken out.
 
 With 2.16.3 the picture that a link to the site shows changed in Ghost too. See "The picture a link shows" below.
 
