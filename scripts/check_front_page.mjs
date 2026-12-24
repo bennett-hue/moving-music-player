@@ -524,7 +524,8 @@ console.log('\nA story in the press, fifteen widths');
           order: order.every((v, i) => !i || v > order[i - 1]), sideways: document.documentElement.scrollWidth > innerWidth,
           pic: P ? +(P.width / (S.width - 2 * pad)).toFixed(2) : null, loaded: pic && pic.tagName === 'IMG' ? pic.naturalWidth > 0 : null,
           cap: C ? (C.left >= P.right + 10 ? ['beside', Math.abs(C.bottom - P.bottom) <= 10] : ['under', C.top >= P.bottom + 4 && C.left <= P.left + 4]) : null,
-          share: share ? (() => { const r = share.getBoundingClientRect(); return [N ? r.left >= N.right + 8 || r.top >= N.bottom : r.top >= 0, [H, P, B].every((x) => !x || r.bottom <= x.top + 1 || r.top >= x.bottom - 1 || r.left >= x.right - 1), r.right <= S.right - pad + 1]; })() : null,
+          // off the paper: beside its top corner, or under it on a line with "More media"
+          share: share ? (() => { const r = R(share), m = R(one('.mm-press-more .mm-label')), l = R(one('.mm-press-more ul')); return r.left >= S.right + 8 ? ['beside it', r.right <= innerWidth - 8 && Math.abs(r.top - S.top) < 20] : ['under it', r.top >= S.bottom + 12 && Math.abs(r.right - S.right) < 3 && r.bottom <= l.top && Math.abs((r.top + r.bottom) / 2 - (m.top + m.bottom) / 2) < 10]; })() : null,
           size: parseFloat(style(text).fontSize), small: Math.min(...all.map((e) => parseFloat(style(e).fontSize))), contrast: +Math.min(...all.map((e) => (paper + 0.05) / (lum(style(e).color) + 0.05))).toFixed(1),
           songs: !!one('.mm-side, .mm-slips, .mm-song-grid'), more: [...document.querySelectorAll('.mm-press-more a')].map((a) => new URL(a.href).pathname),
         };
@@ -533,12 +534,12 @@ console.log('\nA story in the press, fifteen widths');
       const want = { side: w > 700 ? 'beside' : 'under', pic: kind === 'video' ? 0.6 : 0.5 };
       const right = d.outlet === outlet && d.headline === headline && d.by === by && d.day === day && d.title.startsWith(outlet ? outlet + ': ' + headline : headline) && / mm-press\b/.test(d.body)
         && (!outlet || (d.name.every(Boolean) && d.caps === (/^TEDx/.test(outlet) ? 'none' : 'uppercase'))) && d.order && !d.sideways && !d.songs && !errors.length
-        && (!kind || (d.cap[0] === want.side && d.cap[1] && (w > 700 ? d.pic >= want.pic : d.pic > 0.98) && d.loaded !== false)) && (!d.share || d.share.every(Boolean))
+        && (!kind || (d.cap[0] === want.side && d.cap[1] && (w > 700 ? d.pic >= want.pic : d.pic > 0.98) && d.loaded !== false)) && (!d.share || (d.share[1] && d.share[0] === (w >= 1160 ? 'beside it' : 'under it')))
         && d.size >= (w > 700 ? 24 : 21) && d.small >= smallest(w) && d.contrast >= MIN && same([...d.more].sort(), all.filter((x) => x !== '/' + slug + '/').sort());
       if (!right) bad.push([w, d, errors]);
-      seen.push(`${w}: ${d.size}px${kind ? ', ' + d.cap[0] : ''}`);
+      seen.push(`${w}: ${d.size}px${kind ? ', ' + d.cap[0] : ''}${d.share ? ', Share ' + d.share[0] : ''}`);
     }
-    ok(`${outlet || 'no outlet'}${kind ? `, with a ${kind}` : ''}: the outlet's name on one line, the headline, ${kind ? `the ${kind} and its caption, ` : ''}${by ? 'who wrote it, ' : ''}the day, then the words; the other stories under the page, no songs beside it (${seen.join('; ')})`, bad.length === 0, JSON.stringify(bad).slice(0, 1800));
+    ok(`${outlet || 'no outlet'}${kind ? `, with a ${kind}` : ''}: the outlet's name on one line, the headline, ${kind ? `the ${kind} and its caption, ` : ''}${by ? 'who wrote it, ' : ''}the day, then the words; the other stories under the page, no songs beside it, the Share button off the paper (${seen.join('; ')})`, bad.length === 0, JSON.stringify(bad).slice(0, 1800));
   }
   const ctx = await reader('computer', 'visitor'), page = await ctx.newPage(); await page.goto(BASE + '/t-public/', { waitUntil: 'load' });
   const song = await page.evaluate(() => [!!document.querySelector('.mm-song-grid .mm-side'), !!document.querySelector('.mm-sheet, link[href*="press.css"]'), document.body.className]); await ctx.close();

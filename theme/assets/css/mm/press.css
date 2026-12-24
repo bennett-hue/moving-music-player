@@ -11,8 +11,10 @@ body.mm-inner.mm-press .mm-sheet>*{min-width:0}
 body.mm-inner.mm-press .mm-masthead{margin:0 0 30px;padding:0 0 15px;border-bottom:3px double var(--mm-ink);text-align:center;white-space:nowrap;font:700 clamp(15px,4.35cqw,33px)/1.2 "Alegreya Sans",var(--mm-sans);letter-spacing:.075em;text-transform:uppercase;color:var(--mm-ink)}
 body.mm-inner.mm-press .mm-masthead.as-is{text-transform:none;letter-spacing:.02em;font-size:clamp(20px,5cqw,38px)}
 body.mm-inner.mm-press .mm-title{font-size:clamp(30px,5.6cqw,46px);line-height:1.1;text-wrap:balance}
-/* The Share button (the site's footer code puts it after the title) stands beside the outlet's name, so the headline has the whole line */
-@media (min-width:821px){body.mm-inner.mm-press .mm-sheet .mm-share{position:absolute;top:33px;right:clamp(20px,6.4vw,76px)}}
+/* The Share button, which the site's footer code puts after a title, stands off the paper (Bennett: 'not "in" the article'): under
+   it at the right, beside "More media", or, in a window with room for it, outside the paper's top right corner. */
+body.mm-inner.mm-press .mm-sheet .mm-share{position:absolute;top:calc(100% + 27px);right:0}
+@media (min-width:1160px){body.mm-inner.mm-press .mm-sheet .mm-share{top:6px;right:auto;left:calc(100% + 18px)}}
 /* The photo, and its caption at the foot of the space beside it. In a story without a photo, the video stands here. */
 body.mm-inner.mm-press .mm-press-photo,
 body.mm-inner.mm-press .mm-sheet.no-photo .gh-content>.kg-embed-card:has(iframe[src*="youtube"]){display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:0 28px;align-items:end;margin:28px 0 0!important}

@@ -123,7 +123,7 @@ Bennett, with a picture of his story in the New York Times: "Make something like
 - `partials/mm-press-body.hbs` lays the page out in the order of his picture: the outlet's name over a rule, the headline, the photo with its caption and its credit beside it, who wrote it, the day, then the words in large letters. On a phone the caption is under the photo. `css/mm/press.css` has the styles. The paper is the newsprint of the clippings on About, so a clipping opens into its page.
 - Every post with the tag Media gets it; `partials/mm-post-body.hbs` sends it there. It is filled from Ghost's own fields: the title ("Outlet: Headline"), the feature image and its caption, the excerpt (who wrote it) and the publish date. `docs/theme.md` says how to add a story.
 - In a story with no photo, a YouTube video in the text takes the photo's place, by CSS alone. A browser that does not know `:has()` leaves it in the text.
-- The Share button, which the site's footer code puts after a title, stands beside the outlet's name on a computer, so that the headline has the whole line. On a phone it is under the headline, as everywhere else.
+- The Share button, which the site's footer code puts after a title, stands off the paper (Bennett: "Share buttons should be in a different spot not "in" the article"): outside its top right corner on a computer, and under it, on a line with "More media", in a window under 1160px and on a phone.
 - Under the page: the other stories, in place of the songs.
 - What is not on it: the outlet's logo, its photo and its paragraphs, which are the outlet's. A name, a photo Bennett may use, a quote of under 15 words and a link to the story stand in for them.
 
