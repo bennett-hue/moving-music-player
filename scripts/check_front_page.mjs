@@ -24,8 +24,8 @@
 //   - the free account line and its email box: there for a visitor, gone for a member
 //   - four links, each a picture with its name under it: the Chorus, the Atlas, the garlic and About; no
 //     featured song
-//   - the press clippings, then the membership: four prices, cheapest first; the button opens the
-//     sign-up for a visitor and the paid plans for a free member; a paid member sees neither
+//   - the membership: four prices, cheapest first; the button opens the sign-up for a visitor
+//     and the paid plans for a free member; a paid member does not see it
 //   - the look: no text under 12.5px (11.6px for the menu on a 320px phone), 4.5:1 contrast
 //     for the new words, menu words and buttons tall enough to tap, every picture loaded, no
 //     sideways scroll from 320px to 1600px
@@ -33,7 +33,7 @@
 // flat side on top), the books, a book, the albums, an album. What is open comes first and the other
 // five lie below it, in an arc, or on a phone two above three.
 // Then it reads the header on a song, on the Songbooks page, on Index, on About and on the
-// garlic page, and the press clippings on the front page and beside the story on About.
+// garlic page, and the press clippings beside the story on About.
 //
 // --with-code <folder> puts <folder>/codeinjection-head.html and codeinjection-foot.html into
 // every page where Ghost puts them (the end of <head>, the end of <body>), to show that the
@@ -313,7 +313,7 @@ for (const who of ['visitor', 'free', 'paid']) {
     ok(`${at}: the footer reads ${want.foot.join(', ')}`, same(d.foot, want.foot) && d.footShown, JSON.stringify(d.foot));
 
     // The front page
-    ok(`${at}: the page is the things to click, ${who === 'paid' ? 'and nothing after them' : 'then the press clippings, then the membership'}`, same(d.sections, who === 'paid' ? ['books'] : ['books', 'mm-press', 'join']), d.sections.join(' '));
+    ok(`${at}: the page is the things to click, ${who === 'paid' ? 'and nothing after them' : 'then the membership'}`, same(d.sections, who === 'paid' ? ['books'] : ['books', 'join']), d.sections.join(' '));
     ok(`${at}: ${BOOKS.length} songbooks in the homepage order, each a link to its songbook with its name, its song count and its picture`,
       same(d.cards.map((c) => [c.slug, c.name, c.to]), BOOKS.map(([slug, name]) => [slug, name, `/tag/${slug}/`])) && d.cards.every((c) => (c.slug === 'courage' ? /^\d+ songs?, free$/ : /^\d+ songs?$/).test(c.count) && c.img), JSON.stringify(d.cards.map((c) => [c.slug, c.name, c.to, c.count, c.img])));
     ok(`${at}: with the fan open, no book is; every songbook and album title is in the header's font, and each name fits its cover at ${d.cards.length ? Math.min(...d.cards.map((c) => c.px)) : '?'}px or more`,
@@ -450,17 +450,18 @@ for (const size of ['phone', 'computer']) {
   ok(`${size}: an early tap still opens it once the script is there`, await early.locator('#sodo-search-root iframe').waitFor({ timeout: 9000 }).then(() => true, () => false)); await ctx.close();
 }
 
-console.log('\nThe press clippings on the front page and on About, fifteen widths');
+console.log('\nThe press clippings on About, fifteen widths');
 // Bennett, Dec 23, 2026: "Clippings, no dates". The outlets are named in words: a logo needs its outlet's permission, and he chose "the names are enough".
+// They were on the front page too, for one evening: "i'm having second thoughts on the newspaper clippings on the home page".
 const CLIPS = [
   ['The New York Times', 'City Slickers Take to the Crops, With Song', '/city-slickers-take-to-the-crops-with-song-new-york-times-2010/'],
   ['Associated Press', 'Sea Shanties Are Having a Moment Amid Isolation of Pandemic', '/sea-shanties-are-having-a-moment-amid-isolation-of-pandemic-ap-news-2021/'],
-  ['Library of Congress', 'Homegrown: Work Songs from Maine', '/homegrown-work-songs-from-maine-library-of-congress/'], // on About only: it may not seem to back the membership
+  ['Library of Congress', 'Homegrown: Work Songs from Maine', '/homegrown-work-songs-from-maine-library-of-congress/'],
   ['TEDxFruitvale', 'Transforming Work Into Joy', '/transforming-work-into-joy-tedxfruitvale-2011/'],
   ['Maine Public', 'Mainers Are Working To Give Historical Sea Chanties New Life', '/mainers-are-working-to-give-historical-sea-chanties-new-life-maine-public-npr-2019/'],
 ];
-for (const [who, route] of [['visitor', '/'], ['free', '/'], ['paid', '/'], ['visitor', '/about/'], ['paid', '/about/']]) {
-  const about = route === '/about/', list = about ? CLIPS : who === 'paid' ? [] : CLIPS.filter((c) => c[0] !== 'Library of Congress'), bad = [], seen = [];
+for (const [who, route] of [['visitor', '/'], ['visitor', '/about/'], ['free', '/about/'], ['paid', '/about/']]) {
+  const about = route === '/about/', list = about ? CLIPS : [], bad = [], seen = [];
   for (const w of [320, 340, 360, 390, 430, 600, 700, 701, 760, 761, 820, 900, 1000, 1186, 1512]) {
     const ctx = await reader('phone', who, w, 900), page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => { const line = String(e).split('\n')[0]; if (!(CODE && /Failed to fetch/.test(line))) errors.push(line.slice(0, 160)); });
     await page.goto(BASE + route, { waitUntil: 'load' }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(250);
@@ -482,7 +483,7 @@ for (const [who, route] of [['visitor', '/'], ['free', '/'], ['paid', '/'], ['vi
     }, SITE);
     await ctx.close();
     if (list.length) seen.push(`${w}: ${d.across} across, ${d.small}px`);
-    const want = about ? (w > 700 ? 1 : 2) : w > 760 ? 4 : 2; // clippings side by side
+    const want = w > 700 ? 1 : 2; // clippings side by side
     if (!same(d.list, list) || errors.length || d.sideways || (list.length && (d.cut.length || d.out || d.touch || d.across !== want || d.low < 60 || d.contrast < 7 || d.small < smallest(w))) || (about && !(d.support && d.support[0] && /^Support the work ?A test line/.test(d.support[1]) && d.support[2] >= 8 && d.support[2] <= 40 && !d.support[3]))) bad.push([w, d, errors]);
   }
   const at = `${who === 'visitor' ? 'a visitor' : `a ${who} member`}, ${about ? 'About' : 'the front page'}`;
