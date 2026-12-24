@@ -20,7 +20,7 @@ Built from the inner-page prototype (v3, Nov 9). The words on every page are the
 - Song pages (`post.hbs`, `partials/mm-post-body.hbs`): the songbook chip and date, the title, the Excerpt under it, the post on a card, Sources and More songs beside it, the Join band for visitors. A short script colors the bold lines of the Lyrics section red and moves the Sources section into the side panel. The songbook is the first of the six the song is tagged with, in homepage order, read from the post's tag classes (Ghost's `has` helper matches tag names, and some names hold commas). The row of tag pills under the title is gone, as in the prototype.
 - Tag pages (`tag.hbs`, `partials/mm-tag-cover.hbs`, `mm-cover-book.hbs`, `mm-cover-plain.hbs`, `mm-row.hbs`, `mm-tag-rows.hbs`): the six songbooks open into a painted cover with their papercut; other tags get a plain head with the tag's image if it has one. Songs list in two columns. Lists read up to 500 songs per tag.
 - The Index (`tag-library.hbs`): three columns with letter heads drawn by CSS from each row's `data-t`, so they hold when the code injection re-sorts the list.
-- Pages: `page.hbs` (any page), `page-about.hbs` (the "Support the work" section moves to a panel beside the story), `page-chorus.hbs` (each dated list becomes a season card with the day and time set apart, months named, past events faded, and the next event from today on at the top under "Next up"; sections without a list, such as the sign-up, move to a side panel; a line the script can't read stays as written), `page-songbooks.hbs` (the six painted cards, then the page's groupings as paper panels; the page's own "The six songbooks" list is hidden because the cards replace it).
+- Pages: `page.hbs` (any page), `page-about.hbs` (the "Support the work" section moves to a panel beside the story, over the press clippings of 2.19.0), `page-chorus.hbs` (each dated list becomes a season card with the day and time set apart, months named, past events faded, and the next event from today on at the top under "Next up"; sections without a list, such as the sign-up, move to a side panel; a line the script can't read stays as written), `page-songbooks.hbs` (the six painted cards, then the page's groupings as paper panels; the page's own "The six songbooks" list is hidden because the cards replace it).
 - The `custom-*.hbs` templates render like any song or page.
 - Every Edition hook the player, the picker, and the code injection read is still there: `.post-feed`, `article.feed` with the tag classes, `.feed-title`, `a.u-permalink`, `.feed-visibility-*`, `time.feed-date`, `.gh-content`.
 - Two picker fixes in the theme: the picker's pop-up and its Join box are sized in px on these pages (they were at about 60%), and a locked song hides the player's play row along with Ghost's audio card.
@@ -115,6 +115,16 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 - Keep: the picker, the Sign-up notice, the Share button, the Mountain Mover pre-order buttons and every block for other pages.
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
+
+## 2.19.0 (Dec 23, 2026): press clippings on the front page and About
+
+Bennett, on his Media page: "you know some websites have a section with the logos of all of the media they've gotten?" Out of two looks and three places he chose: "Clippings, no dates... and add logos", on the front page and About.
+
+- `partials/mm-clippings.hbs` holds them for both pages: the outlet's name over a double rule, then the headline, on newsprint cut out by hand. Each opens its story on this site. `css/mm/clippings.css` has the styles.
+- Front page: four, between the sign-up line and the membership. A paid member, who has no membership panel there, does not see them. About: five, under "Support the work" beside the story, for everyone. That column no longer stays in place while the story scrolls, because it is taller than most windows now.
+- The names are in this site's letters. The logos belong to the outlets, and none has given its permission yet. `docs/theme.md` says how to put one in.
+- The Library of Congress is on About only, away from the prices. It was a concert, and its name may not be used to suggest that it endorses a product (36 CFR 701.5). The radio story says Maine Public, not NPR: it ran on Maine Public, WBUR and other NPR stations in the region. TEDxFruitvale is the event's full name, as TED asks.
+- The letters follow the width of the paper, so the longest name stays on one line from a 320px phone up.
 
 ## 2.18.0 (Dec 23, 2026): the magnifying glass is back in the header
 

@@ -1,9 +1,10 @@
 {{!< mm-inner}}
 {{!-- About & Contact, Nov 9, 2026 (prototype about.html): the story on a card, with the page's
-      "Support the work" section moved to a panel beside it, as the prototype has it. The words are
+      "Support the work" section moved to a panel beside it, as the prototype has it, and the press clippings under it. The words are
       the page's own, edited in Ghost; the script only moves that section. Without script, or if the
       heading is renamed, the page reads top to bottom as written. --}}
 {{#contentFor "body_class"}} mm-pagebody mm-about{{/contentFor}}
+{{#contentFor "mm_page_css"}}<link rel="stylesheet" href="{{asset "css/mm/clippings.css"}}">{{/contentFor}}
 
 {{#post}}
 <header class="mm-pagehead">
@@ -20,8 +21,9 @@
                 {{content}}
             </div>
         </div>
-        <aside class="mm-side mm-about-side" hidden>
-            <div class="mm-panel mm-about-support"></div>
+        <aside class="mm-side mm-about-side">
+            <div class="mm-panel mm-about-support" hidden></div>
+            {{> "mm-clippings" loc=true}}
         </aside>
     </div>
 </section>
@@ -50,6 +52,6 @@
     n = next;
   }
   head.parentNode.removeChild(head);
-  panel.parentNode.hidden = false;
+  panel.hidden = false;
 })();
 </script>

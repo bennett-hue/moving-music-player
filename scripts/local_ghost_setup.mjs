@@ -122,11 +122,13 @@ for (const [name, monthly_price, yearly_price] of TIERS.slice(1)) {
 }
 
 // The pages the menus open, so each link lands on a page and the header can be read there.
-const PAGES = [['songbooks', 'Songbooks'], ['albums', 'Albums'], ['atlas', 'Worksong Atlas'], ['chorus', 'Chorus'], ['about', 'About'], ['teachers', "Teachers' Kit"], ['garlic', 'Garlic']];
-const havePages = (await api('GET', '/pages/?limit=all&fields=id,slug')).pages;
-for (const [slug, title] of PAGES) {
-  if (havePages.find((x) => x.slug === slug)) continue;
-  await api('POST', '/pages/?source=html', { pages: [{ slug, title, html: `<p>A test page that stands in for ${title}.</p>`, status: 'published' }] });
+// About has a "Support the work" section, which page-about.hbs moves to the side.
+const PAGES = [['songbooks', 'Songbooks'], ['albums', 'Albums'], ['atlas', 'Worksong Atlas'], ['chorus', 'Chorus'], ['about', 'About', '<h3>Support the work</h3><p>A test line that stands in for the words about tips.</p>'], ['teachers', "Teachers' Kit"], ['garlic', 'Garlic']];
+const havePages = (await api('GET', '/pages/?limit=all&formats=html')).pages;
+for (const [slug, title, more = ''] of PAGES) {
+  const have = havePages.find((x) => x.slug === slug), html = `<p>A test page that stands in for ${title}.</p>${more}`;
+  if (!have) await api('POST', '/pages/?source=html', { pages: [{ slug, title, html, status: 'published' }] });
+  else if (more && !(have.html || '').includes('Support the work')) await api('PUT', `/pages/${have.id}/?source=html`, { pages: [{ html, updated_at: have.updated_at }] }); // made before Dec 23, 2026
 }
 
 // Tags, with the live site's slugs and names.
