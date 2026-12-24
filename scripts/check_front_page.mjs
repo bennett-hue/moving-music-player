@@ -99,7 +99,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
 const browser = await chromium.launch({
   executablePath: process.env.CHROME || (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined),
-  args: ['--no-sandbox'],
+  // With the code injection this script hands the page to Chrome itself. Chrome then doesn't know that the page came from this
+  // computer, and keeps it from calling the local Ghost ("access the loopback address space"): no Portal, and an empty search.
+  args: ['--no-sandbox', '--disable-features=LocalNetworkAccessChecks'],
   proxy: proxy ? { server: proxy, bypass: '127.0.0.1,localhost' } : undefined,
 });
 
@@ -440,7 +442,7 @@ for (const size of ['phone', 'computer']) {
   const ctx = await reader(size, 'visitor'), { page, errors } = await open(ctx, '/');
   await page.locator('.mm-search').click(); const frame = page.frameLocator('iframe[title="portal-popup"], #sodo-search-root iframe, iframe').last(), field = frame.locator('input').first();
   const up = await field.waitFor({ timeout: 9000 }).then(() => true, () => false); let hits = [], stays = false;
-  if (up) { stays = page.url().replace(BASE, '') === '/'; await field.fill('walking'); await page.waitForTimeout(1500); hits = (await frame.locator('body').innerText()).split('\n').map((t) => t.trim()).filter(Boolean); if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `search-${size}.png`) }); }
+  if (up) { stays = page.url().replace(BASE, '') === '/'; await field.fill('walking'); await frame.getByText('Test: Walking').first().waitFor({ timeout: 15000 }).catch(() => {}); hits = (await frame.locator('body').innerText()).split('\n').map((t) => t.trim()).filter(Boolean); if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `search-${size}.png`) }); }
   ok(`${size}: a tap on it opens Ghost's search, and "walking" finds the song and the songbook`, up && stays && hits.some((t) => /Test: Walking/.test(t)) && hits.some((t) => /Walking & Jogging/.test(t)) && errors.length === 0, JSON.stringify([up, stays, hits, errors]));
   if (up) { await page.keyboard.press('Escape'); await page.waitForTimeout(500); ok(`${size}: Escape closes it, and the page is as it was`, (await page.locator('#sodo-search-root iframe').count()) === 0 && (await page.locator('.piles').count()) === 1); }
   // A tap that comes before the search script has loaded
