@@ -210,8 +210,11 @@
       // may use the page's margin (side).
       x[1] = Math.min(W / 2 + side - 8 - mark * b, x[1] + (things.chorus.l - 0.42) * b);
       RING.forEach(function (k, i) {
-        var row = [0, 0, 1, 2, 2, 1][i], nudge = down && k === 'garlic'; // on a phone the garlic lies a little further left and lower (Bennett, Dec 23, 2026)
-        low = Math.max(low, put(k, (i > 0 && i < 4 ? 1 : -1) * x[row] - (nudge ? 0.14 * b : 0), top + hb * t + row * v + (row ? tall : 0), row ? b : t, nudge ? 0.08 * b : 0));
+        var row = [0, 0, 1, 2, 2, 1][i], stalk = k === 'garlic';
+        // On a phone the garlic lies a little further left and lower (Bennett, Dec 23, 2026). It hangs lower wherever the word
+        // About stands over the tip of its stalk or close beside it, so on a tablet held upright too.
+        var drop = stalk && x[1] < x[2] + things.garlic.l * b + 54 ? 0.08 * b : 0;
+        low = Math.max(low, put(k, (i > 0 && i < 4 ? 1 : -1) * x[row] - (stalk && down ? 0.14 * b : 0), top + hb * t + row * v + (row ? tall : 0), row ? b : t, drop));
       });
       return low + 10;
     }
