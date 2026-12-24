@@ -1,7 +1,7 @@
 {
   "name": "movingmusic",
   "description": "Moving Music (Bennett's Songbook) theme, Nov 2026: the homepage and garlic page from the prototype, the new header and footer on every page, Edition underneath.",
-  "version": "2.16.7",
+  "version": "2.17.0",
   "private": true,
   "engines": {
     "ghost": ">=5.0.0"
