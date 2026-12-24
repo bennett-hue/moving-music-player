@@ -1,13 +1,13 @@
 {
- "theme": "movingmusic-2026-12-23-u",
+ "theme": "movingmusic-2026-12-24-a",
  "package": {
   "name": "movingmusic",
-  "version": "2.20.0"
+  "version": "2.21.0"
  },
  "from_ghost": "2026-12-23",
  "zip": {
-  "bytes": 2445709,
-  "sha256": "0686561475dddfe634fc048e70d8bf511a6a99dac83024446b868f497ca2c474"
+  "bytes": 2457892,
+  "sha256": "39ab504ae20fe846cd0107ff6682de74ce94c065219b3fc97535a7acbc3373d9"
  },
  "files": {
   "LICENSE": {
@@ -15,8 +15,8 @@
    "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
   },
   "MOVINGMUSIC.md": {
-   "bytes": 37522,
-   "sha256": "1c51c05ba92dffa7b1d57a4715c5e5a47cc78e0b9ce0bf51880aea9a86b0507a"
+   "bytes": 39186,
+   "sha256": "0e4624d55e0f6135d26f8d6d9da4e051c3879471c8c1e328040ce5a72574a53a"
   },
   "README.md": {
    "bytes": 1320,
@@ -133,6 +133,10 @@
   "assets/css/mm/portal.css": {
    "bytes": 7637,
    "sha256": "8df788f1bfa66ae83220f42628dc6d38acec36188cea0802b0742340c083cbe3"
+  },
+  "assets/css/mm/press.css": {
+   "bytes": 7006,
+   "sha256": "b5026bd82c7485a88902b7317d11eeb89eb5f91d07fc25782221b284f656e5d9"
   },
   "assets/css/mm/shelf.css": {
    "bytes": 6798,
@@ -432,7 +436,7 @@
   },
   "package.json": {
    "bytes": 2401,
-   "sha256": "bb5d1a248200c144ac3b4fdef5e4221a2e89b91323e3fe5f5faf8a6b4439097b"
+   "sha256": "309ffe1fdf50a14bd261fa3a6e7fa408fe862be31dc0cf1bb3325b8336b992f7"
   },
   "page-about.hbs": {
    "bytes": 2046,
@@ -583,8 +587,12 @@
    "sha256": "4d31c1f98062b2c8c2b3553698ff99139782c7f71bc84ca7e9608ee91c41f087"
   },
   "partials/mm-post-body.hbs": {
-   "bytes": 2899,
-   "sha256": "69be4ac512427c032ed9738c57b3d6f568976e42a3f714a4be0b223c9f93f540"
+   "bytes": 3123,
+   "sha256": "27935aa2f6c655230801ec91de19c4a8d8598008be2cdb0e7b3cc05be33d91ed"
+  },
+  "partials/mm-press-body.hbs": {
+   "bytes": 3039,
+   "sha256": "9633270bb5d8184e22c10974bb25e3b6f670b4394672d865d4e38f2962fa8962"
   },
   "partials/mm-row.hbs": {
    "bytes": 940,
