@@ -27,9 +27,9 @@
 window.mmTheme = (() => {
   const CONFIG = {
     repo: 'bennett-hue/moving-music-player',
-    commit: 'c532790c166186c0eba359199be0c36cf96cbf3a',
-    manifest: '0a4c122a425aff60bbbdd9f47ffdfb939f5c17081e6502bb267c94b7b732a7be',
-    name: 'movingmusic-2026-12-23-o',
+    commit: '6605dd58661549514d0b1804528925bcaedc6e1e',
+    manifest: '15683fa5849018fc2beefd4ec1157bd7065bbddd206b8d509d3e4887db13d7e1',
+    name: 'movingmusic-2026-12-23-p',
   };
   const API = '/ghost/api/admin';
   const HEADERS = { 'Accept-Version': 'v6.0' };
