@@ -541,6 +541,27 @@ console.log('\nA story in the press, fifteen widths');
     }
     ok(`${outlet || 'no outlet'}${kind ? `, with a ${kind}` : ''}: the outlet's name on one line, the headline, ${kind ? `the ${kind} and its caption, ` : ''}${by ? 'who wrote it, ' : ''}the day, then the words; the other stories under the page, no songs beside it, the Share button off the paper (${seen.join('; ')})`, bad.length === 0, JSON.stringify(bad).slice(0, 1800));
   }
+  // A picture of the page itself, at the top of the text of a story with no photo, is the page. Bennett, for the Times: "I would rather use my screenshot".
+  {
+    const bad = [], seen = [];
+    for (const w of [320, 340, 360, 390, 430, 600, 700, 701, 760, 820, 821, 900, 1024, 1186, 1512]) {
+      const ctx = await reader('phone', 'visitor', w, 900), page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => { const line = String(e).split('\n')[0]; if (!(CODE && /Failed to fetch/.test(line))) errors.push(line.slice(0, 160)); });
+      await page.goto(BASE + '/t-press-page/', { waitUntil: 'load' }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300);
+      const d = await page.evaluate(() => {
+        const one = (s) => document.querySelector(s), R = (e) => (e ? e.getBoundingClientRect() : null), tiny = (e) => { const r = R(e); return r.width <= 1 && r.height <= 1 && e.textContent.trim().length > 3; };
+        const img = one('.gh-content > .kg-image-card:first-child img'), P = R(img), S = R(one('.mm-sheet')), H = R(one('h1')), T = R(one('.mm-sheet .gh-content > p')), share = R(one('.mm-share')), more = R(one('.mm-press-more'));
+        return { heard: tiny(one('.mm-masthead')) && tiny(one('.mm-byline')), h1: one('h1').textContent.trim(), loaded: img.complete && img.naturalWidth > 0 && !!img.alt, paper: getComputedStyle(one('.mm-newsprint')).display, pic: [Math.round(P.left), Math.round(P.right)], sheet: [Math.round(S.left), Math.round(S.right)], order: H.bottom <= P.top + 1 && P.bottom <= T.top && T.bottom < more.top, share: !share || (share.bottom <= P.top + 1 && share.right <= S.right + 1), sideways: document.documentElement.scrollWidth > innerWidth, wide: innerWidth };
+      });
+      if (w === 390 || w === 1512) { // a tap opens the picture at its full size
+        await page.locator('.gh-content > .kg-image-card:first-child img').click({ position: { x: 60, y: 120 } }); await page.waitForTimeout(700); d.opens = await page.evaluate(() => !!document.querySelector('.pswp.pswp--open')); await page.keyboard.press('Escape');
+      }
+      await ctx.close();
+      const edge = w > 700 ? d.pic[0] === d.sheet[0] && d.pic[1] === d.sheet[1] && d.sheet[1] - d.sheet[0] <= 860 : d.pic[0] === 0 && d.pic[1] === w;
+      if (!(d.heard && d.h1 === 'A Story Shown as a Picture of Its Page' && d.loaded && d.paper === 'none' && edge && d.order && d.share && !d.sideways && d.opens !== false && !errors.length)) bad.push([w, d, errors]);
+      seen.push(`${w}: ${d.pic[1] - d.pic[0]}px`);
+    }
+    ok(`a picture of the page: the headline and the Share button above it, the words under it, edge to edge on a phone; the outlet, the reporter and the day are there to be heard; a tap opens it (${seen.join('; ')})`, bad.length === 0, JSON.stringify(bad).slice(0, 1800));
+  }
   const ctx = await reader('computer', 'visitor'), page = await ctx.newPage(); await page.goto(BASE + '/t-public/', { waitUntil: 'load' });
   const song = await page.evaluate(() => [!!document.querySelector('.mm-song-grid .mm-side'), !!document.querySelector('.mm-sheet, link[href*="press.css"]'), document.body.className]); await ctx.close();
   ok('a song page is as it was: its card with the songs beside it, and nothing of the newspaper page', song[0] && !song[1] && !/mm-press/.test(song[2]), JSON.stringify(song));

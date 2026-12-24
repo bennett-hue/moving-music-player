@@ -116,6 +116,15 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.22.0 (Dec 24, 2026): a picture of the page itself
+
+Bennett, about the Times page: "I would rather use my screenshot". In a story with no feature image, a picture at the very top of the text is now the page.
+
+- The headline and the Share button stand above the picture, and Bennett's words under it, on a line with the text in the picture. The newsprint goes; the picture gets the same hand-cut edges and the same shadow.
+- The outlet's name, the reporter and the day are in the picture. They stay in the page, out of sight, for those who listen to it. The picture needs an alt text.
+- At 700px and narrower the picture runs from edge to edge, so that its letters are as large as they can be. A tap opens it in the picture viewer.
+- All of it is CSS, in `css/mm/press.css`. The other stories do not change.
+
 ## 2.21.0 (Dec 24, 2026): a newspaper page for each story in the press
 
 Bennett, with a picture of his story in the New York Times: "Make something like this for each of the media pages". Until now those seven pages were laid out as songs, with a list of songs beside them.
