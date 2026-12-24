@@ -12,7 +12,7 @@
 //
 // It opens the front page as a visitor, as a free member and as a paid member, on a phone
 // (390px), a tablet (820px) and a computer (1280px), and checks:
-//   - the header: the site name, no links under it, no menu words (the seven things to click are
+//   - the header: the site name, no links under it, no menu words (the eight things to click are
 //     the menu), the account buttons for that reader, and nothing left of the sign-up sticker
 //   - the magnifying glass: left of the account buttons at every width, for every reader; a tap opens
 //     Ghost's own search, which finds a song and a songbook
@@ -22,16 +22,16 @@
 //     link to its songbook with its picture and its song count; the last word of every title on one line
 //     near the foot of its cover, here and on the Songbooks page
 //   - the free account line and its email box: there for a visitor, gone for a member
-//   - five links, each a picture with its name under it, or on it: the Chorus, the Teachers' Kit, the Atlas, the garlic and About; no
+//   - six links, each a picture with its name under it, or on it: the Chorus, the Teachers' Kit, Art, the Atlas, the garlic and About; no
 //     featured song
 //   - the membership: four prices, cheapest first; the button opens the sign-up for a visitor
 //     and the paid plans for a free member; a paid member does not see it
 //   - the look: no text under 12.5px (11.6px for the menu on a 320px phone), 4.5:1 contrast
 //     for the new words, menu words and buttons tall enough to tap, every picture loaded, no
 //     sideways scroll from 320px to 1600px
-// Then it walks through the seven things to click: all closed (they stand in a ring with its flat side on
-// top), the books, a book, the albums, an album. What is open comes first and the other six lie below it,
-// in an arc, or on a phone three above three.
+// Then it walks through the eight things to click: all closed (they stand in a ring with its flat side on
+// top), the books, a book, the albums, an album. What is open comes first and the other seven lie below it,
+// in an arc, or on a phone four above three.
 // Then it reads the header on a song, on the Songbooks page, on Index, on About and on the
 // garlic page, the press clippings beside the story on About, and the newspaper page of a story
 // in the press (the tag Media).
@@ -304,7 +304,7 @@ for (const who of ['visitor', 'free', 'paid']) {
     // The header
     ok(`${at}: one header; the name reads BENNETT'S SONGBOOK and opens the front page`, d.heads === 1 && d.name.text === "BENNETT'S SONGBOOK" && d.name.to === '/' && d.name.kids === 1, JSON.stringify(d.name));
     ok(`${at}: nothing is left of the links under the name, the sticker, the pennants, the garlic tag or the two panels`, d.gone.length === 0, d.gone.join(' '));
-    ok(`${at}: no menu words in the header: ${want.row.join(', ')} are among the seven things to click`, d.row.length === 0 && same(want.row, ['Songbooks', 'Albums', 'Atlas', 'Chorus', 'About']), JSON.stringify([d.row.map((x) => x.t), want.row]));
+    ok(`${at}: no menu words in the header: ${want.row.join(', ')} are among the eight things to click`, d.row.length === 0 && same(want.row, ['Songbooks', 'Albums', 'Atlas', 'Chorus', 'About']), JSON.stringify([d.row.map((x) => x.t), want.row]));
     if (want.drop) ok(`${at}: ${want.word} is a closed list that holds ${want.list.map((x) => x[0]).join(' and ')}`, d.drop && !d.drop.open && d.drop.summary === want.word && same(d.drop.list.map((x) => x.slice(0, 2)), want.list), JSON.stringify(d.drop));
     ok(`${at}: the account buttons are ${BUTTONS[who].map((b) => b[0]).join(' and ')}, wired to Portal`, same(d.buttons.map((b) => [b.t, b.portal]), BUTTONS[who]) && d.buttons.every((b) => b.wired), JSON.stringify(d.buttons));
     const pills = d.buttons.filter((b) => !b.plain);
@@ -333,8 +333,8 @@ for (const who of ['visitor', 'free', 'paid']) {
     } else {
       ok(`${at}: no free account line for a member`, d.free === null, JSON.stringify(d.free));
     }
-    const LINKS = [['Chorus', '/chorus/'], ["Teachers' Kit", '/teachers/'], ['Atlas', '/atlas/'], ['Garlic', '/garlic/'], ['About', '/about/']];
-    ok(`${at}: five links with a picture and a name: Chorus, Teachers' Kit, Atlas, Garlic, About; each goes to its page; no song on its own`, !d.song && same(d.links.map((x) => [x.name, x.to]), LINKS) && same(d.links.map((x) => [x.spoken, x.hits]), LINKS) && d.links.every((x) => x.picture && x.w >= 44 && x.h >= 60 && x.x >= 0 && x.r <= SIZES[size][0]), JSON.stringify([d.song, d.links]));
+    const LINKS = [['Chorus', '/chorus/'], ["Teachers' Kit", '/teachers/'], ['Art', '/papercuttings/'], ['Atlas', '/atlas/'], ['Garlic', '/garlic/'], ['About', '/about/']];
+    ok(`${at}: six links with a picture and a name: Chorus, Teachers' Kit, Art, Atlas, Garlic, About; each goes to its page; no song on its own`, !d.song && same(d.links.map((x) => [x.name, x.to]), LINKS) && same(d.links.map((x) => [x.spoken, x.hits]), LINKS) && d.links.every((x) => x.picture && x.w >= 44 && x.h >= 60 && x.x >= 0 && x.r <= SIZES[size][0]), JSON.stringify([d.song, d.links]));
     if (who === 'paid') {
       ok(`${at}: a paid member does not see the membership`, d.join === null);
     } else {
@@ -567,7 +567,7 @@ console.log('\nA story in the press, fifteen widths');
   ok('a song page is as it was: its card with the songs beside it, and nothing of the newspaper page', song[0] && !song[1] && !/mm-press/.test(song[2]), JSON.stringify(song));
 }
 
-console.log('\nThe seven things to click, phone, tablet and computer');
+console.log('\nThe eight things to click, phone, tablet and computer');
 for (const size of ['phone', 'tablet', 'computer']) {
   const ctx = await reader(size, 'visitor');
   const { page, errors } = await open(ctx, '/');
@@ -589,7 +589,7 @@ for (const size of ['phone', 'tablet', 'computer']) {
       // The things to click that are not open: each one's box, its name and where the name is, and what it lies on or under.
       ...(() => { const see = (q) => q.checkVisibility({ visibilityProperty: true, opacityProperty: true }), now = document.querySelector('.piles').dataset.mode;
         const whole = (list) => { const b = list.map(box); return { l: Math.min(...b.map((q) => q.l)), r: Math.max(...b.map((q) => q.r)), t: Math.min(...b.map((q) => q.t)), b: Math.max(...b.map((q) => q.b)) }; };
-        const row = [['books', '[data-pile=books]', '.fan-cover'], ['albums', '[data-pile=albums]', '.mm-sleeve'], ['chorus', '.chorus-bill', '.chorus-bill .it'], ['teach', '.teach-burgee', '.teach-burgee .it'], ['atlas', '.atlas-book', '.atlas-book .it'], ['garlic', '.garlic-bulb', '.garlic-bulb .it'], ['about', '.about-stamp', '.about-stamp .st']].filter((q) => q[0] !== now)
+        const row = [['books', '[data-pile=books]', '.fan-cover'], ['albums', '[data-pile=albums]', '.mm-sleeve'], ['chorus', '.chorus-bill', '.chorus-bill .it'], ['teach', '.teach-burgee', '.teach-burgee .it'], ['art', '.art-frame', '.art-frame .it'], ['atlas', '.atlas-book', '.atlas-book .it'], ['garlic', '.garlic-bulb', '.garlic-bulb .it'], ['about', '.about-stamp', '.about-stamp .st']].filter((q) => q[0] !== now)
           // The burgee has its name on it. Its foot stands for the name that the others have under them.
           .map(([, by, what]) => { const n = document.querySelector(by + ' .thing-name'), pic = whole(all(what)); return { name: n ? n.textContent : document.querySelector(by + ' img').alt, at: n ? box(n) : { l: pic.l, r: pic.r, t: pic.b, b: pic.b }, ...pic }; });
         const open = (now === 'books' ? all('.fan-cover, .fan-book.is-open .fan-leaf') : now === 'albums' ? all('.mm-sleeve, .mm-plank, .mm-lp-tag, .mm-lp-notes.is-on') : []).filter(see).map(box);
@@ -609,25 +609,25 @@ for (const size of ['phone', 'tablet', 'computer']) {
   const screen = SIZES[size][1] - 62; // what shows above the player's bar
   // On one line, by their names, or beside the burgee by their feet. On a computer the stamp and the poster, and the garlic and the Atlas, may stand a little apart.
   const level = (a, b, by = 1) => (a.name === KIT || b.name === KIT ? near(a.b, b.b, 14) : near(a.at.t, b.at.t, by)), inLine = (row) => row.every((x, i) => !i || cx(row[i - 1]) < cx(x) - 30);
-  const [so, al, ch, te, at, ga, ab] = s.row;
-  ok(`${size}: seven things to click in a ring with its flat side on top: Songbooks and Albums, then Chorus at the right, the Teachers' Kit burgee, Atlas at the foot, Garlic, and About at the left; each over its name, none touching another, all on the first screen (they end at ${Math.round(foot())}px)`,
-    same(s.row.map((x) => x.name), ['Songbooks', 'Albums', 'Chorus', KIT, 'Atlas', 'Garlic', 'About']) && s.touch.length === 0 && foot() <= screen && over(s.row) &&
+  const [so, al, ch, te, ar, at, ga, ab] = s.row;
+  ok(`${size}: eight things to click in a ring with its flat side on top: Songbooks and Albums, then Chorus at the right, the Teachers' Kit burgee, Atlas and Art at the foot (Art hangs between About and Chorus on a phone and a tablet), Garlic, and About at the left; each over its name, none touching another, all on the first screen (they end at ${Math.round(foot())}px)`,
+    same(s.row.map((x) => x.name), ['Songbooks', 'Albums', 'Chorus', KIT, 'Art', 'Atlas', 'Garlic', 'About']) && s.touch.length === 0 && foot() <= screen && over(s.row) &&
     level(so, al) && cx(so) < cx(al) - 60 && (wide ? near(so.l + al.r, 2 * middle, 26) : near(cx(so) + cx(al), 2 * middle, 2)) &&
     level(ab, ch, size === 'phone' ? 1 : 24) && cx(ab) < cx(so) - 10 && cx(ch) > cx(al) + 10 && ch.at.t > al.at.b + 40 &&
-    te.t >= ch.at.b && ga.r < at.l && at.r < te.l && near(cx(at), middle, wide ? 14 : 90) && (wide ? at.b > Math.max(ga.b, te.b) + 10 && cx(ab) < cx(ga) - 10 && cx(ch) > cx(te) + 10 : level(ga, at)), JSON.stringify([s.row, s.touch]));
-  // The other six, from the left. On a phone they lie three above three, as they stood in the ring.
-  const below = (what, order, fits) => { const find = (n) => s.row.find((x) => x.name === n), row = order.map(find), up = ['About', order.find((n) => /^(Songbooks|Albums)$/.test(n)), 'Chorus'].map(find), low = ['Garlic', 'Atlas', KIT].map(find);
-    ok(`${size}: ${what}, the other six lie ${size === 'phone' ? 'three above three' : 'in an arc'} below it: ${(size === 'phone' ? [...up, ...low] : row).map((x) => x && x.name).join(', ')}; on nothing else${fits ? `, and still on the first screen (they end at ${Math.round(foot())}px)` : ''}`,
-      row.every(Boolean) && s.row.length === 6 && s.touch.length === 0 && s.after >= -4 && over(row) && foot() <= s.bottom + 1 && (!fits || foot() <= screen) &&
-      (size === 'phone' ? [up, low].every((r) => inLine(r) && level(r[0], r[1]) && level(r[1], r[2]) && level(r[0], r[2])) && low[0].at.t > up[0].at.t + 60
-        : inLine(row) && [[0, 5], [1, 4], [2, 3]].every(([a, b]) => level(row[a], row[b])) && row[1].at.t > row[0].at.t + 8 && row[1].at.t < row[0].at.t + 30), JSON.stringify([row, s.touch, s.after, s.bottom])); };
+    te.t >= ch.at.b && ga.r < at.l && at.r < te.l && (wide ? near(at.l + ar.r, 2 * middle, 30) && level(at, ar) && at.r < ar.l && ar.r < te.l : near(cx(at), middle, 90) && level(ab, ar, 2) && cx(ab) < cx(ar) - 30 && cx(ar) < cx(ch) - 30) && (wide ? at.b > Math.max(ga.b, te.b) + 10 && cx(ab) < cx(ga) - 10 && cx(te) > cx(ar) + 60 : level(ga, at)), JSON.stringify([s.row, s.touch]));
+  // The other seven, from the left. On a phone they lie four above three, as they stood in the ring.
+  const below = (what, order, fits) => { const find = (n) => s.row.find((x) => x.name === n), row = order.map(find), up = ['About', order.find((n) => /^(Songbooks|Albums)$/.test(n)), 'Art', 'Chorus'].map(find), low = ['Garlic', 'Atlas', KIT].map(find);
+    ok(`${size}: ${what}, the other seven lie ${size === 'phone' ? 'four above three' : 'in an arc'} below it: ${(size === 'phone' ? [...up, ...low] : row).map((x) => x && x.name).join(', ')}; on nothing else${fits ? `, and still on the first screen (they end at ${Math.round(foot())}px)` : ''}`,
+      row.every(Boolean) && s.row.length === 7 && s.touch.length === 0 && s.after >= -4 && over(row) && foot() <= s.bottom + 1 && (!fits || foot() <= screen) &&
+      (size === 'phone' ? [up, low].every((r) => inLine(r) && r.every((x) => r.every((y) => level(x, y)))) && low[0].at.t > up[0].at.t + 60
+        : inLine(row) && [[0, 6], [1, 5], [2, 4]].every(([a, b]) => level(row[a], row[b])) && row[1].at.t > row[0].at.t + 8 && row[1].at.t < row[0].at.t + 30), JSON.stringify([row, s.touch, s.after, s.bottom])); };
   if (size === 'computer') {
     // Bennett, Dec 23, 2026: "Songbooks and Albums should bump up like the others".
-    const PICS = { Songbooks: ['[data-pile=books]', '.fan-cover'], Albums: ['[data-pile=albums]', '.mm-sleeve'], Chorus: ['.chorus-bill', '.chorus-bill .it'], Atlas: ['.atlas-book', '.atlas-book .it'], "Teachers' Kit": ['.teach-burgee', '.teach-burgee .it'], Garlic: ['.garlic-bulb', '.garlic-bulb .it'], About: ['.about-stamp', '.about-stamp .it'] };
+    const PICS = { Songbooks: ['[data-pile=books]', '.fan-cover'], Albums: ['[data-pile=albums]', '.mm-sleeve'], Chorus: ['.chorus-bill', '.chorus-bill .it'], Atlas: ['.atlas-book', '.atlas-book .it'], Art: ['.art-frame', '.art-frame .it'], "Teachers' Kit": ['.teach-burgee', '.teach-burgee .it'], Garlic: ['.garlic-bulb', '.garlic-bulb .it'], About: ['.about-stamp', '.about-stamp .it'] };
     const rises = async (names) => { const out = {}; for (const n of names) { const [by, pic] = PICS[n], top = () => page.evaluate(([a, b]) => [Math.min(...[...document.querySelectorAll(b)].map((e) => e.getBoundingClientRect().top)), (document.querySelector(a + ' .thing-name') || document.querySelector(a)).getBoundingClientRect().top], [by, pic]);
       await page.mouse.move(1, 1); await page.waitForTimeout(450); const a = await top(), r = await page.locator(by).boundingBox(); await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await page.waitForTimeout(450); const b = await top(); out[n] = [+(a[0] - b[0]).toFixed(1), +(a[1] - b[1]).toFixed(1)]; } await page.mouse.move(1, 1); await page.waitForTimeout(450); return out; };
     const up = await rises(Object.keys(PICS));
-    ok(`computer: each of the seven rises 4px under the pointer, and its name stays`, Object.values(up).every(([pic, name]) => Math.abs(pic - 4) <= 0.3 && Math.abs(name) <= 0.1), JSON.stringify(up));
+    ok(`computer: each of the eight rises 4px under the pointer, and its name stays`, Object.values(up).every(([pic, name]) => Math.abs(pic - 4) <= 0.3 && Math.abs(name) <= 0.1), JSON.stringify(up));
     await page.click('[data-pile=books]'); await settle(); const low = await rises(['Albums', 'Garlic', "Teachers' Kit"]); await page.keyboard.press('Escape'); await settle();
     await page.click('[data-pile=albums]'); await settle(); const low2 = await rises(['Songbooks', 'About']); await page.keyboard.press('Escape'); await settle();
     ok(`computer: so does each one that waits below an open pile`, [...Object.values(low), ...Object.values(low2)].every(([pic, name]) => Math.abs(pic - 4) <= 0.3 && Math.abs(name) <= 0.1), JSON.stringify([low, low2]));
@@ -636,7 +636,7 @@ for (const size of ['phone', 'tablet', 'computer']) {
   ok(`${size}: no open or close words`, !/open the|close the|back to/i.test(s.words), s.words);
   await mid('.fan-book:last-child .front'); s = await state(); await shot('books');
   ok(`${size}: a tap on the songbook pile opens the fan`, s.mode === 'books' && s.openBooks === 0 && s.books.open === 'true' && s.tabs === BOOKS.length && !s.sideways, JSON.stringify(s));
-  below('with the songbooks out', ['About', 'Garlic', 'Atlas', 'Chorus', 'Albums', KIT], size !== 'phone'); // Bennett: "move the teachers' kit to the far right of the bottom"
+  below('with the songbooks out', ['About', 'Garlic', 'Atlas', 'Art', 'Chorus', 'Albums', KIT], size !== 'phone'); // Bennett: "move the teachers' kit to the far right of the bottom"
   // Bennett, Dec 23, 2026: "reduce the space between the header and the top of the books. They should almost reach the header."
   ok(`${size}: the books start ${s.top}px from the header, ${s.clear}px under its words`, s.top <= 12 && s.clear >= 12, JSON.stringify([s.top, s.clear]));
   if (size === 'computer') {
@@ -646,7 +646,7 @@ for (const size of ['phone', 'tablet', 'computer']) {
   }
   await page.locator('.card--rowing .front .name').click(); await page.mouse.move(1, 1); await settle(); s = await state(); await shot('book');
   ok(`${size}: a tap on a cover opens that book; the page inside is on top, inside the screen, with nothing cut off`, s.openBooks === 1 && s.book === 'rowing' && s.at === '/' && s.turned && s.inside && s.hit && s.spill <= 0 && !s.sideways, JSON.stringify(s));
-  below('with a book open', ['About', 'Garlic', 'Atlas', 'Chorus', 'Albums', KIT]);
+  below('with a book open', ['About', 'Garlic', 'Atlas', 'Art', 'Chorus', 'Albums', KIT]);
   ok(`${size}: only the open book's links can be reached`, s.bookLinks > 0 && s.bookLinks <= s.leafLinks && s.noteLinks === 0, JSON.stringify(s));
   await page.locator('.card--originals').evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - innerHeight / 2)); // clear of the player bar
   const peek = await page.locator('.card--originals').boundingBox();   // the top of it shows below the open book
@@ -671,9 +671,9 @@ for (const size of ['phone', 'tablet', 'computer']) {
   await mid('.mm-lp:nth-child(1 of .mm-lp) .mm-sleeve'); s = await state(); await shot('albums');
   ok(`${size}: a tap on the small album pile stands the albums on the shelf, and the songbooks wait`, s.mode === 'albums' && s.albums.open === 'true' && s.books.open === 'false' && s.lips === (size === 'phone' ? 2 : 1) && s.tabs === 4 && s.sleeves.every((x) => x.w > 110 && x.l >= 0 && x.r <= SIZES[size][0]) && !s.sideways, JSON.stringify(s));
   ok(`${size}: the albums start ${s.top}px from the header, in view`, s.sleeves[0].t >= 0 && s.sleeves[0].b < SIZES[size][1] && s.top <= 32 && s.clear >= 12, JSON.stringify(s));
-  below('with the albums out', ['Songbooks', 'About', 'Garlic', 'Atlas', 'Chorus', KIT], size !== 'phone');
+  below('with the albums out', ['Songbooks', 'About', 'Garlic', 'Atlas', 'Art', 'Chorus', KIT], size !== 'phone');
   await page.locator('.mm-sleeve').nth(1).click(); await page.mouse.move(1, 1); await settle(); s = await state(); await shot('album');
-  below('with an album open', ['Songbooks', 'About', 'Garlic', 'Atlas', 'Chorus', KIT]);
+  below('with an album open', ['Songbooks', 'About', 'Garlic', 'Atlas', 'Art', 'Chorus', KIT]);
   ok(`${size}: a tap on an album opens it with its songs`, /^In The Field/.test(s.album || '') && s.albumSongs === 10 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
   await page.keyboard.press('Escape'); await settle(); s = await state();
   ok(`${size}: Escape puts the album back`, !s.album && s.mode === 'albums', JSON.stringify(s));
@@ -711,7 +711,7 @@ console.log('\nThe songs in the books, over eight visits');
   ok(`the songs change from visit to visit (${seen.size} different sets in 8)`, seen.size > 1);
 }
 
-console.log('\nThe ring of seven in real windows, a visitor');
+console.log('\nThe ring of eight in real windows, a visitor');
 // The window's height sets its size, so here are windows people have: Bennett's Mac and his iPhone under Chrome's bars first.
 for (const [w, h, what] of [[1512, 828, "Bennett's Mac"], [1186, 871, "Ghost's own view of the site on his Mac"], [395, 678, "Bennett's iPhone"], [375, 667, 'a small iPhone'], [320, 568, 'the smallest phone'], [820, 1100, 'a tablet'], [768, 930, 'an older tablet'], [1024, 768, 'a tablet on its side'], [1000, 900, 'a small window'], [900, 1000, 'a narrow window'], [1366, 660, 'a low laptop'], [1920, 1080, 'a big screen']]) {
   const ctx = await reader(w < 720 ? 'phone' : w < 900 ? 'tablet' : 'computer', 'visitor', w, h);
@@ -719,25 +719,25 @@ for (const [w, h, what] of [[1512, 828, "Bennett's Mac"], [1186, 871, "Ghost's o
   await page.waitForTimeout(900);
   const d = await page.evaluate(() => {
     const box = (list) => { const b = list.map((e) => e.getBoundingClientRect()); return { l: Math.min(...b.map((q) => q.left)), r: Math.max(...b.map((q) => q.right)), t: Math.min(...b.map((q) => q.top)), b: Math.max(...b.map((q) => q.bottom)) }; }, all = (q) => [...document.querySelectorAll(q)];
-    const parts = [['books', '[data-pile=books]', '.fan-cover'], ['albums', '[data-pile=albums]', '.mm-sleeve'], ...['chorus-bill', 'teach-burgee', 'atlas-book', 'garlic-bulb', 'about-stamp'].map((k) => [k, '.' + k, `.${k} .it`])].flatMap(([k, by, pic]) => [{ k, ...box(all(pic)) }, ...all(by + ' .thing-name').map((n) => ({ k, name: 1, ...box([n]) }))]);
+    const parts = [['books', '[data-pile=books]', '.fan-cover'], ['albums', '[data-pile=albums]', '.mm-sleeve'], ...['chorus-bill', 'teach-burgee', 'art-frame', 'atlas-book', 'garlic-bulb', 'about-stamp'].map((k) => [k, '.' + k, `.${k} .it`])].flatMap(([k, by, pic]) => [{ k, ...box(all(pic)) }, ...all(by + ' .thing-name').map((n) => ({ k, name: 1, ...box([n]) }))]);
     const over = (a, b) => a.r > b.l + 1 && a.l < b.r - 1 && a.b > b.t + 1 && a.t < b.b - 1;
     const area = (q) => { const b = box(all(q)); return (b.r - b.l) * (b.b - b.t); }, share = (q) => +(area(q) / area('.mm-sleeve')).toFixed(2); // beside the pile of albums
     const word = box(all('.about-stamp .thing-name')), bulb = box(all('.garlic-bulb .it')); // the bulb's box starts at the tip of its stalk
-    const pic = (k) => parts.find((q) => q.k === k && !q.name), ring = ['books', 'albums', 'chorus-bill', 'teach-burgee', 'atlas-book', 'garlic-bulb', 'about-stamp'].map(pic);
-    const gaps = ring.map((a, i) => { const z = ring[(i + 1) % 7], dx = Math.max(z.l - a.r, a.l - z.r), dy = Math.max(z.t - a.b, a.t - z.b); return Math.round(dx > 0 && dy > 0 ? Math.hypot(dx, dy) : Math.max(dx, dy)); }); // clockwise, from the songbooks
+    const pic = (k) => parts.find((q) => q.k === k && !q.name), ring = ['books', 'albums', 'chorus-bill', 'teach-burgee', 'art-frame', 'atlas-book', 'garlic-bulb', 'about-stamp'].map(pic);
+    const gaps = ring.map((a, i) => { const z = ring[(i + 1) % 8], dx = Math.max(z.l - a.r, a.l - z.r), dy = Math.max(z.t - a.b, a.t - z.b); return Math.round(dx > 0 && dy > 0 ? Math.hypot(dx, dy) : Math.max(dx, dy)); }); // clockwise, from the songbooks
     return { gaps, stalk: [Math.round(bulb.l - word.r), Math.round(bulb.t - word.b)], poster: share('.chorus-bill .it'), stamp: share('.about-stamp .st'), mark: Math.round(box(all('.about-stamp svg circle')).l), foot: Math.round(Math.max(...parts.map((q) => q.b))), head: Math.round(Math.min(...parts.map((q) => q.t)) - document.querySelector('.mm-head').getBoundingClientRect().bottom), l: Math.min(...parts.map((q) => q.l)), r: Math.max(...parts.map((q) => q.r)), gap: Math.round(parts.find((q) => q.k === 'albums').l - parts.find((q) => q.k === 'books').r), touch: parts.flatMap((a, i) => parts.slice(i + 1).filter((b) => b.k !== a.k && over(a, b)).map((b) => a.k + (a.name ? ' name' : '') + ' on ' + b.k + (b.name ? ' name' : ''))), sideways: document.documentElement.scrollWidth > innerWidth };
   });
-  ok(`${what}, ${w} by ${h}: all seven and their names show above the player's bar (they end at ${d.foot}px of ${h - 61}), none touches another; ${d.gap}px between the songbooks and the albums`, d.foot <= h - 61 && d.head >= -4 && d.l >= 0 && d.r <= w && d.touch.length === 0 && !d.sideways, JSON.stringify(d));
+  ok(`${what}, ${w} by ${h}: all eight and their names show above the player's bar (they end at ${d.foot}px of ${h - 61}), none touches another; ${d.gap}px between the songbooks and the albums`, d.foot <= h - 61 && d.head >= -4 && d.l >= 0 && d.r <= w && d.touch.length === 0 && !d.sideways, JSON.stringify(d));
   // Equally spaced around the ring (Bennett, Dec 23, 2026). A tablet held upright is too narrow for the stamp and the poster to stand beside the rest, so its gaps differ more.
-  // The garlic, sixth, stands further out ("move the garlic down and left a little bit so the circle feels more balanced", then "down and to the left more"), so the gaps on its two sides are wider.
-  if (w >= 720) { const [rest, garlic] = [d.gaps.filter((_, i) => i !== 4 && i !== 5), d.gaps.slice(4, 6)]; ok(`${what}: the seven stand evenly around the ring, with ${rest.join(', ')}px between neighbors, and ${garlic.join(' and ')}px either side of the garlic`, Math.min(...d.gaps) >= 20 && Math.max(...rest) <= (w < 1000 ? 100 : 75) && Math.max(...rest) <= Math.min(...rest) * 2.2 && Math.max(...garlic) <= 130, JSON.stringify(d.gaps)); }
-  // The poster and the stamp are in balance with the rest (Bennett, Dec 23, 2026). On a phone the two piles on top are bigger.
-  ok(`${what}: the poster covers ${d.poster} of the pile of albums and the stamp ${d.stamp}, and the postmark shows whole (${d.mark}px from the edge)`, d.poster >= (w < 720 ? 0.85 : 1.05) && d.stamp >= (w < 720 ? 0.76 : 0.95) && d.mark >= 4, JSON.stringify([d.poster, d.stamp, d.mark]));
+  // The garlic, seventh, stands further out ("move the garlic down and left a little bit so the circle feels more balanced", then "down and to the left more"), so the gaps on its two sides are wider.
+  if (w >= 720) { const [rest, garlic] = [d.gaps.filter((_, i) => i !== 5 && i !== 6), d.gaps.slice(5, 7)]; ok(`${what}: the eight stand evenly around the ring, with ${rest.join(', ')}px between neighbors, and ${garlic.join(' and ')}px either side of the garlic`, Math.min(...d.gaps) >= 20 && Math.max(...rest) <= (w <= 1000 ? 100 : 75) && Math.max(...rest) <= Math.min(...rest) * 2.2 && Math.max(...garlic) <= 135, JSON.stringify(d.gaps)); }
+  // The poster and the stamp are in balance with the rest (Bennett, Dec 23, 2026). On a phone the two piles on top are bigger, and Art hangs between the stamp and the poster, so those two are smaller.
+  ok(`${what}: the poster covers ${d.poster} of the pile of albums and the stamp ${d.stamp}, and the postmark shows whole (${d.mark}px from the edge)`, d.poster >= (w < 720 ? 0.7 : 1.05) && d.stamp >= (w < 720 ? 0.63 : 0.95) && d.mark >= 4, JSON.stringify([d.poster, d.stamp, d.mark]));
   ok(`${what}: the word About keeps clear of the garlic's stalk (${d.stalk[0]}px beside it, ${d.stalk[1]}px above it)`, d.stalk[0] >= 20 || d.stalk[1] >= 8, JSON.stringify(d.stalk));
   if (what === "Bennett's Mac") {
     await page.locator('[data-pile=books]').click(); await page.mouse.move(2, 2); await page.waitForTimeout(2300);
     const low = await page.evaluate(() => Math.round(Math.max(...[...document.querySelectorAll('.thing .thing-name,.teach-burgee .it,[data-pile=albums] .thing-name')].map((e) => e.getBoundingClientRect().bottom))));
-    ok(`${what}, the songbooks open: the other six and their names show above the player's bar too (they end at ${low}px of ${h - 61})`, low <= h - 61, String(low));
+    ok(`${what}, the songbooks open: the other seven and their names show above the player's bar too (they end at ${low}px of ${h - 61})`, low <= h - 61, String(low));
   }
   await ctx.close();
 }

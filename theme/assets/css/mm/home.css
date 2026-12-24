@@ -70,7 +70,7 @@
 .is-down .fan-cover > .mm-free-burst{--b:27%;left:auto;right:-7%;top:-3%}
 @media (prefers-reduced-motion:reduce){.is-on .fan-book,.is-on .fan-cover,.is-on .fan-leaf,.piles,.pile-name,.thing-name{transition:none!important}}
 
-/* Seven things to click (Dec 23, 2026): two piles, songbooks and albums, and five links. js/mm/piles.js places them; .is-on
+/* Eight things to click (Dec 24, 2026): two piles, songbooks and albums, and six links. js/mm/piles.js places them; .is-on
    is its mark, and data-mode says which pile is open: piles (neither), books or albums. The sleeves and the shelf are in shelf.css. */
 .pile-albums:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
 .pile-albums .mm-album{color:var(--ink);text-decoration:none}
@@ -98,8 +98,8 @@
 .pile-name.is-here{pointer-events:none}
 @media (max-width:600px){.pile-albums:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* The five links: the Chorus, Bennett's papercut poster; the Teachers' Kit, a burgee; the Atlas, a closed book in the songbooks'
-   make; the garlic; and About, a stamp. .it is what is drawn. piles.js sets its size and its place; without it the five stand
+/* The six links: the Chorus, Bennett's papercut poster; the Teachers' Kit, a burgee; the Atlas, a closed book in the songbooks'
+   make; the garlic; and About, a stamp. .it is what is drawn. piles.js sets its size and its place; without it the six stand
    under the piles. */
 .thing{display:inline-block;vertical-align:bottom;width:min(29%,150px);margin:26px 4% 0 0;color:var(--ink);text-decoration:none}
 .thing:focus-visible{outline:3px solid var(--red);outline-offset:6px}
@@ -126,6 +126,10 @@
 
 /* The garlic is his papercut of a bulb, black paper over white. The Teachers' Kit burgee is made from his papercut Beachhead. */
 .gb img,.tk img{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 1px rgba(35,31,27,.35)) drop-shadow(0 5px 7px rgba(35,31,27,.25))}
+
+/* Art is his papercut A Is for Axe in its frame, hung a little to the right (Bennett, Dec 24, 2026: "tilt it to the right"). */
+.af{aspect-ratio:480/585;rotate:2.2deg}
+.af img{display:block;width:100%;height:auto;box-shadow:0 1px 2px rgba(35,31,27,.35),0 9px 16px rgba(35,31,27,.28)}
 
 /* The holes along the stamp's edges are cut by the first background; the second fills the paper inside them. */
 .st{--r:1.9cqw;position:relative;display:block;padding:7.4cqw;rotate:3deg;background:radial-gradient(var(--r),#0000 98%,#fbf8f2) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#fbf8f2 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));filter:drop-shadow(0 1px 1px rgba(35,31,27,.35)) drop-shadow(0 5px 7px rgba(35,31,27,.25))}
