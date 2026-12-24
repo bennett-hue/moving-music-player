@@ -283,7 +283,6 @@ body.mm-inner .mm-pagewrap .gh-content.mm-prose > figure figcaption{margin-top:8
 body.mm-inner .mm-about-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:48px;align-items:start}
 body.mm-inner .mm-about-grid > *{min-width:0}
 body.mm-inner .mm-about-grid .mm-page-island{max-width:none}
-body.mm-inner .mm-about-side{position:sticky;top:18px}
 body.mm-inner .mm-about-support p:not(.mm-label),
 body.mm-inner .mm-chorus-panel p:not(.mm-label){margin:0 0 12.8px;font-family:var(--mm-serif);font-size:17.6px;line-height:1.45;color:var(--mm-ink-2);text-wrap:pretty}
 body.mm-inner .mm-about-support p:last-child,
@@ -462,7 +461,6 @@ body.mm-inner.mm-albums-page .mm-pagewrap{overflow-x:clip}
 @media (max-width:700px){
   body.mm-inner .mm-song-grid{grid-template-columns:1fr}
   body.mm-inner .mm-about-grid,body.mm-inner .mm-chorus-grid{grid-template-columns:1fr}
-  body.mm-inner .mm-about-side{position:static}
   body.mm-inner .post-feed.mm-rows{columns:1}
 }
 @media (max-width:600px){

@@ -1,0 +1,19 @@
+{{!-- Press clippings: the front page (home.hbs) and beside the story on About (page-about.hbs). Dec 23, 2026.
+      Bennett: "you know some websites have a section with the logos of all of the media they've gotten?", then
+      "Clippings, no dates... and add logos". Each one opens its story on this site. To add a story, copy an <li>.
+
+      The outlets are named in words. Their logos are theirs: the New York Times gives written permission first, and
+      TED allows no one its logo or TEDx's, only an event's full name. Asked whether to write to them, Bennett chose
+      "the names are enough". Should an outlet send its logo with its permission one day, the image goes in the <b>
+      in place of the name, with the name as its alt text; clippings.css sizes it.
+
+      Maine Public, not NPR: the story ran on Maine Public, WBUR and other NPR stations in the region.
+      The Library of Congress shows on About only (loc=true). It was a concert there, not press, and its name may not
+      be used to suggest that it endorses a product, so it stays away from the membership prices. --}}
+<ul class="mm-clips" aria-label="Media">
+    <li><a class="mm-clip" href="{{@site.url}}/city-slickers-take-to-the-crops-with-song-new-york-times-2010/"><span><b>The New York Times</b><i>City Slickers Take to the Crops, With Song</i></span></a></li>
+    <li><a class="mm-clip" href="{{@site.url}}/sea-shanties-are-having-a-moment-amid-isolation-of-pandemic-ap-news-2021/"><span><b>Associated Press</b><i>Sea Shanties Are Having a Moment Amid Isolation of Pandemic</i></span></a></li>
+    {{#if loc}}<li><a class="mm-clip" href="{{@site.url}}/homegrown-work-songs-from-maine-library-of-congress/"><span><b>Library of Congress</b><i>Homegrown: Work Songs from Maine</i></span></a></li>{{/if}}
+    <li><a class="mm-clip" href="{{@site.url}}/transforming-work-into-joy-tedxfruitvale-2011/"><span><b class="as-is">TEDxFruitvale</b><i>Transforming Work Into Joy</i></span></a></li>
+    <li><a class="mm-clip" href="{{@site.url}}/mainers-are-working-to-give-historical-sea-chanties-new-life-maine-public-npr-2019/"><span><b>Maine Public</b><i>Mainers Are Working To Give Historical Sea Chanties New Life</i></span></a></li>
+</ul>

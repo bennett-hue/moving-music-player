@@ -8,7 +8,7 @@
       (Settings > Navigation > Secondary).
       Words and images are the prototype's and Bennett's. --}}
 
-{{#contentFor "mm_page_css"}}<link rel="stylesheet" href="{{asset "css/mm/home.css"}}"><link rel="stylesheet" href="{{asset "css/mm/shelf.css"}}">{{/contentFor}}
+{{#contentFor "mm_page_css"}}<link rel="stylesheet" href="{{asset "css/mm/home.css"}}"><link rel="stylesheet" href="{{asset "css/mm/shelf.css"}}"><link rel="stylesheet" href="{{asset "css/mm/clippings.css"}}">{{/contentFor}}
 
 <main class="mm-home">
 
@@ -194,7 +194,7 @@
     </div>
 </section>
 
-{{!-- The membership. A paid member does not see it. For a free member the button opens the
+{{!-- The press clippings, then the membership. A paid member sees neither. For a free member the button opens the
       paid plans in their Portal account. The free sign-up panel that sat beside it is the
       line under the songbooks now.
       Ghost hands a theme the tiers in the order it holds them: cheapest first when Ghost
@@ -203,6 +203,7 @@
       2026). So the script sorts the rows from cheapest to dearest. The site footer code
       injection holds the same sort; it leaves the table alone once data-mm-sorted is set. --}}
 {{#unless @member.paid}}
+<section class="mm-press"><div class="wrap">{{> "mm-clippings"}}</div></section>
 <section class="join">
     <div class="wrap">
         <div class="panel member">
