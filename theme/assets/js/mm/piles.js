@@ -191,10 +191,10 @@
     // them and further in, and the Atlas at the bottom. The gaps between neighbors are the same all the way round, or close
     // (Bennett: "all elements in the ring should feel equally spaced around the ring"). GAP is between the two on top, SIDE from
     // those out to the stamp and the poster, FOOT either side of the Atlas, all in widths of an album. Two things side by side
-    // feel closer than two that stand on a slant, so GAP is the wider one. The garlic stands OUT further, level with the burgee,
-    // because its bulb lies at the right of the drawing (Bennett: "move the garlic down and left a little bit so the circle feels
-    // more balanced").
-    var GAP = 0.26, SIDE = 0.2, FOOT = 0.2, DOWN = 0.56, LOW = 0.18, OUT = 0.15;
+    // feel closer than two that stand on a slant, so GAP is the wider one. The garlic stands OUT further, and lower than the
+    // burgee: its bulb lies at the right of the drawing (Bennett: "move the garlic down and left a little bit so the circle feels
+    // more balanced", then "down and to the left more").
+    var GAP = 0.26, SIDE = 0.2, FOOT = 0.2, DOWN = 0.56, LOW = 0.18, OUT = 0.34;
     function circle() {
       var T = things, box = stage.getBoundingClientRect(), room = innerHeight - box.top - scrollY - 62, side = box.left, top = 16;
       var hb = T.books.h, x = {}, y = {}, at = {}, low = 0, b, t;
@@ -205,7 +205,7 @@
         x.books = (T.books.l - up) * b; x.albums = (up - T.albums.r) * b; x.about = -(out + T.about.r) * b; x.chorus = (out + T.chorus.l) * b;
         var half = (T.atlas.l + T.atlas.r) / 2 + FOOT; x.atlas = (T.atlas.l - T.atlas.r) / 2 * b; x.teach = (half + T.teach.l) * b; x.garlic = -(half + T.garlic.r + OUT) * b;
         y.books = y.albums = top + hb * b; y.chorus = y.books + DOWN * b; y.about = y.chorus - 0.083 * b; // the stamp is shorter: their middles are on one line
-        y.garlic = y.teach = y.chorus + name(b) + 12 + T.teach.h * b; y.atlas = y.teach + LOW * b;
+        y.teach = y.chorus + name(b) + 12 + T.teach.h * b; y.garlic = y.teach + LOW / 2 * b; y.atlas = y.teach + LOW * b;
       } else {
         // A window too narrow for that, and a phone: three rows, with three things in the last one, as big as the width allows.
         // g is the space between a row's names and the next row: as much as the window's height gives, up to 28.
