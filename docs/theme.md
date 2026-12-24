@@ -8,17 +8,17 @@ The theme exactly as Ghost holds it, byte for byte.
 
 | | |
 |---|---|
-| Name in Ghost | `movingmusic-2026-12-24-b` |
-| Package | `movingmusic` 2.22.0, Edition underneath (MIT, Ghost Foundation) |
-| Went into Ghost | Dec 24, 2026, from `main` at `ee49b16`, and was activated at 9:19 am Eastern |
-| The zip | 2,462,013 bytes, sha256 `8c9c87c21c49bc39da042219b2bb40eea3db6fd044ee92af94bf4bb88107db04` |
-| Files | 161, 2,440,953 bytes |
+| Name in Ghost | `movingmusic-2026-12-24-c` |
+| Package | `movingmusic` 2.23.0, Edition underneath (MIT, Ghost Foundation) |
+| Went into Ghost | Dec 24, 2026, from `main` at `b256450`, and was activated at 1:26 pm Eastern |
+| The zip | 2,476,275 bytes, sha256 `e429f3c613420ea4def46429eef4e8c89ca73058fb174a009c2ed7166efbfb20` |
+| Files | 162, 2,455,077 bytes |
 
-`ghost/theme-lock.json` records the zip and the sha256 of every file. The zip is the one that was uploaded. After the upload the theme was read back from Ghost: 161 files, each with the sha256 in the lock.
+`ghost/theme-lock.json` records the zip and the sha256 of every file. The zip is the one that was uploaded. After the upload the theme was read back from Ghost: 162 files, each with the sha256 in the lock.
 
-The theme before it, `movingmusic-2026-12-24-a` (2.21.0), is still installed in Ghost. Activating it is the way back.
+The theme before it, `movingmusic-2026-12-24-b` (2.22.0), is still installed in Ghost. Activating it is the way back.
 
-With 2.22.0 the New York Times post changed in Ghost too (Dec 24, 2026, 9:20 am). Bennett's own screenshot of the story stands at the top of its text. The photo by Edith Gawler and the short quote came off the page, since the screenshot has a photo and the quote in it. Her photo is still the picture for shared links. He chose this knowing that the Times wants such a use cleared first. To undo it, restore the version of 8:44 am from the post's history in Ghost.
+With 2.22.0 the New York Times post changed in Ghost too (Dec 24, 2026, 9:20 am). Bennett's own screenshot of the story stands at the top of its text. The photo by Edith Gawler and the short quote came off the page, since the screenshot has a photo and the quote in it. Her photo is still the picture for shared links. To undo it, restore the version of 8:44 am from the post's history in Ghost.
 
 With 2.21.0 the seven posts with the tag Media changed in Ghost too (Dec 24, 2026, 8:44 am). Ghost keeps each one as it was in its post history.
 
@@ -120,7 +120,8 @@ The words, the photos, the prices and the Stripe links are in the page's one HTM
 
 - The pictures are in Ghost, in `content/images/2026/12/papercut-*.jpg`.
 - Each piece has a Stripe payment link that takes one sale, then says the piece is sold. The buyer picks up in Belfast, Maine, for free, or pays flat shipping in the US: $35, or $75 for the Hay Fork. No sales tax is added.
-- When a piece sells another way, turn off its link in Stripe and mark it sold in the card.
+- When a piece sells another way, turn off its link in Stripe and mark it sold in the card: put `<span class="mm-cut-sold">Sold</span>` in the place of its Buy link. The card's styles have the look for it.
+- A Is for Axe sold that way on Dec 24, 2026. It has been marked in the card since 1:26 pm. It is still the picture on the front page's Art frame, as Bennett asked.
 - The footer's Papercuttings link opens this page. Before, it opened duckbackfarm.com/art.
 
 ## The press clippings
