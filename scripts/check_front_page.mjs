@@ -14,6 +14,8 @@
 // (390px), a tablet (820px) and a computer (1280px), and checks:
 //   - the header: the site name, no links under it, no menu words (the six things to click are
 //     the menu), the account buttons for that reader, and nothing left of the sign-up sticker
+//   - the magnifying glass: left of the account buttons at every width, for every reader; a tap opens
+//     Ghost's own search, which finds a song and a songbook
 //   - the Songbooks list: closed at first; a tap or Enter opens it; it holds Contents and
 //     Index; Escape, a tap elsewhere and the keyboard moving on close it
 //   - the songbooks: the homepage order, one size, two fans one above the other (two across on a phone), each a
@@ -97,7 +99,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
 const browser = await chromium.launch({
   executablePath: process.env.CHROME || (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined),
-  args: ['--no-sandbox'],
+  // With the code injection this script hands the page to Chrome itself. Chrome then doesn't know that the page came from this
+  // computer, and keeps it from calling the local Ghost ("access the loopback address space"): no Portal, and an empty search.
+  args: ['--no-sandbox', '--disable-features=LocalNetworkAccessChecks'],
   proxy: proxy ? { server: proxy, bypass: '127.0.0.1,localhost' } : undefined,
 });
 
@@ -405,6 +409,45 @@ for (const size of ['phone', 'computer']) {
     await page.close();
   }
   await ctx.close();
+}
+
+console.log('\nThe magnifying glass, every reader, fourteen widths');
+// Left of the account buttons, on every page, as it was before Nov 9, 2026 (Bennett: "let's keep that!"). It may not make
+// the header taller: on a phone the ring on the front page has no room to spare. A song's page has the menu too.
+for (const who of ['visitor', 'free', 'paid']) for (const route of ['/', '/t-walking/']) {
+  const bad = [], seen = [];
+  for (const w of [320, 340, 360, 370, 375, 390, 430, 600, 601, 820, 901, 1120, 1121, 1440]) {
+    const ctx = await reader('phone', who, w, 800), page = await ctx.newPage();
+    await page.goto(BASE + route, { waitUntil: 'load' }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(250);
+    const d = await page.evaluate(() => {
+      const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; };
+      const head = document.querySelector('.mm-head'), a = head.querySelectorAll('.mm-search'); if (a.length !== 1) return { none: a.length };
+      const g = box(a[0]), icon = box(a[0].querySelector('svg')), tall = head.getBoundingClientRect().height;
+      // Everything else a reader sees in the header: words by their letters, buttons by their edge
+      const letters = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+      const rest = [...head.querySelectorAll('.mm-lockup .l1, .mm-nav .menu, .mm-login, .mm-sub')].filter((e) => e.offsetParent && e.getBoundingClientRect().width).map((e) => ({ n: e.textContent.trim(), c: e.className, r: e.matches('.mm-login, .mm-sub') ? e.getBoundingClientRect() : letters(e) }));
+      const same = rest.filter((x) => x.r.top < icon.b && x.r.bottom > icon.t), left = same.filter((x) => x.r.right <= icon.l + 1).sort((p, q) => q.r.right - p.r.right)[0], right = same.filter((x) => x.r.left >= icon.r - 1).sort((p, q) => p.r.left - q.r.left)[0];
+      const on = same.filter((x) => x.r.right > icon.l && x.r.left < icon.r).map((x) => x.n);
+      const out = { lines: Math.round(letters(head.querySelector('.mm-lockup .l1')).height / parseFloat(getComputedStyle(head.querySelector('.mm-lockup .l1')).fontSize) / 1.1), label: a[0].getAttribute('aria-label'), to: a[0].getAttribute('href'), tap: [g.w, g.h], on, left: left ? Math.round(icon.l - left.r.right) : null, right: right ? [right.n, Math.round(right.r.left - icon.r)] : null, sideways: document.documentElement.scrollWidth > innerWidth, inside: rest.every((x) => x.r.left >= 0 && x.r.right <= innerWidth), name: (() => { const l = letters(head.querySelector('.mm-lockup .l1')), next = rest.map((x) => x.r).filter((r) => r.left > l.left + 20 && r.top < l.bottom && r.bottom > l.top).concat(icon.t < l.bottom && icon.b > l.top ? [{ left: icon.l }] : []); return next.length ? Math.round(Math.min(...next.map((r) => r.left)) - l.right) : null; })() };
+      a[0].style.display = 'none'; out.taller = Math.round((tall - head.getBoundingClientRect().height) * 10) / 10; return out;
+    });
+    await ctx.close();
+    const first = who === 'visitor' ? 'Log in' : who === 'free' ? 'Free Account' : 'Account', wide = w > 600 ? 40 : 36;
+    seen.push(`${w}: ${d.left ?? '-'}/${d.right ? d.right[1] : '-'}`);
+    if (d.none !== undefined || d.label !== 'Search' || d.to !== '#/search' || d.tap[0] < wide || d.tap[1] < wide || d.on.length || (d.left !== null && d.left < 8) || !d.right || d.right[0] !== first || d.right[1] < 8 || d.right[1] > 32 || d.sideways || !d.inside || d.lines !== 1 || (d.name !== null && d.name < 8) || Math.abs(d.taller) > 0.6) bad.push([w, d]);
+  }
+  ok(`${who}, ${route}: one magnifying glass, just left of the account buttons, clear of the words on both sides, the site's name on one line (px to the left/right, ${seen.join(', ')}); the header is no taller for it`, bad.length === 0, JSON.stringify(bad).slice(0, 1500));
+}
+for (const size of ['phone', 'computer']) {
+  const ctx = await reader(size, 'visitor'), { page, errors } = await open(ctx, '/');
+  await page.locator('.mm-search').click(); const frame = page.frameLocator('iframe[title="portal-popup"], #sodo-search-root iframe, iframe').last(), field = frame.locator('input').first();
+  const up = await field.waitFor({ timeout: 9000 }).then(() => true, () => false); let hits = [], stays = false;
+  if (up) { stays = page.url().replace(BASE, '') === '/'; await field.fill('walking'); await frame.getByText('Test: Walking').first().waitFor({ timeout: 15000 }).catch(() => {}); hits = (await frame.locator('body').innerText()).split('\n').map((t) => t.trim()).filter(Boolean); if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `search-${size}.png`) }); }
+  ok(`${size}: a tap on it opens Ghost's search, and "walking" finds the song and the songbook`, up && stays && hits.some((t) => /Test: Walking/.test(t)) && hits.some((t) => /Walking & Jogging/.test(t)) && errors.length === 0, JSON.stringify([up, stays, hits, errors]));
+  if (up) { await page.keyboard.press('Escape'); await page.waitForTimeout(500); ok(`${size}: Escape closes it, and the page is as it was`, (await page.locator('#sodo-search-root iframe').count()) === 0 && (await page.locator('.piles').count()) === 1); }
+  // A tap that comes before the search script has loaded
+  const early = await ctx.newPage(); await early.goto(BASE + '/#/search', { waitUntil: 'load' });
+  ok(`${size}: an early tap still opens it once the script is there`, await early.locator('#sodo-search-root iframe').waitFor({ timeout: 9000 }).then(() => true, () => false)); await ctx.close();
 }
 
 console.log('\nThe six things to click, phone, tablet and computer');

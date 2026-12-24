@@ -5,7 +5,9 @@
 
       Left: the site name. Middle: the menu, from Settings > Navigation, drawn by
       partials/navigation.hbs. Until that menu is set in Ghost, the five words below show, so
-      the header is never empty. Right: the account buttons.
+      the header is never empty. Right: the magnifying glass, then the account buttons.
+        the magnifying glass opens Ghost's own search, whose script Ghost puts on every page.
+        It is a link to #/search, so a tap that comes before the script has loaded still works.
         signed out:                    Log in, and a red Sign up
         a free member:                 Free Account (their Portal account), and a red
                                        Support the songbook (Portal's paid plans)
@@ -30,6 +32,7 @@
                 <a class="menu" href="{{@site.url}}/about/">About</a>
             {{/if}}
         </nav>
+        <a class="mm-search" href="#/search" data-ghost-search aria-label="Search" title="Search">{{> "icons/search"}}</a>
         {{#if @site.members_enabled}}
             {{#if @member}}
                 {{#if @member.paid}}

@@ -116,6 +116,14 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.18.0 (Dec 23, 2026): the magnifying glass is back in the header
+
+Bennett: "We lost the search magnifying glass let's keep that!" It stood left of "Sign in" until the header of Nov 9, 2026 came in without it. Ghost's own search never went away: its script is on every page.
+
+- `partials/mm-header.hbs` has it left of the account buttons, on every page and for every reader. It is a link to `#/search` with `data-ghost-search`, so Ghost's script opens the search on a tap, and a tap that comes too early still works once the script is there. The drawing is the old one, `partials/icons/search.hbs`.
+- It finds songs, songbooks and pages of songs by their names and excerpts. Cmd+K or Ctrl+K opens it too.
+- The header is no taller for it at any width. On phones under 371 pixels the name and the buttons stand a little closer together to make room. A free member on a phone has it beside Free Account.
+
 ## 2.17.0 (Dec 23, 2026): a cover and the garlic's year on the Garlic page
 
 Bennett asked for a cover photo of "the garlic with the whole community chorus involved", then: "I think a collection of photos showing the stages of the garlic growth could be great".
@@ -123,7 +131,7 @@ Bennett asked for a cover photo of "the garlic with the whole community chorus i
 - The Garlic page opens with the crew behind a trailer heaped with garlic (July 30, 2022), across the page. Below the words and the prices stand nine photos of the garlic's year, October to September, each with its month and what we do then.
 - The photos and the words are in the page's HTML card in Ghost, like the rest of that page. `ghost/garlic.card.html` is a copy of the card. The photos themselves are only in Ghost, not in this repo, because people's faces are in them. `css/mm/garlic.css` has the styles: `mm-garlic-cover`, `mm-garlic-year`, `mm-garlic-credit`.
 - The months are the crop's. Eight of the nine are also the month the photo was taken. The April one, garlic shoots in snow, is from May 9, 2020: Bennett asked for "April", when the garlic comes up. "Shucking" is his word too.
-- On a phone the photo of the bulbs goes below the prices, so the prices still show on the first screen. The year stands in two columns under the planting crew.
+- The photo of the bulbs lies below the prices, so the prices still show on the first screen. On a phone the styles put it there. Since 8:30 pm that day the card has it there too, for computers. On a phone the year stands in two columns under the planting crew.
 - The mulching photo is by Dylan Ladds, and the page says so.
 
 ## 2.16.0 (Dec 23, 2026): garlic in the ring, and titles on one line
