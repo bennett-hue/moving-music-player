@@ -109,7 +109,7 @@ The words, the photos, the prices and the Stripe links are in the page's one HTM
 `theme/partials/mm-clippings.hbs` holds the press clippings on the front page and on About (theme 2.19.0). They are written in the theme, not read from the Media page, because a post's title there also holds the outlet and the year.
 
 - To add a story, copy an `<li>` and change the link, the name and the headline. Four fit side by side on the front page. A fifth there starts a second row.
-- To put in a logo, get the outlet's permission and its own file first. Do not redraw it or take it from a logo site. Put the file in `theme/assets/images/mm/`, and in the `<b>` replace the name with `<img src="{{asset "images/mm/FILE"}}" alt="The New York Times">`. It shows 22px tall. TED allows only the event's full name, so TEDxFruitvale stays in words.
+- The outlets are named in words, and Bennett says that is enough (Dec 23, 2026). To put in a logo after all, get the outlet's permission and its own file first. Do not redraw it or take it from a logo site. Put the file in `theme/assets/images/mm/`, and in the `<b>` replace the name with `<img src="{{asset "images/mm/FILE"}}" alt="The New York Times">`. It shows 22px tall. TED allows only the event's full name, so TEDxFruitvale stays in words.
 - `node scripts/check_front_page.mjs` expects the names, the headlines and the links in its list `CLIPS`. Change the list with them.
 
 ## What went live on Dec 21, 2026

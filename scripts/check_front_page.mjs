@@ -451,7 +451,7 @@ for (const size of ['phone', 'computer']) {
 }
 
 console.log('\nThe press clippings on the front page and on About, fifteen widths');
-// Bennett, Dec 23, 2026: "Clippings, no dates... and add logos". Each name is in the site's own letters until that outlet sends its logo with its permission.
+// Bennett, Dec 23, 2026: "Clippings, no dates". The outlets are named in words: a logo needs its outlet's permission, and he chose "the names are enough".
 const CLIPS = [
   ['The New York Times', 'City Slickers Take to the Crops, With Song', '/city-slickers-take-to-the-crops-with-song-new-york-times-2010/'],
   ['Associated Press', 'Sea Shanties Are Having a Moment Amid Isolation of Pandemic', '/sea-shanties-are-having-a-moment-amid-isolation-of-pandemic-ap-news-2021/'],

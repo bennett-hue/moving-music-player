@@ -122,7 +122,7 @@ Bennett, on his Media page: "you know some websites have a section with the logo
 
 - `partials/mm-clippings.hbs` holds them for both pages: the outlet's name over a double rule, then the headline, on newsprint cut out by hand. Each opens its story on this site. `css/mm/clippings.css` has the styles.
 - Front page: four, between the sign-up line and the membership. A paid member, who has no membership panel there, does not see them. About: five, under "Support the work" beside the story, for everyone. That column no longer stays in place while the story scrolls, because it is taller than most windows now.
-- The names are in this site's letters. The logos belong to the outlets, and none has given its permission yet. `docs/theme.md` says how to put one in.
+- The names are in this site's letters. The logos belong to the outlets, so each needs its outlet's permission. Offered letters to three of them, Bennett chose "the names are enough". `docs/theme.md` says how to put a logo in, should one come.
 - The Library of Congress is on About only, away from the prices. It was a concert, and its name may not be used to suggest that it endorses a product (36 CFR 701.5). The radio story says Maine Public, not NPR: it ran on Maine Public, WBUR and other NPR stations in the region. TEDxFruitvale is the event's full name, as TED asks.
 - The letters follow the width of the paper, so the longest name stays on one line from a 320px phone up.
 
