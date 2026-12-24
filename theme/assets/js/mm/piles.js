@@ -158,7 +158,7 @@
     // ---- The six things, clockwise from the top left. w and h are a thing's width and height; l and r are how far it reaches
     // to the left and the right of its middle, with the edges that stick out. All are in widths of an album in its pile.
     var things = {
-      books: { el: names.books, w: 0.9, h: 1.2, l: 0.54, r: 0.61 }, // h follows its top book: sizeBooks
+      books: { el: names.books, w: 0.9, h: 1.2, l: 0.58, r: 0.61 }, // h follows its top book: sizeBooks
       albums: { el: names.albums, w: 1, h: 1, l: 0.5, r: 0.57 },
       chorus: { el: stage.querySelector('.chorus-bill'), w: 1.03, h: 1.262, l: 0.53, r: 0.54 },
       atlas: { el: stage.querySelector('.atlas-book'), w: 1.36, h: 0.88, l: 0.69, r: 0.78 }, // 17 by 11
@@ -187,34 +187,46 @@
     // this ring, bringing it to a ring of 6"; before that, "a pentagon ... with the flat side on top"). They make three rows of
     // two, and the middle two stand further out. All of it shows on the first screen, above the player's bar, so the window's
     // height sets the size, and on a phone the width does. Returns the foot of it.
+    // On a computer the gaps between neighbors are the same all the way round (Bennett, Dec 23, 2026: "all elements in the ring
+    // should feel equally spaced around the ring"): GAP between the two at the top and the two at the bottom, SIDE from those
+    // rows out to the stamp and the poster, in widths of an album. Two things side by side feel closer than two that stand on
+    // a slant, so GAP is the wider one.
+    var GAP = 0.26, SIDE = 0.16;
     function circle() {
-      var room = innerHeight - stage.getBoundingClientRect().top - scrollY - 62, side = stage.getBoundingClientRect().left, top = 16, hb = things.books.h, over = things.chorus.h - 1.03, mark = things.about.mark, b, t, v, rx, low = 0, beside = false;
+      var T = things, box = stage.getBoundingClientRect(), room = innerHeight - box.top - scrollY - 62, side = box.left, top = 16;
+      var hb = T.books.h, over = T.chorus.h - 1.03, x = {}, low = 0, beside = false, b, t, v;
+      var half = function (p, q) { return (T[p].l + T[p].r + GAP + T[q].l + T[q].r) / 2; }, up = half('books', 'albums'), dn = half('garlic', 'atlas'), out = Math.max(up, dn) + SIDE;
       if (down) { b = Math.min(190, (W / 2 - 44) / 1.2); t = b * 1.12; } // the top two are a little bigger on a phone
       else {
-        // In a wide window the middle two stand beside the others, so the rows can lie closer and everything is bigger. In a
-        // narrow one they stand clear below the names of the row above.
-        var one = Math.min((room - 86) / (hb + 1.95), (W / 2 + side - 24) / (0.915 + things.albums.r + things.chorus.l + mark)), two = (room - 136) / (hb + 2.36 + over);
-        beside = one >= two; b = t = Math.min(216, Math.max(130, one, two));
+        // On a computer the middle two stand beside the others, so the rows can lie closer and everything is bigger. In a window
+        // too narrow for that they stand clear below the names of the row above.
+        var one = Math.min((room - 86) / (hb + 1.95), (W / 2 + side - 8) / (out + T.about.r + T.about.mark)), two = (room - 136) / (hb + 2.36 + over);
+        beside = one >= Math.min(two, 175); b = t = Math.min(216, Math.max(130, beside ? one : two));
       }
       // v is how far each row stands below the one before. The poster is taller than what is in the last row (by `over`), so
       // where it has to clear the names above it, the middle row stands that much further down.
-      var tall = beside ? 0 : over * b, least = beside ? 0.925 * b + 15 : 1.03 * b + under(t) + (down ? 27 : 30), most = 1.17 * b + under(t) + 32;
+      var tall = beside ? 0 : over * b, least = beside ? 0.925 * b + 15 : 1.03 * b + under(t) + (down ? 27 : 30), most = beside ? 1.02 * b + 15 : 1.17 * b + under(t) + 32;
       v = Math.max(least, Math.min(most, (room - top - hb * t - tall - under(b) - 30) / 2));
-      rx = Math.min(W / 2 - 0.48 * b, down ? W : Math.max(2.25 * v, 2 * b + 16));
       FULL = 2 * b;
-      var x = [Math.max(rx / 2, 0.555 * t + 6), rx, Math.max(rx / 2, (things.garlic.r + things.atlas.l) * b / 2 + 5)];
-      // On a wide page the left side and the right side come in together, until the songbooks and the albums are no more than
-      // 0.72 of an album apart (Bennett, Dec 23, 2026: "bring the two sides a little closer together").
-      if (!down) { var close = Math.max(0, x[0] - 0.915 * b); x = x.map(function (q) { return q - close; }); }
-      // The poster and the stamp stand far enough out to clear the piles, and far enough in for the postmark to show whole. It
-      // may use the page's margin (side).
-      x[1] = Math.min(W / 2 + side - 8 - mark * b, x[1] + (things.chorus.l - 0.42) * b);
+      if (beside) {
+        x.books = (T.books.l - up) * b; x.albums = (up - T.albums.r) * b;
+        x.garlic = (T.garlic.l - dn) * b; x.atlas = (dn - T.atlas.r) * b;
+        x.about = -(out + T.about.r) * b; x.chorus = (out + T.chorus.l) * b;
+      } else {
+        var rx = Math.min(W / 2 - 0.48 * b, down ? W : Math.max(2.25 * v, 2 * b + 16));
+        // The gap between the two at the top, and the two at the bottom, is never wider than 0.36 of an album.
+        x.albums = Math.max(Math.min(rx / 2, (T.books.r + T.albums.l + 0.36) * b / 2), 0.555 * t + 6); x.books = -x.albums;
+        x.atlas = Math.max(Math.min(rx / 2, (T.garlic.r + T.atlas.l + 0.36) * b / 2), (T.garlic.r + T.atlas.l) * b / 2 + 5); x.garlic = -x.atlas;
+        // The postmark shows whole. It may use the page's margin (side).
+        x.chorus = Math.min(W / 2 + side - 8 - T.about.mark * b, rx + (T.chorus.l - 0.42) * b); x.about = -x.chorus;
+      }
+      // On a phone the garlic lies a little further left and lower (Bennett, Dec 23, 2026). It hangs lower wherever the word
+      // About stands over the tip of its stalk or close beside it, so on a tablet held upright too.
+      var drop = x.garlic - T.garlic.l * b - x.about < 54 ? 0.08 * b : 0;
+      if (down) x.garlic -= 0.14 * b;
       RING.forEach(function (k, i) {
-        var row = [0, 0, 1, 2, 2, 1][i], stalk = k === 'garlic';
-        // On a phone the garlic lies a little further left and lower (Bennett, Dec 23, 2026). It hangs lower wherever the word
-        // About stands over the tip of its stalk or close beside it, so on a tablet held upright too.
-        var drop = stalk && x[1] < x[2] + things.garlic.l * b + 54 ? 0.08 * b : 0;
-        low = Math.max(low, put(k, (i > 0 && i < 4 ? 1 : -1) * x[row] - (stalk && down ? 0.14 * b : 0), top + hb * t + row * v + (row ? tall : 0), row ? b : t, drop));
+        var row = [0, 0, 1, 2, 2, 1][i];
+        low = Math.max(low, put(k, x[k], top + hb * t + row * v + (row ? tall : 0), row ? b : t, k === 'garlic' ? drop : 0));
       });
       return low + 10;
     }
