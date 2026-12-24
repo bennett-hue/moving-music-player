@@ -116,6 +116,17 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.21.0 (Dec 24, 2026): a newspaper page for each story in the press
+
+Bennett, with a picture of his story in the New York Times: "Make something like this for each of the media pages". Until now those seven pages were laid out as songs, with a list of songs beside them.
+
+- `partials/mm-press-body.hbs` lays the page out in the order of his picture: the outlet's name over a rule, the headline, the photo with its caption and its credit beside it, who wrote it, the day, then the words in large letters. On a phone the caption is under the photo. `css/mm/press.css` has the styles. The paper is the newsprint of the clippings on About, so a clipping opens into its page.
+- Every post with the tag Media gets it; `partials/mm-post-body.hbs` sends it there. It is filled from Ghost's own fields: the title ("Outlet: Headline"), the feature image and its caption, the excerpt (who wrote it) and the publish date. `docs/theme.md` says how to add a story.
+- In a story with no photo, a YouTube video in the text takes the photo's place, by CSS alone. A browser that does not know `:has()` leaves it in the text.
+- The Share button, which the site's footer code puts after a title, stands off the paper (Bennett: "Share buttons should be in a different spot not "in" the article"): outside its top right corner on a computer, and under it, on a line with "More media", in a window under 1160px and on a phone.
+- Under the page: the other stories, in place of the songs.
+- What is not on it: the outlet's logo, its photo and its paragraphs, which are the outlet's. A name, a photo Bennett may use, a quote of under 15 words and a link to the story stand in for them.
+
 ## 2.20.0 (Dec 23, 2026): a seventh thing, the Teachers' Kit burgee
 
 Bennett: "Let's make a seventh thing "teacher's kit" burgee", then "could you modify the banner from the beachhead?" Beachhead is a papercut of his: someone plants a pole on a beach, with a black banner flying from it.

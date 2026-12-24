@@ -112,6 +112,26 @@ The words, the photos, the prices and the Stripe links are in the page's one HTM
 - The outlets are named in words, and Bennett says that is enough (Dec 23, 2026). To put in a logo after all, get the outlet's permission and its own file first. Do not redraw it or take it from a logo site. Put the file in `theme/assets/images/mm/`, and in the `<b>` replace the name with `<img src="{{asset "images/mm/FILE"}}" alt="The New York Times">`. It shows 22px tall. TED allows only the event's full name, so TEDxFruitvale stays in words.
 - `node scripts/check_front_page.mjs` expects the names, the headlines and the links in its list `CLIPS`. Change the list with them.
 
+## A story in the press
+
+Every post with the tag Media is laid out like the page of a newspaper (theme 2.21.0, `theme/partials/mm-press-body.hbs`). To add a story, make a post in Ghost and fill its own fields. No code is needed.
+
+| In Ghost | On the page |
+|---|---|
+| Title: `Outlet: Headline` | What stands before the first colon goes over the page. The rest is the headline. |
+| Feature image | The photo, cut to 3:2. |
+| Its caption | Beside the photo. What is in italics there is the credit, on a line of its own: *Photo: Dylan Ladds*. |
+| Its alt text | What the photo shows, for readers who cannot see it. |
+| Excerpt | Who wrote it: `By Kathryn Shattuck`, or `With Chrissy Fowler`. |
+| Publish date | The day the story ran. |
+| Tag | Media, first. |
+| The text | A quote block for one short quote, then Bennett's own words, then a heading 3 ("Read it") with the links as a list. In a quote, a line in italics is the name of the one who said it. |
+
+- No photo but a video: put the YouTube video at the top of the text, with a caption. It takes the photo's place.
+- Use a photo Bennett may use, with its photographer's name. The outlet's photo belongs to the outlet or its photographer, and so do its logo and its paragraphs. Quote under 15 words, and link to the story.
+- The pictures go into Ghost, never into this repo: it is public, and people are in them.
+- `node scripts/check_front_page.mjs` reads four test stories at fifteen widths: with a photo, with a video, with neither, and one whose title names no outlet.
+
 ## What went live on Dec 21, 2026
 
 Bennett said to merge and go live. Pull requests 74, 75 and 76 were merged, and theme 2.5.0 was uploaded and activated through his signed-in Chrome.

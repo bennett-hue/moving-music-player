@@ -33,7 +33,8 @@
 // top), the books, a book, the albums, an album. What is open comes first and the other six lie below it,
 // in an arc, or on a phone three above three.
 // Then it reads the header on a song, on the Songbooks page, on Index, on About and on the
-// garlic page, and the press clippings beside the story on About.
+// garlic page, the press clippings beside the story on About, and the newspaper page of a story
+// in the press (the tag Media).
 //
 // --with-code <folder> puts <folder>/codeinjection-head.html and codeinjection-foot.html into
 // every page where Ghost puts them (the end of <head>, the end of <body>), to show that the
@@ -489,6 +490,60 @@ for (const [who, route] of [['visitor', '/'], ['visitor', '/about/'], ['free', '
   const at = `${who === 'visitor' ? 'a visitor' : `a ${who} member`}, ${about ? 'About' : 'the front page'}`;
   if (!list.length) ok(`${at}: no clippings`, bad.length === 0, JSON.stringify(bad).slice(0, 1500));
   else ok(`${at}: ${list.map((c) => c[0]).join(', ')}, each with its headline and a link to its story, no dates; each name on one line, nothing cut off, touching or past the screen${about ? '; "Support the work" stands above them' : ''} (${seen.join('; ')})`, bad.length === 0 && !list.some((c) => /\b(19|20)\d\d\b/.test(c[0] + c[1])), JSON.stringify(bad).slice(0, 1500));
+}
+
+console.log('\nA story in the press, fifteen widths');
+// Bennett, Dec 24, 2026, with a picture of his story in the New York Times: "Make something like this for each of the media pages".
+{
+  // slug, outlet, headline, who wrote it, the day, what stands in the photo's place
+  const STORIES = [
+    ['t-press-photo', 'The Test Times', 'Walkers Take to the Road, With Song', 'By Test Reporter', 'May 27, 2010', 'photo'],
+    ['t-press-video', 'TEDxTest', 'Turning a Test Into a Tune', 'With Test Singer', 'October 14, 2011', 'video'],
+    ['t-press-long', 'Spirit of Leadership Podcast', 'A Long Headline About Bringing Some Joy into Work and Life', 'With Test Host', 'December 1, 2025', null],
+    ['t-press-plain', null, 'A story with no outlet in its title', null, 'May 20, 2019', null],
+  ];
+  const ctx0 = await reader('phone', 'visitor'), page0 = await ctx0.newPage(); await page0.goto(BASE + '/tag/media/', { waitUntil: 'load' });
+  const all = await page0.evaluate(() => [...document.querySelectorAll('article.feed a.u-permalink')].map((a) => new URL(a.href).pathname)); await ctx0.close();
+  for (const [slug, outlet, headline, by, day, kind] of STORIES) {
+    const bad = [], seen = [];
+    for (const w of [320, 340, 360, 390, 430, 600, 700, 701, 760, 820, 821, 900, 1024, 1186, 1512]) {
+      const ctx = await reader('phone', 'visitor', w, 900), page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => { const line = String(e).split('\n')[0]; if (!(CODE && /Failed to fetch/.test(line))) errors.push(line.slice(0, 160)); });
+      await ctx.route(/youtube\.com|ytimg\.com|google\.com|doubleclick/, (route) => route.abort());
+      await page.goto(BASE + '/' + slug + '/', { waitUntil: 'load' }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(250);
+      const d = await page.evaluate(() => {
+        const one = (s) => document.querySelector(s), words = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null), R = (e) => (e ? e.getBoundingClientRect() : null), style = (e) => getComputedStyle(e);
+        const lum = (c) => c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const letters = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+        const sheet = one('.mm-sheet'), name = one('.mm-masthead'), h1 = one('h1.mm-title'), pic = one('.mm-press-photo img') || one('.kg-embed-card iframe[src*="youtube"]'), cap = one('.mm-sheet figcaption'), by = one('.mm-byline'), text = one('.mm-sheet .gh-content > p'), quote = one('.mm-sheet blockquote'), share = one('.mm-share');
+        const S = R(sheet), N = name && letters(name), H = R(h1), P = R(pic), C = cap && letters(cap), B = R(by), T = R(text), Q = R(quote), paper = lum(getComputedStyle(one('.mm-newsprint'), '::before').backgroundColor);
+        const all = [name, h1, cap, cap && cap.querySelector('em'), by.querySelector('b'), by.querySelector('time'), quote, text, ...document.querySelectorAll('.mm-sheet h3, .mm-sheet li a')].filter(Boolean), pad = parseFloat(style(sheet).paddingLeft);
+        const top = (r) => (r ? r.top : null), order = [N, H, P, B, Q, T].filter(Boolean).map(top);
+        return {
+          outlet: words(name), caps: name ? style(name).textTransform : null, headline: words(h1), by: words(by.querySelector('b')), day: words(by.querySelector('time')), title: document.title, body: document.body.className,
+          name: N ? [N.height < 60, N.left >= S.left + pad - 1 && N.right <= S.right - pad + 1, Math.abs((N.left + N.right) / 2 - (S.left + S.right) / 2) < 4] : null, // on one line, inside the page, in the middle
+          order: order.every((v, i) => !i || v > order[i - 1]), sideways: document.documentElement.scrollWidth > innerWidth,
+          pic: P ? +(P.width / (S.width - 2 * pad)).toFixed(2) : null, loaded: pic && pic.tagName === 'IMG' ? pic.naturalWidth > 0 : null,
+          cap: C ? (C.left >= P.right + 10 ? ['beside', Math.abs(C.bottom - P.bottom) <= 10] : ['under', C.top >= P.bottom + 4 && C.left <= P.left + 4]) : null,
+          // off the paper: beside its top corner, or under it on a line with "More media"
+          share: share ? (() => { const r = R(share), m = R(one('.mm-press-more .mm-label')), l = R(one('.mm-press-more ul')); return r.left >= S.right + 8 ? ['beside it', r.right <= innerWidth - 8 && Math.abs(r.top - S.top) < 20] : ['under it', r.top >= S.bottom + 12 && Math.abs(r.right - S.right) < 3 && r.bottom <= l.top && Math.abs((r.top + r.bottom) / 2 - (m.top + m.bottom) / 2) < 10]; })() : null,
+          size: parseFloat(style(text).fontSize), small: Math.min(...all.map((e) => parseFloat(style(e).fontSize))), contrast: +Math.min(...all.map((e) => (paper + 0.05) / (lum(style(e).color) + 0.05))).toFixed(1),
+          songs: !!one('.mm-side, .mm-slips, .mm-song-grid'), more: [...document.querySelectorAll('.mm-press-more a')].map((a) => new URL(a.href).pathname),
+        };
+      });
+      await ctx.close();
+      const want = { side: w > 700 ? 'beside' : 'under', pic: kind === 'video' ? 0.6 : 0.5 };
+      const right = d.outlet === outlet && d.headline === headline && d.by === by && d.day === day && d.title.startsWith(outlet ? outlet + ': ' + headline : headline) && / mm-press\b/.test(d.body)
+        && (!outlet || (d.name.every(Boolean) && d.caps === (/^TEDx/.test(outlet) ? 'none' : 'uppercase'))) && d.order && !d.sideways && !d.songs && !errors.length
+        && (!kind || (d.cap[0] === want.side && d.cap[1] && (w > 700 ? d.pic >= want.pic : d.pic > 0.98) && d.loaded !== false)) && (!d.share || (d.share[1] && d.share[0] === (w >= 1160 ? 'beside it' : 'under it')))
+        && d.size >= (w > 700 ? 24 : 21) && d.small >= smallest(w) && d.contrast >= MIN && same([...d.more].sort(), all.filter((x) => x !== '/' + slug + '/').sort());
+      if (!right) bad.push([w, d, errors]);
+      seen.push(`${w}: ${d.size}px${kind ? ', ' + d.cap[0] : ''}${d.share ? ', Share ' + d.share[0] : ''}`);
+    }
+    ok(`${outlet || 'no outlet'}${kind ? `, with a ${kind}` : ''}: the outlet's name on one line, the headline, ${kind ? `the ${kind} and its caption, ` : ''}${by ? 'who wrote it, ' : ''}the day, then the words; the other stories under the page, no songs beside it, the Share button off the paper (${seen.join('; ')})`, bad.length === 0, JSON.stringify(bad).slice(0, 1800));
+  }
+  const ctx = await reader('computer', 'visitor'), page = await ctx.newPage(); await page.goto(BASE + '/t-public/', { waitUntil: 'load' });
+  const song = await page.evaluate(() => [!!document.querySelector('.mm-song-grid .mm-side'), !!document.querySelector('.mm-sheet, link[href*="press.css"]'), document.body.className]); await ctx.close();
+  ok('a song page is as it was: its card with the songs beside it, and nothing of the newspaper page', song[0] && !song[1] && !/mm-press/.test(song[2]), JSON.stringify(song));
 }
 
 console.log('\nThe seven things to click, phone, tablet and computer');
