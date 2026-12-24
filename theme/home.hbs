@@ -3,8 +3,8 @@
 {{!-- Front page. Nov 2026: homepage prototype v3.79, with the songbook counts and the
       membership prices read from Ghost. Dec 21, 2026 (Bennett: "a new front page that is
       simpler"): the songbooks, one line for the free account under them, the membership.
-      Dec 23: six things to click on arrival: the songbooks, the albums, the Chorus, the
-      Atlas, the garlic and About. The rest (Teachers' Kit, Papercuttings) is in the footer
+      Dec 23: seven things to click on arrival: the songbooks, the albums, the Chorus, the
+      Teachers' Kit, the Atlas, the garlic and About. The rest (Papercuttings) is in the footer
       (Settings > Navigation > Secondary).
       Words and images are the prototype's and Bennett's. --}}
 
@@ -17,10 +17,10 @@
 <section class="books">
     <div class="wrap">
         <h1 class="vh">Bennett's Songbook: Moving Music</h1>
-        {{!-- Six things to click (Dec 23, 2026; Bennett: "Think of this as a carousel. When albums or songbooks is clicked
+        {{!-- Seven things to click (Dec 23, 2026; Bennett: "Think of this as a carousel. When albums or songbooks is clicked
               the other three go to the bottom of the carousel and the expansion happens above it", "with the flat side on
-              top", and "add garlic to this ring, bringing it to a ring of 6"). The songbooks open into a fan and the albums
-              stand up on a shelf; each pile's button lies over it, with its name below. The other four are links.
+              top", "add garlic to this ring", then "Let's make a seventh thing"). The songbooks open into a fan and the albums
+              stand up on a shelf; each pile's button lies over it, with its name below. The other five are links.
               Each book is a cover over a first page. assets/js/mm/piles.js draws the boards and the pages, lays the
               books out and opens them; album-shelf.js does the albums. Without the scripts each cover is a plain
               link to its songbook or album. The cover stays an a.card.card--<songbook>: picker.js marks a free
@@ -151,21 +151,25 @@
         <div class="mm-albums pile-albums">
             {{> "mm-album-list"}}
         </div>
-        {{!-- Four links to their own pages: the Chorus, Bennett's own papercut poster for a planting song; the Atlas, a
-              closed book, 17 by 11, with the Atlas's own map on its cover; the garlic, his papercut of a bulb; and
-              About, a stamp of him. piles.js sets all six things out in a ring, clockwise from the songbooks. Each has its
-              name under it, so the menu is left out of this page (chrome.css). scripts/atlas_cover/make.py draws the map
-              from the Atlas itself. --}}
+        {{!-- Five links to their own pages: the Chorus, Bennett's own papercut poster for a planting song; the Teachers' Kit,
+              a burgee made from the banner in his papercut Beachhead; the Atlas, a closed book, 17 by 11, with the Atlas's own
+              map on its cover; the garlic, his papercut of a bulb; and About, a stamp of him. piles.js sets all seven things
+              out in a ring, clockwise from the songbooks. Each has its name under it, or on it, so the menu is left out of
+              this page (chrome.css). scripts/atlas_cover/make.py draws the map from the Atlas itself, and
+              scripts/teachers_burgee/make.py the burgee from the papercut. --}}
         <a class="thing chorus-bill" href="{{@site.url}}/chorus/">
             <span class="it bill"><img src="{{asset "images/mm/chorus-print.webp"}}" width="480" height="480" alt=""><span class="bill-name" aria-hidden="true">Sing with us!</span></span>
             <span class="thing-name">Chorus</span>
+        </a>
+        <a class="thing teach-burgee" href="{{@site.url}}/teachers/">
+            <span class="it tk"><img src="{{asset "images/mm/teachers-burgee.svg"}}" width="1012" height="625" alt="Teachers' Kit"></span>
         </a>
         <a class="thing atlas-book" href="{{@site.url}}/atlas/">
             <span class="it ab"><img src="{{asset "images/mm/atlas-cover.svg"}}" width="1024" height="628" alt=""></span>
             <span class="thing-name">Atlas</span>
         </a>
         <a class="thing garlic-bulb" href="{{@site.url}}/garlic/">
-            <span class="it gb"><img src="{{asset "images/mm/garlic-bulb.svg"}}" width="903" height="1424" alt=""></span>
+            <span class="it gb"><img src="{{asset "images/mm/garlic-bulb.svg"}}" width="1324" height="1112" alt=""></span>
             <span class="thing-name">Garlic</span>
         </a>
         <a class="thing about-stamp" href="{{@site.url}}/about/">

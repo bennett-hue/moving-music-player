@@ -70,7 +70,7 @@
 .is-down .fan-cover > .mm-free-burst{--b:27%;left:auto;right:-7%;top:-3%}
 @media (prefers-reduced-motion:reduce){.is-on .fan-book,.is-on .fan-cover,.is-on .fan-leaf,.piles,.pile-name,.thing-name{transition:none!important}}
 
-/* Six things to click (Dec 23, 2026): two piles, songbooks and albums, and four links. js/mm/piles.js places them; .is-on
+/* Seven things to click (Dec 23, 2026): two piles, songbooks and albums, and five links. js/mm/piles.js places them; .is-on
    is its mark, and data-mode says which pile is open: piles (neither), books or albums. The sleeves and the shelf are in shelf.css. */
 .pile-albums:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
 .pile-albums .mm-album{color:var(--ink);text-decoration:none}
@@ -83,11 +83,11 @@
 .piles[data-mode=albums] .mm-shelf{z-index:2}
 .is-on .fan-cover,.is-on .is-open .fan-leaf,.piles .mm-lp,.piles .mm-lp-notes.is-on{pointer-events:auto}
 .pile-name{position:absolute;left:0;top:0;z-index:30;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .7s cubic-bezier(.2,.9,.25,1.04)}
-/* The six names wear the menu's lettering, at the menu's size: bigger, they outdid the site's own name (Dec 23). */
+/* The names wear the menu's lettering, at the menu's size: bigger, they outdid the site's own name (Dec 23). */
 .thing-name{display:block;margin-top:8px;text-align:center;white-space:nowrap;font:600 .95rem/1.3 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:color .15s,opacity .3s}
 .is-on .thing-name{position:absolute;left:50%;top:0;margin:0;transition:transform .7s cubic-bezier(.2,.9,.25,1.04),color .15s,opacity .3s}
 .pile-name:hover .thing-name,.thing:hover .thing-name{color:var(--red)}
-/* A pile rises under the pointer as far and as fast as the four links do (Bennett, Dec 23, 2026: "Songbooks and Albums should bump
+/* A pile rises under the pointer as far and as fast as the links do (Bennett, Dec 23, 2026: "Songbooks and Albums should bump
    up like the others"). Its button lies over it and stays put, so the pointer never slips off. */
 .fan.is-on,.piles.is-on .mm-shelf{transition:translate .25s}
 .pile-name[data-pile=books]:not(.is-here):hover ~ .fan,.pile-name[data-pile=albums]:not(.is-here):hover ~ .mm-shelf{translate:0 -4px}
@@ -98,8 +98,9 @@
 .pile-name.is-here{pointer-events:none}
 @media (max-width:600px){.pile-albums:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* The four links: the Chorus, Bennett's papercut poster; the Atlas, a closed book in the songbooks' make; the garlic; and
-   About, a stamp. .it is what is drawn. piles.js sets its size and its place; without it the four stand under the piles. */
+/* The five links: the Chorus, Bennett's papercut poster; the Teachers' Kit, a burgee; the Atlas, a closed book in the songbooks'
+   make; the garlic; and About, a stamp. .it is what is drawn. piles.js sets its size and its place; without it the five stand
+   under the piles. */
 .thing{display:inline-block;vertical-align:bottom;width:min(29%,150px);margin:26px 4% 0 0;color:var(--ink);text-decoration:none}
 .thing:focus-visible{outline:3px solid var(--red);outline-offset:6px}
 .it{position:relative;display:block;container-type:inline-size;transform-origin:50% 0}
@@ -123,8 +124,8 @@
 .bill img{position:absolute;left:5%;top:7.6%;width:90%;height:auto}
 .bill-name{position:absolute;left:0;right:0;top:83.4%;text-align:center;white-space:nowrap;font:700 13.3cqw/1.1 "Alegreya Sans",sans-serif;letter-spacing:.045em;text-indent:.045em;text-transform:uppercase}
 
-/* The garlic is his papercut of a bulb, black paper over white. */
-.gb img{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 1px rgba(35,31,27,.35)) drop-shadow(0 5px 7px rgba(35,31,27,.25))}
+/* The garlic is his papercut of a bulb, black paper over white. The Teachers' Kit burgee is made from his papercut Beachhead. */
+.gb img,.tk img{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 1px rgba(35,31,27,.35)) drop-shadow(0 5px 7px rgba(35,31,27,.25))}
 
 /* The holes along the stamp's edges are cut by the first background; the second fills the paper inside them. */
 .st{--r:1.9cqw;position:relative;display:block;padding:7.4cqw;rotate:3deg;background:radial-gradient(var(--r),#0000 98%,#fbf8f2) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#fbf8f2 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));filter:drop-shadow(0 1px 1px rgba(35,31,27,.35)) drop-shadow(0 5px 7px rgba(35,31,27,.25))}
