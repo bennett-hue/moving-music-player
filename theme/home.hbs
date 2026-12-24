@@ -3,8 +3,8 @@
 {{!-- Front page. Nov 2026: homepage prototype v3.79, with the songbook counts and the
       membership prices read from Ghost. Dec 21, 2026 (Bennett: "a new front page that is
       simpler"): the songbooks, one line for the free account under them, the membership.
-      Dec 23: seven things to click on arrival: the songbooks, the albums, the Chorus, the
-      Teachers' Kit, the Atlas, the garlic and About. The rest (Papercuttings) is in the footer
+      Dec 24: eight things to click on arrival: the songbooks, the albums, the Chorus, the
+      Teachers' Kit, Art, the Atlas, the garlic and About. The rest is in the footer
       (Settings > Navigation > Secondary).
       Words and images are the prototype's and Bennett's. --}}
 
@@ -17,10 +17,10 @@
 <section class="books">
     <div class="wrap">
         <h1 class="vh">Bennett's Songbook: Moving Music</h1>
-        {{!-- Seven things to click (Dec 23, 2026; Bennett: "Think of this as a carousel. When albums or songbooks is clicked
+        {{!-- Eight things to click (Dec 24, 2026; Bennett: "Think of this as a carousel. When albums or songbooks is clicked
               the other three go to the bottom of the carousel and the expansion happens above it", "with the flat side on
-              top", "add garlic to this ring", then "Let's make a seventh thing"). The songbooks open into a fan and the albums
-              stand up on a shelf; each pile's button lies over it, with its name below. The other five are links.
+              top", "add garlic to this ring", then "Let's make a seventh thing"; Art is the eighth). The songbooks open into a fan and the albums
+              stand up on a shelf; each pile's button lies over it, with its name below. The other six are links.
               Each book is a cover over a first page. assets/js/mm/piles.js draws the boards and the pages, lays the
               books out and opens them; album-shelf.js does the albums. Without the scripts each cover is a plain
               link to its songbook or album. The cover stays an a.card.card--<songbook>: picker.js marks a free
@@ -151,9 +151,9 @@
         <div class="mm-albums pile-albums">
             {{> "mm-album-list"}}
         </div>
-        {{!-- Five links to their own pages: the Chorus, Bennett's own papercut poster for a planting song; the Teachers' Kit,
-              a burgee made from the banner in his papercut Beachhead; the Atlas, a closed book, 17 by 11, with the Atlas's own
-              map on its cover; the garlic, his papercut of a bulb; and About, a stamp of him. piles.js sets all seven things
+        {{!-- Six links to their own pages: the Chorus, Bennett's own papercut poster for a planting song; the Teachers' Kit,
+              a burgee made from the banner in his papercut Beachhead; Art, his framed papercut A Is for Axe, which opens the Papercuttings page; the Atlas, a closed book, 17 by 11, with the Atlas's own
+              map on its cover; the garlic, his papercut of a bulb; and About, a stamp of him. piles.js sets all eight things
               out in a ring, clockwise from the songbooks. Each has its name under it, or on it, so the menu is left out of
               this page (chrome.css). scripts/atlas_cover/make.py draws the map from the Atlas itself, and
               scripts/teachers_burgee/make.py the burgee from the papercut. --}}
@@ -163,6 +163,10 @@
         </a>
         <a class="thing teach-burgee" href="{{@site.url}}/teachers/">
             <span class="it tk"><img src="{{asset "images/mm/teachers-burgee.svg"}}" width="1012" height="625" alt="Teachers' Kit"></span>
+        </a>
+        <a class="thing art-frame" href="{{@site.url}}/papercuttings/">
+            <span class="it af"><img src="{{asset "images/mm/art-frame.webp"}}" width="480" height="585" alt=""></span>
+            <span class="thing-name">Art</span>
         </a>
         <a class="thing atlas-book" href="{{@site.url}}/atlas/">
             <span class="it ab"><img src="{{asset "images/mm/atlas-cover.svg"}}" width="1024" height="628" alt=""></span>
