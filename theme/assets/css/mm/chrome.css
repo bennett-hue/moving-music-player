@@ -51,6 +51,12 @@
 .mm-drop-list .menu{display:flex;padding:0 18px}
 .mm-drop-list .menu + .menu{border-top:1px solid #e3d9c5}
 
+/* The magnifying glass, left of the account buttons, as it was before the header of Nov 9, 2026 (Bennett, Dec 23: "let's keep that!").
+   The glass is 20px, the place to tap 40px. The margins take the difference back: the header is no taller for it, and the gaps look alike. */
+.mm-search{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;margin:-13px -10px;color:var(--mm-ink);text-decoration:none;transition:color .15s}
+.mm-search svg{display:block;width:20px;height:20px}
+.mm-search:hover,.mm-search:focus-visible{color:var(--mm-red)}
+
 /* Account buttons. Signed out: Log in (outlined) and Sign up (red). */
 .mm-login{display:inline-block;flex:none;padding:8.1px 16.1px;border:1.5px solid var(--mm-ink);border-radius:999px;background:transparent;color:var(--mm-ink);text-decoration:none;font-family:var(--mm-display);font-weight:700;font-size:15.2px;line-height:1.1;transition:color .15s,border-color .15s}
 .mm-login:hover,.mm-login:focus-visible{color:var(--mm-red);border-color:var(--mm-red)}
@@ -85,8 +91,9 @@
 .home-template .mm-head-inner{min-height:58px}   /* as tall as on every other page, where the menu's words set it */
 /* 1120px and under: the name and the account buttons on the first row, the menu on the second. */
 @media (max-width:1120px){
-  .mm-head-inner{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand login sub" "nav nav nav";align-items:center;column-gap:10px;row-gap:0;padding-top:12px;padding-bottom:0}
+  .mm-head-inner{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"brand search login sub" "nav nav nav nav";align-items:center;column-gap:10px;row-gap:0;padding-top:12px;padding-bottom:0}
   .mm-brand{grid-area:brand;min-width:0}
+  .mm-search{grid-area:search;margin:-13px -4px -13px -10px}
   .mm-login{grid-area:login;justify-self:end}
   .mm-sub{grid-area:sub;justify-self:end}
   .mm-nav{grid-area:nav;margin:2px 0 0;justify-content:flex-start}
@@ -104,18 +111,38 @@
   .mm-lockup .l1{font-size:clamp(12.48px,3.75vw,14.4px);letter-spacing:.07em}
   .mm-sub{padding:7.2px 12.8px;font-size:13.6px}
   .mm-login{padding:5.7px 11.3px;font-size:13.6px}
+  .mm-search{width:36px;height:36px;margin:-12px -3px -12px -7px}
+  .mm-search svg{width:19px;height:19px}
   .mm-nav{gap:0;justify-content:space-between}
   .mm-nav .menu{font-size:clamp(11.6px,3.5vw,15.2px);letter-spacing:.06em}
   .home-template .mm-nav{gap:26px;justify-content:flex-start}
   .mm-drop > summary{gap:5px}
   .mm-drop-list{left:-12px}
   .mm-drop-list .menu{padding:0 16px}
-  /* A free member's two buttons are too wide for one row with the name: Free Account goes under Support the songbook. */
-  .mm-head--free .mm-head-inner{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand sub" ". login" "nav nav";row-gap:2px}
+  /* A free member's two buttons are too wide for one row with the name: Free Account goes under Support the songbook, and the glass beside it. */
+  .mm-head--free .mm-head-inner{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:none;row-gap:2px}
+  .mm-head--free .mm-brand,.mm-head--free .mm-sub{grid-area:1/1/2/-1}   /* one cell for both, name left and pill right, so the pill's width doesn't push the glass off */
+  .mm-head--free .mm-brand{justify-self:start}
+  .mm-head--free .mm-search{grid-area:2/2}
+  .mm-head--free .mm-login{grid-area:2/3}
+  .mm-head--free .mm-nav{grid-area:3/1/4/-1}
+}
+/* Narrow phones: the name, the glass and the two buttons on one row. */
+@media (max-width:370px){
+  .mm-head-inner{column-gap:6px}
+  .mm-lockup .l1{letter-spacing:.04em}
+  .mm-login{padding-left:9px;padding-right:9px}
+  .mm-sub{padding-left:10px;padding-right:10px}
 }
 /* The narrowest phones (320px): a little less letter spacing, so the five words keep their gaps. */
 @media (max-width:340px){
   .mm-nav .menu{letter-spacing:.035em}
+}
+@media (max-width:335px){
+  .mm-head-inner{column-gap:5px}
+  .mm-lockup .l1{font-size:12px;letter-spacing:.015em}
+  .mm-login{padding-left:8px;padding-right:8px}
+  .mm-sub{padding-left:9px;padding-right:9px}
 }
 
 /* The cloth on a songbook's front board, on the front page and the Songbooks page (book-drawing.js puts it there; the
