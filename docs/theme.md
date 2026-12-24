@@ -8,15 +8,17 @@ The theme exactly as Ghost holds it, byte for byte.
 
 | | |
 |---|---|
-| Name in Ghost | `movingmusic-2026-12-24-a` |
-| Package | `movingmusic` 2.21.0, Edition underneath (MIT, Ghost Foundation) |
-| Went into Ghost | Dec 24, 2026, from `main` at `5695b09`, and was activated at 8:44 am Eastern |
-| The zip | 2,457,892 bytes, sha256 `39ab504ae20fe846cd0107ff6682de74ce94c065219b3fc97535a7acbc3373d9` |
-| Files | 161, 2,436,832 bytes |
+| Name in Ghost | `movingmusic-2026-12-24-b` |
+| Package | `movingmusic` 2.22.0, Edition underneath (MIT, Ghost Foundation) |
+| Went into Ghost | Dec 24, 2026, from `main` at `ee49b16`, and was activated at 9:19 am Eastern |
+| The zip | 2,462,013 bytes, sha256 `8c9c87c21c49bc39da042219b2bb40eea3db6fd044ee92af94bf4bb88107db04` |
+| Files | 161, 2,440,953 bytes |
 
 `ghost/theme-lock.json` records the zip and the sha256 of every file. The zip is the one that was uploaded. After the upload the theme was read back from Ghost: 161 files, each with the sha256 in the lock.
 
-The theme before it, `movingmusic-2026-12-23-u` (2.20.0), is still installed in Ghost. Activating it is the way back.
+The theme before it, `movingmusic-2026-12-24-a` (2.21.0), is still installed in Ghost. Activating it is the way back.
+
+With 2.22.0 the New York Times post changed in Ghost too (Dec 24, 2026, 9:20 am). Bennett's own screenshot of the story stands at the top of its text. The photo by Edith Gawler and the short quote came off the page, since the screenshot has a photo and the quote in it. Her photo is still the picture for shared links. He chose this knowing that the Times wants such a use cleared first. To undo it, restore the version of 8:44 am from the post's history in Ghost.
 
 With 2.21.0 the seven posts with the tag Media changed in Ghost too (Dec 24, 2026, 8:44 am). Ghost keeps each one as it was in its post history.
 
