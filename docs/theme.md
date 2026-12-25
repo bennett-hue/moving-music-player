@@ -1,6 +1,6 @@
 # The site's theme
 
-`theme/` is the Ghost theme that movingmusic.works runs. It is here so that a change to the theme goes through a pull request, not through another block of code injection. Bennett chose that on Dec 9, 2026.
+`theme/` is the Ghost theme that movingmusic.works runs. It is here so that a change to the theme goes through this repo, not through another block of code injection. Bennett chose that on Dec 9, 2026.
 
 ## What is in the folder
 
@@ -85,7 +85,7 @@ Merging does not publish a theme. Only `worker/**` deploys on merge.
 
 A theme goes live when its zip is uploaded and activated in Ghost Admin, and Bennett says when.
 
-1. Change files in `theme/` on a branch and open a pull request. Raise the version in `theme/package.json`. Test the change on a local Ghost first (see below).
+1. Change files in `theme/` on a branch. Pull requests are off: show Bennett the change, and after his yes merge the branch into `main` and push. Raise the version in `theme/package.json`. Test the change on a local Ghost first (see below).
 2. After the merge, run `python3 scripts/theme_zip.py --out /tmp/<name>.zip`. It reads `theme/` from `origin/main`, writes the zip, and prints the commit, the file count and the manifest's sha256. Give the zip a new name, such as `movingmusic-2026-12-27.zip`. The zip's file name becomes the theme's name in Ghost, so a new name leaves the live theme installed as the way back.
 3. Upload and activate. There are two ways.
    - Through a signed-in Ghost Admin tab: put the commit, the manifest's sha256 and the name into `scripts/ghost_admin_theme_upload.js` and run it in the tab, one step at a time: `build`, `upload`, `activate`, `readBack`. Claude does this through Bennett's Chrome when he says publish. The script reads the commit's files from GitHub, checks them against the manifest, uploads them, and reads the theme back from Ghost. It needs no key and no password.
@@ -180,7 +180,7 @@ What Ghost holds now, to compare with before you paste anything into it:
 | Site header | 23,872 | `32f3df95bf7682b3704ed41f0f8828904071c865df9a62d3bd6a77873a5304db` |
 | Site footer | 16,726 | `42be309fca8b7be7177a5c2a4ced2099e2146f4d8704355db978aa075e64706d` |
 
-`ghost/codeinjection-head.html` equals the live header code. `ghost/codeinjection-foot.html` lacks one live block, the Mountain Mover pre-order buttons (Dec 7), which pull request 70 holds. With that merged it equals the live footer code.
+`ghost/codeinjection-head.html` equals the live header code. `ghost/codeinjection-foot.html` lacks one live block, the Mountain Mover pre-order buttons (Dec 7), which the branch `claude/mountain-mover-preorder-2026-12-07` holds. With that merged it equals the live footer code.
 
 One thing changed for readers. On the front page, in windows from 901px to about 1090px wide, the songbook names, the song counts and "Belfast, Maine" in the Meet Bennett box are a little larger. The deleted wide-screen block let them shrink at 901px: the names to 14.9px, beside 16px at 900px, and the counts to 11.2px, beside 13px. The theme's copy of that block starts at 16px, 13px and 12.8px. At 901px the page is 5px taller. At 1000px only the counts (12px to 13px) and "Belfast, Maine" (12.3px to 12.8px) change. From 1120px up, and at 900px and under, nothing changed.
 

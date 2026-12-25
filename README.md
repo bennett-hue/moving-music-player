@@ -24,6 +24,12 @@ Paste that into **Ghost Admin → Settings → Code injection → Site Footer** 
 
 To pin a specific version, replace `@main` with `@v0.1.0` (after tagging a release).
 
+## How a change goes in
+
+Pull requests are off for this project (Bennett, Dec 24, 2026). Work on a branch and show Bennett the change in the chat. After his yes, merge the branch into `main` and push. A push that changes `worker/**` deploys the worker, so say that when you ask him.
+
+Two branches wait for him: `claude/mountain-mover-preorder-2026-12-07` (it was pull request 70) and `claude/list-pages-go-live-doc-2026-11-27` (it was 13).
+
 ## Develop
 
 ```bash
