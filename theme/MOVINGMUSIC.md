@@ -116,6 +116,12 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.24.0 (Dec 25, 2026): three big, five small
+
+- On arrival the front page has three big things, the songbooks, the albums and the Atlas, and About, Chorus, the Teachers' Kit, Art and Garlic in one small row below them (Bennett: "the three biggies ... then we keep the icons in a small row of 5 of them below the big 3"). It replaces the ring, where all eight were about one size. On a computer the songbooks stand in the middle, the largest. On a phone they stand above the other two.
+- `arrive()` in `piles.js` places them. All eight show above the player's bar on every window `check_front_page.mjs` tries. The free sign-up line is on the first screen of a computer now.
+- What happens when a pile opens has not changed, nor has the header.
+
 ## 2.23.0 (Dec 24, 2026): an eighth thing, Art
 
 Bennett sells his papercuts on the Papercuttings page now, and asked: "Should there be an "art" icon on the front page?" He saw a picture of it, then said: "yes but tilt it to the right".

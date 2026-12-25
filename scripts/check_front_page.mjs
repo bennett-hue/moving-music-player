@@ -29,8 +29,8 @@
 //   - the look: no text under 12.5px (11.6px for the menu on a 320px phone), 4.5:1 contrast
 //     for the new words, menu words and buttons tall enough to tap, every picture loaded, no
 //     sideways scroll from 320px to 1600px
-// Then it walks through the eight things to click: all closed (they stand in a ring with its flat side on
-// top), the books, a book, the albums, an album. What is open comes first and the other seven lie below it,
+// Then it walks through the eight things to click: all closed (three stand large, with the
+// other five in a small row below them), the books, a book, the albums, an album. What is open comes first and the other seven lie below it,
 // in an arc, or on a phone four above three.
 // Then it reads the header on a song, on the Songbooks page, on Index, on About and on the
 // garlic page, the press clippings beside the story on About, and the newspaper page of a story
@@ -601,20 +601,20 @@ for (const size of ['phone', 'tablet', 'computer']) {
   const mid = async (sel) => { await page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 80) scrollBy({ top: r.top + r.height / 2 - innerHeight / 2, behavior: 'instant' }); }); const r = await page.locator(sel).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.move(1, 1); await settle(); };
   const shot = async (what) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `piles-${size}-${what}.png`), fullPage: true }); };
   await settle(); let s = await state(); await shot('closed');
-  ok(`${size}: the two piles lie side by side, each with its name below it; nothing else in them takes the keyboard`, s.mode === 'piles' && s.books.text === 'Songbooks' && s.albums.text === 'Albums' && s.nameW > 45 && s.under && s.books.r < s.albums.l && s.books.h >= 44 && s.sleeves.length === 4 && s.sleeves.every((x) => x.l > s.books.l + s.books.w * 0.9) && s.tabs === 0 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
-  // Bennett, Dec 23, 2026: "Think of this as a carousel. When albums or songbooks is clicked the other three go to the bottom", "let's add a fifth",
-  // "5 things in a circle, ie. a pentagon ... with the flat side on top", "let's add garlic to this ring", then "Let's make a seventh thing".
+  ok(`${size}: the songbooks and the albums lie in two piles, each with its name below it; nothing else in them takes the keyboard`, s.mode === 'piles' && s.books.text === 'Songbooks' && s.albums.text === 'Albums' && s.nameW > 45 && s.under && s.books.h >= 44 && s.sleeves.length === 4 && s.tabs === 0 && s.bottom <= s.next + 1 && !s.sideways, JSON.stringify(s));
+  // Bennett, Dec 23, 2026: "Think of this as a carousel. When albums or songbooks is clicked the other three go to the bottom". Dec 25, 2026: "the three
+  // biggies ... then we keep the icons in a small row of 5 of them below the big 3".
   const middle = SIZES[size][0] / 2, cx = (x) => (x.at.l + x.at.r) / 2, near = (a, b, by) => Math.abs(a - b) <= by, foot = () => Math.max(...s.row.map((x) => Math.max(x.b, x.at.b))), wide = size === 'computer', KIT = "Teachers' Kit";
   const over = (row) => row.every((x) => x.l >= 0 && x.r <= SIZES[size][0] && x.at.t >= x.b - 12 && (x.name === 'Garlic' ? near(cx(x), x.l + 0.685 * (x.r - x.l), 12) : near(cx(x), (x.l + x.r) / 2, 24))); // each stands inside the screen, over its name; the garlic's is under the bulb
   const screen = SIZES[size][1] - 62; // what shows above the player's bar
   // On one line, by their names, or beside the burgee by their feet. On a computer the stamp and the poster, and the garlic and the Atlas, may stand a little apart.
   const level = (a, b, by = 1) => (a.name === KIT || b.name === KIT ? near(a.b, b.b, 14) : near(a.at.t, b.at.t, by)), inLine = (row) => row.every((x, i) => !i || cx(row[i - 1]) < cx(x) - 30);
   const [so, al, ch, te, ar, at, ga, ab] = s.row;
-  ok(`${size}: eight things to click in a ring with its flat side on top: Songbooks and Albums, then Chorus at the right, the Teachers' Kit burgee, Atlas and Art at the foot (Art hangs between About and Chorus on a phone and a tablet), Garlic, and About at the left; each over its name, none touching another, all on the first screen (they end at ${Math.round(foot())}px)`,
+  const big = [so, al, at], small = [ab, ch, te, ar, ga], tall = (x) => x.b - x.t, lowest = Math.max(...big.map((x) => x.at.b));
+  ok(`${size}: three big things, ${size === 'phone' ? 'the songbooks above the albums and the Atlas' : 'the albums, the songbooks and the Atlas in a row'}, then About, Chorus, the Teachers' Kit, Art and Garlic in one small row; each over its name, none touching another, all on the first screen (they end at ${Math.round(foot())}px)`,
     same(s.row.map((x) => x.name), ['Songbooks', 'Albums', 'Chorus', KIT, 'Art', 'Atlas', 'Garlic', 'About']) && s.touch.length === 0 && foot() <= screen && over(s.row) &&
-    level(so, al) && cx(so) < cx(al) - 60 && (wide ? near(so.l + al.r, 2 * middle, 26) : near(cx(so) + cx(al), 2 * middle, 2)) &&
-    level(ab, ch, size === 'phone' ? 1 : 24) && cx(ab) < cx(so) - 10 && cx(ch) > cx(al) + 10 && ch.at.t > al.at.b + 40 &&
-    te.t >= ch.at.b && ga.r < at.l && at.r < te.l && (wide ? near(at.l + ar.r, 2 * middle, 30) && level(at, ar) && at.r < ar.l && ar.r < te.l : near(cx(at), middle, 90) && level(ab, ar, 2) && cx(ab) < cx(ar) - 30 && cx(ar) < cx(ch) - 30) && (wide ? at.b > Math.max(ga.b, te.b) + 10 && cx(ab) < cx(ga) - 10 && cx(te) > cx(ar) + 60 : level(ga, at)), JSON.stringify([s.row, s.touch]));
+    (size === 'phone' ? near(cx(so), middle, 2) && so.at.b <= al.t && level(al, at) && cx(al) < cx(at) : inLine([al, so, at]) && level(al, so) && level(so, at) && tall(so) > 1.3 * tall(al)) && near(Math.min(al.l, at.l) + Math.max(al.r, at.r), 2 * middle, 30) &&
+    small.every((x) => x.t > lowest && tall(x) < 0.75 * tall(al)) && inLine(small) && small.every((x) => x.name === KIT || level(x, ab)), JSON.stringify([s.row, s.touch]));
   // The other seven, from the left. On a phone they lie four above three, as they stood in the ring.
   const below = (what, order, fits) => { const find = (n) => s.row.find((x) => x.name === n), row = order.map(find), up = ['About', order.find((n) => /^(Songbooks|Albums)$/.test(n)), 'Art', 'Chorus'].map(find), low = ['Garlic', 'Atlas', KIT].map(find);
     ok(`${size}: ${what}, the other seven lie ${size === 'phone' ? 'four above three' : 'in an arc'} below it: ${(size === 'phone' ? [...up, ...low] : row).map((x) => x && x.name).join(', ')}; on nothing else${fits ? `, and still on the first screen (they end at ${Math.round(foot())}px)` : ''}`,
@@ -711,7 +711,7 @@ console.log('\nThe songs in the books, over eight visits');
   ok(`the songs change from visit to visit (${seen.size} different sets in 8)`, seen.size > 1);
 }
 
-console.log('\nThe ring of eight in real windows, a visitor');
+console.log('\nThe eight in real windows, a visitor');
 // The window's height sets its size, so here are windows people have: Bennett's Mac and his iPhone under Chrome's bars first.
 for (const [w, h, what] of [[1512, 828, "Bennett's Mac"], [1186, 871, "Ghost's own view of the site on his Mac"], [395, 678, "Bennett's iPhone"], [375, 667, 'a small iPhone'], [320, 568, 'the smallest phone'], [820, 1100, 'a tablet'], [768, 930, 'an older tablet'], [1024, 768, 'a tablet on its side'], [1000, 900, 'a small window'], [900, 1000, 'a narrow window'], [1366, 660, 'a low laptop'], [1920, 1080, 'a big screen']]) {
   const ctx = await reader(w < 720 ? 'phone' : w < 900 ? 'tablet' : 'computer', 'visitor', w, h);
@@ -722,18 +722,13 @@ for (const [w, h, what] of [[1512, 828, "Bennett's Mac"], [1186, 871, "Ghost's o
     const parts = [['books', '[data-pile=books]', '.fan-cover'], ['albums', '[data-pile=albums]', '.mm-sleeve'], ...['chorus-bill', 'teach-burgee', 'art-frame', 'atlas-book', 'garlic-bulb', 'about-stamp'].map((k) => [k, '.' + k, `.${k} .it`])].flatMap(([k, by, pic]) => [{ k, ...box(all(pic)) }, ...all(by + ' .thing-name').map((n) => ({ k, name: 1, ...box([n]) }))]);
     const over = (a, b) => a.r > b.l + 1 && a.l < b.r - 1 && a.b > b.t + 1 && a.t < b.b - 1;
     const area = (q) => { const b = box(all(q)); return (b.r - b.l) * (b.b - b.t); }, share = (q) => +(area(q) / area('.mm-sleeve')).toFixed(2); // beside the pile of albums
-    const word = box(all('.about-stamp .thing-name')), bulb = box(all('.garlic-bulb .it')); // the bulb's box starts at the tip of its stalk
-    const pic = (k) => parts.find((q) => q.k === k && !q.name), ring = ['books', 'albums', 'chorus-bill', 'teach-burgee', 'art-frame', 'atlas-book', 'garlic-bulb', 'about-stamp'].map(pic);
-    const gaps = ring.map((a, i) => { const z = ring[(i + 1) % 8], dx = Math.max(z.l - a.r, a.l - z.r), dy = Math.max(z.t - a.b, a.t - z.b); return Math.round(dx > 0 && dy > 0 ? Math.hypot(dx, dy) : Math.max(dx, dy)); }); // clockwise, from the songbooks
-    return { gaps, stalk: [Math.round(bulb.l - word.r), Math.round(bulb.t - word.b)], poster: share('.chorus-bill .it'), stamp: share('.about-stamp .st'), mark: Math.round(box(all('.about-stamp svg circle')).l), foot: Math.round(Math.max(...parts.map((q) => q.b))), head: Math.round(Math.min(...parts.map((q) => q.t)) - document.querySelector('.mm-head').getBoundingClientRect().bottom), l: Math.min(...parts.map((q) => q.l)), r: Math.max(...parts.map((q) => q.r)), gap: Math.round(parts.find((q) => q.k === 'albums').l - parts.find((q) => q.k === 'books').r), touch: parts.flatMap((a, i) => parts.slice(i + 1).filter((b) => b.k !== a.k && over(a, b)).map((b) => a.k + (a.name ? ' name' : '') + ' on ' + b.k + (b.name ? ' name' : ''))), sideways: document.documentElement.scrollWidth > innerWidth };
+    const five = ['about-stamp', 'chorus-bill', 'teach-burgee', 'art-frame', 'garlic-bulb'].map((k) => parts.find((q) => q.k === k && !q.name));
+    const gaps = five.slice(1).map((z, i) => Math.round(z.l - five[i].r)); // from the left
+    return { gaps, poster: share('.chorus-bill .it'), stamp: share('.about-stamp .st'), mark: Math.round(box(all('.about-stamp svg circle')).l), foot: Math.round(Math.max(...parts.map((q) => q.b))), head: Math.round(Math.min(...parts.map((q) => q.t)) - document.querySelector('.mm-head').getBoundingClientRect().bottom), l: Math.min(...parts.map((q) => q.l)), r: Math.max(...parts.map((q) => q.r)), touch: parts.flatMap((a, i) => parts.slice(i + 1).filter((b) => b.k !== a.k && over(a, b)).map((b) => a.k + (a.name ? ' name' : '') + ' on ' + b.k + (b.name ? ' name' : ''))), sideways: document.documentElement.scrollWidth > innerWidth };
   });
-  ok(`${what}, ${w} by ${h}: all eight and their names show above the player's bar (they end at ${d.foot}px of ${h - 61}), none touches another; ${d.gap}px between the songbooks and the albums`, d.foot <= h - 61 && d.head >= -4 && d.l >= 0 && d.r <= w && d.touch.length === 0 && !d.sideways, JSON.stringify(d));
-  // Equally spaced around the ring (Bennett, Dec 23, 2026). A tablet held upright is too narrow for the stamp and the poster to stand beside the rest, so its gaps differ more.
-  // The garlic, seventh, stands further out ("move the garlic down and left a little bit so the circle feels more balanced", then "down and to the left more"), so the gaps on its two sides are wider.
-  if (w >= 720) { const [rest, garlic] = [d.gaps.filter((_, i) => i !== 5 && i !== 6), d.gaps.slice(5, 7)]; ok(`${what}: the eight stand evenly around the ring, with ${rest.join(', ')}px between neighbors, and ${garlic.join(' and ')}px either side of the garlic`, Math.min(...d.gaps) >= 20 && Math.max(...rest) <= (w <= 1000 ? 100 : 75) && Math.max(...rest) <= Math.min(...rest) * 2.2 && Math.max(...garlic) <= 135, JSON.stringify(d.gaps)); }
-  // The poster and the stamp are in balance with the rest (Bennett, Dec 23, 2026). On a phone the two piles on top are bigger, and Art hangs between the stamp and the poster, so those two are smaller.
-  ok(`${what}: the poster covers ${d.poster} of the pile of albums and the stamp ${d.stamp}, and the postmark shows whole (${d.mark}px from the edge)`, d.poster >= (w < 720 ? 0.7 : 1.05) && d.stamp >= (w < 720 ? 0.63 : 0.95) && d.mark >= 4, JSON.stringify([d.poster, d.stamp, d.mark]));
-  ok(`${what}: the word About keeps clear of the garlic's stalk (${d.stalk[0]}px beside it, ${d.stalk[1]}px above it)`, d.stalk[0] >= 20 || d.stalk[1] >= 8, JSON.stringify(d.stalk));
+  ok(`${what}, ${w} by ${h}: all eight and their names show above the player's bar (they end at ${d.foot}px of ${h - 61}), none touches another`, d.foot <= h - 61 && d.head >= -4 && d.l >= 0 && d.r <= w && d.touch.length === 0 && !d.sideways, JSON.stringify(d));
+  // The five are small beside the big three, and evenly spread.
+  ok(`${what}: the five are small (the poster covers ${d.poster} of the pile of albums, the stamp ${d.stamp}) and stand ${d.gaps.join(', ')}px apart; the postmark shows whole (${d.mark}px from the edge)`, d.poster <= 0.6 && d.stamp <= 0.6 && Math.min(...d.gaps) >= 3 && Math.max(...d.gaps) - Math.min(...d.gaps) <= 14 && d.mark >= 3, JSON.stringify([d.poster, d.stamp, d.gaps, d.mark]));
   if (what === "Bennett's Mac") {
     await page.locator('[data-pile=books]').click(); await page.mouse.move(2, 2); await page.waitForTimeout(2300);
     const low = await page.evaluate(() => Math.round(Math.max(...[...document.querySelectorAll('.thing .thing-name,.teach-burgee .it,[data-pile=albums] .thing-name')].map((e) => e.getBoundingClientRect().bottom))));
