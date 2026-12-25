@@ -1,13 +1,13 @@
 {
- "theme": "movingmusic-2026-12-24-c",
+ "theme": "movingmusic-2026-12-25",
  "package": {
   "name": "movingmusic",
-  "version": "2.23.0"
+  "version": "2.24.0"
  },
- "from_ghost": "2026-12-23",
+ "from_ghost": "2026-12-25",
  "zip": {
-  "bytes": 2476275,
-  "sha256": "e429f3c613420ea4def46429eef4e8c89ca73058fb174a009c2ed7166efbfb20"
+  "bytes": 2474597,
+  "sha256": "a61508aaf6f525d77f9a5a6b458c3b68e00be256f20674cae6e5e604f7feec67"
  },
  "files": {
   "LICENSE": {
@@ -15,8 +15,8 @@
    "sha256": "56df280a26071c1e84578abcb1e7dce02502d27816bce1184617e93ee5b086bf"
   },
   "MOVINGMUSIC.md": {
-   "bytes": 40977,
-   "sha256": "3c49154fce82ddf7cf07d0b920b7d30ab44fcfba785f9c4883ca3c5607908728"
+   "bytes": 41724,
+   "sha256": "212058b44149b98ddfccbc4aad922d95baa8a042722a78be845f027eca29d918"
   },
   "README.md": {
    "bytes": 1320,
@@ -379,8 +379,8 @@
    "sha256": "501efce97cbcb5844c471a5cb5d934b80e159f3459bf3aed06e70cbd1b45d173"
   },
   "assets/js/mm/piles.js": {
-   "bytes": 25922,
-   "sha256": "4f26a1a501580240ffc9d42da5e7059a509743c481300facef13a53fe710ddf9"
+   "bytes": 23447,
+   "sha256": "8e14730711f7b944ba3530ffd1b31f0c2366e2dc5245c54764a4dbaf02583e34"
   },
   "assets/js/mm/portal-skin.js": {
    "bytes": 1879,
@@ -423,8 +423,8 @@
    "sha256": "14319cf742611c7671b22562709f091be96685fba6bc767ac5e1a0273874ea8c"
   },
   "home.hbs": {
-   "bytes": 20987,
-   "sha256": "23cbe4b80a639f88c1e762efbe845c6d46e3cf3d4c9e9831476273466121f97b"
+   "bytes": 21037,
+   "sha256": "7e36be464e4c042ff90d718a86ac5f4b3d420aa8ecda94109635c90b62c3fff8"
   },
   "index.hbs": {
    "bytes": 852,
@@ -440,7 +440,7 @@
   },
   "package.json": {
    "bytes": 2401,
-   "sha256": "39c80f51c8cce944437fb79c358303fe7b782830a3a42a613cdf62a44c55d2f8"
+   "sha256": "438e18805bcf465f43e271268646ebb747ddce7b8d6b9b29c6b38f0d34f1685d"
   },
   "page-about.hbs": {
    "bytes": 2046,
