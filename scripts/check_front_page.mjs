@@ -32,6 +32,7 @@
 // Then it walks through the eight things to click: all closed (three stand large, with the
 // other five in a small row below them), the books, a book, the albums, an album. What is open comes first and the other seven lie below it,
 // in an arc, or on a phone four above three.
+// With the code injection it also tries the song buttons in an open book: the play arrows, the + and Play all.
 // Then it reads the header on a song, on the Songbooks page, on Index, on About and on the
 // garlic page, the press clippings beside the story on About, and the newspaper page of a story
 // in the press (the tag Media).
@@ -134,6 +135,8 @@ async function reader(size, who, width, height) {
   if (CODE) {
     // The picker's one question to the worker, answered here. Nothing is sent.
     await ctx.route(/workers\.dev\/pick\?/, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"pick":"walking"}' }));
+    // The player from this repo, not the one the code injection names.
+    await ctx.route(/moving-music-player@\w+\/player\.js/, (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(new URL('../player.js', import.meta.url), 'utf8') }));
     // The site's code injection, where Ghost puts it.
     await ctx.route((url) => url.origin === BASE, async (route) => {
       if (route.request().resourceType() !== 'document') return route.fallback();
@@ -709,6 +712,33 @@ console.log('\nThe songs in the books, over eight visits');
   }
   ok('no song shows in two books, none lists more than seven, and a song open to anyone is first when there is one', bad.length === 0, bad.join(', '));
   ok(`the songs change from visit to visit (${seen.size} different sets in 8)`, seen.size > 1);
+}
+
+if (CODE) {
+  console.log('\nThe song buttons in an open book');
+  // On the local site Walking & Jogging, the free member's songbook, holds one song for paid members only.
+  for (const who of ['visitor', 'free', 'paid']) for (const size of ['phone', 'computer']) {
+    const ctx = await reader(size, who), { page, errors } = await open(ctx, '/');
+    if (who === 'free') await page.waitForSelector('.books .mm-free-burst', { timeout: 8000 }).catch(() => {});
+    await fanOut(page);
+    const read = () => page.evaluate(() => [...document.querySelectorAll('.fan-book')].map((e) => { const leaf = e.querySelector('.fan-leaf'), go = leaf.querySelector('.leaf-all');
+      return { slug: e.querySelector('.fan-cover').className.match(/card--([a-z-]+)/)[1], go: go.hidden ? null : go.textContent, total: parseInt(leaf.querySelector('.n').textContent, 10), spill: leaf.scrollHeight - leaf.clientHeight,
+        songs: [...leaf.querySelectorAll('li')].map((li) => ({ to: li.querySelector('a').getAttribute('href'), access: li.dataset.access, play: li.querySelector('.leaf-play').dataset.icon, said: li.querySelector('.leaf-play').getAttribute('aria-label'), add: li.querySelector('.leaf-add').hidden ? null : li.querySelector('.leaf-add').dataset.icon })) }; }));
+    const books = await read(), open1 = (b, x) => who === 'paid' || x.access === 'public' || (who === 'free' && x.access === 'members' && ['walking', 'courage'].includes(b.slug));
+    ok(`${who}, ${size}: every song in every book has a play arrow and a +, or a lock when this reader can't open it`, books.length === BOOKS.length && books.every((b) => b.spill <= 0 && b.songs.every((x) => (x.play === 'play' && x.add === 'plus' && x.said.startsWith('Play: ')) || (x.play === 'lock' && !x.add && !open1(b, x)))) && books.every((b) => b.songs.every((x) => !open1(b, x) || x.play === 'play')), JSON.stringify(books));
+    ok(`${who}, ${size}: the button of each book says Play all when all of it opens, and otherwise how many songs do: ${books.map((b) => b.go).join(', ')}`, books.every((b) => b.go === null || b.go === 'Play all' || (parseInt(b.go.slice(5), 10) < b.total)) && (who !== 'paid' || books.every((b) => b.go === 'Play all')) && (who !== 'free' || (books[0].go === `Play ${books[0].total - 1} songs` && books[5].go === 'Play all')), JSON.stringify(books.map((b) => [b.slug, b.go, b.total])));
+    const at = books.findIndex((b) => b.go && b.songs.some((x) => x.play === 'play')), queue = () => page.evaluate(() => [document.querySelectorAll('.mmp-queue-item').length, document.querySelector('.mmp-queue-label').textContent]);
+    if (at > -1) {
+      await page.evaluate((i) => document.querySelectorAll('.fan-cover')[i].click(), at); await page.waitForTimeout(1600);
+      const leaf = page.locator('.fan-book.is-open .fan-leaf');
+      await leaf.locator('.leaf-add:visible').first().click(); await page.waitForTimeout(300); const one = await queue(), icon = await leaf.locator('.leaf-add:visible').first().getAttribute('data-icon');
+      await leaf.locator('.leaf-all').click(); await page.waitForTimeout(500); const many = await queue(), wanted = books[at].go === 'Play all' ? books[at].total : parseInt(books[at].go.slice(5), 10);
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `songs-${who}-${size}.png`) });
+      await page.locator('.mmp-toast-action').click(); await page.waitForTimeout(400); const back = await queue();
+      ok(`${who}, ${size}: + adds one song, one tap on ${books[at].go} puts all ${wanted} in the player under the book's name, and Undo brings the old playlist back`, one[0] === 1 && icon === 'check' && many[0] === wanted && many[1] === BOOKS[at][1] && back[0] === 1 && page.url().replace(/#.*/, '') === BASE + '/' && errors.length === 0, JSON.stringify([one, icon, many, back, page.url(), errors]));
+    } else ok(`${who}, ${size}: a book with songs to play`, false);
+    await ctx.close();
+  }
 }
 
 console.log('\nThe eight in real windows, a visitor');

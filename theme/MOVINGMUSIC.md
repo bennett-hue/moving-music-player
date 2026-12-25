@@ -116,6 +116,12 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.25.0 (Dec 25, 2026): play buttons in the open songbooks
+
+- An open book on the front page has Play all beside its song count, and each song has a play arrow and the + of the other lists (Bennett: "1 click load the whole books into the player to play all", "each one should have a little play arrow beside it like other lists"). `piles.js` draws them; `player.js` 0.13.0 does the work through `window.MMP` (`playSong`, `toggleSong`, `playList`) and says when an icon may need to change (`mmp:change`). With an older player the buttons do not show.
+- Play all puts the whole songbook in the player, the songs on the page first, in place of the playlist that was there. The message has an Undo. Saved setlists are not touched.
+- A song the reader can't open has a lock, and Play all leaves it out and says how many it plays. A free member opens the public songs, their own songbook and Songs of Courage.
+
 ## 2.24.0 (Dec 25, 2026): three big, five small
 
 - On arrival the front page has three big things, the songbooks, the albums and the Atlas, and About, Chorus, the Teachers' Kit, Art and Garlic in one small row below them (Bennett: "the three biggies ... then we keep the icons in a small row of 5 of them below the big 3"). It replaces the ring, where all eight were about one size. On a computer the songbooks stand in the middle, the largest. On a phone they stand above the other two.

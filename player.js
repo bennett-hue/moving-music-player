@@ -1,7 +1,11 @@
 /*!
- * Moving Music Player v0.12.0
+ * Moving Music Player v0.13.0
  * Fixed-bottom playlist audio player for movingmusic.works
  * https://github.com/bennett-hue/moving-music-player
+ *
+ * v0.13.0: window.MMP can play, add and queue songs for a list the theme draws itself
+ * (the songbooks on the front page): playSong, toggleSong, playList. The document gets
+ * an "mmp:change" event whenever a play or + button may need another icon.
  *
  * v0.2.0 model: cards have a `+` button that ADDS songs to a user-curated
  * playlist (persists in localStorage across pages). Once added, the icon
@@ -496,6 +500,9 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+    .mmp-toast.has-action { display: flex; align-items: center; width: max-content; }
+    .mmp-toast.has-action span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .mmp-toast-action { flex: 0 0 auto; }
     .mmp-queue-actions {
       display: inline-flex; gap: 6px; align-items: center;
     }
@@ -708,6 +715,9 @@
     fullscreenOn: '<svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zM5 10h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>',
     fullscreenOff: '<svg viewBox="0 0 24 24"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>',
   };
+
+  window.MMP = window.MMP || {};
+  window.MMP.icons = ICONS;
 
   // ----- state -----
   let state = {
@@ -1382,6 +1392,64 @@
   window.MMP.addYouTubeToQueue = addYouTubeToPlaylist;
   window.MMP.isReady = () => true;
 
+  // ---- Songs from a list the theme draws ----
+  // A song is { slug, title }. The caller leaves out songs this reader can't open.
+  const songItem = (song, media) => ({
+    slug: song.slug, title: song.title, isPaid: false, isMembers: false,
+    audioUrl: (media && media.audioUrl) || null,
+    youtubeId: (media && media.youtubeId) || null,
+    ytStart: (media && media.startSeconds) || 0,
+    ytEnd: (media && media.endSeconds) || null,
+    loaded: !!(media && (media.audioUrl || media.youtubeId)), cardEl: null,
+  });
+
+  // Plays one song now, or pauses it if it is the one playing. The rest of the playlist stays.
+  async function playSong(song) {
+    const at = inPlaylist(song.slug);
+    if (at >= 0 && at === state.currentIdx) { togglePlay(); return; }
+    if (at >= 0) { playIdx(at); return; }
+    // Look for the recording first: a song without one would skip to whatever comes next.
+    const media = await fetchAudioUrl(song.slug);
+    if (media.unplayable) { showToast('No recording yet: ' + song.title); return; }
+    if (inPlaylist(song.slug) >= 0) { playIdx(inPlaylist(song.slug)); return; } // a second tap while it was loading
+    playNowCutInLine(songItem(song, media));
+  }
+
+  function toggleSong(song) {
+    if (inPlaylist(song.slug) >= 0) removeFromPlaylist(song.slug);
+    else addToPlaylist(songItem(song));
+  }
+
+  // Puts a whole list in the player in place of what was there, and plays it. Saved
+  // setlists are not touched, and Undo in the message brings the old playlist back.
+  function playList(name, songs) {
+    if (!songs.length) return;
+    const before = { queue: state.queue, currentIdx: state.currentIdx, linkedSetlistId: state.linkedSetlistId, queueLabel: state.queueLabel };
+    const refresh = () => { persistStateNow(); schedulePush(); renderQueue(); renderTrack(); };
+    state.queue = songs.map((song) => songItem(song));
+    state.currentIdx = -1;
+    state.linkedSetlistId = null;
+    state.queueLabel = name;
+    refresh();
+    playIdx(0);
+    const count = songs.length + (songs.length === 1 ? ' song' : ' songs');
+    showToast('Playing ' + count + ' from ' + name, before.queue.length ? {
+      label: 'Undo',
+      run: () => {
+        try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) {}
+        try { if (ytPlayer && ytReady) ytPlayer.pauseVideo(); } catch (e) {}
+        Object.assign(state, before);
+        refresh();
+      },
+    } : null);
+  }
+
+  window.MMP.playSong = playSong;
+  window.MMP.toggleSong = toggleSong;
+  window.MMP.playList = playList;
+  window.MMP.inPlaylist = (slug) => inPlaylist(slug) >= 0;
+  window.MMP.isPlaying = (slug) => !!state.queue[state.currentIdx] && state.queue[state.currentIdx].slug === slug && isCurrentlyPlaying();
+
   // Cross-origin bridge for the atlas map iframe (served from raw.githack.com).
   // Messages: { source:'mmp-atlas', action:'play'|'queue', videoId, label, startSec?, endSec?, sourceUrl? }
   window.addEventListener('message', function (ev) {
@@ -1535,13 +1603,27 @@
 
   let toastEl = null;
   let toastTimer = null;
-  function showToast(message) {
+  function showToast(message, action) {
     if (!toastEl) {
       toastEl = document.createElement('div');
       toastEl.className = 'mmp-toast';
       document.body.appendChild(toastEl);
     }
     toastEl.textContent = message;
+    toastEl.classList.toggle('has-action', !!action);
+    if (action) {
+      // The words shorten on a narrow screen; the button never does.
+      const words = document.createElement('span');
+      words.textContent = message;
+      toastEl.textContent = '';
+      toastEl.appendChild(words);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mmp-toast-action';
+      btn.textContent = action.label;
+      btn.addEventListener('click', () => { toastEl.classList.remove('is-visible'); action.run(); });
+      toastEl.appendChild(btn);
+    }
     // Force reflow so the transition fires when we re-add the class.
     toastEl.classList.remove('is-visible');
     void toastEl.offsetWidth;
@@ -1549,7 +1631,7 @@
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       if (toastEl) toastEl.classList.remove('is-visible');
-    }, 2400);
+    }, action ? 8000 : 2400);
   }
 
   function removeFromPlaylist(slug) {
@@ -2908,6 +2990,7 @@
       btn.setAttribute('aria-label', locked ? 'Locked' : (added ? 'Remove from playlist' : 'Add to playlist'));
       btn.innerHTML = locked ? ICONS.lock : (added ? ICONS.check : ICONS.plus);
     });
+    document.dispatchEvent(new CustomEvent('mmp:change'));
   }
 
   // ----- DOM observer: refresh per-page card scan when sort/pagination changes -----
@@ -2939,6 +3022,7 @@
             if (n.closest && n.closest('.mmp-simple-audio')) return false;
             if (n.closest && n.closest('.mmp-simple-audio-add')) return false;
             if (n.closest && n.closest('.mmp-card-play')) return false;
+            if (n.closest && n.closest('.fan-leaf')) return false; // the songbooks draw their own buttons
             if (n.closest && n.closest('.mmp-simple-audio-wrapper')) return false;
             if (n.closest && n.closest('.mmp-bar')) return false;
             return true;

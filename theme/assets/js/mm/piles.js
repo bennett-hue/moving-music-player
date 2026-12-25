@@ -52,6 +52,63 @@
     pools.slice().sort(function (x, y) { return x.all.length - y.all.length; }).forEach(function (pool) { take(pool, function () { return true; }, 7); });
     pools.forEach(function (pool) { pool.ul.textContent = ''; pool.picks.forEach(function (li) { pool.ul.appendChild(li); }); });
 
+    // ---- The song buttons (Bennett, Dec 25, 2026: "1 click load the whole books into the player", and "each one should have a
+    // little play arrow beside it"). Each song has a play arrow and the + of the other lists, and the book a button that
+    // plays all of it: the songs on the page first, then the rest. They work through player.js (window.MMP) and show once it is there.
+    // A song this reader can't open has a lock instead, and "Play all" leaves it out. A visitor opens the public songs. A free
+    // member also opens the members' songs of the songbook they picked, which picker.js marks on its cover, and of Songs of Courage.
+    var head = document.querySelector('.mm-head'), free = !!head && head.classList.contains('mm-head--free'), visitor = !!document.querySelector('.mm-head [data-portal=signin]');
+    var slugOf = function (li) { return li.querySelector('a').pathname.replace(/^\/|\/$/g, ''); };
+    var songOf = function (li) { return { slug: slugOf(li), title: li.querySelector('a').textContent.trim() }; };
+    var allowed = function (li) {
+      if (isOpen(li) || (!free && !visitor)) return true;
+      if (visitor || li.getAttribute('data-access') !== 'members') return false;
+      return pools.some(function (pool, i) {
+        return els[i].querySelector('.card--courage, .mm-free-burst') && pool.all.some(function (other) { return link(other) === link(li); });
+      });
+    };
+    var button = function (cls) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; return b; };
+    // Writes only what changed: player.js watches the page for changes.
+    var face = function (b, icon, label) {
+      if (b.getAttribute('data-icon') !== icon) { b.setAttribute('data-icon', icon); b.innerHTML = window.MMP.icons[icon]; }
+      if (b.getAttribute('aria-label') !== label) { b.setAttribute('aria-label', label); b.title = label.replace(/:.*/, ''); }
+    };
+    var askToJoin = function () { var b = document.querySelector('.mm-head .mm-sub'); if (b) b.click(); }; // Sign up, or Support the songbook
+    var player = function () { return window.MMP && window.MMP.playList ? window.MMP : null; };
+    var queueOf = function (pool) { return pool.picks.concat(pool.all.filter(function (li) { return pool.picks.indexOf(li) < 0; })).filter(allowed); };
+    pools.forEach(function (pool, i) {
+      var leaf = els[i].querySelector('.fan-leaf'), n = leaf.querySelector('.n'), bar = document.createElement('div');
+      bar.className = 'leaf-bar'; n.parentNode.insertBefore(bar, n); bar.appendChild(n);
+      pool.go = button('leaf-all'); pool.go.innerHTML = '<i></i><span></span>'; bar.appendChild(pool.go);
+      pool.go.addEventListener('click', function () { var P = player(); if (P) P.playList(leaf.querySelector('h2').textContent.trim(), queueOf(pool).map(songOf)); });
+      pool.picks.forEach(function (li) {
+        li.play = button('leaf-play'); li.add = button('leaf-add');
+        li.insertBefore(li.play, li.firstChild); li.appendChild(li.add);
+        li.play.addEventListener('click', function () { var P = player(); if (!P) return; if (allowed(li)) P.playSong(songOf(li)); else askToJoin(); });
+        li.add.addEventListener('click', function () { var P = player(); if (P && allowed(li)) P.toggleSong(songOf(li)); });
+      });
+    });
+    function songButtons() {
+      var P = player(); if (!P || !stage.isConnected) return;
+      pools.forEach(function (pool) {
+        var can = queueOf(pool).length, words = can === pool.all.length ? 'Play all' : 'Play ' + can + (can === 1 ? ' song' : ' songs'), text = pool.go.querySelector('span'), i = pool.go.querySelector('i');
+        if (text.textContent !== words) text.textContent = words;
+        if (!i.firstChild) i.innerHTML = P.icons.play;
+        pool.go.hidden = !can;
+        pool.picks.forEach(function (li) {
+          var song = songOf(li), ok = allowed(li), on = ok && P.isPlaying(song.slug), added = ok && P.inPlaylist(song.slug);
+          face(li.play, ok ? (on ? 'pause' : 'play') : 'lock', (ok ? (on ? 'Pause: ' : 'Play: ') : (visitor ? 'Sign up to play: ' : 'Join to play: ')) + song.title);
+          li.play.classList.toggle('is-locked', !ok); li.add.hidden = !ok;
+          if (ok) face(li.add, added ? 'check' : 'plus', (added ? 'Remove from playlist: ' : 'Add to playlist: ') + song.title);
+          li.classList.toggle('is-on', on);
+        });
+      });
+      if (!fan.classList.contains('has-player')) { fan.classList.add('has-player'); if (W) fit(); }
+    }
+    document.addEventListener('mmp:change', songButtons);
+    // picker.js marks the free member's songbook a moment after the page loads.
+    if (free && window.MutationObserver) new MutationObserver(function (list) { if (list.some(function (m) { return [].some.call(m.addedNodes, function (x) { return x.classList && x.classList.contains('mm-free-burst'); }); })) songButtons(); }).observe(fan, { childList: true, subtree: true });
+
     var covers = els.map(function (e) {
       var c = e.querySelector('.fan-cover');
       e.insertAdjacentHTML('afterbegin', '<div class="sh"></div>' + draw.pages('var(--paint)'));
@@ -307,6 +364,7 @@
     // Put everything in its place without moving there, then let it move.
     stage.tabIndex = -1; // so Escape works after a click
     stage.classList.add('is-on', 'is-new'); fit(); void stage.offsetHeight; stage.classList.remove('is-new');
+    songButtons();
     if (window.ResizeObserver) new ResizeObserver(function () { if (stage.clientWidth !== W) fit(); }).observe(stage);
     else addEventListener('resize', fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);

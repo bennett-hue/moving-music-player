@@ -114,6 +114,8 @@ html body .mmp-simple-audio-add.is-in-playlist{background:var(--mmp-paper-2);col
 
 /* Messages, sharing, and the shared-playlist banner */
 html body .mmp-toast{background:var(--mmp-ink);color:var(--mmp-card);border-radius:2px;font-family:var(--mmp-sans);font-size:14px;font-weight:500}
+html body .mmp-toast.is-visible .mmp-toast-action{pointer-events:auto}
+html body .mmp-toast-action{margin:-6px -8px -6px 10px;padding:6px 8px;background:none;border:0;color:var(--mmp-pink);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 html body .mmp-share-overlay{background:rgba(35,31,27,.45)}
 html body .mmp-share-modal{background:var(--mmp-card);color:var(--mmp-ink);border-radius:2px;font-family:var(--mmp-sans)}
 html body .mmp-share-title{font-family:var(--mmp-serif);font-size:24px;font-weight:500}

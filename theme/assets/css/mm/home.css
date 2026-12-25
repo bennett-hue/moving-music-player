@@ -51,6 +51,26 @@
 .fan-leaf li a{display:block;font-family:var(--serif);font-size:1.14rem;line-height:1.2;text-decoration:none;padding:.38rem 0}
 .fan-leaf li+li{border-top:1px solid #ddd0b6}
 .fan-leaf li a:hover{color:var(--red);text-decoration:underline}
+/* The song buttons (piles.js): a play arrow before each song, the + of the other lists after it, and Play all beside the
+   song count. They show once the player is there. */
+.leaf-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:.3rem 0 .4rem}
+.leaf-bar .n{margin:0}
+.leaf-all,.leaf-play,.leaf-add{display:none;border:0;background:none;padding:0;color:var(--red);cursor:pointer;font:inherit;touch-action:manipulation}
+.has-player .leaf-all:not([hidden]){display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 13px 0 8px;background:var(--red);color:#fbf8f2;border-radius:2px;font-family:"Work Sans","Helvetica Neue",Arial,sans-serif;font-size:.875rem;font-weight:600;line-height:1;white-space:nowrap}
+.leaf-all i{display:block;width:20px;height:20px}
+.is-on .fan-book .leaf-bar svg,.is-on .fan-book li svg{position:static;display:block;width:20px;height:20px;fill:currentColor;pointer-events:none}
+.has-player .fan-leaf li:not([hidden]){display:flex;align-items:center}
+.has-player .fan-leaf li a{flex:1;min-width:0}
+.has-player .leaf-play,.has-player .leaf-add:not([hidden]){display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:50%}
+.has-player .leaf-play{margin:0 4px 0 -8px}
+.leaf-add{color:var(--ink-2)}
+.leaf-add[data-icon=check]{color:var(--red)}
+.leaf-play.is-locked{color:#7d7263}
+.leaf-play.is-locked svg{transform:scale(.8)}
+.leaf-all:hover{background:#6f2419!important}
+.leaf-play:hover,.leaf-add:hover{background:#ece3d0}
+.fan-leaf li.is-on a{color:var(--red)}
+.leaf-all:focus-visible,.leaf-play:focus-visible,.leaf-add:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .fan-leaf .all{font-weight:600;padding-top:.5rem;font-size:.95rem;color:var(--red)}
 .is-on .fan-cover,.is-on .fan-cover.mm-has-burst{position:absolute;cursor:pointer;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.45,.05,.25,1)}
 .is-on .is-open .fan-cover{transform:rotateY(-172deg)}
