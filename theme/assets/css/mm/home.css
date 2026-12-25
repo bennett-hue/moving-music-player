@@ -129,6 +129,7 @@
 
 /* Art is his papercut A Is for Axe in its frame, hung a little to the right (Bennett, Dec 24, 2026: "tilt it to the right"). */
 .af{aspect-ratio:480/585;rotate:2.2deg}
+@media (max-width:760px){.af{rotate:-2.4deg}} /* on a phone it hangs between the stamp and the poster, which both tilt to the right */
 .af img{display:block;width:100%;height:auto;box-shadow:0 1px 2px rgba(35,31,27,.35),0 9px 16px rgba(35,31,27,.28)}
 
 /* The holes along the stamp's edges are cut by the first background; the second fills the paper inside them. */

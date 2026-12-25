@@ -116,6 +116,10 @@ Then these code injection blocks can be deleted in Ghost Admin and in `ghost/cod
 
 Tested on a local Ghost 6.84.2 with `node scripts/check_front_page.mjs`, alone and with the live code injection of Dec 21, 2026 put into every page, as a visitor, a free member and a paid member, from 320px to 1600px wide. See `docs/theme.md` in the repo.
 
+## 2.23.1 (Dec 24, 2026): Art tilts to the left on a phone
+
+Bennett: "phone view the art needs to pivot to the left to create variety". On a phone Art hangs between About and the Chorus, and all three tilted to the right. Now `.af` in `home.css` tilts it 2.4 degrees to the left up to 760px wide. On anything wider it still tilts to the right. piles.js sets it 5px to the left there, so the gaps on its two sides are even.
+
 ## 2.23.0 (Dec 24, 2026): an eighth thing, Art
 
 Bennett sells his papercuts on the Papercuttings page now, and asked: "Should there be an "art" icon on the front page?" He saw a picture of it, then said: "yes but tilt it to the right".

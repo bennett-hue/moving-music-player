@@ -221,7 +221,7 @@
         // The frame hangs between the stamp and the poster, which are a little smaller on a phone to make room. The three names stand on one line.
         var m = down ? 0.88 * b : b, free;
         at.about = at.chorus = m; x.chorus += (T.chorus.l * (b - m)) * 0.9; x.about = -x.chorus + (down ? 4 : 0);
-        free = x.chorus - T.chorus.l * m - x.about - T.about.r * m; at.art = Math.min(m, (free - 14) / 0.9); x.art = x.about + T.about.r * m + free / 2;
+        free = x.chorus - T.chorus.l * m - x.about - T.about.r * m; at.art = Math.min(m, (free - 14) / 0.9); x.art = x.about + T.about.r * m + free / 2 - (down ? 5 : 0); // on a phone it tilts to the left, so its foot swings toward the poster
         y.chorus -= down ? 0.06 * b : 0; y.about = y.chorus - (down ? 0 : 0.04 * b); y.art = y.about + under(m) - under(at.art);
         y.garlic = y.atlas = y.chorus + name(m) + g + T.teach.h * c; y.teach = y.atlas + (down ? 6 : 0);
       }
