@@ -16,7 +16,7 @@
 // worker would not allow is cut off, as in a real browser. Second, three settings pick
 // what is run, so that a check can be shown to fail on the code before a change:
 //
-//     ONLY=P,G              run only these parts (P, W, G, S, F, L, E, R)
+//     ONLY=P,G              run only these parts (P, W, G, S, F, L, H, E, R)
 //     PLAYER_JS=<file>      the player to load in place of this repo's player.js
 //     WORKER_DIR=<folder>   the worker folder to run in place of this repo's worker/
 //     AS_IS=1               run parts E and R even against a Worker that does not take the token
@@ -552,6 +552,45 @@ async function runL(browser) {
   await leaves(c.who, c.d, L.slice(0, 3));
 }
 
+// The member changes a linked playlist while a read is on its way, and moves on before the
+// read is in.
+async function runH(browser) {
+  const withSong = [...A, 'playable-h-one'];
+  const clear = (d) => d.page.evaluate(() => document.querySelector('.mmp-queue-clear').click());
+  const begin = async (name) => {
+    const one = await oneDevice(browser, name);
+    one.d.slow = { '/setlists/': 1500 };
+    await comeBack(one.d, MINUTE);
+    await add(one.d, 'playable-h-one');
+    await sleep(200);
+    return one;
+  };
+
+  console.log('\nAdd a song before the read is in, then clear the playlist');
+  const a = await begin('Hope Clear');
+  await clear(a.d);
+  check(await until(() => same(slugsAt(a.who, 'Friday row'), withSong)), 'the song goes into "Friday row" all the same');
+  equal(await kept(a.d), { songs: [], linked: null }, 'and the playlist is empty, linked to nothing');
+
+  console.log('\nAdd a song before the read is in, then save the playlist as a new setlist');
+  const b = await begin('Hope Copy');
+  await save(b.d, 'Copy');
+  await add(b.d, 'playable-h-two');
+  check(await until(() => same(slugsAt(b.who, 'Friday row'), withSong) && same(slugsAt(b.who, 'Copy'), [...withSong, 'playable-h-two'])), 'the first song goes into "Friday row", and a song added after that into the new setlist');
+  equal(await heading(b.d), 'Copy', 'and the playlist is linked to the new one');
+
+  console.log('\nThe same clear, and the phone changed the setlist meanwhile');
+  const c = await twoDevices(browser, 'Hope Phone');
+  devices.push(c.phone, c.laptop);
+  c.laptop.slow = { '/setlists/': 1500 };
+  await comeBack(c.laptop, MINUTE);
+  await add(c.laptop, 'playable-h-one');
+  await sleep(200);
+  await clear(c.laptop);
+  await sleep(6500);
+  equal(slugsAt(c.who, 'Friday row'), [...A, 'playable-p-one'], 'the phone\'s change to "Friday row" stands');
+}
+
 // Does this Worker let a browser send the member's token to the playlist route?
 const workerTakesToken = () => allowedByPreflight('GET', WORKER + '/playlist/abcd1234', { authorization: 'Bearer x' });
 const other = (method, path, body, who) => (async () => worker.fetch(new Request(WORKER + path, {
@@ -714,6 +753,7 @@ async function checks(browser) {
   if (wanted('S')) await runS(browser);
   if (wanted('F')) await runF(browser);
   if (wanted('L')) await runL(browser);
+  if (wanted('H')) await runH(browser);
   if (process.env.AS_IS || await workerTakesToken()) {
     if (wanted('E')) await runE(browser);
     if (wanted('R')) await runR(browser);

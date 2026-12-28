@@ -1,7 +1,11 @@
 /*!
- * Moving Music Player v0.16.4
+ * Moving Music Player v0.16.5
  * Fixed-bottom playlist audio player for movingmusic.works
  * https://github.com/bennett-hue/moving-music-player
+ *
+ * v0.16.5: a change that is held back from its linked setlist while a read is on its way
+ * (v0.15.2) still goes into that setlist if the member clears the playlist or moves on to
+ * another one before the read is in.
  *
  * v0.16.4: a change to the playlist counts as waiting until a request with it has gone
  * out, so it is sent when the member leaves the page while Ghost is still being asked for
@@ -992,8 +996,9 @@
   let remoteReadAt = 0;
   // True while that read is on its way. See holdSetlistWrites.
   let readUnderWay = false;
-  // The linked setlist's songs as they stood before a change that is being held back.
-  let heldWrite = null;
+  // The changes being held back, by setlist id. before: the setlist's slugs as they stood
+  // before the change. songs: its songs with the change.
+  let heldWrites = new Map();
   // The changes to the playlist on this page, counted, and how many of them the Worker has
   // said it holds. A read of the playlist is sure to hold only the changes the Worker held
   // when the read began. See syncFromRemote.
@@ -1185,6 +1190,10 @@
     if (state.currentIdx < 0) renderTrack();
   }
 
+  // Does a saved setlist hold these songs, in this order?
+  const hasSongs = (set, slugs) => !!set && Array.isArray(set.songs) && set.songs.length === slugs.length
+    && set.songs.every((s, i) => !!s && s.slug === slugs[i]);
+
   // The same comparison, made when the setlists arrive from the Worker (exchangeSetlists).
   // Another device may have changed or deleted the setlist this page's playlist is linked
   // to. The playlist on the page is then no longer that setlist, and the next change here
@@ -1197,10 +1206,8 @@
     const set = loadNamedSetlists()[id];
     // A change made here while the read was on its way has not gone into the setlist yet
     // (holdSetlistWrites). The setlist is then compared with the songs from before it.
-    const slugs = heldWrite && heldWrite.id === id ? heldWrite.slugs : state.queue.map((t) => t.slug);
-    const holds = !!set && Array.isArray(set.songs) && set.songs.length === slugs.length
-      && set.songs.every((s, i) => !!s && s.slug === slugs[i]);
-    if (holds) return;
+    const held = heldWrites.get(id);
+    if (hasSongs(set, held ? held.before : state.queue.map((t) => t.slug))) return;
     state.linkedSetlistId = null;
     state.queueLabel = null;
     persistStateNow();
@@ -1210,15 +1217,15 @@
   // into its linked setlist (syncLinkedSetlist). Until the read is in, this page cannot
   // know whether another device changed that setlist, and a change written now would
   // carry the newest time and win over it. The change shows in the playlist at once. When
-  // the read is in and the link has been checked, it goes into the setlist, if the
-  // playlist is still linked to it. The hold ends after four seconds whatever happens, so
+  // the read is in, it goes into the setlist, if the setlist still has the songs it had
+  // before the change. The member may have cleared the playlist or opened another by then:
+  // the change was made to that setlist, and goes into it all the same. The hold ends after four seconds whatever happens, so
   // a slow or failed read never keeps a change out of its setlist for long. It also ends
   // when the member leaves the page: a change that is waiting then goes into its setlist
   // as it did before there was a hold, or it would be in the playlist and not in the
   // setlist on the next page.
   function holdSetlistWrites() {
     readUnderWay = true;
-    heldWrite = null;
     let over = false;
     const end = () => {
       if (over) return;
@@ -1226,12 +1233,14 @@
       clearTimeout(timer);
       window.removeEventListener('pagehide', end);
       readUnderWay = false;
-      const held = heldWrite;
-      heldWrite = null;
-      if (held && held.id === state.linkedSetlistId) {
-        syncLinkedSetlist();
-        renderQueue();
-      }
+      const held = heldWrites;
+      heldWrites = new Map();
+      if (held.size === 0) return;
+      held.forEach((change, id) => {
+        if (hasSongs(loadNamedSetlists()[id], change.before)) writeSetlistSongs(id, change.songs);
+      });
+      unlinkIfSetlistMovedOn();
+      renderQueue();
     };
     const timer = setTimeout(end, 4000);
     window.addEventListener('pagehide', end);
@@ -3023,7 +3032,9 @@
       if (!window.confirm('Replace current queue with "' + set.name + '"?')) return;
     }
     const cardBySlug = new Map(state.cardsOnPage.map(c => [c.slug, c]));
-    state.queue = set.songs.map(s => {
+    // With a change to this setlist still held back (holdSetlistWrites), open it as changed.
+    const held = heldWrites.get(id);
+    state.queue = (held ? held.songs : set.songs).map(s => {
       const card = cardBySlug.get(s.slug);
       const audioUrl = (card && card.audioUrl) || s.audioUrl || null;
       const youtubeId = s.youtubeId || null;
@@ -3459,15 +3470,7 @@
       state.linkedSetlistId = null;
       return;
     }
-    if (readUnderWay) {
-      // A read from the Worker is on its way: hold this change back (holdSetlistWrites).
-      // The setlist still has the songs from before the change. Keep them to compare.
-      if (!heldWrite || heldWrite.id !== state.linkedSetlistId) {
-        heldWrite = { id: state.linkedSetlistId, slugs: (Array.isArray(set.songs) ? set.songs : []).map((x) => (x ? x.slug : null)) };
-      }
-      return;
-    }
-    set.songs = state.queue.map(t => ({
+    const songs = state.queue.map(t => ({
       slug: t.slug, title: t.title,
       isPaid: !!t.isPaid, isMembers: !!t.isMembers,
       audioUrl: t.audioUrl || null,
@@ -3475,8 +3478,21 @@
       ytStart: t.ytStart || 0,
       ytEnd: t.ytEnd || null,
     }));
+    if (readUnderWay) {
+      // A read from the Worker is on its way: hold this change back (holdSetlistWrites).
+      // The setlist still has the songs from before the change. Keep them to compare.
+      const held = heldWrites.get(state.linkedSetlistId);
+      const before = held ? held.before : (Array.isArray(set.songs) ? set.songs : []).map((x) => (x ? x.slug : null));
+      heldWrites.set(state.linkedSetlistId, { before, songs });
+      return;
+    }
+    writeSetlistSongs(state.linkedSetlistId, songs);
+  }
+  function writeSetlistSongs(id, songs) {
+    const all = loadNamedSetlists();
+    const set = all[id];
+    set.songs = songs;
     set.updated_at = Date.now();
-    all[state.linkedSetlistId] = set;
     saveNamedSetlists(all);
     if (set.shareId) scheduleSharedPush(set);
   }
