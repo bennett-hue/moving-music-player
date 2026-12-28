@@ -20,7 +20,7 @@ Once the file is published on GitHub (this repo, `main` branch), it's reachable 
 <script src="https://cdn.jsdelivr.net/gh/bennett-hue/moving-music-player@main/player.js" defer></script>
 ```
 
-Paste that into **Ghost Admin → Settings → Code injection → Site Footer** (not Header — needs `defer` and the DOM).
+Paste that into **Ghost Admin → Settings → Code injection → Site Header**. On the live site the `player.js` line is in the Site header code, with `defer`, pinned to a commit (`ghost/codeinjection-head.html`, near the end). The Site footer code holds the picker line (`ghost/codeinjection-foot.html`). This note said Site Footer until Dec 28, 2026. Keep one `player.js` line: a second one would load two players.
 
 To pin a specific version, replace `@main` with `@v0.1.0` (after tagging a release).
 

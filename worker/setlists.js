@@ -10,9 +10,9 @@
 //
 // /setlists/:uuid is for the member the UUID belongs to, and nobody else. The player
 // sends Ghost's signed entitlement token, as the chorus page does, and memberFrom in
-// chorus.js checks it. The playlist route trusts the UUID alone; that is not enough here,
-// because Ghost puts the UUID in every newsletter's unsubscribe link, and a delete of a
-// setlist travels to all of a member's devices.
+// chorus.js checks it. The playlist route trusts the UUID alone. That is not enough
+// here: a UUID is a name for a member, not a password, and a change to a setlist travels
+// to all of a member's devices.
 //
 // The Worker stores what the player sends. The player does the merging
 // (mergeSetlistDocs in player.js), because two devices can each hold setlists the other
