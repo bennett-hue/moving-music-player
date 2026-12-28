@@ -1,7 +1,10 @@
 /*!
- * Moving Music Player v0.16.0
+ * Moving Music Player v0.16.1
  * Fixed-bottom playlist audio player for movingmusic.works
  * https://github.com/bennett-hue/moving-music-player
+ *
+ * v0.16.1: a change that is waiting for a read from the Worker (v0.15.2) goes into its
+ * linked setlist when the member leaves the page, so it is not lost.
  *
  * v0.16.0: the player sends Ghost's signed member token with its playlist requests, as
  * it does with its setlists requests, so that the Worker can give a member's playlist to
@@ -1164,7 +1167,10 @@
   // carry the newest time and win over it. The change shows in the playlist at once. When
   // the read is in and the link has been checked, it goes into the setlist, if the
   // playlist is still linked to it. The hold ends after four seconds whatever happens, so
-  // a slow or failed read never keeps a change out of its setlist for long.
+  // a slow or failed read never keeps a change out of its setlist for long. It also ends
+  // when the member leaves the page: a change that is waiting then goes into its setlist
+  // as it did before there was a hold, or it would be in the playlist and not in the
+  // setlist on the next page.
   function holdSetlistWrites() {
     readUnderWay = true;
     heldWrite = null;
@@ -1173,6 +1179,7 @@
       if (over) return;
       over = true;
       clearTimeout(timer);
+      window.removeEventListener('pagehide', end);
       readUnderWay = false;
       const held = heldWrite;
       heldWrite = null;
@@ -1182,6 +1189,7 @@
       }
     };
     const timer = setTimeout(end, 4000);
+    window.addEventListener('pagehide', end);
     return end;
   }
 

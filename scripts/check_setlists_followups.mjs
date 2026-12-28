@@ -313,6 +313,19 @@ async function runW(browser) {
   equal(await kept(d), { songs: withSong, linked: id }, 'the playlist keeps the song too, and stays linked to "Friday row"');
   equal(await heading(d), 'Friday row', 'and still shows the setlist\'s name');
   check(await until(() => same(playlistSlugsAt(who), withSong)), 'the Worker\'s copy of the playlist has the song');
+
+  console.log('\nThe same, and the member leaves the page at once, before the read is in');
+  await sleep(1500);
+  d.slow = { '/setlists/': 1500, '/playlist/': 1500 };
+  await load(d, { settle: false });
+  await add(d, 'playable-w-two');
+  await sleep(150);
+  d.slow = {};
+  await load(d);
+  const both = [...withSong, 'playable-w-two'];
+  check(await until(() => same(slugsAt(who, 'Friday row'), both), 12000), 'the song still goes into "Friday row", and reaches the Worker from the next page');
+  equal(await localSlugs(d, 'Friday row'), both, 'the browser\'s copy of "Friday row" has it');
+  equal({ ...(await kept(d)), heading: await heading(d) }, { songs: both, linked: id, heading: 'Friday row' }, 'and the playlist has it, still linked to "Friday row"');
 }
 
 async function runG(browser) {
