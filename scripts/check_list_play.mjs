@@ -108,7 +108,9 @@ const go = (page, slug) => page.locator('article.feed:has(a[href="/' + slug + '/
 const add = (page, slug) => page.locator('article.feed:has(a[href="/' + slug + '/"]) .mmp-card-play').click();
 const settle = (page, ms = 1500) => page.waitForTimeout(ms);
 
-const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
+// A request made as a page goes away can slip past Playwright's routes. This browser finds
+// no host but this machine and uses no proxy, so such a request reaches no one.
+const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'] });
 try {
   // ---------------- a visitor
   let d = await open(browser);

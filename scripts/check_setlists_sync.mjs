@@ -520,7 +520,9 @@ async function checks(browser) {
   }
 }
 
-const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+// A request made as a page goes away can slip past Playwright's routes. This browser finds
+// no host but this machine and uses no proxy, so such a request reaches no one.
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'] });
 try {
   await checks(browser);
 } finally {

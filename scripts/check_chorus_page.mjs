@@ -497,7 +497,11 @@ function checkPin() {
 }
 
 const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
-const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'], proxy: LIVE && proxy ? { server: proxy } : undefined });
+// A request made as a page goes away can slip past Playwright's routes. Unless this run is
+// meant to look at the live page, the browser finds
+// no host but this machine and uses no proxy, so such a request reaches no one.
+const SEALED = LIVE ? [] : ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'];
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', ...SEALED], proxy: LIVE && proxy ? { server: proxy } : undefined });
 try {
   if (LIVE && SHOTS) await shots(browser);
   else {
