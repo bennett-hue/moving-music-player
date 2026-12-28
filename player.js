@@ -1,7 +1,13 @@
 /*!
- * Moving Music Player v0.15.0
+ * Moving Music Player v0.15.1
  * Fixed-bottom playlist audio player for movingmusic.works
  * https://github.com/bennett-hue/moving-music-player
+ *
+ * v0.15.1: the playlist's link to a saved setlist is checked when the setlists arrive
+ * from the Worker too, and not only when a playlist arrives. If the linked setlist no
+ * longer holds the songs of the playlist on the page, because another device changed or
+ * deleted it, the playlist is linked to nothing ("Custom playlist") and a change to it
+ * goes into no setlist. See "The playlist's link to a setlist" in docs/setlists.md.
  *
  * v0.15.0: every row of a song list (the Index and the songbook pages) has a play arrow
  * beside its + (Bennett, Dec 28, 2026). The arrow plays the song at once and keeps the
@@ -1066,6 +1072,24 @@
     renderQueue();
     renderCardButtons();
     if (state.currentIdx < 0) renderTrack();
+  }
+
+  // The same comparison, made when the setlists arrive from the Worker (exchangeSetlists).
+  // Another device may have changed or deleted the setlist this page's playlist is linked
+  // to. The playlist on the page is then no longer that setlist, and the next change here
+  // would write this page's songs over the other device's. So the link holds only while
+  // the linked setlist has the same songs, in the same order, as the playlist. Otherwise
+  // the playlist is linked to nothing, and a change to it goes into no setlist.
+  function unlinkIfSetlistMovedOn() {
+    const id = state.linkedSetlistId;
+    if (!id) return;
+    const set = loadNamedSetlists()[id];
+    const holds = !!set && Array.isArray(set.songs) && set.songs.length === state.queue.length
+      && set.songs.every((s, i) => !!s && s.slug === state.queue[i].slug);
+    if (holds) return;
+    state.linkedSetlistId = null;
+    state.queueLabel = null;
+    persistStateNow();
   }
 
   async function syncFromRemote() {
@@ -2530,6 +2554,8 @@
       writeNamedSetlists(merged.lists);
       writeDeletedSetlists(merged.deleted);
       if (setlistsDocKey(localSetlistsDoc()) !== mergedKey) return;
+      // The setlists in this browser changed. Is the playlist still the setlist it is linked to?
+      unlinkIfSetlistMovedOn();
       renderQueue();
     }
     try {

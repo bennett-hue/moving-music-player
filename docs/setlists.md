@@ -19,6 +19,7 @@ The sheet says the specs were done. Claude did not find them on Dec 28: they are
 - Signed out: nothing changes. Setlists stay in that browser only.
 - The first time a member is signed in after this ships, the setlists already in their browser become theirs and go to their other devices. A member who made the same setlist by hand on two devices will see it twice. Nothing is lost.
 - A playlist that arrives from another device and does not match the saved setlist it was linked to shows as "Custom playlist". Changes to it go into no setlist until the member loads or saves one.
+- The same happens when the setlists arrive and the setlist the playlist is linked to was changed or deleted on another device (v0.15.1): the playlist on the page shows as "Custom playlist". The setlist keeps the other device's change.
 - There are no new buttons and no new words, except one message, shown once, to a member whose setlists have grown past what one document can hold (380 KB, which Claude reckons at about 87 setlists of 15 songs): "Too many saved playlists to keep in step across your devices. Delete a few." Bennett may want other words there. It is in `putSetlists` in `player.js`.
 
 ## How it works
@@ -114,6 +115,7 @@ What the player does now (`applyRemoteQueue` and `playSharedNow` in `player.js`)
 - When the link holds, the songs are taken from the setlist itself and not from the playlist, so nothing else a playlist carries (titles, audio addresses) can get into a setlist. If the browser already has that very playlist linked to that very setlist, it is left as it is, with the song that is on.
 - The setlists are exchanged before the playlist is applied, with a wait of three seconds at most, so that the comparison is made with the setlist as it stands now.
 - Play now on a shared setlist unlinks the playlist.
+- Since v0.15.1 the same comparison is made when the setlists arrive (`unlinkIfSetlistMovedOn`, called from `exchangeSetlists`). If the exchange changed the setlists in the browser, and the linked setlist no longer has the same songs, in the same order, as the playlist on the page, or is gone, the playlist is linked to nothing. Before this, a page whose read of the playlist failed kept its older playlist linked to a setlist that another device had just changed, and the next song added wrote the older songs over that change. See "Follow-ups of Dec 28, 2026".
 
 What this does not change: the playlist route. The songs in the playlist itself can still be replaced through it, as they can today. Whether that route should check who is asking is a question for Bennett, and it is not changed here.
 
@@ -211,11 +213,30 @@ The new time matters: it is later than the delete mark, so every device keeps th
 ```bash
 cd worker && npm ci && npm test            # 114 tests; 57 of them are for this
 cd .. && node scripts/check_setlists_sync.mjs   # 91 checks, about two and a half minutes
+node scripts/check_setlists_followups.mjs       # the follow-ups of Dec 28, 2026
 ```
 
 The page check needs Playwright and Chrome, as the other page checks do. It opens a stand-in page with this repository's `player.js`, talks to the real Worker code inside the script, and sends nothing to the live Worker, to Ghost or to the site. It plays a visitor, one member on a phone and a laptop, a second member on the same phone, a Worker that is out of reach, a Worker that answers with an error, a browser that cannot store, and the four ways a playlist could be written into a setlist it did not come from (see "The playlist's link to a setlist").
 
 Every one of these runs against stand-ins: tokens signed in the script, a Map in place of Cloudflare's store, and a browser whose permission requests the test tool answers itself. Nothing here has met Ghost's real token, Cloudflare's real store or a member's real browser. The repository's front page check, which tries the song buttons with `player.js` on a local Ghost, was not run for this branch.
+
+## Follow-ups of Dec 28, 2026
+
+Three changes made after the go-live, on the branch `claude/setlists-followups-2026-12-28`, one commit each. They close or shrink the cases the independent review left open. Each can go live without the others. None is live until Bennett says yes.
+
+Their page check is `scripts/check_setlists_followups.mjs`. It plays one member on a phone and a laptop. Unlike the first page check, it lets the Worker's own answer decide whether a browser may send a request, as a real browser does.
+
+### 1. The link is checked when the setlists arrive (player v0.15.1)
+
+What it closes. A member has "Friday row" as the playlist on a phone and a laptop. The phone adds a song. The laptop loads a new page, the setlists arrive, and the read of the playlist fails. The laptop kept its older playlist, still linked to "Friday row", and the next song added on the laptop wrote the older songs over the phone's change. The phone's song was gone from the setlist on every device.
+
+What the player does now. When the setlists arrive and change what the browser holds, the player compares the linked setlist with the playlist on the page (`unlinkIfSetlistMovedOn` in `player.js`). If they differ, or the setlist was deleted, the playlist is linked to nothing.
+
+What a member may notice. The words over the playlist change from the setlist's name to "Custom playlist", and the Save button reads "Save" again. A song added then goes into the playlist and into no setlist. The setlist is as the other device left it, under My lists.
+
+What it does not fix. A page that stays open and reads nothing new: its next change still replaces the whole setlist (change 2 shrinks that). Two devices that change one setlist at the same moment: the later change still wins, whole.
+
+Goes live by a pin of `player.js` alone. No Worker deploy.
 
 ## Going live the first time
 
