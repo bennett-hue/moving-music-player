@@ -211,7 +211,7 @@ Nothing below has been done.
 
 To undo:
 
-- Step 4: put the old commit back in the `player.js` line (`86644b3` on Dec 28, 2026). Members keep every setlist in their browsers. Nothing is lost, and nothing syncs.
+- Step 4: put the old commit back in the `player.js` line (`86644b3` on Dec 28, 2026). Members keep every setlist in their browsers. Nothing is lost, and nothing syncs. The old player reads only the list of songs from a stored playlist, so the two fields the new player added to it do no harm.
 - Step 2: revert the merge on `main` and push, which deploys the Worker without the routes. The stored documents stay in KV, unused.
 
 ## Known gaps
