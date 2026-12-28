@@ -16,7 +16,7 @@
 // worker would not allow is cut off, as in a real browser. Second, three settings pick
 // what is run, so that a check can be shown to fail on the code before a change:
 //
-//     ONLY=P,G              run only these parts (P, W, G, S, E, R)
+//     ONLY=P,G              run only these parts (P, W, G, S, F, E, R)
 //     PLAYER_JS=<file>      the player to load in place of this repo's player.js
 //     WORKER_DIR=<folder>   the worker folder to run in place of this repo's worker/
 //     AS_IS=1               run parts E and R even against a Worker that does not take the token
@@ -133,13 +133,14 @@ async function allowedByPreflight(method, url, headers) {
 // ---------------------------------------------------------------- a device
 
 // member: who is signed in on it. player: the player file it loads. failGet: a GET to the
-// Worker whose path starts with this fails. slow: { path start: ms } holds a request back
+// Worker whose path starts with this fails. status500: the same, with a 500 from the
+// Worker for an answer. slow: { path start: ms } holds a request back
 // before the Worker sees it. slowAnswer: the same, for the answer to a GET the Worker has
 // already read its store for.
 // noToken: Ghost gives this signed-in member no token. sent: what it asked the Worker.
 async function device(browser, label, who, { source = fs.readFileSync(PLAYER_JS, 'utf8') } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  const d = { label, context, member: who, source, failGet: '', slow: {}, slowAnswer: {}, noToken: false, sent: [], blocked: [], errors: [], page: null, name: '' };
+  const d = { label, context, member: who, source, failGet: '', status500: '', slow: {}, slowAnswer: {}, noToken: false, sent: [], blocked: [], errors: [], page: null, name: '' };
   await context.route('**/*', async (route) => {
     const req = route.request();
     const url = req.url();
@@ -163,6 +164,10 @@ async function device(browser, label, who, { source = fs.readFileSync(PLAYER_JS,
         const entry = { m: method, p: pathname, token: !!headers.authorization, status: 0 };
         d.sent.push(entry);
         if (method === 'GET' && d.failGet && pathname.startsWith(d.failGet)) return await route.abort();
+        if (method === 'GET' && d.status500 && pathname.startsWith(d.status500)) {
+          entry.status = 500;
+          return await route.fulfill({ status: 500, headers: { 'Access-Control-Allow-Origin': SITE }, body: 'error' });
+        }
         if (!(await allowedByPreflight(method, url, headers))) {
           d.blocked.push(method + ' ' + pathname);
           entry.status = -1;
@@ -451,6 +456,43 @@ async function runS(browser) {
   }
 }
 
+// The songs in the player's list on the page.
+const rows = (d) => d.page.evaluate(() => [...document.querySelectorAll('.mmp-queue-item')].map((n) => n.getAttribute('data-id')));
+
+async function runF(browser) {
+  const withSong = [...A, 'playable-p-one'];
+  for (const [what, set] of [['gets no answer', 'failGet'], ['gets an error (500)', 'status500']]) {
+    console.log('\nFailed read. The phone adds a song, the laptop comes back into view, and its read of the playlist ' + what);
+    const { who, phone, laptop } = await twoDevices(browser, 'Fay ' + set);
+    devices.push(phone, laptop);
+    laptop[set] = '/playlist/';
+    const from = laptop.sent.length;
+    await comeBack(laptop, MINUTE);
+    await sleep(3500);
+    check(asked(laptop, from, 'GET', '/playlist/').length > 0, 'the laptop asks for the playlist');
+    equal(asked(laptop, from, 'PUT', '/playlist/').length, 0, 'and sends none of its own');
+    equal(playlistSlugsAt(who), withSong, 'the Worker still holds the playlist with the phone\'s song');
+    await load(phone);
+    equal(await rows(phone), withSong, 'and the phone\'s next page shows it');
+    laptop[set] = '';
+    await comeBack(laptop, MINUTE);
+    check(await until(async () => same(await rows(laptop), withSong)), 'when a later read works, the laptop shows it too');
+  }
+
+  console.log('\nA member the Worker holds no playlist for');
+  const who = member('Fern First');
+  const d = await device(browser, 'device with a playlist the Worker lacks', who);
+  devices.push(d);
+  await load(d);
+  await play(d, A[0]);
+  await add(d, A[1]);
+  check(await until(() => same(playlistSlugsAt(who), A)), 'a playlist of two songs reaches the Worker');
+  await sleep(1500);
+  kv.m.delete('playlist:' + who.uuid);
+  await load(d);
+  check(await until(() => same(playlistSlugsAt(who), A)), 'if the Worker has none, the next page sends the one in the browser');
+}
+
 // Does this Worker let a browser send the member's token to the playlist route?
 const workerTakesToken = () => allowedByPreflight('GET', WORKER + '/playlist/abcd1234', { authorization: 'Bearer x' });
 const other = (method, path, body, who) => (async () => worker.fetch(new Request(WORKER + path, {
@@ -611,6 +653,7 @@ async function checks(browser) {
   if (wanted('W')) await runW(browser);
   if (wanted('G')) await runG(browser);
   if (wanted('S')) await runS(browser);
+  if (wanted('F')) await runF(browser);
   if (process.env.AS_IS || await workerTakesToken()) {
     if (wanted('E')) await runE(browser);
     if (wanted('R')) await runR(browser);

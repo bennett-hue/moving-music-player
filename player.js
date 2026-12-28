@@ -1,7 +1,10 @@
 /*!
- * Moving Music Player v0.16.2
+ * Moving Music Player v0.16.3
  * Fixed-bottom playlist audio player for movingmusic.works
  * https://github.com/bennett-hue/moving-music-player
+ *
+ * v0.16.3: a read of the playlist that fails sends nothing. The page sends its playlist
+ * unasked only when the Worker has answered that it holds none for this member.
  *
  * v0.16.2: a playlist read from the Worker never replaces a change that the read began
  * too early to hold, even when the change has reached the Worker by the time the read is
@@ -1032,14 +1035,16 @@
     return r;
   }
 
+  // null: the Worker has no playlist for this member. undefined: the Worker did not
+  // answer, or not with a playlist, so nothing is known about what it holds.
   async function fetchRemotePlaylist(uuid) {
     try {
       const r = await askPlaylist(uuid, {}, false);
-      if (!r.ok) return null;
+      if (!r.ok) return undefined;
       const txt = await r.text();
       if (!txt || txt === 'null') return null;
       return JSON.parse(txt);
-    } catch (e) { return null; }
+    } catch (e) { return undefined; }
   }
 
   function buildSyncPayload() {
@@ -1222,7 +1227,9 @@
         if (playlistChanges > playlistAtWorker) pushPlaylistNow();
       } else if (remote && Array.isArray(remote.queue)) {
         applyRemoteQueue(remote);
-      } else if (state.queue.length > 0) {
+      } else if (remote === null && state.queue.length > 0) {
+        // Only when the Worker said it has nothing. After a read that failed it may hold a
+        // newer playlist from another device, and this page's would replace it.
         pushPlaylistNow();
       }
     } finally {
