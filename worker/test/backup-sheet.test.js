@@ -298,6 +298,19 @@ test('a setlist too long for one cell is noted, and the run goes on', async () =
   assert.equal(JSON.parse(rows('Log').find((r) => r[5] === 'sl_b')[10]).name, 'Short');
 });
 
+test('a setlist with more songs than one cell can list still backs up, and is not taken for changed', async () => {
+  const huge = setlist('sl_huge', 'Everything', Array.from({ length: 2000 }, (_, i) => 'a-song-with-a-long-slug-to-fill-the-cell-' + i), 1766000000000);
+  await put(ANN, [huge]);
+  await run('backupSetlists');
+  const row = rows('Setlists')[0];
+  assert.equal(row[4], 2000);
+  assert.equal(row[7].length, 45000);
+  assert.ok([...ss.tabs.values()].flatMap((t) => t.cells.flat()).every((c) => typeof c !== 'string' || c.length <= 50000), 'no cell is over what Sheets holds');
+  await run('backupSetlists');
+  assert.equal(rows('Log').length, 1);
+  assert.deepEqual(rows('Runs')[1].slice(4, 7), [0, 0, 0]);
+});
+
 test('the script takes another Worker address from its properties', async () => {
   await seed();
   props.WORKER_URL = 'https://other-worker.test/';

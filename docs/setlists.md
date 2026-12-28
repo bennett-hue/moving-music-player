@@ -176,7 +176,7 @@ The new time matters: it is later than the delete mark, so every device keeps th
 ## Checks
 
 ```bash
-cd worker && npm ci && npm test            # 113 tests; 56 of them are for this
+cd worker && npm ci && npm test            # 114 tests; 57 of them are for this
 cd .. && node scripts/check_setlists_sync.mjs   # 64 checks, about a minute
 ```
 

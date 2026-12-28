@@ -221,8 +221,14 @@ function whole_(setlist) {
 // number and "1/2" into a date. A leading apostrophe makes Sheets keep the cell as the
 // text it is. Sheets does not show the apostrophe and does not hand it back.
 function text_(v) {
-  var s = v == null ? '' : String(v);
+  var s = clip_(v);
   return s ? "'" + s : '';
+}
+
+// Text cut to what one cell holds.
+function clip_(v) {
+  var s = v == null ? '' : String(v);
+  return s.length > CELL_MAX ? s.slice(0, CELL_MAX) : s;
 }
 
 // A cell read back from the sheet, as text.
@@ -232,6 +238,6 @@ function plain_(v) {
 
 // True if a cell read back from the sheet holds this text.
 function same_(cell, value) {
-  var v = value == null ? '' : String(value);
+  var v = clip_(value);
   return cell === v || cell === "'" + v;
 }
