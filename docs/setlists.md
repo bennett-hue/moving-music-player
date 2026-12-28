@@ -211,9 +211,10 @@ The new time matters: it is later than the delete mark, so every device keeps th
 ## Checks
 
 ```bash
-cd worker && npm ci && npm test            # 114 tests; 57 of them are for this
+cd worker && npm ci && npm test            # 130 tests
 cd .. && node scripts/check_setlists_sync.mjs   # 91 checks, about two and a half minutes
-node scripts/check_setlists_followups.mjs       # the follow-ups of Dec 28, 2026
+node scripts/check_setlists_followups.mjs       # the follow-ups of Dec 28, 2026, about five minutes
+node scripts/check_step_c.mjs                   # rehearses step C of follow-up 3 in a copy
 ```
 
 The page check needs Playwright and Chrome, as the other page checks do. It opens a stand-in page with this repository's `player.js`, talks to the real Worker code inside the script, and sends nothing to the live Worker, to Ghost or to the site. It plays a visitor, one member on a phone and a laptop, a second member on the same phone, a Worker that is out of reach, a Worker that answers with an error, a browser that cannot store, and the four ways a playlist could be written into a setlist it did not come from (see "The playlist's link to a setlist").
@@ -222,7 +223,13 @@ Every one of these runs against stand-ins: tokens signed in the script, a Map in
 
 ## Follow-ups of Dec 28, 2026
 
-Three changes made after the go-live, on the branch `claude/setlists-followups-2026-12-28`, one commit each. They close or shrink the cases the independent review left open. Each can go live without the others. None is live until Bennett says yes.
+Three changes made after the go-live, on the branch `claude/setlists-followups-2026-12-28`. They close or shrink the cases the first independent review left open. A second review found faults in changes 2 and 3, and the fixes for them sit on top as commits of their own ("4. Fixes after the second review"). None is live until Bennett says yes.
+
+What can go live by itself:
+
+- Change 1, by a pin at `c72f454`. No deploy.
+- The Worker part of change 3, with its switch at `optional` (step A below). A deploy.
+- Changes 2 and 3 in the player go together, by a pin at a commit whose `player.js` says v0.16.6 or later. Do not pin a commit whose `player.js` says v0.15.2 to v0.16.5: each lacks a fix.
 
 Their page check is `scripts/check_setlists_followups.mjs`. It plays one member on a phone and a laptop. Unlike the first page check, it lets the Worker's own answer decide whether a browser may send a request, as a real browser does.
 
@@ -246,8 +253,10 @@ What the player does now (`player.js`):
 
 - When the page comes back into view, it reads the playlist and the setlists from the Worker again, as a page load does (`freshenOnReturn`, which calls `syncFromRemote`). Back into view means the member switched back to the tab, woke the phone, or came back with the Back button. It also reads when the connection comes back.
 - Not more than once a minute for each open page (`REREAD_AFTER_MS`). A read is two requests to the Worker, and one to Ghost if the member's token is more than four minutes old. Signed-out visitors ask nothing.
-- While a read is on its way, at page load too, a change to the playlist shows at once, but is not written into its linked setlist until the read is in and the link has been checked (`holdSetlistWrites`). If another device changed that setlist, the playlist becomes a "Custom playlist" and the change goes into no setlist. If nothing changed, the change goes into the setlist as before. The hold ends after four seconds whatever happens, and when the member leaves the page (v0.16.1): the change then goes into its setlist as it did before there was a hold.
-- A change the member makes on the page stands. A playlist that was read before the change, or before the Worker took the change, does not replace it (`playlistUnsent`). The page sends its own playlist instead. Before this, a song added in a page's first moment could drop out of the playlist a second later.
+- While a read is on its way, at page load too, a change to the playlist shows at once, but is not written into its linked setlist until the read is in and the link has been checked (`holdSetlistWrites`). If another device changed that setlist, the playlist becomes a "Custom playlist" and the change goes into no setlist. If nothing changed, the change goes into the setlist as before. The hold ends after four seconds whatever happens, and when the member leaves the page (v0.16.1): the change then goes into its setlist as it did before there was a hold. If the member clears the playlist or opens another one before the read is in, the change still goes into the setlist it was made to (v0.16.5).
+- A change the member makes on the page stands. A read that began before the Worker held the change does not replace it, however long the read takes (v0.16.2: `playlistChanges` and `playlistAtWorker`). The page sends its own playlist if the Worker does not hold it yet. Before this, a song added in a page's first moment could drop out of the playlist a second later.
+- A read of the playlist that fails sends nothing (v0.16.3). The page sends its playlist unasked only when the Worker answered that it has none.
+- A playlist that was saved before the one this page last sent is left alone (v0.16.6). The Worker's store can take up to a minute to show a write everywhere.
 - A playlist that arrives with the same songs and the same link as the page's is left alone, so a song that is on goes on (`applyRemoteQueue`).
 
 What a member may notice. A tab left open shows the other device's playlist and setlists when they come back to it, where it used to show them only after a reload. If the other device's playlist does not hold the song that is on, the song plays to its end and the bar shows the new playlist. A song added in the first moment of a page now stays in the playlist.
@@ -259,9 +268,12 @@ What it does not fix:
 - Inside the minute, a page that comes back reads nothing.
 - If the read fails or takes more than four seconds, the page goes on as before this change.
 - Two devices that change one setlist at the same moment: the later change wins, whole.
-- The playlist itself is still one whole playlist, and the last one sent wins.
+- The playlist itself is still one whole playlist, and the last one sent wins. A member who adds a song on a page that has not read the phone's change yet, or whose read failed, sends that page's playlist with the song, and the phone's song is gone from the playlist.
+- A member who comes back to a page, adds a song and leaves before the read is in: the page's older songs and the new one go into the linked setlist, and a song another device added to it is gone. It was so before this change too.
+- Two tabs of one browser. If the other tab changed the setlist, and the member adds a song in this one before the read is in, this tab's songs replace the other tab's. It was so before this change too.
+- The rule for a playlist saved earlier goes by each device's own clock. If another device's clock runs behind, its change can be passed over on a page that has sent a playlist itself, until that page is loaded again.
 
-Goes live by a pin of `player.js` alone. No Worker deploy.
+Goes live with the player of change 3 (step B below).
 
 ### 3. The playlist route takes the member's token (Worker, and player v0.16.0)
 
@@ -274,18 +286,19 @@ What changed in the Worker (`worker/worker.js`):
 - One line, `const PLAYLIST_TOKEN = 'optional';`, is the switch. `optional`: nobody is turned away, as today. `required`: only the member reads and writes the playlist. With no good token the Worker answers 401, with another member's 403, and 503 if the site's keys cannot be read. A test pins the line to `optional`, so the switch cannot be thrown by accident: step C changes the line and that test together.
 - Shared setlists (`/shared/:shareId`) are as they were.
 
-What changed in the player (`player.js`, `askPlaylist`): it sends the member's token with playlist requests when Ghost gives one, asks Ghost for a new one once if the Worker answers 401, and asks for one as soon as the playlist changes, so that it is in hand if the member leaves the page. If the browser cannot send a request with the token at all, the player sends it once more without. That is what a Worker from before this change needs, so the player works with the old Worker and the new one.
+What changed in the player (`player.js`, `askPlaylist`): it sends the member's token with playlist requests when Ghost gives one, asks Ghost for a new one once if the Worker answers 401, and asks for one as soon as the playlist changes, so that it is in hand if the member leaves the page. If the browser cannot send a request with the token at all, the player sends it once more without. That is what a Worker from before this change needs. Such a Worker does not name who asked in its answers, and after the first such answer the page sends no token on this route (v0.16.4), so that a change made just before leaving needs no second try. A change counts as waiting until a request with it has gone out, so it is sent on leaving even while Ghost is still being asked for a token (v0.16.4).
 
-Going live, in this order. "Deploy" means a push to `main` under `worker/`.
+Going live, in this order, the Worker first. "Deploy" means a push to `main` under `worker/`.
 
 | Step | What | Deploy | What a member notices |
 | --- | --- | --- | --- |
 | A | The Worker with this change, switch at `optional`. | Yes | Nothing. The pinned player sends no token and is served as today. |
-| B | Pin the site to player v0.16.0 (Site header code). | No | Nothing. Playlist requests now carry the token. |
+| B | Pin the site to player v0.16.6 or later (Site header code). | No | Nothing. Playlist requests now carry the token. |
 | C | Set the switch to `required` (the line in `worker/worker.js`, and the test "the switch ships as optional" in `worker/test/playlist.test.js`). | Yes | Nothing, on a page loaded after step B. |
 
 Checks by hand:
 
+- Before step C, run `node scripts/check_step_c.mjs`. It turns the switch in a temporary copy and runs the Worker's tests there. All must pass.
 - After step A, in a signed-in tab on movingmusic.works, run this in the console. It only reads. It should print `200 "own"`. Any other word means the Worker did not accept a real member token: stop, and do not go on to step C.
 
     ```js
@@ -302,7 +315,7 @@ To undo:
 
 - Step C: set the switch back to `optional`, with its test, and push. That deploys.
 - Step B: put the earlier commit back in the `player.js` line.
-- Step A: revert the commit on `main` and push. That deploys the Worker as it was. It is safe before step B. After step B the playlist still syncs, because the player sends its request again without the token, at the cost of one request the browser stops each time.
+- Step A: revert the Worker's change on `main` and push. That deploys the Worker as it was. After step B, undo step B first and let the pages opened since then go. With the new player still on a page the playlist goes on syncing, but the first request that page makes to the old Worker needs a second try, and if that request is one sent on leaving, the change in it is lost.
 
 A page left open with the old player, after step C. It sends no token. The Worker answers 401 to its read and to its writes. The playlist stays in that browser and stops following the member, with no message. When that tab next loads a page with the new player, it takes the Worker's playlist, and changes made in the old tab after step C are gone from it. Saved setlists are not touched: they have used the token since they went live. So step C should wait until pages opened before step B are gone. The page check plays this case and prints it as a note.
 
@@ -310,9 +323,25 @@ What it does not fix:
 
 - Until step C nothing is closed: the route is as open as today.
 - A signed-in member whom Ghost gives no token: after step C their playlist stays in the browser and does not follow them until Ghost gives one again.
-- A change made in the last moment before leaving a page that has been open for more than four and a half minutes is sent with whatever token is in hand. The player asks Ghost for a fresh one at the change, so the gap is the time that takes. If the token is not there in time, after step C that last change stays in the browser only.
+- A change made in the last moment before leaving a page that has been open for more than four and a half minutes is sent with whatever token is in hand. The player asks Ghost for a fresh one at the change, so the gap is the time that takes. Until step C the change is sent without a token if none is there in time (v0.16.4). After step C the Worker refuses it: that last change stays in the browser only, and the next page takes the Worker's older playlist.
 - `GET /member/:uuid` and `/pick` still ask for the UUID alone. Not looked into here.
 - Nothing here has met Ghost's real token or a real browser's preflight on the playlist route. The check after step A is the first.
+
+### 4. Fixes after the second review (player v0.16.2 to v0.16.6)
+
+A second independent review of the branch found cases where changes 2 and 3 lost a change that the player before them kept. Each fix is one commit with its own part in `scripts/check_setlists_followups.mjs`, which fails on the player before it.
+
+| Player | What it fixes | Part |
+| --- | --- | --- |
+| v0.16.2 | A slow read dropped the song just added, from the playlist and from the linked setlist. | S |
+| v0.16.3 | A read that failed on return sent the page's older playlist over a newer one. | F |
+| v0.16.4 | A change made just before leaving was lost while the player waited for Ghost, and with a Worker from before change 3. | L |
+| v0.16.5 | A held change was dropped if the member cleared the playlist or moved on before the read was in. | H |
+| v0.16.6 | A store that had not caught up gave the page back an older playlist. | K |
+
+The Worker's tests now hold whichever way the switch is set, and `scripts/check_step_c.mjs` rehearses step C.
+
+The page checks' browser now finds no host but this machine. A request made as a page goes away can slip past the test tool, and before this it could reach the real address.
 
 ## Going live the first time
 
