@@ -273,8 +273,121 @@ async function runP(browser) {
   equal((await kept(laptop)).songs, [...A, 'playable-x-one'], 'the laptop\'s playlist has the new song, and goes into no setlist');
 }
 
+// The page goes out of view and comes back, as when the member switches to another tab
+// and returns. later: the page's clock first jumps ahead by this much, as if the tab had
+// sat hidden that long (the player reads again at most once a minute).
+const comeBack = (d, later = 0) => d.page.evaluate((ms) => {
+  if (ms) {
+    if (!window.__now) window.__now = Date.now.bind(Date);
+    window.__ahead = (window.__ahead || 0) + ms;
+    Date.now = () => window.__now() + window.__ahead;
+  }
+  const show = (v) => Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v });
+  show('hidden'); document.dispatchEvent(new Event('visibilitychange'));
+  show('visible'); document.dispatchEvent(new Event('visibilitychange'));
+}, later);
+const MINUTE = 61 * 1000;
+const reads = (d, from) => [asked(d, from, 'GET', '/playlist/').length, asked(d, from, 'GET', '/setlists/').length];
+
+async function runW(browser) {
+  console.log('\nRun W. One device. The setlists are slow at page load, and the member adds a song in the first moment');
+  const who = member('Wim Hauler');
+  const d = await device(browser, 'device with slow setlists', who);
+  devices.push(d);
+  await load(d);
+  await add(d, A[0]);
+  await add(d, A[1]);
+  await save(d, 'Friday row');
+  check(await until(() => same(slugsAt(who, 'Friday row'), A) && same(playlistSlugsAt(who), A) && !!(playlistAt(who) || {}).linkedSetlistId), 'the member saves "Friday row": two songs, and the playlist is linked to it');
+  const id = (storedList(who, 'Friday row') || {}).id;
+  await sleep(1500);
+  d.slow = { '/setlists/': 1500 };
+  await load(d, { settle: false });
+  await add(d, 'playable-w-one');
+  const withSong = [...A, 'playable-w-one'];
+  check(await until(() => same(slugsAt(who, 'Friday row'), withSong), 15000), '"Friday row" keeps the song, in the browser and at the Worker');
+  d.slow = {};
+  await sleep(1500);
+  equal(await kept(d), { songs: withSong, linked: id }, 'the playlist keeps the song too, and stays linked to "Friday row"');
+  equal(await heading(d), 'Friday row', 'and still shows the setlist\'s name');
+  check(await until(() => same(playlistSlugsAt(who), withSong)), 'the Worker\'s copy of the playlist has the song');
+}
+
+async function runG(browser) {
+  console.log('\nRun G. Two devices change one setlist. The laptop\'s page stays open and is not loaded again');
+  const { who, phone, laptop, id } = await twoDevices(browser, 'Gus Stacker');
+  devices.push(phone, laptop);
+  let from = laptop.sent.length;
+  await comeBack(laptop);
+  await sleep(1500);
+  equal(reads(laptop, from), [0, 0], 'a quick switch to another tab and back asks the Worker nothing');
+  from = laptop.sent.length;
+  await comeBack(laptop, MINUTE);
+  check(await until(async () => same(await kept(laptop), { songs: [...A, 'playable-p-one'], linked: id })), 'back in view after more than a minute, the laptop shows the phone\'s song, still linked to "Friday row"');
+  await sleep(600);
+  equal(reads(laptop, from), [1, 1], 'after one read of the playlist and one of the setlists');
+  from = laptop.sent.length;
+  await comeBack(laptop);
+  await sleep(1200);
+  equal(reads(laptop, from), [0, 0], 'coming back again within the minute asks nothing more');
+  await add(laptop, 'playable-x-one');
+  check(await until(() => same(slugsAt(who, 'Friday row'), [...A, 'playable-p-one', 'playable-x-one'])), 'a song added on the laptop joins the phone\'s song in "Friday row"');
+
+  console.log('\nThe same, and the member adds a song at once, before the read is in');
+  const b = await twoDevices(browser, 'Hal Mower');
+  devices.push(b.phone, b.laptop);
+  b.laptop.slow = { '/setlists/': 1200, '/playlist/': 1200 };
+  await comeBack(b.laptop, MINUTE);
+  await add(b.laptop, 'playable-x-one');
+  await sleep(6500);
+  equal(slugsAt(b.who, 'Friday row'), [...A, 'playable-p-one'], 'the phone\'s song stays in "Friday row": the laptop\'s change waited for the read, and went into no setlist');
+  equal({ ...(await kept(b.laptop)), heading: await heading(b.laptop) }, { songs: [...A, 'playable-x-one'], linked: null, heading: 'Custom playlist' }, 'the laptop keeps the song the member added, as a custom playlist');
+
+  console.log('\nBack in view with nothing changed elsewhere');
+  const solo = member('Ida Sawyer');
+  const one = await device(browser, 'single device', solo);
+  devices.push(one);
+  await load(one);
+  await add(one, A[0]);
+  await add(one, A[1]);
+  check(await until(() => same(playlistSlugsAt(solo), A)), 'a member with one device has a playlist of two songs, saved as no setlist');
+  await sleep(2500);
+  // The second song's audio address is found when it plays. The Worker's copy of the
+  // playlist was sent before that, and does not have it.
+  await play(one, A[1]);
+  await sleep(1500);
+  const on = () => one.page.evaluate(() => { const st = JSON.parse(localStorage.getItem('mmp-state-v1') || '{}'); return { slug: st.slug || null, audio: !!st.audioUrl, songs: (st.queue || []).map((x) => x.slug) }; });
+  const before = await on();
+  from = one.sent.length;
+  await comeBack(one, MINUTE);
+  check(await until(() => asked(one, from, 'GET', '/playlist/').some((e) => e.status === 200)), 'back in view, the page reads again');
+  await sleep(800);
+  equal(await on(), before, 'and the playlist, the song that is on and its audio are as they were');
+  check(before.audio && before.slug === A[1] && !((playlistAt(solo) || { queue: [] }).queue[1] || {}).audioUrl, 'with a song on whose audio this page found itself');
+  equal(asked(one, from, 'PUT', '/').length, 0, 'and nothing is sent');
+  one.slow = { '/setlists/': 1200, '/playlist/': 1200 };
+  await save(one, 'Solo list');
+  check(await until(() => same(slugsAt(solo, 'Solo list'), A)), 'the member saves the playlist as "Solo list"');
+  await sleep(1500);
+  await comeBack(one, MINUTE);
+  await add(one, 'playable-x-one');
+  check(await until(() => same(slugsAt(solo, 'Solo list'), [...A, 'playable-x-one']), 15000), 'a song added before the next read is in goes into "Solo list" once the read is in');
+  equal(await heading(one), 'Solo list', 'and the playlist stays linked to it');
+
+  console.log('\nWhat is left of run G: a page that stays in view the whole time');
+  const c = await twoDevices(browser, 'Jo Picker');
+  devices.push(c.phone, c.laptop);
+  await add(c.laptop, 'playable-x-one');
+  await sleep(4500);
+  const left = slugsAt(c.who, 'Friday row');
+  note('the laptop never left view and read nothing new. After its change "Friday row" holds ' + JSON.stringify(left)
+    + (left.includes('playable-p-one') ? '' : ': the phone\'s song is gone, as the notes say (last change wins)'));
+}
+
 async function checks(browser) {
   if (wanted('P')) await runP(browser);
+  if (wanted('W')) await runW(browser);
+  if (wanted('G')) await runG(browser);
 
   console.log('\nThe pages');
   for (const d of devices) {

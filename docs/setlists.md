@@ -238,6 +238,31 @@ What it does not fix. A page that stays open and reads nothing new: its next cha
 
 Goes live by a pin of `player.js` alone. No Worker deploy.
 
+### 2. A page that stayed open reads again when it comes back into view (player v0.15.2)
+
+What it shrinks. A page that stays open learns nothing from the member's other devices. The player keeps one page alive while the member clicks around the site (it swaps the page's contents), so "a page that stayed open" is most of a visit. A member adds a song to "Friday row" on the phone, then adds a song on a laptop page that was already open: the laptop's older songs replaced the whole setlist, and the phone's song was gone on every device.
+
+What the player does now (`player.js`):
+
+- When the page comes back into view, it reads the playlist and the setlists from the Worker again, as a page load does (`freshenOnReturn`, which calls `syncFromRemote`). Back into view means the member switched back to the tab, woke the phone, or came back with the Back button. It also reads when the connection comes back.
+- Not more than once a minute for each open page (`REREAD_AFTER_MS`). A read is two requests to the Worker, and one to Ghost if the member's token is more than four minutes old. Signed-out visitors ask nothing.
+- While a read is on its way, at page load too, a change to the playlist shows at once, but is not written into its linked setlist until the read is in and the link has been checked (`holdSetlistWrites`). If another device changed that setlist, the playlist becomes a "Custom playlist" and the change goes into no setlist. If nothing changed, the change goes into the setlist as before. The hold ends after four seconds whatever happens.
+- A change the member makes on the page stands. A playlist that was read before the change, or before the Worker took the change, does not replace it (`playlistUnsent`). The page sends its own playlist instead. Before this, a song added in a page's first moment could drop out of the playlist a second later.
+- A playlist that arrives with the same songs and the same link as the page's is left alone, so a song that is on goes on (`applyRemoteQueue`).
+
+What a member may notice. A tab left open shows the other device's playlist and setlists when they come back to it, where it used to show them only after a reload. If the other device's playlist does not hold the song that is on, the song plays to its end and the bar shows the new playlist. A song added in the first moment of a page now stays in the playlist.
+
+What it does not fix:
+
+- A page that stays in view the whole time reads nothing new. The laptop open on the desk while the member uses the phone is the plain case. The next change on that page still replaces the whole setlist. The page check prints this case as a note.
+- A click to another page of the site does not read again: the page is the same page.
+- Inside the minute, a page that comes back reads nothing.
+- If the read fails or takes more than four seconds, the page goes on as before this change.
+- Two devices that change one setlist at the same moment: the later change wins, whole.
+- The playlist itself is still one whole playlist, and the last one sent wins.
+
+Goes live by a pin of `player.js` alone. No Worker deploy.
+
 ## Going live the first time
 
 Steps 1 to 5 were done on Dec 28, 2026. Step 6, the backup sheet, is still to do.
