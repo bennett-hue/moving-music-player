@@ -11,7 +11,7 @@ Two lines in Bennett's next-actions sheet, both added Oct 31, 2026:
 - "Add the /setlists/{uuid} worker route, mirroring /playlist/{uuid}" (project: Cross-device named-setlists sync).
 - "Build the worker admin route /admin/setlists?token=secret and the sheet logger" (project: Setlist Phase 4 Drive backup).
 
-The sheet says the specs were done. Claude did not find them on Dec 28: they are not in this repository and not in Drive. So the rest is Claude's reading of those two lines and of how the playlist already syncs. Four things go past the two lines, each for a reason given below: the merge, the member's signed token, the copies kept for 35 days, and the write limit.
+The sheet says the specs were done. Claude did not find them on Dec 28: they are not in this repository and not in Drive. So the rest is Claude's reading of those two lines and of how the playlist already syncs. Five things go past the two lines, each for a reason given below: the merge, the member's signed token, the copies kept for 35 days, the write limit, and the playlist's link to a setlist.
 
 ## What a member sees
 
@@ -93,6 +93,14 @@ One exchange: read the Worker's copy, merge it with the browser's, keep the resu
 Nothing is sent unless the Worker answered and the browser kept the merged setlists. So a page that is offline, or a browser that cannot store (private mode, storage full), never writes over the Worker's copy.
 
 On leaving the page there is no time to ask Ghost for a token, so that last send goes only if the page holds one less than four and a half minutes old.
+
+### The playlist's link to a setlist
+
+Since v0.7.0 a playlist is linked to the saved setlist it was loaded from or saved as, and each change to the playlist is written back into that setlist. The playlist already followed a member across devices. The link did not: each browser kept its own. So a tablet could show the desktop's playlist while still linked to the setlist the tablet loaded last, and the next song added on the tablet wrote the desktop's songs over that setlist. That was so before this branch. With setlists syncing, the damaged setlist would have travelled to every device.
+
+The page check showed it on Dec 28, 2026, before the fix: "Rowing" on the tablet was written over with the desktop's "Belfast gig" songs.
+
+Now the playlist carries its link and the name of the browser that sent it (`linkedSetlistId` and `dev` in the playlist document). A browser that takes in a playlist from another browser takes the link too. A playlist the browser sent itself leaves the link alone, so one device on its own behaves as before. A playlist from an older player, which has no `dev`, leaves the link alone too.
 
 ### Two members, one browser
 
@@ -177,10 +185,10 @@ The new time matters: it is later than the delete mark, so every device keeps th
 
 ```bash
 cd worker && npm ci && npm test            # 114 tests; 57 of them are for this
-cd .. && node scripts/check_setlists_sync.mjs   # 64 checks, about a minute
+cd .. && node scripts/check_setlists_sync.mjs   # 71 checks, about a minute
 ```
 
-The page check needs Playwright and Chrome, as the other page checks do. It opens a stand-in page with this repository's `player.js`, talks to the real Worker code inside the script, and sends nothing to the live Worker, to Ghost or to the site. It plays a visitor, one member on a phone and a laptop, a second member on the same phone, a Worker that is out of reach, a Worker that answers with an error, and a browser that cannot store.
+The page check needs Playwright and Chrome, as the other page checks do. It opens a stand-in page with this repository's `player.js`, talks to the real Worker code inside the script, and sends nothing to the live Worker, to Ghost or to the site. It plays a visitor, one member on a phone and a laptop, a second member on the same phone, a Worker that is out of reach, a Worker that answers with an error, a browser that cannot store, and a third member whose playlist is linked to different setlists on two devices.
 
 ## Going live the first time
 
@@ -210,6 +218,6 @@ To undo:
 
 - Who is asking: built both ways, see above. A choice for Bennett.
 - The token check leans on Ghost's `/members/api/entitlements/`, as the chorus page does. If Ghost stops serving it, setlists stop syncing and stay safe in each browser. The page check signs its own tokens, so it would not notice. The chorus page would.
-- A playlist linked to a setlist. Since v0.7.0 the player writes every change to the playlist back into the setlist it was loaded from. The playlist follows a member across devices, and the note of which setlist it is linked to does not. So a phone can show the laptop's playlist while still linked to a setlist the phone loaded earlier, and the next song added on the phone rewrites that setlist with the laptop's songs. This was so before this branch, and it still is. What changes is that the rewritten setlist now travels to the other devices. The kept copies and the sheet's log hold the earlier version. A fix would send the link along with the playlist. It is not built, because it changes how the playlist itself syncs.
+- A playlist's link, in the change-over. Until every device a member uses has loaded the new player and sent its playlist once, a playlist from the old player can still arrive without its link, and the old behaviour holds for that page. The kept copies and the sheet's log hold the earlier version of any setlist.
 - The backup script has run only in the tests, not inside Google.
-- The player brings the playlist back from the browser only while a song is playing or paused on it. That is how it was before, and it is why the page check adds a song before each save.
+- The player brings the playlist back from the browser only while a song is playing or paused on it. That is how it was before. It is why the page check adds a song before each save, and why its last part uses songs that play.

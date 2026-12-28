@@ -7,7 +7,9 @@
  * Worker keeps one document per member at /setlists/{uuid}, and gives it only to that
  * member: the player sends Ghost's signed member token with each request. The browser's
  * setlists and the Worker's are merged one setlist at a time, the newer copy of each
- * winning, so a setlist made on one device is never lost to another. See docs/setlists.md.
+ * winning, so a setlist made on one device is never lost to another. The playlist now
+ * carries which saved setlist it is linked to, so a change made on one device is not
+ * written into the setlist another device loaded last. See docs/setlists.md.
  *
  * v0.13.0: window.MMP can play, add and queue songs for a list the theme draws itself
  * (the songbooks on the front page): playSong, toggleSong, playList. The document gets
@@ -63,6 +65,7 @@
     namedSetlistsKey: 'mm-named-setlists-v1',
     deletedSetlistsKey: 'mm-named-setlists-deleted-v1',
     setlistsOwnerKey: 'mm-named-setlists-owner-v1',
+    deviceKey: 'mmp-device-v1',
     starterCacheKey: 'mm-starter-setlists-v3',
     starterCacheTtl: 6 * 60 * 60 * 1000,
     starterSetlists: [
@@ -932,8 +935,27 @@
     } catch (e) { return null; }
   }
 
+  // A name for this browser, so that a playlist coming back from the Worker can be told
+  // from one another device sent. See applyRemoteQueue.
+  let deviceIdValue = '';
+  function deviceId() {
+    if (deviceIdValue) return deviceIdValue;
+    const fresh = 'd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+    try {
+      deviceIdValue = localStorage.getItem(CONFIG.deviceKey) || '';
+      if (!deviceIdValue) {
+        localStorage.setItem(CONFIG.deviceKey, fresh);
+        deviceIdValue = fresh;
+      }
+    } catch (e) { deviceIdValue = fresh; }
+    return deviceIdValue;
+  }
+
   function buildSyncPayload() {
     return {
+      // Which saved setlist this playlist is linked to, and which browser says so.
+      linkedSetlistId: state.linkedSetlistId || null,
+      dev: deviceId(),
       queue: state.queue.map(q => ({
         slug: q.slug, title: q.title,
         isPaid: !!q.isPaid, isMembers: !!q.isMembers,
@@ -993,6 +1015,15 @@
       state.currentIdx = newIdx;
     } else {
       state.currentIdx = -1;
+    }
+    // A playlist is linked to the saved setlist it was loaded from, and each change to
+    // the playlist is written back into that setlist (syncLinkedSetlist). A playlist sent
+    // by another device brings that device's link with it. Without this, the next song
+    // added here would be written into whichever setlist this browser loaded last, and
+    // write over it with the other device's songs. A playlist this browser sent itself,
+    // or one from a player too old to say who sent it, leaves the link as it is.
+    if (remote.dev && remote.dev !== deviceId() && 'linkedSetlistId' in remote) {
+      state.linkedSetlistId = remote.linkedSetlistId || null;
     }
     persistStateNow();
     renderQueue();
@@ -2714,6 +2745,8 @@
     saveNamedSetlists(all);
     state.linkedSetlistId = id;
     persistStateNow();
+    // The link changed, so the member's other devices need the playlist again.
+    schedulePush();
     renderQueue();
     showToast('Saved: ' + name);
   }

@@ -42,6 +42,20 @@ const PAGE_HTML = '<!doctype html><html><head><meta charset="utf-8"><title>Stand
 
 const ANN = { uuid: '11111111-1111-4111-8111-111111111111', name: 'Ann Rower', email: 'ann@example.com' };
 const BO = { uuid: '22222222-2222-4222-8222-222222222222', name: 'Bo Stacker', email: 'bo@example.com' };
+const CY = { uuid: '33333333-3333-4333-8333-333333333333', name: 'Cy Hauler', email: 'cy@example.com' };
+
+// Half a minute of silence, for the songs whose slugs start with "playable-". The player
+// brings a playlist and its link back from the browser only while a song is on, so the
+// last check needs one that plays.
+function silence() {
+  const n = 8000 * 30;
+  const b = Buffer.alloc(44 + n, 128);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVE', 8); b.write('fmt ', 12);
+  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24);
+  b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40);
+  return b;
+}
+const SILENCE = silence();
 
 let failures = 0;
 function check(ok, what) {
@@ -125,6 +139,10 @@ async function device(browser, label, member, { cannotKeep = false } = {}) {
       }
       if (url.startsWith('https://moving-music.ghost.io/ghost/api/content/')) {
         return await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"posts":[]}' });
+      }
+      if (url === SITE + '/media/silence.wav') return await route.fulfill({ status: 200, contentType: 'audio/wav', body: SILENCE });
+      if (/^\/playable-[a-z0-9-]+\/$/.test(new URL(url).pathname) && url.startsWith(SITE + '/')) {
+        return await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<!doctype html><html><body><audio src="' + SITE + '/media/silence.wav"></audio></body></html>' });
       }
       if (url.startsWith(SITE + '/')) return await route.fulfill({ status: 404, contentType: 'text/html', body: 'not found' });
       return await route.abort();
@@ -367,8 +385,30 @@ async function checks(browser) {
   const csv = await (await worker.fetch(new Request(WORKER + '/admin/setlists?format=csv&token=' + TOKEN), env, ctx)).text();
   check(csv.trim().split('\n').length === 1 + annItem.setlists.length + boItem.setlists.length, 'the CSV has one row per setlist');
 
+  console.log('\nA playlist linked to a setlist, on two devices');
+  const slugsOf = (name) => ((storedList(CY, name) || { songs: [] }).songs.map((x) => x.slug));
+  const tablet = await device(browser, 'tablet', CY);
+  const desktop = await device(browser, 'desktop', CY);
+  await load(tablet);
+  await add(tablet, 'playable-row-one');
+  await add(tablet, 'playable-row-two');
+  await save(tablet, 'Rowing');
+  check(await until(() => same(slugsOf('Rowing'), ['playable-row-one', 'playable-row-two'])), 'on the tablet the playlist is saved as "Rowing", and stays linked to it');
+  await load(desktop);
+  await desktop.page.evaluate(() => document.querySelector('.mmp-queue-clear').click());
+  await add(desktop, 'playable-gig-one');
+  await add(desktop, 'playable-gig-two');
+  await save(desktop, 'Belfast gig');
+  check(await until(() => same(slugsOf('Belfast gig'), ['playable-gig-one', 'playable-gig-two'])), 'on the desktop another playlist is saved as "Belfast gig"');
+  check(await until(() => { const e = kv.m.get('playlist:' + CY.uuid); return !!e && same(JSON.parse(e.v).queue.map((x) => x.slug), ['playable-gig-one', 'playable-gig-two']); }), 'and the desktop\'s playlist is the one the Worker holds');
+  await load(tablet);
+  await add(tablet, 'playable-one-more');
+  check(await until(() => same(slugsOf('Belfast gig'), ['playable-gig-one', 'playable-gig-two', 'playable-one-more'])), 'back on the tablet, which now shows the desktop\'s playlist, a song added goes into "Belfast gig"');
+  await sleep(3800);
+  equal(slugsOf('Rowing'), ['playable-row-one', 'playable-row-two'], 'and "Rowing" is not written over');
+
   console.log('\nThe pages');
-  for (const d of [visitor, phone, laptop, full]) {
+  for (const d of [visitor, phone, laptop, full, tablet, desktop]) {
     check(d.errors.length === 0, 'no script errors on the ' + d.label + (d.errors.length ? ': ' + d.errors.slice(0, 3).join(' | ') : ''));
   }
 }
