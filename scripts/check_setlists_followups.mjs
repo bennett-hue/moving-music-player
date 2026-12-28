@@ -16,7 +16,7 @@
 // worker would not allow is cut off, as in a real browser. Second, three settings pick
 // what is run, so that a check can be shown to fail on the code before a change:
 //
-//     ONLY=P,G              run only these parts (P, W, G, S, F, E, R)
+//     ONLY=P,G              run only these parts (P, W, G, S, F, L, E, R)
 //     PLAYER_JS=<file>      the player to load in place of this repo's player.js
 //     WORKER_DIR=<folder>   the worker folder to run in place of this repo's worker/
 //     AS_IS=1               run parts E and R even against a Worker that does not take the token
@@ -88,7 +88,9 @@ async function until(fn, ms = 9000) {
 // ---------------------------------------------------------------- the stand-in back end
 
 const kv = fakeKV();
-const env = { MMP_KV: kv, CHORUS_SITE: SITE };
+// The script sets the Worker's PLAYLIST_TOKEN switch itself, part by part, so it does not
+// matter which way the switch is set in worker.js.
+const env = { MMP_KV: kv, CHORUS_SITE: SITE, PLAYLIST_TOKEN: 'optional' };
 const ctx = { waitUntil() {} };
 const keys = await makeKeys('followups-check');
 forget();
@@ -137,10 +139,12 @@ async function allowedByPreflight(method, url, headers) {
 // Worker for an answer. slow: { path start: ms } holds a request back
 // before the Worker sees it. slowAnswer: the same, for the answer to a GET the Worker has
 // already read its store for.
-// noToken: Ghost gives this signed-in member no token. sent: what it asked the Worker.
+// noToken: Ghost gives this signed-in member no token. ghostSlow: Ghost takes this long to
+// give one. oldWorker: the Worker answers the playlist route as it did before the move to
+// the token: a browser may not send one there, and the answer names no asker. sent: what it asked the Worker.
 async function device(browser, label, who, { source = fs.readFileSync(PLAYER_JS, 'utf8') } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  const d = { label, context, member: who, source, failGet: '', status500: '', slow: {}, slowAnswer: {}, noToken: false, sent: [], blocked: [], errors: [], page: null, name: '' };
+  const d = { label, context, member: who, source, failGet: '', status500: '', slow: {}, slowAnswer: {}, noToken: false, ghostSlow: 0, oldWorker: false, sent: [], blocked: [], errors: [], page: null, name: '' };
   await context.route('**/*', async (route) => {
     const req = route.request();
     const url = req.url();
@@ -153,6 +157,7 @@ async function device(browser, label, who, { source = fs.readFileSync(PLAYER_JS,
           : await route.fulfill({ status: 204, body: '' });
       }
       if (url.startsWith(SITE + '/members/api/entitlements')) {
+        if (d.ghostSlow) await sleep(d.ghostSlow);
         return d.member && !d.noToken
           ? await route.fulfill({ status: 200, contentType: 'text/plain', body: await tokenFor(d.member) })
           : await route.fulfill({ status: 204, body: '' });
@@ -168,7 +173,8 @@ async function device(browser, label, who, { source = fs.readFileSync(PLAYER_JS,
           entry.status = 500;
           return await route.fulfill({ status: 500, headers: { 'Access-Control-Allow-Origin': SITE }, body: 'error' });
         }
-        if (!(await allowedByPreflight(method, url, headers))) {
+        const asBefore = d.oldWorker && pathname.startsWith('/playlist/');
+        if ((asBefore && headers.authorization) || !(await allowedByPreflight(method, url, headers))) {
           d.blocked.push(method + ' ' + pathname);
           entry.status = -1;
           return await route.abort();
@@ -182,6 +188,7 @@ async function device(browser, label, who, { source = fs.readFileSync(PLAYER_JS,
         if (hold) await sleep(d.slowAnswer[hold]);
         const out = {};
         r.headers.forEach((v, k) => { out[k] = v; });
+        if (asBefore) delete out['x-playlist-asker'];
         return await route.fulfill({ status: r.status, headers: out, body: await r.text() });
       }
       if (url.startsWith('https://moving-music.ghost.io/ghost/api/content/')) {
@@ -493,6 +500,58 @@ async function runF(browser) {
   check(await until(() => same(playlistSlugsAt(who), A)), 'if the Worker has none, the next page sends the one in the browser');
 }
 
+// The member changes the playlist and leaves the page before the player's two seconds are up.
+async function runL(browser) {
+  const L = ['playable-l-one', 'playable-l-two', 'playable-l-three', 'playable-l-four'];
+  const begin = async (name, more = {}) => {
+    const who = member(name);
+    const d = Object.assign(await device(browser, 'page of ' + name, who), more);
+    devices.push(d);
+    await load(d);
+    await add(d, L[0]);
+    await add(d, L[1]);
+    check(await until(() => same(playlistSlugsAt(who), L.slice(0, 2))), 'the member has a playlist of two songs at the Worker');
+    await sleep(2500);
+    return { who, d };
+  };
+  const leaves = async (who, d, songs) => {
+    check(await until(() => same(playlistSlugsAt(who), songs), 5000), 'the song added just before leaving reaches the Worker');
+    equal(await rows(d), songs, 'and the next page shows it');
+  };
+
+  if (process.env.AS_IS || await workerTakesToken()) {
+    console.log('\nChange the playlist and leave at once. The Worker asks for the token');
+    env.PLAYLIST_TOKEN = 'required';
+    const { who, d } = await begin('Lee Rower');
+    const from = d.sent.length;
+    await add(d, L[2]);
+    await load(d);
+    await leaves(who, d, L.slice(0, 3));
+    const puts = asked(d, from, 'PUT', '/playlist/');
+    check(puts.length === 1 && puts[0].token && puts[0].status === 200, 'it was sent once, at once, with the token in hand');
+    env.PLAYLIST_TOKEN = 'optional';
+  }
+
+  console.log('\nChange the playlist and leave at once. The Worker is one from before the move to the token');
+  const b = await begin('Lou Hauler', { oldWorker: true });
+  await add(b.d, L[2]);
+  await load(b.d);
+  await leaves(b.who, b.d, L.slice(0, 3));
+
+  console.log('\nLeave while the player waits for Ghost to give a token. The Worker does not ask for one');
+  const c = await begin('Lin Mower');
+  // The token in hand is too old to send, and Ghost is slow to give another.
+  await c.d.page.evaluate((ms) => { const now = Date.now.bind(Date); Date.now = () => now() + ms; }, 5 * MINUTE);
+  c.d.ghostSlow = 4000;
+  const from = c.d.sent.length;
+  await add(c.d, L[2]);
+  await sleep(3000);
+  equal(asked(c.d, from, 'PUT', '/playlist/').length, 0, 'three seconds after the change the player still waits for Ghost');
+  c.d.ghostSlow = 0;
+  await load(c.d);
+  await leaves(c.who, c.d, L.slice(0, 3));
+}
+
 // Does this Worker let a browser send the member's token to the playlist route?
 const workerTakesToken = () => allowedByPreflight('GET', WORKER + '/playlist/abcd1234', { authorization: 'Bearer x' });
 const other = (method, path, body, who) => (async () => worker.fetch(new Request(WORKER + path, {
@@ -513,7 +572,7 @@ async function runE(browser) {
   const id = (storedList(who, 'Friday row') || {}).id;
   const junk = JSON.stringify({ linkedSetlistId: id, queue: [{ slug: 'junk-one', title: 'junk one' }, { slug: 'junk-two', title: 'junk two' }], savedAt: Date.now() });
 
-  delete env.PLAYLIST_TOKEN;
+  env.PLAYLIST_TOKEN = 'optional';
   check((await other('GET', '/playlist/' + who.uuid)).status === 200, 'while the Worker does not ask for the token, the playlist route answers a request without one, as it does today');
 
   env.PLAYLIST_TOKEN = 'required';
@@ -530,7 +589,7 @@ async function runE(browser) {
   await add(mark, 'playable-x-one');
   check(await until(() => same(slugsAt(who, 'Friday row'), [...A, 'playable-x-one']) && same(playlistSlugsAt(who), [...A, 'playable-x-one'])), 'a song she adds goes into "Friday row" and into her playlist at the Worker');
   check(asked(mark, 0, 'GET', '/playlist/').concat(asked(mark, 0, 'PUT', '/playlist/')).filter((e) => e.status === 200).every((e) => e.token), 'every playlist request her player made carried her token');
-  delete env.PLAYLIST_TOKEN;
+  env.PLAYLIST_TOKEN = 'optional';
 }
 
 // The player the live site loads today: the commit in the player.js line of the Site
@@ -553,7 +612,7 @@ async function runR(browser) {
   const tokens = (d, from) => asked(d, from, 'GET', '/playlist/').concat(asked(d, from, 'PUT', '/playlist/')).filter((e) => e.status === 200).map((e) => e.token);
 
   console.log('\nThe move, step A. The Worker takes the token and does not ask for it. The site still loads the pinned player (' + old.pin + ')');
-  delete env.PLAYLIST_TOKEN;
+  env.PLAYLIST_TOKEN = 'optional';
   const oldPage = await device(browser, 'page with the pinned player', who, { source: old.source });
   devices.push(oldPage);
   await load(oldPage);
@@ -620,7 +679,7 @@ async function runR(browser) {
   equal((await kept(noTok)).songs, SONGS, 'and still has it');
 
   console.log('\nBack from step C to step B (the rollback)');
-  delete env.PLAYLIST_TOKEN;
+  env.PLAYLIST_TOKEN = 'optional';
   from = second.sent.length;
   await load(second);
   await add(second, 'playable-r-five');
@@ -654,6 +713,7 @@ async function checks(browser) {
   if (wanted('G')) await runG(browser);
   if (wanted('S')) await runS(browser);
   if (wanted('F')) await runF(browser);
+  if (wanted('L')) await runL(browser);
   if (process.env.AS_IS || await workerTakesToken()) {
     if (wanted('E')) await runE(browser);
     if (wanted('R')) await runR(browser);
@@ -669,7 +729,9 @@ async function checks(browser) {
 }
 
 console.log('player: ' + path.relative(process.cwd(), PLAYER_JS) + '   worker: ' + path.relative(process.cwd(), WORKER_DIR) + (ONLY.length ? '   only: ' + ONLY.join(',') : ''));
-const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+// A request made as a page goes away can slip past Playwright's routes. This browser finds
+// no host but this machine and uses no proxy, so such a request reaches no one.
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'] });
 try {
   await checks(browser);
 } finally {

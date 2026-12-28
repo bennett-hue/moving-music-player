@@ -1,7 +1,13 @@
 /*!
- * Moving Music Player v0.16.3
+ * Moving Music Player v0.16.4
  * Fixed-bottom playlist audio player for movingmusic.works
  * https://github.com/bennett-hue/moving-music-player
+ *
+ * v0.16.4: a change to the playlist counts as waiting until a request with it has gone
+ * out, so it is sent when the member leaves the page while Ghost is still being asked for
+ * a token. And once a Worker has shown that it does not take the token on the playlist
+ * route, the player stops sending it one, so a change made just before leaving reaches
+ * that Worker too.
  *
  * v0.16.3: a read of the playlist that fails sends nothing. The page sends its playlist
  * unasked only when the Worker has answered that it holds none for this member.
@@ -993,6 +999,14 @@
   // when the read began. See syncFromRemote.
   let playlistChanges = 0;
   let playlistAtWorker = 0;
+  // How many of them have gone out in a request, answered or not. See pushOnLeaving.
+  let playlistGoneOut = 0;
+  // Counts the sends of the playlist. A send that is still waiting for a token when a
+  // later one begins gives way to it.
+  let playlistSends = 0;
+  // Does the Worker take the member's token on the playlist route? Yes until an answer
+  // shows otherwise. See askPlaylist.
+  let playlistTakesToken = true;
 
   async function fetchMemberUuid() {
     if (memberUuidFetched) return memberUuid;
@@ -1012,14 +1026,25 @@
   // can be set to give a member's playlist to that member only.
   //   - A Worker from before v0.16.0 does not let a browser send the token, and the
   //     browser then stops the request. So a request that could not be sent at all is
-  //     tried once more without the token, which is what that Worker expects.
-  //   - 401 with a token: it ran out. Ask Ghost for a new one, once.
+  //     tried once more without the token, which is what that Worker expects. A Worker
+  //     that takes the token names who asked in each answer (X-Playlist-Asker). After an
+  //     answer without that name, requests go without the token from the start, because a
+  //     page that is going away has no time for a second try.
+  //   - 401: the token ran out, or the Worker has begun to ask for one. Ask Ghost for a
+  //     new one, once.
   // leaving: the page is going away. There is no time to ask Ghost, so only a token
   // already in hand is sent, and the request goes out at once.
-  async function askPlaylist(uuid, init, leaving) {
+  // request: gives what to send, and is called at the moment of sending.
+  async function askPlaylist(uuid, request, leaving) {
     const url = `${CONFIG.syncUrl}/playlist/${uuid}`;
-    const send = (t) => fetch(url, t ? { ...init, headers: { ...(init.headers || {}), Authorization: 'Bearer ' + t } } : init);
-    let t = leaving ? tokenInHand() : await memberToken();
+    const send = async (t) => {
+      const init = request();
+      const r = await fetch(url, t ? { ...init, headers: { ...(init.headers || {}), Authorization: 'Bearer ' + t } } : init);
+      if (r.ok) playlistTakesToken = r.headers.has('X-Playlist-Asker');
+      return r;
+    };
+    let t = '';
+    if (playlistTakesToken) t = leaving ? tokenInHand() : await memberToken();
     let r;
     try {
       r = await send(t);
@@ -1027,8 +1052,8 @@
       if (!t) throw e;
       return send('');
     }
-    if (r.status === 401 && t && !leaving) {
-      setlistsToken = { value: '', at: 0 };
+    if (r.status === 401 && (t || !playlistTakesToken) && !leaving) {
+      if (t) setlistsToken = { value: '', at: 0 };
       t = await memberToken();
       if (t) r = await send(t);
     }
@@ -1039,7 +1064,7 @@
   // answer, or not with a playlist, so nothing is known about what it holds.
   async function fetchRemotePlaylist(uuid) {
     try {
-      const r = await askPlaylist(uuid, {}, false);
+      const r = await askPlaylist(uuid, () => ({}), false);
       if (!r.ok) return undefined;
       const txt = await r.text();
       if (!txt || txt === 'null') return null;
@@ -1067,17 +1092,27 @@
   function pushPlaylistNow(leaving) {
     if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
     if (!memberUuid) return;
-    const changes = playlistChanges;
-    try {
-      askPlaylist(memberUuid, {
+    const nth = ++playlistSends;
+    let changes = 0;
+    askPlaylist(memberUuid, () => {
+      if (nth !== playlistSends) throw new Error('a later send took over');
+      changes = playlistChanges;
+      playlistGoneOut = changes;
+      return {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(buildSyncPayload()),
         keepalive: true,
-      }, leaving === true).then((r) => {
-        if (r.ok) playlistAtWorker = Math.max(playlistAtWorker, changes);
-      }).catch(() => {});
-    } catch (e) {}
+      };
+    }, leaving === true).then((r) => {
+      if (r.ok) playlistAtWorker = Math.max(playlistAtWorker, changes);
+    }).catch(() => {});
+  }
+
+  // The page is going away. A change that has not gone out yet goes now: it may be waiting
+  // for its two seconds (schedulePush), or for Ghost to give a token (askPlaylist).
+  function pushOnLeaving() {
+    if (playlistGoneOut < playlistChanges) pushPlaylistNow(true);
   }
 
   // Every change to the playlist, or to its link, comes through here.
@@ -3836,12 +3871,12 @@
     window.addEventListener('pagehide', () => {
       wasPlayingBeforeNav = !!(audio && !audio.paused) || isYtPlaying();
       persistStateNow();
-      if (pushTimer && memberUuid) pushPlaylistNow(true);
+      pushOnLeaving();
       flushSetlists();
     });
     window.addEventListener('beforeunload', () => {
       persistStateNow();
-      if (pushTimer && memberUuid) pushPlaylistNow(true);
+      pushOnLeaving();
       flushSetlists();
     });
     // Back/Forward → browser restores from bfcache. The audio element is
