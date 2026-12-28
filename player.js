@@ -1,7 +1,12 @@
 /*!
- * Moving Music Player v0.16.1
+ * Moving Music Player v0.16.2
  * Fixed-bottom playlist audio player for movingmusic.works
  * https://github.com/bennett-hue/moving-music-player
+ *
+ * v0.16.2: a playlist read from the Worker never replaces a change that the read began
+ * too early to hold, even when the change has reached the Worker by the time the read is
+ * in. Before, a slow read could drop the song just added from the playlist and from its
+ * linked setlist.
  *
  * v0.16.1: a change that is waiting for a read from the Worker (v0.15.2) goes into its
  * linked setlist when the member leaves the page, so it is not lost.
@@ -980,9 +985,11 @@
   let readUnderWay = false;
   // The linked setlist's songs as they stood before a change that is being held back.
   let heldWrite = null;
-  // The playlist changed on this page, and the Worker has not yet said it holds the change.
-  let playlistUnsent = false;
+  // The changes to the playlist on this page, counted, and how many of them the Worker has
+  // said it holds. A read of the playlist is sure to hold only the changes the Worker held
+  // when the read began. See syncFromRemote.
   let playlistChanges = 0;
+  let playlistAtWorker = 0;
 
   async function fetchMemberUuid() {
     if (memberUuidFetched) return memberUuid;
@@ -1063,8 +1070,7 @@
         body: JSON.stringify(buildSyncPayload()),
         keepalive: true,
       }, leaving === true).then((r) => {
-        // The Worker holds this page's playlist, unless it changed again meanwhile.
-        if (r.ok && changes === playlistChanges) playlistUnsent = false;
+        if (r.ok) playlistAtWorker = Math.max(playlistAtWorker, changes);
       }).catch(() => {});
     } catch (e) {}
   }
@@ -1072,7 +1078,6 @@
   // Every change to the playlist, or to its link, comes through here.
   function schedulePush() {
     playlistChanges++;
-    playlistUnsent = true;
     if (!memberUuid) return;
     if (pushTimer) clearTimeout(pushTimer);
     pushTimer = setTimeout(pushPlaylistNow, 2000);
@@ -1207,12 +1212,14 @@
       // that setlist as it stands now (applyRemoteQueue). The wait is capped: a slow
       // exchange must not hold the playlist back.
       const setlists = syncSetlistsFromRemote(uuid).catch(() => {});
+      const readHolds = playlistAtWorker;
       const remote = await fetchRemotePlaylist(uuid);
       await Promise.race([setlists, new Promise((resolve) => setTimeout(resolve, 3000))]);
-      if (playlistUnsent) {
-        // The member changed the playlist on this page, and the Worker's copy was read
-        // without that change. Theirs stands, and goes to the Worker now.
-        pushPlaylistNow();
+      if (playlistChanges > readHolds) {
+        // The member changed the playlist on this page, and the Worker's copy may have been
+        // read without that change. Theirs stands, and goes to the Worker now if the Worker
+        // does not hold it yet.
+        if (playlistChanges > playlistAtWorker) pushPlaylistNow();
       } else if (remote && Array.isArray(remote.queue)) {
         applyRemoteQueue(remote);
       } else if (state.queue.length > 0) {
