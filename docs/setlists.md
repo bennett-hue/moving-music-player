@@ -187,13 +187,23 @@ The page check needs Playwright and Chrome, as the other page checks do. It open
 Nothing below has been done.
 
 1. Bennett says yes to the branch. The README's rule: show him the change, and tell him that merging it deploys the Worker.
-2. Merge `claude/setlists-sync-backup` into `main` and push. The deploy workflow runs the tests, then deploys the Worker. The new routes are live at that point, and nothing uses them yet. To ship the plain mirror instead, merge only the first commit, `b63fda7`, and pin the player to that commit in step 3.
-3. Pin the site to the new `player.js`: in Ghost Admin, Settings, Code injection, Site footer, change the commit in the `player.js` line to the merged commit, and save. `ghost/codeinjection-foot.html` in this repository should say the same. From this step members' setlists start to sync.
-4. Set up the backup sheet (above). The Worker's token is needed only for this step.
+2. Merge `claude/setlists-sync-backup` into `main` and push. The deploy workflow runs the tests, then deploys the Worker. The new routes are live at that point, and nothing uses them yet. To ship the plain mirror instead, merge only the first commit, `b63fda7`, and pin the player to that commit in step 4.
+3. Before the pin, try the live routes with a real member token. Nothing in the tests has met Ghost's real token or Cloudflare's real store. Signed in on movingmusic.works, open the browser's console and run:
+
+    ```js
+    const t = (await (await fetch('/members/api/entitlements/')).text()).trim();
+    const me = await (await fetch('/members/api/member/')).json();
+    const r = await fetch('https://mmp-sync.bennett-727.workers.dev/setlists/' + me.uuid, { headers: { Authorization: 'Bearer ' + t } });
+    console.log(r.status, await r.text());
+    ```
+
+    It should print `200 null`: the Worker took the token and holds nothing for that member yet. It only reads. Anything else, stop and look before step 4. (With the plain mirror the Worker asks for no token: leave out the first line and the `headers`, and it should print the same.)
+4. Pin the site to the new `player.js`: in Ghost Admin, Settings, Code injection, Site footer, change the commit in the `player.js` line to the merged commit, and save. `ghost/codeinjection-foot.html` in this repository should say the same. From this step members' setlists start to sync.
+5. Set up the backup sheet (above). The Worker's token is needed only for this step.
 
 To undo:
 
-- Step 3: put the old commit back in the `player.js` line (`86644b3` on Dec 28, 2026). Members keep every setlist in their browsers. Nothing is lost, and nothing syncs.
+- Step 4: put the old commit back in the `player.js` line (`86644b3` on Dec 28, 2026). Members keep every setlist in their browsers. Nothing is lost, and nothing syncs.
 - Step 2: revert the merge on `main` and push, which deploys the Worker without the routes. The stored documents stay in KV, unused.
 
 ## Known gaps
