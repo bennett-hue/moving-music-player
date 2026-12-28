@@ -11,7 +11,7 @@ Two lines in Bennett's next-actions sheet, both added Oct 31, 2026:
 - "Add the /setlists/{uuid} worker route, mirroring /playlist/{uuid}" (project: Cross-device named-setlists sync).
 - "Build the worker admin route /admin/setlists?token=secret and the sheet logger" (project: Setlist Phase 4 Drive backup).
 
-The sheet says the specs were done. Claude did not find them on Dec 28: they are not in this repository and not in Drive. So the rest is Claude's reading of those two lines and of how the playlist already syncs. Three things go past the two lines, each for a reason given below: the merge, the copies kept for 35 days, and the write limit.
+The sheet says the specs were done. Claude did not find them on Dec 28: they are not in this repository and not in Drive. So the rest is Claude's reading of those two lines and of how the playlist already syncs. Four things go past the two lines, each for a reason given below: the merge, the member's signed token, the copies kept for 35 days, and the write limit.
 
 ## What a member sees
 
@@ -39,8 +39,8 @@ The sheet says the specs were done. Claude did not find them on Dec 28: they are
 
 | Route | What it does |
 | --- | --- |
-| `GET /setlists/:uuid` | The member's setlists as one JSON document, or `null`. |
-| `PUT /setlists/:uuid` | Stores that document. Refuses more than 400 KB, more than 300 setlists, or anything that is not a set of setlists. |
+| `GET /setlists/:uuid` | The member's setlists as one JSON document, or `null`. Needs that member's signed token. |
+| `PUT /setlists/:uuid` | Stores that document. Needs the same token. Refuses more than 400 KB, more than 300 setlists, or anything that is not a set of setlists. |
 | `GET /admin/setlists` | Every stored document, a page at a time. Needs the token. Reads only. |
 
 `GET /admin/setlists` takes:
@@ -92,19 +92,24 @@ One exchange: read the Worker's copy, merge it with the browser's, keep the resu
 
 Nothing is sent unless the Worker answered and the browser kept the merged setlists. So a page that is offline, or a browser that cannot store (private mode, storage full), never writes over the Worker's copy.
 
+On leaving the page there is no time to ask Ghost for a token, so that last send goes only if the page holds one less than four and a half minutes old.
+
 ### Two members, one browser
 
 The browser notes which member its setlists belong to (`mm-named-setlists-owner-v1`). When another member signs in on the same browser, the first member's setlists are set aside under their UUID, the second member sees only their own, and the first member gets theirs back at their next sign-in, including any that never reached the Worker. Setlists made before anyone signed in go to the first member who does.
 
 ### Who is asking
 
-`/setlists/:uuid` trusts the UUID in the address, exactly as `/playlist/:uuid` does. Anyone who holds a member's UUID can read that member's setlists and can change or delete them.
+Only the member reads and changes their own setlists. The player asks Ghost for the member's signed entitlement token (`/members/api/entitlements/`) and sends it with each request. The Worker checks the signature against the site's public keys and checks that the token names the UUID in the address (`setlistsRefusal` in `worker/setlists.js`, which calls `memberFrom` in `worker/chorus.js`). The chorus routes have worked this way since Dec 6, 2026. With no token the Worker answers 401, and with another member's 403.
 
-The Worker's README says the UUID is known only to the signed-in browser. That is not the whole of it: Ghost puts the member's UUID in the unsubscribe link of every newsletter it sends (`/unsubscribe/?uuid=<member uuid>&key=...`; Ghost Forum thread 44735 and Ghost's Admin API page for members both show the form, read as search excerpts on Dec 28, 2026). So a forwarded newsletter carries it.
+This goes past the sheet's line, which says "mirroring /playlist/{uuid}". The playlist route trusts the UUID in the address: anyone who holds a member's UUID can read and replace that member's playlist. The Worker's README says the UUID is known only to the signed-in browser. That is not the whole of it. Ghost puts the member's UUID in the unsubscribe link of every newsletter it sends (`/unsubscribe/?uuid=<member uuid>&key=...`; Ghost Forum thread 44735 and Ghost's Admin API page for members both show the form, read as search excerpts on Dec 28, 2026). So a forwarded newsletter carries it. For a playlist that matters little. Setlists are a member's own work, and a delete travels to every device, so one request from a stranger could empty a member's setlists everywhere.
 
-For a playlist that mattered little. Setlists are a member's own work, and a delete travels to every device. Two things soften it: the copies kept for 35 days, and the backup sheet. The stronger way is the one the chorus routes use, where the page sends Ghost's signed token and the Worker checks it (`memberFrom` in `worker/chorus.js`). That is not built here. It is a question for Bennett before this goes live.
+The branch holds both ways, so Bennett can choose:
 
-`/admin/setlists` needs the secret `SETLISTS_ADMIN_TOKEN`. Until the secret is set the route answers 503, and with a wrong token 401. The token can only read.
+- The first commit, `b63fda7`, is the plain mirror: the UUID alone, as the playlist works.
+- The second commit adds the token check. It is easier to add now than later: once members' browsers run a player that sends no token, the Worker would have to take both for a while.
+
+`/admin/setlists` needs the secret `SETLISTS_ADMIN_TOKEN`. Until the secret is set the route answers 503, and with a wrong token 401. The token can only read. It does not open `/setlists/:uuid`.
 
 ### What is stored
 
@@ -171,8 +176,8 @@ The new time matters: it is later than the delete mark, so every device keeps th
 ## Checks
 
 ```bash
-cd worker && npm ci && npm test            # 108 tests; 51 of them are for this
-cd .. && node scripts/check_setlists_sync.mjs   # 60 checks, about a minute
+cd worker && npm ci && npm test            # 113 tests; 56 of them are for this
+cd .. && node scripts/check_setlists_sync.mjs   # 64 checks, about a minute
 ```
 
 The page check needs Playwright and Chrome, as the other page checks do. It opens a stand-in page with this repository's `player.js`, talks to the real Worker code inside the script, and sends nothing to the live Worker, to Ghost or to the site. It plays a visitor, one member on a phone and a laptop, a second member on the same phone, a Worker that is out of reach, a Worker that answers with an error, and a browser that cannot store.
@@ -182,7 +187,7 @@ The page check needs Playwright and Chrome, as the other page checks do. It open
 Nothing below has been done.
 
 1. Bennett says yes to the branch. The README's rule: show him the change, and tell him that merging it deploys the Worker.
-2. Merge `claude/setlists-sync-backup` into `main` and push. The deploy workflow runs the tests, then deploys the Worker. The new routes are live at that point, and nothing uses them yet.
+2. Merge `claude/setlists-sync-backup` into `main` and push. The deploy workflow runs the tests, then deploys the Worker. The new routes are live at that point, and nothing uses them yet. To ship the plain mirror instead, merge only the first commit, `b63fda7`, and pin the player to that commit in step 3.
 3. Pin the site to the new `player.js`: in Ghost Admin, Settings, Code injection, Site footer, change the commit in the `player.js` line to the merged commit, and save. `ghost/codeinjection-foot.html` in this repository should say the same. From this step members' setlists start to sync.
 4. Set up the backup sheet (above). The Worker's token is needed only for this step.
 
@@ -193,7 +198,8 @@ To undo:
 
 ## Known gaps
 
-- Who is asking: see above. A question for Bennett.
+- Who is asking: built both ways, see above. A choice for Bennett.
+- The token check leans on Ghost's `/members/api/entitlements/`, as the chorus page does. If Ghost stops serving it, setlists stop syncing and stay safe in each browser. The page check signs its own tokens, so it would not notice. The chorus page would.
 - A playlist linked to a setlist. Since v0.7.0 the player writes every change to the playlist back into the setlist it was loaded from. The playlist follows a member across devices, and the note of which setlist it is linked to does not. So a phone can show the laptop's playlist while still linked to a setlist the phone loaded earlier, and the next song added on the phone rewrites that setlist with the laptop's songs. This was so before this branch, and it still is. What changes is that the rewritten setlist now travels to the other devices. The kept copies and the sheet's log hold the earlier version. A fix would send the link along with the playlist. It is not built, because it changes how the playlist itself syncs.
 - The backup script has run only in the tests, not inside Google.
 - The player brings the playlist back from the browser only while a song is playing or paused on it. That is how it was before, and it is why the page check adds a song before each save.

@@ -145,9 +145,10 @@ async function run(fn) {
 
 const song = (slug) => ({ slug, title: slug, isPaid: false, isMembers: false, audioUrl: null, youtubeId: null, ytStart: 0, ytEnd: null });
 const setlist = (id, name, slugs, at, more = {}) => ({ id, name, songs: slugs.map(song), owner_name: 'Ann Rower', collaborators: [], created_at: at, updated_at: at, ...more });
-const put = (uuid, lists, deleted = {}) => worker.fetch(new Request(WORKER + '/setlists/' + uuid, {
-  method: 'PUT', body: JSON.stringify({ v: 1, lists: Object.fromEntries(lists.map((s) => [s.id, s])), deleted, savedAt: 1 }),
-}), env, ctx);
+// A member's document, put straight into the store: only the member's own browser can
+// send one through the Worker, and these tests are about reading them back.
+const put = (uuid, lists, deleted = {}) => kv.put('setlists:' + uuid,
+  JSON.stringify({ v: 1, lists: Object.fromEntries(lists.map((s) => [s.id, s])), deleted, savedAt: 1 }));
 const share = (id, name, slugs, at) => worker.fetch(new Request(WORKER + '/shared/' + id, {
   method: 'PUT', body: JSON.stringify({ shareId: id, name, songs: slugs.map(song), owner_name: 'Ann Rower', shared_at: at }),
 }), env, ctx);

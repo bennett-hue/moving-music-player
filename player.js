@@ -4,9 +4,10 @@
  * https://github.com/bennett-hue/moving-music-player
  *
  * v0.14.0: a signed-in member's saved setlists follow them from device to device. The
- * Worker keeps one document per member at /setlists/{uuid}. The browser's setlists and
- * the Worker's are merged one setlist at a time, the newer copy of each winning, so a
- * setlist made on one device is never lost to another. See docs/setlists.md.
+ * Worker keeps one document per member at /setlists/{uuid}, and gives it only to that
+ * member: the player sends Ghost's signed member token with each request. The browser's
+ * setlists and the Worker's are merged one setlist at a time, the newer copy of each
+ * winning, so a setlist made on one device is never lost to another. See docs/setlists.md.
  *
  * v0.13.0: window.MMP can play, add and queue songs for a list the theme draws itself
  * (the songbooks on the front page): playSong, toggleSong, playList. The document gets
@@ -2352,10 +2353,34 @@
   let setlistsAgain = false;
   let setlistsTooBigSaid = false;
 
-  // null: the Worker has nothing for this member. undefined: the Worker did not answer.
-  async function fetchRemoteSetlists(uuid) {
+  // Ghost's entitlement token for the signed-in member. The Worker checks it before it
+  // reads or stores setlists, so only the member can. Good for five minutes, and asked
+  // for again after four, as chorus.js does.
+  let setlistsToken = { value: '', at: 0 };
+  async function memberToken() {
+    if (setlistsToken.value && Date.now() - setlistsToken.at < 4 * 60000) return setlistsToken.value;
     try {
-      const r = await fetch(`${CONFIG.syncUrl}/setlists/${uuid}`);
+      const r = await fetch('/members/api/entitlements/', { credentials: 'same-origin' });
+      if (r.status !== 200) return '';
+      const t = String(await r.text()).trim();
+      if (t.split('.').length !== 3) return '';
+      setlistsToken = { value: t, at: Date.now() };
+      return t;
+    } catch (e) { return ''; }
+  }
+
+  // null: the Worker has nothing for this member. undefined: the Worker did not answer,
+  // or would not without a good token.
+  async function fetchRemoteSetlists(uuid, again) {
+    try {
+      const t = await memberToken();
+      if (!t) return undefined;
+      const r = await fetch(`${CONFIG.syncUrl}/setlists/${uuid}`, { headers: { Authorization: 'Bearer ' + t } });
+      if (r.status === 401 && !again) {
+        // The token ran out: ask Ghost for a new one, once.
+        setlistsToken = { value: '', at: 0 };
+        return fetchRemoteSetlists(uuid, true);
+      }
       if (!r.ok) return undefined;
       const txt = await r.text();
       if (!txt || txt === 'null') return null;
@@ -2365,10 +2390,11 @@
   }
 
   // Sends a document to the Worker, unless the Worker already holds it. Resolves to true
-  // if the Worker has it afterwards.
-  function putSetlists(uuid, doc, leaving) {
+  // if the Worker has it afterwards. On leaving the page there is no time to ask Ghost for
+  // a token, so only one already in hand will do.
+  async function putSetlists(uuid, doc, leaving) {
     const key = setlistsDocKey(doc);
-    if (key === setlistsAtWorker) return Promise.resolve(true);
+    if (key === setlistsAtWorker) return true;
     const body = JSON.stringify({ v: 1, lists: doc.lists, deleted: doc.deleted, savedAt: Date.now() });
     // The Worker turns away more than 400 KB. A browser refuses keepalive past 64 KB.
     if (body.length > 380 * 1024) {
@@ -2376,20 +2402,22 @@
         setlistsTooBigSaid = true;
         showToast('Too many saved playlists to keep in step across your devices. Delete a few.');
       }
-      return Promise.resolve(false);
+      return false;
     }
+    const inHand = setlistsToken.value && Date.now() - setlistsToken.at < 4.5 * 60000 ? setlistsToken.value : '';
+    const t = leaving ? inHand : await memberToken();
+    if (!t) return false;
     const seq = ++setlistsSending;
     try {
-      return fetch(`${CONFIG.syncUrl}/setlists/${uuid}`, {
+      const r = await fetch(`${CONFIG.syncUrl}/setlists/${uuid}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
         body,
         keepalive: !!leaving && body.length < 60 * 1024,
-      }).then((r) => {
-        if (r.ok && seq === setlistsSending) setlistsAtWorker = key;
-        return r.ok;
-      }).catch(() => false);
-    } catch (e) { return Promise.resolve(false); }
+      });
+      if (r.ok && seq === setlistsSending) setlistsAtWorker = key;
+      return r.ok;
+    } catch (e) { return false; }
   }
 
   // Setlists that another member left in this browser wait here, under that member's
@@ -2472,7 +2500,7 @@
     clearTimeout(setlistsPushTimer);
     setlistsPushTimer = null;
     if (!memberUuid || !setlistsSyncedAt || Date.now() - setlistsSyncedAt > 10 * 60 * 1000) return;
-    putSetlists(memberUuid, localSetlistsDoc(), true);
+    putSetlists(memberUuid, localSetlistsDoc(), true).catch(() => {});
   }
 
   // ----- starter (virtual) setlists -----

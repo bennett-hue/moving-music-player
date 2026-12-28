@@ -8,9 +8,13 @@
 // the document as it stood before the first change of that day (UTC), kept for 35 days,
 // so a setlist lost to a mistake can be read back.
 //
-// /setlists/:uuid trusts the UUID in the URL, as /playlist/:uuid does (see worker.js): the
-// UUID is known only to the signed-in member's browser, and a list of song titles is not
-// sensitive. The Worker stores what the player sends. The player does the merging
+// /setlists/:uuid is for the member the UUID belongs to, and nobody else. The player
+// sends Ghost's signed entitlement token, as the chorus page does, and memberFrom in
+// chorus.js checks it. The playlist route trusts the UUID alone; that is not enough here,
+// because Ghost puts the UUID in every newsletter's unsubscribe link, and a delete of a
+// setlist travels to all of a member's devices.
+//
+// The Worker stores what the player sends. The player does the merging
 // (mergeSetlistDocs in player.js), because two devices can each hold setlists the other
 // has not seen: it reads this document, merges, and sends the result back.
 //
@@ -23,6 +27,7 @@
 // set-up, the backup sheet's script and how to put a member's setlists back.
 
 import { safeEqual } from './tv.js';
+import { memberFrom } from './chorus.js';
 
 const ALLOWED_ORIGIN = 'https://movingmusic.works';
 
@@ -39,11 +44,29 @@ const KEEP_WAS_SECONDS = 35 * 24 * 60 * 60;
 function cors() {
   return {
     'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
-    'Access-Control-Allow-Methods': 'GET, PUT, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Allow-Credentials': 'true',
+    'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
     'Access-Control-Max-Age': '86400',
   };
+}
+
+// The browser asks first, because the requests carry an Authorization header.
+export function setlistsPreflight() {
+  return new Response(null, { status: 204, headers: cors() });
+}
+
+// null when the request comes from the member whose setlists these are. Otherwise the
+// answer to send: 401 with no good token, 403 with another member's.
+export async function setlistsRefusal(request, env, key) {
+  let who;
+  try {
+    who = await memberFrom(request, env);
+  } catch (e) {
+    return text(503, 'cannot check who is asking');
+  }
+  if (!who) return text(401, 'sign in first');
+  if ('setlists:' + who.uuid !== key) return text(403, 'not your setlists');
+  return null;
 }
 
 function text(status, body) {

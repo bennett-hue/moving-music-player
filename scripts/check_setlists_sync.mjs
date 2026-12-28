@@ -7,8 +7,9 @@
 //
 // The page is a bare stand-in for movingmusic.works that loads this repo's player.js. The
 // player talks to the real worker code (worker/worker.js), run inside this script, with KV
-// as the Map from worker/test/fakes.js. Nothing leaves this machine: nothing is sent to
-// the live worker, to Ghost or to the site.
+// as the Map from worker/test/fakes.js. Ghost's member tokens are signed here, with a key
+// pair made for the run, the way Ghost signs them. Nothing leaves this machine: nothing
+// is sent to the live worker, to Ghost or to the site.
 //
 // Each device is a browser with its own storage. The run takes about a minute, because
 // the player waits three seconds after a change before it sends, and the checks wait too.
@@ -22,7 +23,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import worker from '../worker/worker.js';
-import { fakeKV } from '../worker/test/fakes.js';
+import { forget } from '../worker/chorus.js';
+import { fakeKV, makeKeys, entitlementToken } from '../worker/test/fakes.js';
 import { restoreSetlist } from './restore_setlist.mjs';
 
 const require = createRequire(import.meta.url);
@@ -38,8 +40,8 @@ const LISTS = 'mm-named-setlists-v1';
 const PAGE_HTML = '<!doctype html><html><head><meta charset="utf-8"><title>Stand-in</title></head>'
   + '<body><main><h1>Stand-in page</h1></main><script src="' + SCRIPT + '" defer></script></body></html>';
 
-const ANN = { uuid: '11111111-1111-4111-8111-111111111111', name: 'Ann Rower' };
-const BO = { uuid: '22222222-2222-4222-8222-222222222222', name: 'Bo Stacker' };
+const ANN = { uuid: '11111111-1111-4111-8111-111111111111', name: 'Ann Rower', email: 'ann@example.com' };
+const BO = { uuid: '22222222-2222-4222-8222-222222222222', name: 'Bo Stacker', email: 'bo@example.com' };
 
 let failures = 0;
 function check(ok, what) {
@@ -65,8 +67,15 @@ async function until(fn, ms = 9000) {
 // ---------------------------------------------------------------- the stand-in back end
 
 const kv = fakeKV();
-const env = { MMP_KV: kv, SETLISTS_ADMIN_TOKEN: TOKEN };
+const env = { MMP_KV: kv, SETLISTS_ADMIN_TOKEN: TOKEN, CHORUS_SITE: SITE };
 const ctx = { waitUntil() {} };
+// The site's keys, which the Worker fetches to check a member's token.
+const keys = await makeKeys('page-check');
+forget();
+globalThis.fetch = (url) => (String(url) === SITE + '/members/.well-known/jwks.json'
+  ? Promise.resolve(Response.json({ keys: [keys.jwk] }))
+  : Promise.reject(new Error('unexpected fetch ' + url)));
+const tokenFor = (who) => entitlementToken(keys, SITE, { sub: who.email, member_uuid: who.uuid });
 const stored = (who) => { const e = kv.m.get('setlists:' + who.uuid); return e ? JSON.parse(e.v) : null; };
 const storedNames = (who) => { const d = stored(who); return d ? Object.values(d.lists).map((s) => s.name).sort() : null; };
 const storedList = (who, name) => { const d = stored(who); return (d && Object.values(d.lists).find((s) => s.name === name)) || null; };
@@ -97,6 +106,11 @@ async function device(browser, label, member, { cannotKeep = false } = {}) {
       if (url.startsWith(SITE + '/members/api/member')) {
         return d.member
           ? await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ uuid: d.member.uuid, name: d.member.name, firstname: d.member.name.split(' ')[0] }) })
+          : await route.fulfill({ status: 204, body: '' });
+      }
+      if (url.startsWith(SITE + '/members/api/entitlements')) {
+        return d.member
+          ? await route.fulfill({ status: 200, contentType: 'text/plain', body: await tokenFor(d.member) })
           : await route.fulfill({ status: 204, body: '' });
       }
       if (url.startsWith(WORKER + '/')) {
@@ -329,6 +343,17 @@ async function checks(browser) {
     await sleep(600);
     check((storedNames(ANN) || []).includes('Friday row') && Object.keys((stored(ANN) || {}).deleted || {}).length === 0, 'and the phone does not delete it again');
   }
+
+  console.log('\nWho may read and change a member\'s setlists');
+  const ask = async (method, who, body) => worker.fetch(new Request(WORKER + '/setlists/' + ANN.uuid, {
+    method, headers: who ? { Authorization: 'Bearer ' + (await tokenFor(who)) } : {}, body,
+  }), env, ctx);
+  const asItWas = JSON.stringify(stored(ANN));
+  const wipe = JSON.stringify({ v: 1, lists: {}, deleted: {}, savedAt: Date.now() });
+  check((await ask('GET', null)).status === 401 && (await ask('PUT', null, wipe)).status === 401, 'nobody without a member\'s signed token, even with her UUID');
+  check((await ask('GET', BO)).status === 403 && (await ask('PUT', BO, wipe)).status === 403, 'not another member');
+  check((await ask('GET', ANN)).status === 200, 'Ann herself');
+  check(JSON.stringify(stored(ANN)) === asItWas, 'and the refused writes changed nothing');
 
   console.log('\nThe backup read');
   const noToken = await worker.fetch(new Request(WORKER + '/admin/setlists'), env, ctx);

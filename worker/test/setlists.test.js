@@ -4,13 +4,14 @@
 //
 // Nothing here touches the network. KV is the Map in fakes.js.
 
-import { test, beforeEach } from 'node:test';
+import { test, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import worker from '../worker.js';
 import { setlistsKey, SETLISTS_MAX_BYTES, SETLISTS_MAX_LISTS } from '../setlists.js';
-import { fakeKV } from './fakes.js';
+import { forget } from '../chorus.js';
+import { fakeKV, makeKeys, entitlementToken } from './fakes.js';
 import { restoreSetlist } from '../../scripts/restore_setlist.mjs';
 
 const WORKER = 'https://worker.test';
@@ -19,16 +20,35 @@ const TOKEN = 'backup-token-for-tests';
 const ANN = '11111111-1111-4111-8111-111111111111';
 const BO = '22222222-2222-4222-8222-222222222222';
 
-let kv, env;
+let kv, env, keys, keysDown;
 const ctx = { waitUntil() {} };
 
-beforeEach(() => {
-  kv = fakeKV();
-  env = { MMP_KV: kv, SETLISTS_ADMIN_TOKEN: TOKEN };
+before(async () => {
+  keys = await makeKeys();
 });
 
-function call(method, path, { body, headers = {} } = {}) {
+beforeEach(() => {
+  forget();
+  kv = fakeKV();
+  env = { MMP_KV: kv, SETLISTS_ADMIN_TOKEN: TOKEN, CHORUS_SITE: SITE };
+  keysDown = false;
+  // The one thing the Worker itself fetches here: the site's public keys.
+  globalThis.fetch = (url) => {
+    if (String(url) === SITE + '/members/.well-known/jwks.json' && !keysDown) return Promise.resolve(Response.json({ keys: [keys.jwk] }));
+    return Promise.reject(new Error('unexpected fetch ' + url));
+  };
+});
+
+// Ghost's signed token for a member, as the player sends it.
+const tokenFor = (uuid, claims = {}, opts) => entitlementToken(keys, SITE, { sub: 'member@example.com', member_uuid: uuid, ...claims }, opts);
+
+// A request to the Worker. For /setlists/<uuid> it carries that member's own token,
+// unless `as` names another member, or is null for no token at all.
+async function call(method, path, { body, headers = {}, as } = {}) {
   const init = { method, headers: { Origin: SITE, ...headers } };
+  const own = (path.match(/^\/setlists\/([A-Za-z0-9_-]{8,64})$/) || [])[1];
+  const who = as === undefined ? own : as;
+  if (who && !init.headers.Authorization) init.headers.Authorization = 'Bearer ' + (await tokenFor(who));
   if (body !== undefined) {
     init.body = typeof body === 'string' ? body : JSON.stringify(body);
     init.headers['Content-Type'] = 'application/json';
@@ -163,6 +183,73 @@ test('other methods and other paths', async () => {
   assert.equal(pre.status, 204);
   assert.match(pre.headers.get('Access-Control-Allow-Methods'), /PUT/);
   assert.equal(pre.headers.get('Access-Control-Allow-Origin'), SITE);
+});
+
+// ---------------------------------------------------------------- who is asking
+
+test('only the member reads and writes their setlists', async () => {
+  const doc = docOf([setlist('sl_a', 'Friday row', ['oak-tree'])]);
+  assert.equal((await call('PUT', '/setlists/' + ANN, { body: doc })).status, 200);
+  const before = kv.m.get('setlists:' + ANN).v;
+
+  // No token: the UUID alone opens nothing.
+  for (const method of ['GET', 'PUT']) {
+    const r = await call(method, '/setlists/' + ANN, { as: null, body: method === 'PUT' ? docOf([]) : undefined });
+    assert.equal(r.status, 401, method);
+    assert.ok(!(await r.text()).includes('Friday row'));
+    assert.equal(r.headers.get('Access-Control-Allow-Origin'), SITE);
+  }
+  // Another member's token.
+  for (const method of ['GET', 'PUT']) {
+    const r = await call(method, '/setlists/' + ANN, { as: BO, body: method === 'PUT' ? docOf([]) : undefined });
+    assert.equal(r.status, 403, method);
+    assert.ok(!(await r.text()).includes('Friday row'));
+  }
+  assert.equal(kv.m.get('setlists:' + ANN).v, before);
+  assert.equal(kv.m.has('setlists:' + BO), false);
+});
+
+test('a token that is stale, forged or of the wrong kind opens nothing', async () => {
+  await call('PUT', '/setlists/' + ANN, { body: docOf([setlist('sl_a', 'Friday row', ['oak-tree'])]) });
+  const now = Math.floor(Date.now() / 1000);
+  const other = await makeKeys();
+  const bad = {
+    expired: await tokenFor(ANN, { exp: now - 120 }),
+    'identity token': await tokenFor(ANN, { scope: 'members:identity' }),
+    'another site': await tokenFor(ANN, { iss: 'https://evil.test/members/api', aud: 'https://evil.test/members/api' }),
+    'signed by another key': await entitlementToken(other, SITE, { sub: 'member@example.com', member_uuid: ANN }, { kid: keys.jwk.kid }),
+    'not a token': 'abc',
+    'the backup token': TOKEN,
+  };
+  for (const [what, t] of Object.entries(bad)) {
+    const r = await call('GET', '/setlists/' + ANN, { headers: { Authorization: 'Bearer ' + t } });
+    assert.equal(r.status, 401, what);
+    assert.ok(!(await r.text()).includes('Friday row'), what);
+  }
+});
+
+test('if the site\'s keys cannot be read, the Worker says so and gives nothing out', async () => {
+  await call('PUT', '/setlists/' + ANN, { body: docOf([setlist('sl_a', 'Friday row', ['oak-tree'])]) });
+  forget();
+  keysDown = true;
+  const r = await call('GET', '/setlists/' + ANN);
+  assert.equal(r.status, 503);
+  assert.ok(!(await r.text()).includes('Friday row'));
+});
+
+test('the browser may send the token: the preflight allows it, here and nowhere new', async () => {
+  const pre = await call('OPTIONS', '/setlists/' + ANN, { as: null });
+  assert.equal(pre.status, 204);
+  assert.match(pre.headers.get('Access-Control-Allow-Headers'), /Authorization/);
+  assert.match(pre.headers.get('Access-Control-Allow-Methods'), /PUT/);
+  assert.equal(pre.headers.get('Access-Control-Allow-Origin'), SITE);
+  const playlist = await call('OPTIONS', '/playlist/' + ANN);
+  assert.equal(playlist.headers.get('Access-Control-Allow-Headers'), 'Content-Type');
+});
+
+test('the playlist route is as it was: no token asked', async () => {
+  assert.equal((await call('PUT', '/playlist/' + ANN, { body: { queue: [song('oak-tree')], savedAt: 1 } })).status, 200);
+  assert.equal(JSON.parse(await (await call('GET', '/playlist/' + ANN)).text()).queue[0].slug, 'oak-tree');
 });
 
 test('PUT: before the first change of a day lands, the document as it stood is kept', async () => {
