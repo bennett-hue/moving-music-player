@@ -112,10 +112,10 @@ Only the member reads and changes their own setlists. The player asks Ghost for 
 
 This goes past the sheet's line, which says "mirroring /playlist/{uuid}". The playlist route trusts the UUID in the address: anyone who holds a member's UUID can read and replace that member's playlist. The Worker's README says the UUID is known only to the signed-in browser. That is not the whole of it. Ghost puts the member's UUID in the unsubscribe link of every newsletter it sends (`/unsubscribe/?uuid=<member uuid>&key=...`; Ghost Forum thread 44735 and Ghost's Admin API page for members both show the form, read as search excerpts on Dec 28, 2026). So a forwarded newsletter carries it. For a playlist that matters little. Setlists are a member's own work, and a delete travels to every device, so one request from a stranger could empty a member's setlists everywhere.
 
-The branch holds both ways, so Bennett can choose:
+Bennett can choose either way:
 
-- The first commit, `b63fda7`, is the plain mirror: the UUID alone, as the playlist works.
-- The second commit adds the token check. It is easier to add now than later: once members' browsers run a player that sends no token, the Worker would have to take both for a while.
+- The branch tip has the token check. It is easier to add now than later: once members' browsers run a player that sends no token, the Worker would have to take both for a while.
+- The first commit, `b63fda7`, is the plain mirror: the UUID alone, as the playlist works. It passed its own tests and page check at that commit. The fixes made after it are not in it, so shipping the plain mirror means taking the token check (commit `56874ae`) back out of the tip and running the checks again, not merging the first commit alone.
 
 `/admin/setlists` needs the secret `SETLISTS_ADMIN_TOKEN`. Until the secret is set the route answers 503, and with a wrong token 401. The token can only read. It does not open `/setlists/:uuid`.
 
@@ -195,7 +195,7 @@ The page check needs Playwright and Chrome, as the other page checks do. It open
 Nothing below has been done.
 
 1. Bennett says yes to the branch. The README's rule: show him the change, and tell him that merging it deploys the Worker.
-2. Merge `claude/setlists-sync-backup` into `main` and push. The deploy workflow runs the tests, then deploys the Worker. The new routes are live at that point, and nothing uses them yet. To ship the plain mirror instead, merge only the first commit, `b63fda7`, and pin the player to that commit in step 4.
+2. Merge `claude/setlists-sync-backup` into `main` and push. The deploy workflow runs the tests, then deploys the Worker. The new routes are live at that point, and nothing uses them yet. To ship the plain mirror instead, see "Who is asking" first: the branch needs one more change.
 3. Before the pin, try the live routes with a real member token. Nothing in the tests has met Ghost's real token or Cloudflare's real store. Signed in on movingmusic.works, open the browser's console and run:
 
     ```js
