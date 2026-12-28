@@ -588,7 +588,7 @@ test('worker.js hands /chorus/ to the chorus routes and leaves the rest alone', 
   const pre = await worker.fetch(new Request(WORKER + '/chorus/join', { method: 'OPTIONS', headers: { Origin: SITE } }), env, ctx);
   assert.match(pre.headers.get('Access-Control-Allow-Headers'), /Authorization/);
   // An older route still answers as before.
-  const list = await worker.fetch(new Request(WORKER + '/playlist/' + UUID.ann), env, ctx);
+  const list = await worker.fetch(new Request(WORKER + '/playlist/' + UUID.ann), { ...env, PLAYLIST_TOKEN: 'optional' }, ctx);
   assert.equal(list.status, 200);
   assert.equal(await list.text(), 'null');
   assert.equal(list.headers.get('Access-Control-Allow-Origin'), 'https://movingmusic.works');

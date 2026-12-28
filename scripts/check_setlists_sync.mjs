@@ -84,7 +84,7 @@ async function until(fn, ms = 9000) {
 // ---------------------------------------------------------------- the stand-in back end
 
 const kv = fakeKV();
-const env = { MMP_KV: kv, SETLISTS_ADMIN_TOKEN: TOKEN, CHORUS_SITE: SITE };
+const env = { MMP_KV: kv, SETLISTS_ADMIN_TOKEN: TOKEN, CHORUS_SITE: SITE, PLAYLIST_TOKEN: 'optional' };
 const ctx = { waitUntil() {} };
 // The site's keys, which the Worker fetches to check a member's token.
 const keys = await makeKeys('page-check');

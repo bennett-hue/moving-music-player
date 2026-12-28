@@ -27,7 +27,9 @@ before(async () => {
 beforeEach(() => {
   forget();
   kv = fakeKV();
-  env = { MMP_KV: kv, CHORUS_SITE: SITE };
+  // Each test sets the switch it is about. This way the tests hold whichever way the
+  // switch line in worker.js is set (scripts/check_step_c.mjs rehearses that).
+  env = { MMP_KV: kv, CHORUS_SITE: SITE, PLAYLIST_TOKEN: 'optional' };
   keysDown = false;
   // The one thing the Worker itself fetches here: the site's public keys.
   globalThis.fetch = (url) => {
@@ -77,6 +79,13 @@ test('preflight: the shared-setlist route is as it was', async () => {
 test('the switch ships as optional, so a deploy of this code turns no one away', () => {
   const source = readFileSync(new URL('../worker.js', import.meta.url), 'utf8');
   assert.match(source, /^const PLAYLIST_TOKEN = 'optional';$/m);
+});
+
+test('with no PLAYLIST_TOKEN variable set, the switch line in worker.js decides', async () => {
+  const [, line] = readFileSync(new URL('../worker.js', import.meta.url), 'utf8').match(/^const PLAYLIST_TOKEN = '(\w+)';$/m);
+  delete env.PLAYLIST_TOKEN;
+  assert.equal((await call('GET', '/playlist/' + ANN)).status, line === 'required' ? 401 : 200);
+  assert.equal((await call('GET', '/playlist/' + ANN, { as: ANN })).status, 200);
 });
 
 // ---------------------------------------------------------------- optional: nobody is turned away

@@ -30,7 +30,7 @@ before(async () => {
 beforeEach(() => {
   forget();
   kv = fakeKV();
-  env = { MMP_KV: kv, SETLISTS_ADMIN_TOKEN: TOKEN, CHORUS_SITE: SITE };
+  env = { MMP_KV: kv, SETLISTS_ADMIN_TOKEN: TOKEN, CHORUS_SITE: SITE, PLAYLIST_TOKEN: 'optional' };
   keysDown = false;
   // The one thing the Worker itself fetches here: the site's public keys.
   globalThis.fetch = (url) => {
