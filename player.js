@@ -1,7 +1,10 @@
 /*!
- * Moving Music Player v0.16.5
+ * Moving Music Player v0.16.6
  * Fixed-bottom playlist audio player for movingmusic.works
  * https://github.com/bennett-hue/moving-music-player
+ *
+ * v0.16.6: a playlist from the Worker that was saved before the one this page last sent is
+ * left alone. The Worker's store can take up to a minute to show a write everywhere.
  *
  * v0.16.5: a change that is held back from its linked setlist while a read is on its way
  * (v0.15.2) still goes into that setlist if the member clears the playlist or moves on to
@@ -1006,6 +1009,8 @@
   let playlistAtWorker = 0;
   // How many of them have gone out in a request, answered or not. See pushOnLeaving.
   let playlistGoneOut = 0;
+  // When the newest playlist the Worker took from this page was saved (its savedAt).
+  let playlistSentAt = 0;
   // Counts the sends of the playlist. A send that is still waiting for a token when a
   // later one begins gives way to it.
   let playlistSends = 0;
@@ -1099,18 +1104,22 @@
     if (!memberUuid) return;
     const nth = ++playlistSends;
     let changes = 0;
+    let payload = null;
     askPlaylist(memberUuid, () => {
       if (nth !== playlistSends) throw new Error('a later send took over');
       changes = playlistChanges;
       playlistGoneOut = changes;
+      payload = buildSyncPayload();
       return {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildSyncPayload()),
+        body: JSON.stringify(payload),
         keepalive: true,
       };
     }, leaving === true).then((r) => {
-      if (r.ok) playlistAtWorker = Math.max(playlistAtWorker, changes);
+      if (!r.ok) return;
+      playlistAtWorker = Math.max(playlistAtWorker, changes);
+      playlistSentAt = Math.max(playlistSentAt, payload.savedAt);
     }).catch(() => {});
   }
 
@@ -1215,15 +1224,15 @@
 
   // While a read from the Worker is on its way, a change to the playlist is not written
   // into its linked setlist (syncLinkedSetlist). Until the read is in, this page cannot
-  // know whether another device changed that setlist, and a change written now would
-  // carry the newest time and win over it. The change shows in the playlist at once. When
-  // the read is in, it goes into the setlist, if the setlist still has the songs it had
-  // before the change. The member may have cleared the playlist or opened another by then:
-  // the change was made to that setlist, and goes into it all the same. The hold ends after four seconds whatever happens, so
-  // a slow or failed read never keeps a change out of its setlist for long. It also ends
-  // when the member leaves the page: a change that is waiting then goes into its setlist
-  // as it did before there was a hold, or it would be in the playlist and not in the
-  // setlist on the next page.
+  // know whether another device changed that setlist, and a change written now would carry
+  // the newest time and win over it. The change shows in the playlist at once. When the
+  // read is in, it goes into the setlist, if the setlist still has the songs it had before
+  // the change. The member may have cleared the playlist or opened another by then: the
+  // change was made to that setlist, and goes into it all the same. The hold ends after
+  // four seconds whatever happens, so a slow or failed read never keeps a change out of
+  // its setlist for long. It also ends when the member leaves the page: a change that is
+  // waiting then goes into its setlist as it did before there was a hold, or it would be
+  // in the playlist and not in the setlist on the next page.
   function holdSetlistWrites() {
     readUnderWay = true;
     let over = false;
@@ -1269,6 +1278,9 @@
         // read without that change. Theirs stands, and goes to the Worker now if the Worker
         // does not hold it yet.
         if (playlistChanges > playlistAtWorker) pushPlaylistNow();
+      } else if (remote && remote.savedAt < playlistSentAt) {
+        // Older than the playlist the Worker took from this page: its store has not caught
+        // up yet. The page keeps its own, and sends nothing.
       } else if (remote && Array.isArray(remote.queue)) {
         applyRemoteQueue(remote);
       } else if (remote === null && state.queue.length > 0) {

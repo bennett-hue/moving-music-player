@@ -16,7 +16,7 @@
 // worker would not allow is cut off, as in a real browser. Second, three settings pick
 // what is run, so that a check can be shown to fail on the code before a change:
 //
-//     ONLY=P,G              run only these parts (P, W, G, S, F, L, H, E, R)
+//     ONLY=P,G              run only these parts (P, W, G, S, F, L, H, K, E, R)
 //     PLAYER_JS=<file>      the player to load in place of this repo's player.js
 //     WORKER_DIR=<folder>   the worker folder to run in place of this repo's worker/
 //     AS_IS=1               run parts E and R even against a Worker that does not take the token
@@ -591,6 +591,36 @@ async function runH(browser) {
   equal(slugsAt(c.who, 'Friday row'), [...A, 'playable-p-one'], 'the phone\'s change to "Friday row" stands');
 }
 
+// The Worker's store shows an older playlist for a while after a write.
+async function runK(browser) {
+  console.log('\nThe store has not caught up. The page comes back into view and reads the playlist from before its own last change');
+  const { who, d, id } = await oneDevice(browser, 'Kit Early');
+  const older = kv.m.get('playlist:' + who.uuid);
+  const withSong = [...A, 'playable-k-one'];
+  await add(d, 'playable-k-one');
+  check(await until(() => same(playlistSlugsAt(who), withSong) && same(slugsAt(who, 'Friday row'), withSong)), 'a song added reaches the Worker, in the playlist and in "Friday row"');
+  await sleep(800);
+  const newer = kv.m.get('playlist:' + who.uuid);
+  kv.m.set('playlist:' + who.uuid, older);
+  const from = d.sent.length;
+  await comeBack(d, MINUTE);
+  await sleep(2500);
+  equal({ ...(await kept(d)), heading: await heading(d) }, { songs: withSong, linked: id, heading: 'Friday row' }, 'the page keeps the song, still linked to "Friday row"');
+  equal(asked(d, from, 'PUT', '/').length, 0, 'and sends nothing');
+  kv.m.set('playlist:' + who.uuid, newer);
+
+  // Another device's later change is taken as always.
+  const phone = await device(browser, 'phone of Kit Early', who);
+  devices.push(phone);
+  await load(phone);
+  await play(phone, A[0]);
+  await phone.page.evaluate((ms) => { const now = Date.now.bind(Date); Date.now = () => now() + ms; }, 2 * MINUTE);
+  await add(phone, 'playable-k-two');
+  await until(() => playlistSlugsAt(who).length === 4);
+  await comeBack(d, MINUTE);
+  check(await until(async () => same((await kept(d)).songs, [...withSong, 'playable-k-two'])), 'a later change from the phone still arrives');
+}
+
 // Does this Worker let a browser send the member's token to the playlist route?
 const workerTakesToken = () => allowedByPreflight('GET', WORKER + '/playlist/abcd1234', { authorization: 'Bearer x' });
 const other = (method, path, body, who) => (async () => worker.fetch(new Request(WORKER + path, {
@@ -754,6 +784,7 @@ async function checks(browser) {
   if (wanted('F')) await runF(browser);
   if (wanted('L')) await runL(browser);
   if (wanted('H')) await runH(browser);
+  if (wanted('K')) await runK(browser);
   if (process.env.AS_IS || await workerTakesToken()) {
     if (wanted('E')) await runE(browser);
     if (wanted('R')) await runR(browser);
