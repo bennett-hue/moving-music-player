@@ -43,6 +43,9 @@ const PAGE_HTML = '<!doctype html><html><head><meta charset="utf-8"><title>Stand
 const ANN = { uuid: '11111111-1111-4111-8111-111111111111', name: 'Ann Rower', email: 'ann@example.com' };
 const BO = { uuid: '22222222-2222-4222-8222-222222222222', name: 'Bo Stacker', email: 'bo@example.com' };
 const CY = { uuid: '33333333-3333-4333-8333-333333333333', name: 'Cy Hauler', email: 'cy@example.com' };
+const DEE = { uuid: '44444444-4444-4444-8444-444444444444', name: 'Dee Sawyer', email: 'dee@example.com' };
+const EVE = { uuid: '55555555-5555-4555-8555-555555555555', name: 'Eve Mower', email: 'eve@example.com' };
+const FLO = { uuid: '66666666-6666-4666-8666-666666666666', name: 'Flo Picker', email: 'flo@example.com' };
 
 // Half a minute of silence, for the songs whose slugs start with "playable-". The player
 // brings a playlist and its link back from the browser only while a song is on, so the
@@ -115,7 +118,7 @@ async function device(browser, label, member, { cannotKeep = false } = {}) {
     const req = route.request();
     const url = req.url();
     try {
-      if (url === SITE + '/') return await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: PAGE_HTML });
+      if (url === SITE + '/' || url.startsWith(SITE + '/?')) return await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: PAGE_HTML });
       if (url === SCRIPT) return await route.fulfill({ status: 200, contentType: 'application/javascript', body: player });
       if (url.startsWith(SITE + '/members/api/member')) {
         return d.member
@@ -156,7 +159,7 @@ async function device(browser, label, member, { cannotKeep = false } = {}) {
 
 // Opens the page on a device, or opens it again, and waits for the player's first
 // exchange with the Worker to finish.
-async function load(d) {
+async function load(d, query = '') {
   if (!d.page) {
     d.page = await d.context.newPage();
     d.page.on('pageerror', (e) => d.errors.push(String(e && e.message)));
@@ -166,9 +169,9 @@ async function load(d) {
     });
   }
   const from = d.log.length;
-  await d.page.goto(SITE + '/', { waitUntil: 'load', timeout: 30000 });
+  await d.page.goto(SITE + '/' + query, { waitUntil: 'load', timeout: 30000 });
   await d.page.waitForFunction(() => !!(window.MMP && window.MMP.toggleSong && document.querySelector('.mmp-setlist-save')), null, { timeout: 15000 });
-  if (d.member) await until(() => d.log.slice(from).some((l) => l === 'GET /setlists/' + d.member.uuid), 5000);
+  if (d.member && !d.down) await until(() => d.log.slice(from).some((l) => l === 'GET /setlists/' + d.member.uuid), 5000);
   await sleep(700);
 }
 
@@ -197,6 +200,17 @@ async function shown(d) {
   await savedView(d, false);
   return names;
 }
+
+// Opens a saved setlist from "My lists": the playlist becomes its songs, linked to it.
+async function openSaved(d, name) {
+  const s = await localList(d, name);
+  await savedView(d, true);
+  await d.page.evaluate((id) => document.querySelector('.mmp-setlist-item[data-id="' + id + '"] .mmp-setlist-name').click(), s.id);
+  await sleep(300);
+}
+
+// Plays a list that is not a saved setlist, as the songbooks on the front page do.
+const playList = (d, name, slugs) => d.page.evaluate(([n, ss]) => window.MMP.playList(n, ss.map((x) => ({ slug: x, title: x.replace(/-/g, ' ') }))), [name, slugs]);
 
 async function remove(d, name) {
   const s = await localList(d, name);
@@ -407,8 +421,101 @@ async function checks(browser) {
   await sleep(3800);
   equal(slugsOf('Rowing'), ['playable-row-one', 'playable-row-two'], 'and "Rowing" is not written over');
 
+  // The next three play out ways a playlist could be written into a setlist it did not
+  // come from. The first two were found by the independent review on Dec 28, 2026
+  // (its runs C and E). All three failed before the guard in applyRemoteQueue and the
+  // change to playSharedNow.
+  const songsAt = (who, name) => ((storedList(who, name) || { songs: [] }).songs);
+  const slugsAt = (who, name) => songsAt(who, name).map((x) => x.slug);
+  const playlistAt = (who) => { const e = kv.m.get('playlist:' + who.uuid); return e ? JSON.parse(e.v) : null; };
+  const A_SONGS = ['playable-a-one', 'playable-a-two'];
+  const K_SONGS = ['playable-k-one', 'playable-k-two'];
+
+  console.log('\nOne device, with the Worker out of reach for a while');
+  const lone = await device(browser, 'lone device', DEE);
+  await load(lone);
+  await add(lone, A_SONGS[0]);
+  await add(lone, A_SONGS[1]);
+  await save(lone, 'Friday row');
+  check(await until(() => same(slugsAt(DEE, 'Friday row'), A_SONGS)), 'the member saves "Friday row"');
+  await playList(lone, 'Kids', K_SONGS);
+  await sleep(300);
+  await save(lone, 'Kids songs');
+  check(await until(() => same(slugsAt(DEE, 'Kids songs'), K_SONGS)), 'then plays other songs and saves them as "Kids songs"');
+  check(await until(() => { const p = playlistAt(DEE); return !!p && same(p.queue.map((x) => x.slug), K_SONGS) && p.linkedSetlistId === storedList(DEE, 'Kids songs').id; }), 'the Worker holds that playlist, linked to "Kids songs"');
+  await sleep(2600);
+  lone.down = true;
+  await openSaved(lone, 'Friday row');
+  await sleep(2600);
+  equal(await lone.page.evaluate(() => { const st = JSON.parse(localStorage.getItem('mmp-state-v1') || '{}'); return (st.queue || []).map((x) => x.slug); }), A_SONGS, 'with the Worker out of reach, the member opens "Friday row": the browser has it, the Worker does not hear');
+  lone.down = false;
+  await load(lone);
+  equal(await lone.page.evaluate(() => { const st = JSON.parse(localStorage.getItem('mmp-state-v1') || '{}'); return (st.queue || []).map((x) => x.slug); }), K_SONGS, 'the next page brings the older playlist back from the Worker');
+  await add(lone, 'playable-x-one');
+  await sleep(4500);
+  equal(slugsAt(DEE, 'Friday row'), A_SONGS, 'a song added now does not write that playlist over "Friday row"');
+  equal(slugsAt(DEE, 'Kids songs'), [...K_SONGS, 'playable-x-one'], 'it goes into "Kids songs", the setlist that playlist came from');
+
+  console.log('\nSomeone else writes to a member\'s playlist');
+  const mark = await device(browser, 'member whose playlist is written to', EVE);
+  await load(mark);
+  await add(mark, A_SONGS[0]);
+  await add(mark, A_SONGS[1]);
+  await save(mark, 'Friday row');
+  check(await until(() => same(slugsAt(EVE, 'Friday row'), A_SONGS) && !!(playlistAt(EVE) || {}).linkedSetlistId), 'the member saves "Friday row", and her playlist is linked to it');
+  const asSaved = JSON.stringify(songsAt(EVE, 'Friday row'));
+  const other = (method, path, body) => worker.fetch(new Request(WORKER + path, { method, headers: { 'Content-Type': 'application/json' }, body }), env, ctx);
+  check((await other('GET', '/setlists/' + EVE.uuid)).status === 401, 'the setlists route turns the other party away');
+  const seen = await (await other('GET', '/playlist/' + EVE.uuid)).json();
+  check((await other('PUT', '/playlist/' + EVE.uuid, JSON.stringify({
+    linkedSetlistId: seen.linkedSetlistId, dev: 'd_other',
+    queue: [{ slug: 'junk-one', title: 'junk one' }, { slug: 'junk-two', title: 'junk two' }], savedAt: Date.now(),
+  }))).status === 200, 'the playlist route, which asks for no token, takes a playlist of other songs under the same link');
+  await load(mark);
+  await add(mark, 'playable-x-one');
+  await sleep(4500);
+  equal(slugsAt(EVE, 'Friday row'), A_SONGS, 'the member adds a song: those other songs do not get into "Friday row"');
+  // The same songs this time, with other titles and other audio.
+  await other('PUT', '/playlist/' + EVE.uuid, JSON.stringify({
+    linkedSetlistId: seen.linkedSetlistId,
+    queue: [
+      { slug: A_SONGS[0], title: 'not its title', audioUrl: 'https://elsewhere.test/a.mp3' },
+      { slug: A_SONGS[1], title: 'not its title', youtubeId: 'AAAAAAAAAAA', ytStart: 5 },
+    ],
+    savedAt: Date.now(),
+  }));
+  await load(mark);
+  await add(mark, 'playable-y-one');
+  await sleep(4500);
+  equal(JSON.stringify(songsAt(EVE, 'Friday row').slice(0, 2)), asSaved, 'a playlist of the same songs with other titles and audio leaves the setlist\'s own songs as they were');
+  check(!JSON.stringify(stored(EVE)).includes('elsewhere.test') && !JSON.stringify(stored(EVE)).includes('not its title') && !JSON.stringify(stored(EVE)).includes('AAAAAAAAAAA'), 'and nothing the other party sent is in any of her setlists');
+
+  console.log('\nPlaying a setlist someone shared, while the playlist is linked to one of your own');
+  const guest = await device(browser, 'member with a share link', FLO);
+  await load(guest);
+  await add(guest, A_SONGS[0]);
+  await add(guest, A_SONGS[1]);
+  await save(guest, 'Friday row');
+  check(await until(() => same(slugsAt(FLO, 'Friday row'), A_SONGS)), 'the member saves "Friday row"');
+  // The same playlist coming back from the Worker must not cost the browser what it has
+  // learned: the second song's audio address was found when it played, and is in neither
+  // the saved setlist nor the Worker's copy of the playlist.
+  await guest.page.evaluate((slug) => window.MMP.playSong({ slug, title: slug }), A_SONGS[1]);
+  const onNow = () => guest.page.evaluate(() => { const st = JSON.parse(localStorage.getItem('mmp-state-v1') || '{}'); return { slug: st.slug || null, audio: !!st.audioUrl, linked: st.linkedSetlistId || null }; });
+  await sleep(1500);
+  await load(guest);
+  equal(await onNow(), { slug: A_SONGS[1], audio: true, linked: storedList(FLO, 'Friday row').id }, 'a linked playlist that comes back unchanged keeps the song that was on, its audio and its link');
+  await other('PUT', '/shared/sharecheck01', JSON.stringify({ shareId: 'sharecheck01', name: 'From a friend', owner_name: 'A Friend', shared_at: Date.now(), songs: [{ slug: 'playable-s-one', title: 'shared one' }, { slug: 'playable-s-two', title: 'shared two' }] }));
+  await load(guest, '?setlist=sharecheck01');
+  check(await until(() => guest.page.evaluate(() => !!document.querySelector('.mmp-import-play')), 5000), 'a friend\'s share link shows its banner');
+  await guest.page.evaluate(() => document.querySelector('.mmp-import-play').click());
+  await sleep(500);
+  await add(guest, 'playable-x-one');
+  await sleep(4500);
+  equal(slugsAt(FLO, 'Friday row'), A_SONGS, 'after Play now, a song added does not write the friend\'s songs over "Friday row"');
+
   console.log('\nThe pages');
-  for (const d of [visitor, phone, laptop, full, tablet, desktop]) {
+  for (const d of [visitor, phone, laptop, full, tablet, desktop, lone, mark, guest]) {
     check(d.errors.length === 0, 'no script errors on the ' + d.label + (d.errors.length ? ': ' + d.errors.slice(0, 3).join(' | ') : ''));
   }
 }

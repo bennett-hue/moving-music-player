@@ -8,8 +8,9 @@
  * member: the player sends Ghost's signed member token with each request. The browser's
  * setlists and the Worker's are merged one setlist at a time, the newer copy of each
  * winning, so a setlist made on one device is never lost to another. The playlist now
- * carries which saved setlist it is linked to, so a change made on one device is not
- * written into the setlist another device loaded last. See docs/setlists.md.
+ * carries which saved setlist it is linked to, and a playlist that arrives from the
+ * Worker stays linked only to a setlist that holds the same songs, so a playlist is
+ * never written into a setlist it did not come from. See docs/setlists.md.
  *
  * v0.13.0: window.MMP can play, add and queue songs for a list the theme draws itself
  * (the songbooks on the front page): playSong, toggleSong, playList. The document gets
@@ -65,7 +66,6 @@
     namedSetlistsKey: 'mm-named-setlists-v1',
     deletedSetlistsKey: 'mm-named-setlists-deleted-v1',
     setlistsOwnerKey: 'mm-named-setlists-owner-v1',
-    deviceKey: 'mmp-device-v1',
     starterCacheKey: 'mm-starter-setlists-v3',
     starterCacheTtl: 6 * 60 * 60 * 1000,
     starterSetlists: [
@@ -935,27 +935,10 @@
     } catch (e) { return null; }
   }
 
-  // A name for this browser, so that a playlist coming back from the Worker can be told
-  // from one another device sent. See applyRemoteQueue.
-  let deviceIdValue = '';
-  function deviceId() {
-    if (deviceIdValue) return deviceIdValue;
-    const fresh = 'd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
-    try {
-      deviceIdValue = localStorage.getItem(CONFIG.deviceKey) || '';
-      if (!deviceIdValue) {
-        localStorage.setItem(CONFIG.deviceKey, fresh);
-        deviceIdValue = fresh;
-      }
-    } catch (e) { deviceIdValue = fresh; }
-    return deviceIdValue;
-  }
-
   function buildSyncPayload() {
     return {
-      // Which saved setlist this playlist is linked to, and which browser says so.
+      // Which saved setlist this playlist is linked to. See applyRemoteQueue.
       linkedSetlistId: state.linkedSetlistId || null,
-      dev: deviceId(),
       queue: state.queue.map(q => ({
         slug: q.slug, title: q.title,
         isPaid: !!q.isPaid, isMembers: !!q.isMembers,
@@ -987,12 +970,35 @@
     pushTimer = setTimeout(pushPlaylistNow, 2000);
   }
 
+  // A playlist from the Worker takes the place of the one in this browser. The player
+  // writes every change to a linked playlist back into its saved setlist
+  // (syncLinkedSetlist), so a playlist must never stay linked to a setlist it did not
+  // come from: the next song added would write its songs over that setlist. Two rules
+  // see to that.
+  //   1. The link comes with the playlist. If the playlist names a setlist, that is the
+  //      link. A playlist from a player too old to name one keeps this browser's link.
+  //   2. The link holds only if that setlist is in this browser and has the same songs,
+  //      in the same order, as the playlist. Otherwise the playlist is linked to nothing.
+  // When the link holds, the songs are taken from the setlist itself and not from the
+  // playlist, so nothing else a playlist carries (titles, audio addresses) can reach a
+  // setlist. The playlist route does not check who is asking, so what arrives here may
+  // not be what this member's own browser sent.
   function applyRemoteQueue(remote) {
     if (!remote || !Array.isArray(remote.queue)) return;
     const currentSlug = state.currentIdx >= 0 && state.queue[state.currentIdx]
       ? state.queue[state.currentIdx].slug : null;
     const cardBySlug = new Map(state.cardsOnPage.map(c => [c.slug, c]));
-    state.queue = remote.queue.map(sq => {
+    const incoming = remote.queue.filter(q => !!q && typeof q.slug === 'string' && q.slug);
+    const sameSongs = (list) => Array.isArray(list) && list.length === incoming.length
+      && list.every((s, i) => !!s && s.slug === incoming[i].slug);
+    const linkId = ('linkedSetlistId' in remote) ? remote.linkedSetlistId : state.linkedSetlistId;
+    const set = (typeof linkId === 'string' && linkId) ? (loadNamedSetlists()[linkId] || null) : null;
+    const isThatSetlist = !!set && sameSongs(set.songs);
+    // The playlist this browser already has, linked to the same setlist: leave it be. It
+    // holds what this browser has itself learned about each song, such as where its audio
+    // is, and a song that is playing goes on across pages.
+    if (isThatSetlist && state.linkedSetlistId === linkId && sameSongs(state.queue)) return;
+    state.queue = (isThatSetlist ? set.songs : incoming).map(sq => {
       const card = cardBySlug.get(sq.slug);
       const audioUrl = (card && card.audioUrl) || sq.audioUrl || null;
       const youtubeId = sq.youtubeId || null;
@@ -1010,20 +1016,12 @@
         cardEl: card ? card.cardEl : null,
       };
     });
+    state.linkedSetlistId = isThatSetlist ? linkId : null;
     if (currentSlug) {
       const newIdx = state.queue.findIndex(t => t.slug === currentSlug);
       state.currentIdx = newIdx;
     } else {
       state.currentIdx = -1;
-    }
-    // A playlist is linked to the saved setlist it was loaded from, and each change to
-    // the playlist is written back into that setlist (syncLinkedSetlist). A playlist sent
-    // by another device brings that device's link with it. Without this, the next song
-    // added here would be written into whichever setlist this browser loaded last, and
-    // write over it with the other device's songs. A playlist this browser sent itself,
-    // or one from a player too old to say who sent it, leaves the link as it is.
-    if (remote.dev && remote.dev !== deviceId() && 'linkedSetlistId' in remote) {
-      state.linkedSetlistId = remote.linkedSetlistId || null;
     }
     persistStateNow();
     renderQueue();
@@ -1034,8 +1032,12 @@
   async function syncFromRemote() {
     const uuid = await fetchMemberUuid();
     if (!uuid) return;
-    syncSetlistsFromRemote(uuid).catch(() => {});
+    // The setlists come first, so that a playlist linked to a setlist is compared with
+    // that setlist as it stands now (applyRemoteQueue). The wait is capped: a slow
+    // exchange must not hold the playlist back.
+    const setlists = syncSetlistsFromRemote(uuid).catch(() => {});
     const remote = await fetchRemotePlaylist(uuid);
+    await Promise.race([setlists, new Promise((resolve) => setTimeout(resolve, 3000))]);
     if (remote && Array.isArray(remote.queue)) {
       applyRemoteQueue(remote);
     } else if (state.queue.length > 0) {
@@ -3112,6 +3114,10 @@
       };
     });
     state.currentIdx = -1;
+    // These are not the songs of the setlist the playlist was linked to. The link goes,
+    // or the next song added would write them over that setlist.
+    state.linkedSetlistId = null;
+    state.queueLabel = data.name || null;
     persistStateNow();
     schedulePush();
     showBar();
