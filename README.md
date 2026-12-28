@@ -138,7 +138,7 @@ node scripts/check_chorus_page.mjs    # the page, in headless Chrome
 
 ## Saved setlists across devices
 
-A signed-in member's saved setlists follow them from device to device, and Bennett can back them all up to a Google Sheet. Built Dec 28, 2026 on the branch `claude/setlists-sync-backup`, and not live until he says yes. Full notes, the backup sheet's set-up, how to put a setlist back, and the steps to go live: `docs/setlists.md`.
+A signed-in member's saved setlists follow them from device to device, and Bennett can back them all up to a Google Sheet. Built Dec 28, 2026 and live the same day: merged into `main` as `88407ad`, with the Site header code pinned to that commit. Full notes, the backup sheet's set-up, how to put a setlist back, and the steps to go live: `docs/setlists.md`.
 
 - `player.js` (v0.14.0) merges the browser's setlists with the Worker's, one setlist at a time.
 - `worker/setlists.js` holds `GET` and `PUT /setlists/:uuid` and the backup read, `GET /admin/setlists`.

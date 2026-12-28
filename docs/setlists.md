@@ -2,7 +2,7 @@
 
 A signed-in member's saved setlists ("My lists" in the player) follow them from device to device. Bennett can read every saved setlist into a Google Sheet once a day, and put one back if it is lost.
 
-Built Dec 28, 2026 on the branch `claude/setlists-sync-backup`. Not live: nothing here is merged, deployed or pinned until Bennett says yes. "Going live the first time" below has the steps.
+Built Dec 28, 2026 on the branch `claude/setlists-sync-backup`. Live since Dec 28, 2026: Bennett said yes, the branch went into `main` as one commit (`88407ad`), the Worker deployed, and the Site header code was pinned to that commit at 10:34 am Eastern. The backup sheet is not set up yet. "Going live the first time" below has the steps and what happened at each.
 
 ## Where the design came from
 
@@ -219,7 +219,9 @@ Every one of these runs against stand-ins: tokens signed in the script, a Map in
 
 ## Going live the first time
 
-Nothing below has been done.
+Steps 1 to 5 were done on Dec 28, 2026. Step 6, the backup sheet, is still to do.
+
+What happened. Step 2 at 10:20 am Eastern, as the squash commit `88407ad`: 114 tests passed and the deploy ran green. Step 3: Bennett's read printed `200 null`. Run it on a movingmusic.works tab. On the Ghost Admin tab it stops with a JSON error, because the member sign-in lives on the site. Step 4 at 10:34 am, through Bennett's signed-in Chrome: one line, six characters, and the header code's sha256 went from `8c91bf90...` to `60ef72b8...`. Step 5: Bennett saved a playlist on one device, it showed on a second after a reload, and the delete traveled too.
 
 1. Bennett says yes to the branch. The README's rule: show him the change, and tell him that merging it deploys the Worker.
 2. Merge `claude/setlists-sync-backup` into `main` and push. The deploy workflow runs the tests, then deploys the Worker. The new routes are live at that point, and nothing uses them yet. To ship the plain mirror instead, see "Who is asking" first: the branch needs one more change.
