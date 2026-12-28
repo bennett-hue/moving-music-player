@@ -19,11 +19,13 @@
 //     ONLY=P,G              run only these parts (P, W, G, E, R)
 //     PLAYER_JS=<file>      the player to load in place of this repo's player.js
 //     WORKER_DIR=<folder>   the worker folder to run in place of this repo's worker/
+//     AS_IS=1               run parts E and R even against a Worker that does not take the token
 //
 // Needs Playwright (npm i -g playwright, or NODE_PATH pointing at it) and Chrome. Set CHROME
 // to the browser's path if Playwright has none of its own.
 
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -133,16 +135,15 @@ async function allowedByPreflight(method, url, headers) {
 // member: who is signed in on it. player: the player file it loads. failGet: a GET to the
 // Worker whose path starts with this fails. slow: { path start: ms } holds an answer back.
 // noToken: Ghost gives this signed-in member no token. sent: what it asked the Worker.
-async function device(browser, label, who, { player = PLAYER_JS } = {}) {
+async function device(browser, label, who, { source = fs.readFileSync(PLAYER_JS, 'utf8') } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  const d = { label, context, member: who, failGet: '', slow: {}, noToken: false, sent: [], blocked: [], errors: [], page: null, name: '' };
-  const source = fs.readFileSync(player, 'utf8');
+  const d = { label, context, member: who, source, failGet: '', slow: {}, noToken: false, sent: [], blocked: [], errors: [], page: null, name: '' };
   await context.route('**/*', async (route) => {
     const req = route.request();
     const url = req.url();
     try {
       if (url === SITE + '/' || url.startsWith(SITE + '/?')) return await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: PAGE_HTML });
-      if (url === SCRIPT) return await route.fulfill({ status: 200, contentType: 'application/javascript', body: source });
+      if (url === SCRIPT) return await route.fulfill({ status: 200, contentType: 'application/javascript', body: d.source });
       if (url.startsWith(SITE + '/members/api/member')) {
         return d.member
           ? await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ uuid: d.member.uuid, name: d.member.name, firstname: d.member.name.split(' ')[0] }) })
@@ -169,6 +170,7 @@ async function device(browser, label, who, { player = PLAYER_JS } = {}) {
         if (wait) await sleep(d.slow[wait]);
         const r = await worker.fetch(new Request(url, { method, headers, body: req.postData() || undefined }), env, ctx);
         entry.status = r.status;
+        entry.asker = r.headers.get('X-Playlist-Asker');
         const out = {};
         r.headers.forEach((v, k) => { out[k] = v; });
         return await route.fulfill({ status: r.status, headers: out, body: await r.text() });
@@ -384,10 +386,172 @@ async function runG(browser) {
     + (left.includes('playable-p-one') ? '' : ': the phone\'s song is gone, as the notes say (last change wins)'));
 }
 
+// Does this Worker let a browser send the member's token to the playlist route?
+const workerTakesToken = () => allowedByPreflight('GET', WORKER + '/playlist/abcd1234', { authorization: 'Bearer x' });
+const other = (method, path, body, who) => (async () => worker.fetch(new Request(WORKER + path, {
+  method, headers: { 'Content-Type': 'application/json', ...(who ? { Authorization: 'Bearer ' + (await tokenFor(who)) } : {}) }, body,
+}), env, ctx))();
+
+async function runE(browser) {
+  console.log('\nScenario E. Someone who holds only a member\'s UUID asks for her playlist');
+  const who = member('Eve Mower');
+  const stranger = member('Sam Other');
+  const mark = await device(browser, 'member whose playlist is asked for', who);
+  devices.push(mark);
+  await load(mark);
+  await add(mark, A[0]);
+  await add(mark, A[1]);
+  await save(mark, 'Friday row');
+  check(await until(() => same(slugsAt(who, 'Friday row'), A) && same(playlistSlugsAt(who), A) && !!(playlistAt(who) || {}).linkedSetlistId), 'the member saves "Friday row", and her playlist is linked to it');
+  const id = (storedList(who, 'Friday row') || {}).id;
+  const junk = JSON.stringify({ linkedSetlistId: id, queue: [{ slug: 'junk-one', title: 'junk one' }, { slug: 'junk-two', title: 'junk two' }], savedAt: Date.now() });
+
+  delete env.PLAYLIST_TOKEN;
+  check((await other('GET', '/playlist/' + who.uuid)).status === 200, 'while the Worker does not ask for the token, the playlist route answers a request without one, as it does today');
+
+  env.PLAYLIST_TOKEN = 'required';
+  await sleep(2500);
+  const asItWas = kv.m.get('playlist:' + who.uuid).v;
+  const read = await other('GET', '/playlist/' + who.uuid);
+  check(read.status === 401 && !(await read.text()).includes('playable'), 'once the Worker asks for the token, a read without one is refused (401) and gives nothing out');
+  check((await other('PUT', '/playlist/' + who.uuid, junk)).status === 401, 'and a write without one is refused (401)');
+  const asMember = await other('GET', '/playlist/' + who.uuid, null, stranger);
+  check(asMember.status === 403 && (await other('PUT', '/playlist/' + who.uuid, junk, stranger)).status === 403, 'another signed-in member is refused too (403), read and write');
+  check(kv.m.get('playlist:' + who.uuid).v === asItWas, 'the stored playlist is untouched');
+  await load(mark);
+  equal({ ...(await kept(mark)), heading: await heading(mark) }, { songs: A, linked: id, heading: 'Friday row' }, 'the member\'s next page shows her own playlist, linked to "Friday row"');
+  await add(mark, 'playable-x-one');
+  check(await until(() => same(slugsAt(who, 'Friday row'), [...A, 'playable-x-one']) && same(playlistSlugsAt(who), [...A, 'playable-x-one'])), 'a song she adds goes into "Friday row" and into her playlist at the Worker');
+  check(asked(mark, 0, 'GET', '/playlist/').concat(asked(mark, 0, 'PUT', '/playlist/')).filter((e) => e.status === 200).every((e) => e.token), 'every playlist request her player made carried her token');
+  delete env.PLAYLIST_TOKEN;
+}
+
+// The player the live site loads today: the commit in the player.js line of the Site
+// header code, as this repo records it.
+function pinnedPlayer() {
+  try {
+    const head = fs.readFileSync(path.join(ROOT, 'ghost', 'codeinjection-head.html'), 'utf8');
+    const pin = (head.match(/moving-music-player@([0-9a-f]{7,40})\/player\.js/) || [])[1];
+    return { pin, source: execFileSync('git', ['-C', ROOT, 'show', pin + ':player.js'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }) };
+  } catch (e) {
+    return null;
+  }
+}
+
+async function runR(browser) {
+  const old = pinnedPlayer();
+  if (!old) { note('could not read the pinned player from git, so the steps of the move are not played'); return; }
+  const who = member('Rae Rower');
+  const SONGS = ['playable-r-one', 'playable-r-two'];
+  const tokens = (d, from) => asked(d, from, 'GET', '/playlist/').concat(asked(d, from, 'PUT', '/playlist/')).filter((e) => e.status === 200).map((e) => e.token);
+
+  console.log('\nThe move, step A. The Worker takes the token and does not ask for it. The site still loads the pinned player (' + old.pin + ')');
+  delete env.PLAYLIST_TOKEN;
+  const oldPage = await device(browser, 'page with the pinned player', who, { source: old.source });
+  devices.push(oldPage);
+  await load(oldPage);
+  await add(oldPage, SONGS[0]);
+  await add(oldPage, SONGS[1]);
+  check(await until(() => same(playlistSlugsAt(who), SONGS)), 'the pinned player\'s playlist reaches the Worker as it does today');
+  check(tokens(oldPage, 0).length > 0 && tokens(oldPage, 0).every((t) => !t) && oldPage.blocked.length === 0, 'it sends no token, and the browser stops nothing');
+  const second = await device(browser, 'second page with the pinned player', who, { source: old.source });
+  devices.push(second);
+  await load(second);
+  equal((await kept(second)).songs.length ? (await kept(second)).songs : await second.page.evaluate(() => [...document.querySelectorAll('.mmp-queue-item')].map((n) => n.getAttribute('data-id'))), SONGS, 'and a second device with the pinned player gets it');
+
+  console.log('\nStep B. The new player is pinned. The Worker still does not ask');
+  const fresh = await device(browser, 'page with the new player', who);
+  devices.push(fresh);
+  await load(fresh);
+  equal(await fresh.page.evaluate(() => [...document.querySelectorAll('.mmp-queue-item')].map((n) => n.getAttribute('data-id'))), SONGS, 'a page with the new player shows the member\'s playlist');
+  await add(fresh, 'playable-r-three');
+  check(await until(() => same(playlistSlugsAt(who), [...SONGS, 'playable-r-three'])), 'and a song added there reaches the Worker');
+  const sentB = asked(fresh, 0, 'GET', '/playlist/').concat(asked(fresh, 0, 'PUT', '/playlist/'));
+  check(sentB.length > 0 && sentB.every((e) => e.token && e.status === 200 && e.asker === 'own') && fresh.blocked.length === 0, 'its playlist requests carry the member\'s token, and the Worker finds it good');
+  await load(second);
+  equal(await second.page.evaluate(() => [...document.querySelectorAll('.mmp-queue-item')].map((n) => n.getAttribute('data-id'))), [...SONGS, 'playable-r-three'], 'a page that still runs the pinned player keeps working beside it');
+
+  console.log('\nStep C. The Worker asks for the token');
+  env.PLAYLIST_TOKEN = 'required';
+  await add(fresh, 'playable-r-four');
+  const four = [...SONGS, 'playable-r-three', 'playable-r-four'];
+  check(await until(() => same(playlistSlugsAt(who), four)), 'the new player goes on as before: a song added reaches the Worker');
+  const third = await device(browser, 'another device with the new player', who);
+  devices.push(third);
+  await load(third);
+  equal(await third.page.evaluate(() => [...document.querySelectorAll('.mmp-queue-item')].map((n) => n.getAttribute('data-id'))), four, 'and another device gets the playlist');
+
+  console.log('\nStep C, and a page that was left open with the pinned player');
+  let from = oldPage.sent.length;
+  await add(oldPage, 'playable-r-late');
+  await sleep(3500);
+  const late = asked(oldPage, from, 'PUT', '/playlist/');
+  check(late.length > 0 && late.every((e) => e.status === 401) && same(playlistSlugsAt(who), four), 'a song added there is refused by the Worker (401), and the Worker\'s copy is as it was');
+  check((await kept(oldPage)).songs.includes('playable-r-late') && oldPage.errors.length === 0, 'the song stays in that browser\'s playlist, and the page shows no error');
+  oldPage.source = fs.readFileSync(PLAYER_JS, 'utf8');
+  await load(oldPage);
+  const after = await oldPage.page.evaluate(() => [...document.querySelectorAll('.mmp-queue-item')].map((n) => n.getAttribute('data-id')));
+  note('that page then loads the new player and takes the Worker\'s playlist ' + JSON.stringify(after)
+    + (after.includes('playable-r-late') ? '' : ': the song added on the old page after step C is not in it. This is why step C waits until old pages are gone'));
+  equal(after, four, 'everything the Worker held is there');
+
+  console.log('\nStep C, and a signed-in member whom Ghost gives no token');
+  const dry = member('Ned Hauler');
+  const noTok = await device(browser, 'page of a member with no token', dry);
+  devices.push(noTok);
+  noTok.noToken = true;
+  await load(noTok);
+  await add(noTok, SONGS[0]);
+  await add(noTok, SONGS[1]);
+  await sleep(3500);
+  const refused = asked(noTok, 0, 'PUT', '/playlist/');
+  check(refused.length > 0 && refused.every((e) => e.status === 401) && playlistAt(dry) === null, 'the Worker refuses the playlist (401) and stores nothing');
+  equal((await kept(noTok)).songs, SONGS, 'the playlist stays in the browser');
+  noTok.noToken = false;
+  await comeBack(noTok, 5 * MINUTE);
+  check(await until(() => same(playlistSlugsAt(dry), SONGS)), 'when Ghost gives the token again and the page comes back into view, the page sends the playlist it kept');
+  equal((await kept(noTok)).songs, SONGS, 'and still has it');
+
+  console.log('\nBack from step C to step B (the rollback)');
+  delete env.PLAYLIST_TOKEN;
+  from = second.sent.length;
+  await load(second);
+  await add(second, 'playable-r-five');
+  check(await until(() => same(playlistSlugsAt(who), [...four, 'playable-r-five'])), 'a page with the pinned player syncs again');
+}
+
+// The new player against a Worker from before this change, which does not let a browser
+// send the token to the playlist route. Run with WORKER_DIR set to such a Worker.
+async function runOldWorker(browser) {
+  console.log('\nThe new player against a Worker from before the move (a rollback of step A, or step B done first)');
+  const who = member('Ola Picker');
+  const SONGS = ['playable-o-one', 'playable-o-two'];
+  const d = await device(browser, 'page with the new player, old Worker', who);
+  devices.push(d);
+  await load(d);
+  await add(d, SONGS[0]);
+  await add(d, SONGS[1]);
+  check(await until(() => same(playlistSlugsAt(who), SONGS)), 'the playlist still reaches the Worker');
+  const sent = asked(d, 0, 'PUT', '/playlist/').filter((e) => e.status === 200);
+  check(d.blocked.some((b) => b.includes('/playlist/')), 'the browser stops the request that carries the token, as the old Worker does not allow it');
+  check(sent.length > 0 && sent.every((e) => !e.token), 'and the player sends it again without the token, which that Worker takes');
+  const e = await device(browser, 'second page with the new player, old Worker', who);
+  devices.push(e);
+  await load(e);
+  equal(await e.page.evaluate(() => [...document.querySelectorAll('.mmp-queue-item')].map((n) => n.getAttribute('data-id'))), SONGS, 'a second device reads it the same way');
+}
+
 async function checks(browser) {
   if (wanted('P')) await runP(browser);
   if (wanted('W')) await runW(browser);
   if (wanted('G')) await runG(browser);
+  if (process.env.AS_IS || await workerTakesToken()) {
+    if (wanted('E')) await runE(browser);
+    if (wanted('R')) await runR(browser);
+  } else {
+    note('this Worker does not let a browser send the member\'s token to the playlist route, so parts E and R are replaced by one part');
+    if (wanted('E') || wanted('R')) await runOldWorker(browser);
+  }
 
   console.log('\nThe pages');
   for (const d of devices) {

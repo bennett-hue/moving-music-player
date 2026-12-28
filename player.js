@@ -1,7 +1,12 @@
 /*!
- * Moving Music Player v0.15.2
+ * Moving Music Player v0.16.0
  * Fixed-bottom playlist audio player for movingmusic.works
  * https://github.com/bennett-hue/moving-music-player
+ *
+ * v0.16.0: the player sends Ghost's signed member token with its playlist requests, as
+ * it does with its setlists requests, so that the Worker can give a member's playlist to
+ * that member only. It still works with a Worker that does not take the token yet. See
+ * "Follow-ups of Dec 28, 2026" in docs/setlists.md.
  *
  * v0.15.2: a page that stayed open reads the playlist and the setlists from the Worker
  * again when it comes back into view, at most once a minute. While that read, or the one
@@ -989,9 +994,37 @@
     } catch (e) { return null; }
   }
 
+  // A request to the Worker's playlist route, with the member's signed token when Ghost
+  // gives one (memberToken, as the setlists requests carry it). The Worker checks it, and
+  // can be set to give a member's playlist to that member only.
+  //   - A Worker from before v0.16.0 does not let a browser send the token, and the
+  //     browser then stops the request. So a request that could not be sent at all is
+  //     tried once more without the token, which is what that Worker expects.
+  //   - 401 with a token: it ran out. Ask Ghost for a new one, once.
+  // leaving: the page is going away. There is no time to ask Ghost, so only a token
+  // already in hand is sent, and the request goes out at once.
+  async function askPlaylist(uuid, init, leaving) {
+    const url = `${CONFIG.syncUrl}/playlist/${uuid}`;
+    const send = (t) => fetch(url, t ? { ...init, headers: { ...(init.headers || {}), Authorization: 'Bearer ' + t } } : init);
+    let t = leaving ? tokenInHand() : await memberToken();
+    let r;
+    try {
+      r = await send(t);
+    } catch (e) {
+      if (!t) throw e;
+      return send('');
+    }
+    if (r.status === 401 && t && !leaving) {
+      setlistsToken = { value: '', at: 0 };
+      t = await memberToken();
+      if (t) r = await send(t);
+    }
+    return r;
+  }
+
   async function fetchRemotePlaylist(uuid) {
     try {
-      const r = await fetch(`${CONFIG.syncUrl}/playlist/${uuid}`);
+      const r = await askPlaylist(uuid, {}, false);
       if (!r.ok) return null;
       const txt = await r.text();
       if (!txt || txt === 'null') return null;
@@ -1015,17 +1048,18 @@
     };
   }
 
-  function pushPlaylistNow() {
+  // leaving: true when the page is going away (see askPlaylist).
+  function pushPlaylistNow(leaving) {
     if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
     if (!memberUuid) return;
     const changes = playlistChanges;
     try {
-      fetch(`${CONFIG.syncUrl}/playlist/${memberUuid}`, {
+      askPlaylist(memberUuid, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(buildSyncPayload()),
         keepalive: true,
-      }).then((r) => {
+      }, leaving === true).then((r) => {
         // The Worker holds this page's playlist, unless it changed again meanwhile.
         if (r.ok && changes === playlistChanges) playlistUnsent = false;
       }).catch(() => {});
@@ -1039,6 +1073,8 @@
     if (!memberUuid) return;
     if (pushTimer) clearTimeout(pushTimer);
     pushTimer = setTimeout(pushPlaylistNow, 2000);
+    // Have the member's token in hand by then, and if the page goes away before then.
+    memberToken();
   }
 
   // A playlist from the Worker takes the place of the one in this browser. The player
@@ -1052,8 +1088,8 @@
   //      in the same order, as the playlist. Otherwise the playlist is linked to nothing.
   // When the link holds, the songs are taken from the setlist itself and not from the
   // playlist, so nothing else a playlist carries (titles, audio addresses) can reach a
-  // setlist. The playlist route does not check who is asking, so what arrives here may
-  // not be what this member's own browser sent.
+  // setlist. Until the Worker asks for the member's token on the playlist route, what
+  // arrives here may not be what this member's own browser sent.
   function applyRemoteQueue(remote) {
     if (!remote || !Array.isArray(remote.queue)) return;
     const currentSlug = state.currentIdx >= 0 && state.queue[state.currentIdx]
@@ -2538,17 +2574,30 @@
   // reads or stores setlists, so only the member can. Good for five minutes, and asked
   // for again after four, as chorus.js does.
   let setlistsToken = { value: '', at: 0 };
-  async function memberToken() {
-    if (setlistsToken.value && Date.now() - setlistsToken.at < 4 * 60000) return setlistsToken.value;
-    try {
-      const r = await fetch('/members/api/entitlements/', { credentials: 'same-origin' });
-      if (r.status !== 200) return '';
-      const t = String(await r.text()).trim();
-      if (t.split('.').length !== 3) return '';
-      setlistsToken = { value: t, at: Date.now() };
-      return t;
-    } catch (e) { return ''; }
+  // The request to Ghost that is under way, if one is. The playlist and the setlists both
+  // ask at page load, and one request serves both.
+  let tokenAsk = null;
+  function memberToken() {
+    if (setlistsToken.value && Date.now() - setlistsToken.at < 4 * 60000) return Promise.resolve(setlistsToken.value);
+    if (tokenAsk) return tokenAsk;
+    tokenAsk = (async () => {
+      try {
+        const r = await fetch('/members/api/entitlements/', { credentials: 'same-origin' });
+        if (r.status !== 200) return '';
+        const t = String(await r.text()).trim();
+        if (t.split('.').length !== 3) return '';
+        setlistsToken = { value: t, at: Date.now() };
+        return t;
+      } catch (e) {
+        return '';
+      } finally {
+        tokenAsk = null;
+      }
+    })();
+    return tokenAsk;
   }
+  // A token already here and still good, for a request that cannot wait for Ghost.
+  const tokenInHand = () => (setlistsToken.value && Date.now() - setlistsToken.at < 4.5 * 60000 ? setlistsToken.value : '');
 
   // null: the Worker has nothing for this member. undefined: the Worker did not answer,
   // or would not without a good token.
@@ -3765,12 +3814,12 @@
     window.addEventListener('pagehide', () => {
       wasPlayingBeforeNav = !!(audio && !audio.paused) || isYtPlaying();
       persistStateNow();
-      if (pushTimer && memberUuid) pushPlaylistNow();
+      if (pushTimer && memberUuid) pushPlaylistNow(true);
       flushSetlists();
     });
     window.addEventListener('beforeunload', () => {
       persistStateNow();
-      if (pushTimer && memberUuid) pushPlaylistNow();
+      if (pushTimer && memberUuid) pushPlaylistNow(true);
       flushSetlists();
     });
     // Back/Forward → browser restores from bfcache. The audio element is

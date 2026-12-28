@@ -51,17 +51,21 @@ tier (100k reads / 1k writes per day).
 
 ## What's in here
 
-- `worker.js` — the Worker itself. ~50 lines. Three endpoints:
+- `worker.js` — the Worker itself. Its first three endpoints:
     - `GET /playlist/:uuid` → returns the stored JSON, or `"null"`.
     - `PUT /playlist/:uuid` → stores up to 100KB of JSON.
     - `OPTIONS` → CORS preflight, allows `https://movingmusic.works`.
+
+  Both playlist endpoints take Ghost's signed member token, and ask for it once the line
+  `PLAYLIST_TOKEN` in `worker.js` is `'required'` (Dec 28, 2026). It ships as `'optional'`. The steps are
+  in `docs/setlists.md`, "Follow-ups of Dec 28, 2026". Tests: `test/playlist.test.js`.
 - `wrangler.toml` — deploy config + KV binding.
 - `setlists.js`: a member's saved setlists, which follow them as the playlist does (`GET` and `PUT /setlists/:uuid`,
-  for that member only: the player sends Ghost's signed token, as the chorus page does), and Bennett's backup read (`GET /admin/setlists`, which needs the secret `SETLISTS_ADMIN_TOKEN`). Dec 2026, on the
-  branch `claude/setlists-sync-backup` until Bennett says yes. See `docs/setlists.md`. Tests: `npm test`.
+  for that member only: the player sends Ghost's signed token, as the chorus page does), and Bennett's backup read (`GET /admin/setlists`, which needs the secret `SETLISTS_ADMIN_TOKEN`). Live since
+  Dec 28, 2026 (`88407ad` on `main`). See `docs/setlists.md`. Tests: `npm test`.
 - `chorus.js`, `ics.js`, `ghost.js` — the chorus page's routes under `/chorus/` (Dec 2026): joining, the
-  calendar, and "I'm coming". Unlike the playlist routes, these check who is asking: the page sends Ghost's
-  signed entitlement token. See `docs/chorus.md`. Tests: `npm test`.
+  calendar, and "I'm coming". These check who is asking: the page sends Ghost's signed entitlement token.
+  See `docs/chorus.md`. Tests: `npm test`.
 
 ## How sync works
 
@@ -79,3 +83,9 @@ UUID can read or write your playlist. The UUID is server-side except to
 the signed-in browser, so this is fine for non-sensitive playlist data.
 If we ever want to harden it, we'd validate the request against Ghost
 server-side by forwarding the user's session cookie.
+
+Since Dec 28, 2026 the playlist route can do that check with Ghost's
+signed member token, as the setlists and chorus routes do. It is built
+and switched off (`PLAYLIST_TOKEN = 'optional'` in `worker.js`), so the
+paragraph above still describes the live Worker until the switch is set
+to `'required'`. See `docs/setlists.md`, "Follow-ups of Dec 28, 2026".

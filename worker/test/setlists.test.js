@@ -237,17 +237,20 @@ test('if the site\'s keys cannot be read, the Worker says so and gives nothing o
   assert.ok(!(await r.text()).includes('Friday row'));
 });
 
-test('the browser may send the token: the preflight allows it, here and nowhere new', async () => {
+test('the browser may send the token: the preflight allows it, here and on the playlist route only', async () => {
   const pre = await call('OPTIONS', '/setlists/' + ANN, { as: null });
   assert.equal(pre.status, 204);
   assert.match(pre.headers.get('Access-Control-Allow-Headers'), /Authorization/);
   assert.match(pre.headers.get('Access-Control-Allow-Methods'), /PUT/);
   assert.equal(pre.headers.get('Access-Control-Allow-Origin'), SITE);
+  // The playlist route takes the token too since Dec 28, 2026 (test/playlist.test.js).
   const playlist = await call('OPTIONS', '/playlist/' + ANN);
-  assert.equal(playlist.headers.get('Access-Control-Allow-Headers'), 'Content-Type');
+  assert.equal(playlist.headers.get('Access-Control-Allow-Headers'), 'Authorization, Content-Type');
+  const shared = await call('OPTIONS', '/shared/abcd1234');
+  assert.equal(shared.headers.get('Access-Control-Allow-Headers'), 'Content-Type');
 });
 
-test('the playlist route is as it was: no token asked', async () => {
+test('the playlist route asks for no token while PLAYLIST_TOKEN is optional', async () => {
   assert.equal((await call('PUT', '/playlist/' + ANN, { body: { queue: [song('oak-tree')], savedAt: 1 } })).status, 200);
   assert.equal(JSON.parse(await (await call('GET', '/playlist/' + ANN)).text()).queue[0].slug, 'oak-tree');
 });

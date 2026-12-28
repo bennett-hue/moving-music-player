@@ -117,7 +117,7 @@ What the player does now (`applyRemoteQueue` and `playSharedNow` in `player.js`)
 - Play now on a shared setlist unlinks the playlist.
 - Since v0.15.1 the same comparison is made when the setlists arrive (`unlinkIfSetlistMovedOn`, called from `exchangeSetlists`). If the exchange changed the setlists in the browser, and the linked setlist no longer has the same songs, in the same order, as the playlist on the page, or is gone, the playlist is linked to nothing. Before this, a page whose read of the playlist failed kept its older playlist linked to a setlist that another device had just changed, and the next song added wrote the older songs over that change. See "Follow-ups of Dec 28, 2026".
 
-What this does not change: the playlist route. The songs in the playlist itself can still be replaced through it, as they can today. Whether that route should check who is asking is a question for Bennett, and it is not changed here.
+What this does not change: the playlist route. The songs in the playlist itself can still be replaced through it, until the Worker asks for the member's token there. That is follow-up 3 under "Follow-ups of Dec 28, 2026".
 
 ### Two members, one browser
 
@@ -134,7 +134,7 @@ Bennett can choose either way:
 - The branch tip has the token check. It is easier to add now than later: once members' browsers run a player that sends no token, the Worker would have to take both for a while.
 - The first commit, `b63fda7`, is the plain mirror: the UUID alone, as the playlist works. It passed its own tests and page check at that commit. The fixes made after it are not in it, so shipping the plain mirror means taking the token check (commit `56874ae`) back out of the tip and running the checks again, not merging the first commit alone.
 
-The token check covers the setlists routes only. The playlist route is as it was. "The playlist's link to a setlist", above, is what keeps a playlist from being written into a setlist it did not come from.
+The token check covered the setlists routes only when they went live. The playlist route can now make the same check, and makes it once its switch is set to `required`: follow-up 3 under "Follow-ups of Dec 28, 2026". Until then, "The playlist's link to a setlist", above, is what keeps a playlist from being written into a setlist it did not come from.
 
 `/admin/setlists` needs the secret `SETLISTS_ADMIN_TOKEN`. Until the secret is set the route answers 503, and with a wrong token 401. The token can only read. It does not open `/setlists/:uuid`.
 
@@ -263,6 +263,57 @@ What it does not fix:
 
 Goes live by a pin of `player.js` alone. No Worker deploy.
 
+### 3. The playlist route takes the member's token (Worker, and player v0.16.0)
+
+Who uses the playlist route. Only signed-in members, through `player.js`. The player takes the UUID from Ghost's `/members/api/member/`, which gives one only to a signed-in member (`fetchMemberUuid`), and it neither reads nor sends a playlist without one (`syncFromRemote`, `schedulePush`, `pushPlaylistNow`). A visitor's playlist stays in the browser. Nothing else in this repository calls the route. So a rule that asks for the member's token breaks no visitor.
+
+What changed in the Worker (`worker/worker.js`):
+
+- The playlist route's preflight lets a browser send the `Authorization` header. Before, a browser would have stopped any playlist request that carried the token.
+- `playlistAsker` checks the token as the setlists routes do (`memberFrom` in `worker/chorus.js`) and says who is asking: `own`, `other`, `none`, `bad` or `unknown`. The answer carries that word in the `X-Playlist-Asker` header.
+- One line, `const PLAYLIST_TOKEN = 'optional';`, is the switch. `optional`: nobody is turned away, as today. `required`: only the member reads and writes the playlist. With no good token the Worker answers 401, with another member's 403, and 503 if the site's keys cannot be read. A test pins the line to `optional`, so the switch cannot be thrown by accident: step C changes the line and that test together.
+- Shared setlists (`/shared/:shareId`) are as they were.
+
+What changed in the player (`player.js`, `askPlaylist`): it sends the member's token with playlist requests when Ghost gives one, asks Ghost for a new one once if the Worker answers 401, and asks for one as soon as the playlist changes, so that it is in hand if the member leaves the page. If the browser cannot send a request with the token at all, the player sends it once more without. That is what a Worker from before this change needs, so the player works with the old Worker and the new one.
+
+Going live, in this order. "Deploy" means a push to `main` under `worker/`.
+
+| Step | What | Deploy | What a member notices |
+| --- | --- | --- | --- |
+| A | The Worker with this change, switch at `optional`. | Yes | Nothing. The pinned player sends no token and is served as today. |
+| B | Pin the site to player v0.16.0 (Site header code). | No | Nothing. Playlist requests now carry the token. |
+| C | Set the switch to `required` (the line in `worker/worker.js`, and the test "the switch ships as optional" in `worker/test/playlist.test.js`). | Yes | Nothing, on a page loaded after step B. |
+
+Checks by hand:
+
+- After step A, in a signed-in tab on movingmusic.works, run this in the console. It only reads. It should print `200 "own"`. Any other word means the Worker did not accept a real member token: stop, and do not go on to step C.
+
+    ```js
+    const t = (await (await fetch('/members/api/entitlements/')).text()).trim();
+    const me = await (await fetch('/members/api/member/')).json();
+    const r = await fetch('https://mmp-sync.bennett-727.workers.dev/playlist/' + me.uuid, { headers: { Authorization: 'Bearer ' + t } });
+    console.log(r.status, r.headers.get('X-Playlist-Asker'));
+    ```
+
+- After step B: change the playlist on one device and look for it on a second after a reload. In the browser's network panel a request to `/playlist/...` shows the answer header `X-Playlist-Asker: own`.
+- After step C: the same two-device check, and the snippet above still prints `200 "own"`. The same read with the `headers` part left out should print `401`.
+
+To undo:
+
+- Step C: set the switch back to `optional`, with its test, and push. That deploys.
+- Step B: put the earlier commit back in the `player.js` line.
+- Step A: revert the commit on `main` and push. That deploys the Worker as it was. It is safe before step B. After step B the playlist still syncs, because the player sends its request again without the token, at the cost of one request the browser stops each time.
+
+A page left open with the old player, after step C. It sends no token. The Worker answers 401 to its read and to its writes. The playlist stays in that browser and stops following the member, with no message. When that tab next loads a page with the new player, it takes the Worker's playlist, and changes made in the old tab after step C are gone from it. Saved setlists are not touched: they have used the token since they went live. So step C should wait until pages opened before step B are gone. The page check plays this case and prints it as a note.
+
+What it does not fix:
+
+- Until step C nothing is closed: the route is as open as today.
+- A signed-in member whom Ghost gives no token: after step C their playlist stays in the browser and does not follow them until Ghost gives one again.
+- A change made in the last moment before leaving a page that has been open for more than four and a half minutes is sent with whatever token is in hand. The player asks Ghost for a fresh one at the change, so the gap is the time that takes. If the token is not there in time, after step C that last change stays in the browser only.
+- `GET /member/:uuid` and `/pick` still ask for the UUID alone. Not looked into here.
+- Nothing here has met Ghost's real token or a real browser's preflight on the playlist route. The check after step A is the first.
+
 ## Going live the first time
 
 Steps 1 to 5 were done on Dec 28, 2026. Step 6, the backup sheet, is still to do.
@@ -293,7 +344,7 @@ To undo:
 ## Known gaps
 
 - Who is asking, for setlists: built both ways, see above. A choice for Bennett.
-- Who is asking, for playlists: not changed. A question for Bennett. The guard keeps a playlist out of setlists it did not come from. It does not keep the playlist itself from being replaced.
+- Who is asking, for playlists: built as follow-up 3, and not switched on. Until step C of that follow-up, the guard keeps a playlist out of setlists it did not come from, and does not keep the playlist itself from being replaced. The member labels route (`GET /member/:uuid`) and the songbook pick (`/pick`) still ask for the UUID alone.
 - Nothing here has met the real Ghost token, the real Cloudflare store or a real browser's permission request. See "Checks" and steps 3 and 5 of going live.
 - The token check leans on Ghost's `/members/api/entitlements/`, as the chorus page does. If Ghost stops serving it, setlists stop syncing and stay safe in each browser. The page check signs its own tokens, so it would not notice. The chorus page would.
 - The copies kept for 35 days and the sheet's log are daily. A setlist made and damaged on the same day can be in neither.

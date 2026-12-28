@@ -6,6 +6,9 @@
 // Routes:
 //   GET  /playlist/:uuid       → stored playlist JSON (or "null")
 //   PUT  /playlist/:uuid       → stores playlist JSON for this member
+//                                Both take the member's signed token, and
+//                                ask for it once PLAYLIST_TOKEN below is
+//                                'required'.
 //   GET  /shared/:shareId      → stored shared setlist JSON (public)
 //   PUT  /shared/:shareId      → stores a setlist under a shareable id
 //   GET  /setlists/:uuid       → the member's saved setlists (or "null").
@@ -25,6 +28,8 @@
 // Security model (v1): UUID-in-URL trust. Anyone with the UUID can
 // read/write that playlist; the UUID is server-side except for the
 // signed-in user, so this is acceptable for non-sensitive data.
+// Since Dec 28, 2026 the playlist route can ask for the member's signed
+// token instead, as the setlists routes do. See PLAYLIST_TOKEN below.
 //
 // /pick-route uses the same trust model: whoever has a member's UUID
 // can write that member's own route label. The UUID is only exposed
@@ -39,7 +44,7 @@
 import { tvFindsGet, tvInboxPost } from './tv.js';
 import { suggestConfigGet, suggestPost, suggestCountGet, suggestionsGet, suggestionAct, reviewPage } from './suggest.js';
 import { checksGet, checkPost, checkPage, qfixPost } from './check.js';
-import { chorus } from './chorus.js';
+import { chorus, memberFrom } from './chorus.js';
 import { setlistsKey, setlistsGet, setlistsPut, setlistsPreflight, setlistsRefusal, adminSetlists } from './setlists.js';
 
 const ALLOWED_ORIGIN = 'https://movingmusic.works';
@@ -121,6 +126,53 @@ function corsHeaders() {
 
 function jsonHeaders() {
   return { ...corsHeaders(), 'Content-Type': 'application/json' };
+}
+
+// Who may read and change a member's playlist.
+//   'optional'  As it has been since v1: the UUID in the address is enough. A token that
+//               comes with a request is checked, and the answer says what was found
+//               (the X-Playlist-Asker header), but nobody is turned away.
+//   'required'  Only that member: the request must carry Ghost's signed member token,
+//               and the token must name the UUID in the address. 401 with no good
+//               token, 403 with another member's, as the setlists routes answer.
+// The switch is here so the move can be made in steps, with a player that sends the
+// token going live in between. Change it only as "Follow-ups of Dec 28, 2026" in
+// docs/setlists.md says. A PLAYLIST_TOKEN variable on the Worker, if one is ever set,
+// wins over this line.
+const PLAYLIST_TOKEN = 'optional';
+
+function playlistTokenRequired(env) {
+  return ((env && env.PLAYLIST_TOKEN) || PLAYLIST_TOKEN) === 'required';
+}
+
+// The headers for the playlist route. The browser may send the token there, and the
+// page may read what the Worker made of it.
+function playlistHeaders(asker) {
+  const h = { ...corsHeaders(), 'Access-Control-Allow-Headers': 'Authorization, Content-Type' };
+  if (asker) {
+    h['X-Playlist-Asker'] = asker;
+    h['Access-Control-Expose-Headers'] = 'X-Playlist-Asker';
+  }
+  return h;
+}
+
+// Who is asking for the playlist of the member `uuid`, by Ghost's signed member token
+// (memberFrom in chorus.js, as the setlists routes use it):
+//   'own'      that member
+//   'other'    another member
+//   'none'     the request carries no token
+//   'bad'      it carries one that does not check out (stale, forged, the wrong kind)
+//   'unknown'  the site's keys could not be read, so the token could not be checked
+async function playlistAsker(request, env, uuid) {
+  if (!request.headers.get('Authorization')) return 'none';
+  let who;
+  try {
+    who = await memberFrom(request, env);
+  } catch (e) {
+    return 'unknown';
+  }
+  if (!who) return 'bad';
+  return who.uuid === uuid ? 'own' : 'other';
 }
 
 // Per-IP throttle through Cloudflare's Rate Limiting binding:
@@ -612,6 +664,10 @@ export default {
 
     if (request.method === 'OPTIONS') {
       if (setlistsKey(new URL(request.url).pathname)) return setlistsPreflight();
+      // The playlist route takes the member's token, so its preflight allows the header.
+      if ((routeKey(new URL(request.url).pathname) || '').startsWith('playlist:')) {
+        return new Response(null, { status: 204, headers: playlistHeaders() });
+      }
       const atlas = atlasCors(request);
       if (atlas && ATLAS_PAGES_ROUTES.includes(new URL(request.url).pathname)) {
         return new Response(null, { status: 204, headers: atlas });
@@ -733,24 +789,37 @@ export default {
       return new Response('not found', { status: 404, headers: corsHeaders() });
     }
 
+    // A member's playlist: see who is asking. A shared setlist (shared:) is open to
+    // whoever holds its link, as before.
+    let cors = corsHeaders();
+    if (key.startsWith('playlist:') && (request.method === 'GET' || request.method === 'PUT')) {
+      const asker = await playlistAsker(request, env, key.slice('playlist:'.length));
+      cors = playlistHeaders(asker);
+      if (playlistTokenRequired(env) && asker !== 'own') {
+        if (asker === 'other') return new Response('not your playlist', { status: 403, headers: cors });
+        if (asker === 'unknown') return new Response('cannot check who is asking', { status: 503, headers: cors });
+        return new Response('sign in first', { status: 401, headers: cors });
+      }
+    }
+
     if (request.method === 'GET') {
       const value = await env.MMP_KV.get(key);
-      return new Response(value ?? 'null', { status: 200, headers: jsonHeaders() });
+      return new Response(value ?? 'null', { status: 200, headers: { ...cors, 'Content-Type': 'application/json' } });
     }
 
     if (request.method === 'PUT') {
       const body = await request.text();
       if (body.length > 100 * 1024) {
-        return new Response('payload too large', { status: 413, headers: corsHeaders() });
+        return new Response('payload too large', { status: 413, headers: cors });
       }
       try { JSON.parse(body); }
       catch (e) {
-        return new Response('invalid json', { status: 400, headers: corsHeaders() });
+        return new Response('invalid json', { status: 400, headers: cors });
       }
       await env.MMP_KV.put(key, body);
-      return new Response('ok', { status: 200, headers: corsHeaders() });
+      return new Response('ok', { status: 200, headers: cors });
     }
 
-    return new Response('method not allowed', { status: 405, headers: corsHeaders() });
+    return new Response('method not allowed', { status: 405, headers: cors });
   },
 };
