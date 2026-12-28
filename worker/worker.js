@@ -8,6 +8,12 @@
 //   PUT  /playlist/:uuid       → stores playlist JSON for this member
 //   GET  /shared/:shareId      → stored shared setlist JSON (public)
 //   PUT  /shared/:shareId      → stores a setlist under a shareable id
+//   GET  /setlists/:uuid       → the member's saved setlists (or "null").
+//                                Needs the member's signed token.
+//   PUT  /setlists/:uuid       → stores the member's saved setlists. Same.
+//   GET  /admin/setlists       → Bennett's backup read of every saved
+//                                setlist. Needs SETLISTS_ADMIN_TOKEN.
+//                                Both are in setlists.js.
 //   POST /pick-route           → write "route-<slug>" label on a Ghost
 //                                member via the Ghost Admin API. Body:
 //                                { uuid, route }. Preserves existing
@@ -34,6 +40,7 @@ import { tvFindsGet, tvInboxPost } from './tv.js';
 import { suggestConfigGet, suggestPost, suggestCountGet, suggestionsGet, suggestionAct, reviewPage } from './suggest.js';
 import { checksGet, checkPost, checkPage, qfixPost } from './check.js';
 import { chorus } from './chorus.js';
+import { setlistsKey, setlistsGet, setlistsPut, setlistsPreflight, setlistsRefusal, adminSetlists } from './setlists.js';
 
 const ALLOWED_ORIGIN = 'https://movingmusic.works';
 
@@ -604,6 +611,7 @@ export default {
     }
 
     if (request.method === 'OPTIONS') {
+      if (setlistsKey(new URL(request.url).pathname)) return setlistsPreflight();
       const atlas = atlasCors(request);
       if (atlas && ATLAS_PAGES_ROUTES.includes(new URL(request.url).pathname)) {
         return new Response(null, { status: 204, headers: atlas });
@@ -696,6 +704,28 @@ export default {
     const mm = url.pathname.match(/^\/member\/([A-Za-z0-9_-]{8,64})$/);
     if (mm && request.method === 'GET') {
       return memberLabelsHandler(request, env, mm[1]);
+    }
+
+    // Saved setlists (worker/setlists.js): Bennett's backup read, keyed, and each
+    // member's own document, which follows them from device to device.
+    if (url.pathname === '/admin/setlists' && request.method === 'GET') {
+      const rl = await rateLimit(env, 'tv-inbox', 'setlists-admin:' + clientIp(request));
+      if (!rl.ok) return new Response(JSON.stringify({ ok: false, message: 'Too fast. Wait a minute.' }), { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfter) } });
+      return adminSetlists(request, env);
+    }
+    const setlists = setlistsKey(url.pathname);
+    if (setlists) {
+      if (request.method !== 'GET' && request.method !== 'PUT') {
+        return new Response('method not allowed', { status: 405, headers: corsHeaders() });
+      }
+      // Only the member whose setlists these are: the request carries Ghost's signed token.
+      const refusal = await setlistsRefusal(request, env, setlists);
+      if (refusal) return refusal;
+      if (request.method === 'GET') return setlistsGet(env, setlists);
+      // 30 writes a minute per address. KV takes 1,000 writes a day for the whole Worker.
+      const rl = await rateLimit(env, 'tv-inbox', 'setlists:' + clientIp(request));
+      if (!rl.ok) return new Response('rate limited', { status: 429, headers: { ...corsHeaders(), 'Retry-After': String(rl.retryAfter) } });
+      return setlistsPut(request, env, setlists);
     }
 
     const key = routeKey(url.pathname);

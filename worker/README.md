@@ -56,6 +56,9 @@ tier (100k reads / 1k writes per day).
     - `PUT /playlist/:uuid` → stores up to 100KB of JSON.
     - `OPTIONS` → CORS preflight, allows `https://movingmusic.works`.
 - `wrangler.toml` — deploy config + KV binding.
+- `setlists.js`: a member's saved setlists, which follow them as the playlist does (`GET` and `PUT /setlists/:uuid`,
+  for that member only: the player sends Ghost's signed token, as the chorus page does), and Bennett's backup read (`GET /admin/setlists`, which needs the secret `SETLISTS_ADMIN_TOKEN`). Dec 2026, on the
+  branch `claude/setlists-sync-backup` until Bennett says yes. See `docs/setlists.md`. Tests: `npm test`.
 - `chorus.js`, `ics.js`, `ghost.js` — the chorus page's routes under `/chorus/` (Dec 2026): joining, the
   calendar, and "I'm coming". Unlike the playlist routes, these check who is asking: the page sends Ghost's
   signed entitlement token. See `docs/chorus.md`. Tests: `npm test`.
