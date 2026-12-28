@@ -1,7 +1,13 @@
 /*!
- * Moving Music Player v0.14.0
+ * Moving Music Player v0.15.0
  * Fixed-bottom playlist audio player for movingmusic.works
  * https://github.com/bennett-hue/moving-music-player
+ *
+ * v0.15.0: every row of a song list (the Index and the songbook pages) has a play arrow
+ * beside its + (Bennett, Dec 28, 2026). The arrow plays the song at once and keeps the
+ * rest of the playlist; the + only adds it. The arrow sits where the + sat, left of the
+ * title, and the + moves to the right end of the row, as in the books on the front page.
+ * A song the reader cannot open shows one lock, in the arrow's place.
  *
  * v0.14.0: a signed-in member's saved setlists follow them from device to device. The
  * Worker keeps one document per member at /setlists/{uuid}, and gives it only to that
@@ -447,6 +453,39 @@
       .mmp-card-play { width: 34px; height: 34px; padding: 7px; flex: 0 0 34px; }
       .mmp-card-play svg { width: 20px; height: 20px; }
     }
+    /* The play arrow on each list row (v0.15.0). It takes the place the + had, at the left of
+       the title, and the + goes to the right end of the row. The colors are the site's own
+       (theme/assets/css/mm/player.css), written out because that file's variables are not
+       set on this button. */
+    .mmp-card-go {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; flex: 0 0 26px;
+      background: transparent; color: #8a2f22;
+      border: 0; padding: 4px; margin: 0 6px 0 0;
+      vertical-align: middle; text-indent: 0;
+      cursor: pointer; touch-action: manipulation;
+      position: relative; z-index: 100; pointer-events: auto;
+      border-radius: 50%;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .mmp-card-go, body.mmp-active .feed-title .mmp-card-go { pointer-events: auto; }
+    .mmp-card-go.is-locked { color: #8d8068; }
+    .mmp-card-go:hover { background: #e8dec9; }
+    .mmp-card-go:active { transform: scale(0.92); }
+    .mmp-card-go:focus-visible, .mmp-card-play:focus-visible { outline: 2px solid #231f1b; outline-offset: 1px; }
+    .mmp-card-go svg { width: 18px; height: 18px; fill: currentColor; vertical-align: middle; pointer-events: none; }
+    .mmp-has-go > .mmp-card-play { position: absolute; right: 0; top: 1px; margin: 0; }
+    .mmp-card-play[hidden] { display: none !important; }
+    html body.mmp-active .mmp-has-go,
+    html body.mm-inner.mmp-active .post-feed.mm-rows > article.feed .feed-title.mmp-has-go { padding-right: 32px; }
+    html body.mm-inner .post-feed.mm-rows .feed-title.mmp-has-go .album-tier-badge { right: 34px; }
+    @media (max-width: 600px) {
+      .mmp-card-go { width: 34px; height: 34px; padding: 7px; flex: 0 0 34px; }
+      .mmp-card-go svg { width: 20px; height: 20px; }
+      .mmp-has-go > .mmp-card-play { top: 0; }
+      html body.mmp-active .mmp-has-go,
+      html body.mm-inner.mmp-active .post-feed.mm-rows > article.feed .feed-title.mmp-has-go { padding-right: 40px; }
+    }
     .mmp-queue-empty {
       padding: 18px 16px; color: #777; font-size: 13px; font-style: italic;
     }
@@ -798,7 +837,7 @@
   function cleanTitle(titleEl) {
     if (!titleEl) return '';
     const clone = titleEl.cloneNode(true);
-    clone.querySelectorAll('.album-tier-badge, .feed-visibility, .mmp-card-play').forEach(b => b.remove());
+    clone.querySelectorAll('.album-tier-badge, .feed-visibility, .mmp-card-play, .mmp-card-go').forEach(b => b.remove());
     return clone.textContent.trim();
   }
 
@@ -3252,10 +3291,34 @@
     }
   }
 
+  // The play arrow on a row: plays the song now, or pauses it if it is the one playing.
+  // The rest of the playlist stays. A locked song asks the reader to join, as its + did.
+  function handleCardGoClick(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    const slug = e.currentTarget.dataset.slug;
+    const card = state.cardsOnPage.find(c => c.slug === slug);
+    if (!card) return;
+    if (lockedFor(card)) { triggerSignup(); return; }
+    playSong({ slug: card.slug, title: card.title });
+  }
+
+  // Writes a button's icon and label only when they change: the page is watched for changes.
+  function faceCardButton(btn, icon, label, tip) {
+    if (btn.dataset.icon !== icon) { btn.dataset.icon = icon; btn.innerHTML = ICONS[icon]; }
+    if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
+    if (btn.title !== tip) btn.title = tip;
+  }
+
   function renderCardButtons() {
     refreshSimpleAudioState();
+    const stop = (e) => { e.stopPropagation(); };
+    const current = state.queue[state.currentIdx];
+    const playingSlug = current && isCurrentlyPlaying() ? current.slug : null;
     state.cardsOnPage.forEach(card => {
       if (!card.cardEl) return;
+      const titleEl = card.cardEl.querySelector('.feed-title, .post-card-title, .kg-audio-title, h2, h3');
       let btn = card.cardEl.querySelector('.mmp-card-play');
       if (!btn) {
         btn = document.createElement('button');
@@ -3263,20 +3326,43 @@
         btn.type = 'button';
         btn.dataset.slug = card.slug;
         btn.addEventListener('click', handleCardClick);
-        btn.addEventListener('mousedown', (e) => { e.stopPropagation(); });
-        btn.addEventListener('touchstart', (e) => { e.stopPropagation(); }, { passive: true });
-        const titleEl = card.cardEl.querySelector('.feed-title, .post-card-title, .kg-audio-title, h2, h3');
+        btn.addEventListener('mousedown', stop);
+        btn.addEventListener('touchstart', stop, { passive: true });
         if (titleEl) titleEl.insertBefore(btn, titleEl.firstChild);
         else card.cardEl.insertBefore(btn, card.cardEl.firstChild);
       } else {
         btn.dataset.slug = card.slug;
       }
+      // The play arrow goes in front of the +, so the keyboard reaches Play first.
+      let go = card.cardEl.querySelector('.mmp-card-go');
+      if (!go && titleEl) {
+        go = document.createElement('button');
+        go.className = 'mmp-card-go';
+        go.type = 'button';
+        go.addEventListener('click', handleCardGoClick);
+        go.addEventListener('mousedown', stop);
+        go.addEventListener('touchstart', stop, { passive: true });
+        titleEl.insertBefore(go, titleEl.firstChild);
+        titleEl.classList.add('mmp-has-go');
+      }
       const locked = lockedFor(card);
       const added = !locked && inPlaylist(card.slug) >= 0;
       btn.classList.toggle('is-locked', locked);
       btn.classList.toggle('is-added', added);
-      btn.setAttribute('aria-label', locked ? 'Locked' : (added ? 'Remove from playlist' : 'Add to playlist'));
-      btn.innerHTML = locked ? ICONS.lock : (added ? ICONS.check : ICONS.plus);
+      if (go) {
+        const on = !locked && playingSlug === card.slug;
+        go.dataset.slug = card.slug;
+        go.classList.toggle('is-locked', locked);
+        card.cardEl.classList.toggle('mmp-is-on', on);
+        faceCardButton(go, locked ? 'lock' : (on ? 'pause' : 'play'),
+          (locked ? 'Locked: ' : (on ? 'Pause: ' : 'Play: ')) + card.title, locked ? 'Locked' : (on ? 'Pause' : 'Play'));
+        btn.hidden = locked; // one lock on a row, in the arrow's place
+        faceCardButton(btn, added ? 'check' : 'plus',
+          (added ? 'Remove from playlist: ' : 'Add to playlist: ') + card.title, added ? 'Remove from playlist' : 'Add to playlist');
+      } else {
+        btn.setAttribute('aria-label', locked ? 'Locked' : (added ? 'Remove from playlist' : 'Add to playlist'));
+        btn.innerHTML = locked ? ICONS.lock : (added ? ICONS.check : ICONS.plus);
+      }
     });
     document.dispatchEvent(new CustomEvent('mmp:change'));
   }
@@ -3305,11 +3391,13 @@
             // Ignore our own injected/updated markup so SVG icon
             // swaps don't trigger a rebuild → refresh → swap loop.
             if (n.classList && n.classList.contains('mmp-card-play')) return false;
+            if (n.classList && n.classList.contains('mmp-card-go')) return false;
             if (n.classList && n.classList.contains('mmp-simple-audio-wrapper')) return false;
             if (n.classList && n.classList.contains('mmp-simple-audio-add')) return false;
             if (n.closest && n.closest('.mmp-simple-audio')) return false;
             if (n.closest && n.closest('.mmp-simple-audio-add')) return false;
             if (n.closest && n.closest('.mmp-card-play')) return false;
+            if (n.closest && n.closest('.mmp-card-go')) return false;
             if (n.closest && n.closest('.fan-leaf')) return false; // the songbooks draw their own buttons
             if (n.closest && n.closest('.mmp-simple-audio-wrapper')) return false;
             if (n.closest && n.closest('.mmp-bar')) return false;
