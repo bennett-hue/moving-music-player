@@ -343,6 +343,42 @@ The Worker's tests now hold whichever way the switch is set, and `scripts/check_
 
 The page checks' browser now finds no host but this machine. A request made as a page goes away can slip past the test tool, and before this it could reach the real address.
 
+### The playlist's merge (player v0.17.0)
+
+Until v0.17.0 the page and the Worker each held a whole playlist, and one replaced the other. Three reviews found cases where that lost songs. Now the two are joined.
+
+The rule, whole:
+
+1. Every song that a member puts in the playlist gets a mark of its own (`put`). The same song put in again gets a new mark.
+2. Taking a song out is written down: its mark goes on a list that travels with the playlist (`gone`). A clear, and opening another setlist, take out every song the page showed.
+3. Two copies are joined like this: every song that is in either copy stays, unless its mark is on either list of `gone`. No song is in twice.
+
+So an addition always stands. A removal takes out the songs that the member saw and took out, and never a song that another device put in meanwhile. A song that is missing from a copy, with nothing written down, is not a removal. No clock takes part.
+
+The base is what the page and the Worker last agreed on: the marks, in order, and the link. The browser keeps it with the playlist. The page uses it for three things: to know whether the member has changed anything since, to choose the order, and to choose the link.
+
+- Order. If the page only added songs since the base, the Worker's order stands and the page's songs go at the end. If the page took out or moved songs, the page's order stands and the Worker's new songs go at the end.
+- Link. If only one side changed since the base, that side's link stands. If both changed, the link stands only if both name the same setlist and that setlist holds the same songs as the Worker's playlist. The merged playlist is then written into that setlist. Otherwise the playlist is linked to nothing ("Custom playlist"), and it is written into no setlist. Songs the member added while a setlist was open still go into that setlist, unless another device changed it.
+
+Each pairing. "Page" is what the member did here since the base, "Worker" is what the Worker's copy shows since the base.
+
+| Page \ Worker | No change | Songs added | Replaced (another setlist opened there) | Empty (cleared there) | Nothing stored | Read failed |
+| --- | --- | --- | --- | --- | --- | --- |
+| No change | Same | Worker's | Worker's | Empty | Page's, sent | Page's, nothing sent |
+| Songs added | Page's | Worker's, then the page's new songs | Worker's, then the page's new songs | The page's new songs | Page's, sent | Page's, waits |
+| Songs removed | Page's | Page's, then the Worker's new songs. The removed songs stay out | The Worker's songs, less the removed ones | Empty | Page's, sent | Page's, waits |
+| Reordered | Page's | Page's order, then the Worker's new songs | Worker's | Empty | Page's, sent | Page's, waits |
+| Cleared | Empty | The Worker's new songs only | The other setlist's songs | Empty | Empty | Empty, waits |
+| Another setlist opened | Page's, linked | Page's, then the Worker's new songs. Custom playlist | Page's, then the other setlist's songs. Custom playlist | Page's. Custom playlist | Page's, sent | Page's, waits |
+
+Which stands when a removal meets an addition: the addition. The member can take a song out again with one tap, and may not be able to find a lost one. A clear here and a song added on the phone gives a playlist of that one song. A song that was taken out here and put in again on the phone stays.
+
+"Waits" means the change stays on the page and in the browser, and goes at the next change, the next return to the page, or the next page load. It is not lost if the page is closed.
+
+A page that has not yet had an answer to its first read sends nothing, even when the member leaves. Its change waits in the browser, and the next page joins it to the Worker's copy. A playlist that a browser holds with no base, from an older player, counts as already agreed, so the Worker's copy stands, as before.
+
+The song that is on stays the current song if it is in the joined playlist. If another device took it out, it plays to its end and is no longer in the list.
+
 ## Going live the first time
 
 Steps 1 to 5 were done on Dec 28, 2026. Step 6, the backup sheet, is still to do.
