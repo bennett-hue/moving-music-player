@@ -1,7 +1,12 @@
 /*!
- * Moving Music Player v0.13.0
+ * Moving Music Player v0.14.0
  * Fixed-bottom playlist audio player for movingmusic.works
  * https://github.com/bennett-hue/moving-music-player
+ *
+ * v0.14.0: a signed-in member's saved setlists follow them from device to device. The
+ * Worker keeps one document per member at /setlists/{uuid}. The browser's setlists and
+ * the Worker's are merged one setlist at a time, the newer copy of each winning, so a
+ * setlist made on one device is never lost to another. See docs/setlists.md.
  *
  * v0.13.0: window.MMP can play, add and queue songs for a list the theme draws itself
  * (the songbooks on the front page): playSong, toggleSong, playList. The document gets
@@ -55,6 +60,8 @@
     syncUrl: 'https://mmp-sync.bennett-727.workers.dev',
     sortableCdn: 'https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js',
     namedSetlistsKey: 'mm-named-setlists-v1',
+    deletedSetlistsKey: 'mm-named-setlists-deleted-v1',
+    setlistsOwnerKey: 'mm-named-setlists-owner-v1',
     starterCacheKey: 'mm-starter-setlists-v3',
     starterCacheTtl: 6 * 60 * 60 * 1000,
     starterSetlists: [
@@ -995,6 +1002,7 @@
   async function syncFromRemote() {
     const uuid = await fetchMemberUuid();
     if (!uuid) return;
+    syncSetlistsFromRemote(uuid).catch(() => {});
     const remote = await fetchRemotePlaylist(uuid);
     if (remote && Array.isArray(remote.queue)) {
       applyRemoteQueue(remote);
@@ -2254,8 +2262,217 @@
       return raw ? (JSON.parse(raw) || {}) : {};
     } catch (e) { return {}; }
   }
-  function saveNamedSetlists(obj) {
+  // Writes the saved setlists to this browser only. saveNamedSetlists also sends them on.
+  function writeNamedSetlists(obj) {
     try { localStorage.setItem(CONFIG.namedSetlistsKey, JSON.stringify(obj)); } catch (e) {}
+  }
+  function saveNamedSetlists(obj) {
+    writeNamedSetlists(obj);
+    scheduleSetlistsPush();
+  }
+
+  // ----- saved setlists across devices -----
+  // A signed-in member's saved setlists follow them. The Worker keeps one document per
+  // member at /setlists/{uuid}, as it keeps the playlist. Two devices can each hold
+  // setlists the other has not seen, so nothing is replaced wholesale: the browser's
+  // setlists and the Worker's are merged, one setlist at a time, and the newer copy of
+  // each wins. A deleted setlist leaves a dated mark, or the other device would bring it
+  // back. Signed-out visitors keep their setlists in this browser only.
+  // docs/setlists.md has the whole of it.
+  function loadDeletedSetlists() {
+    try {
+      const raw = localStorage.getItem(CONFIG.deletedSetlistsKey);
+      return raw ? (JSON.parse(raw) || {}) : {};
+    } catch (e) { return {}; }
+  }
+  function writeDeletedSetlists(obj) {
+    try { localStorage.setItem(CONFIG.deletedSetlistsKey, JSON.stringify(obj)); } catch (e) {}
+  }
+  const localSetlistsDoc = () => ({ lists: loadNamedSetlists(), deleted: loadDeletedSetlists() });
+
+  // The merge. It stands alone, with no names from the rest of this file, so that
+  // worker/test/setlists.test.js can lift it out between the two marks and test it.
+  // a and b are { lists: { id: setlist }, deleted: { id: time in ms } }. For a setlist on
+  // both sides the later updated_at wins. Two copies with the same time and different
+  // contents are settled by their text, so both devices choose the same one. A setlist
+  // deleted at or after its last change stays deleted. Marks older than 180 days go.
+  /* merge:start */
+  function mergeSetlistDocs(a, b, now) {
+    var KEEP_MARKS_MS = 180 * 24 * 60 * 60 * 1000;
+    var isObj = function (x) { return !!x && typeof x === 'object' && !Array.isArray(x); };
+    var listsA = isObj(a) && isObj(a.lists) ? a.lists : {};
+    var listsB = isObj(b) && isObj(b.lists) ? b.lists : {};
+    var goneA = isObj(a) && isObj(a.deleted) ? a.deleted : {};
+    var goneB = isObj(b) && isObj(b.deleted) ? b.deleted : {};
+    var stamp = function (s) { return Number(s.updated_at || s.created_at) || 0; };
+    var whole = function (s) { return isObj(s) && typeof s.name === 'string' && Array.isArray(s.songs); };
+    var later = function (x, y) {
+      if (stamp(y) !== stamp(x)) return stamp(y) > stamp(x) ? y : x;
+      return JSON.stringify(y) > JSON.stringify(x) ? y : x;
+    };
+    var gone = {};
+    var ids = {};
+    var lists = {};
+    var deleted = {};
+    var id;
+    for (id in goneA) gone[id] = Math.max(gone[id] || 0, Number(goneA[id]) || 0);
+    for (id in goneB) gone[id] = Math.max(gone[id] || 0, Number(goneB[id]) || 0);
+    for (id in listsA) ids[id] = true;
+    for (id in listsB) ids[id] = true;
+    for (id in ids) {
+      var x = whole(listsA[id]) ? listsA[id] : null;
+      var y = whole(listsB[id]) ? listsB[id] : null;
+      var pick = !y ? x : !x ? y : later(x, y);
+      if (!pick) continue;
+      if (gone[id] && gone[id] >= stamp(pick)) continue;
+      lists[id] = pick;
+      delete gone[id];
+    }
+    for (id in gone) {
+      if (gone[id] && now - gone[id] < KEEP_MARKS_MS) deleted[id] = gone[id];
+    }
+    return { lists: lists, deleted: deleted };
+  }
+  /* merge:end */
+
+  // One string for a document's setlists and marks, whatever order they were stored in.
+  function setlistsDocKey(doc) {
+    const sorted = (o) => Object.keys(o || {}).sort().reduce((r, k) => { r[k] = o[k]; return r; }, {});
+    return JSON.stringify({ lists: sorted(doc.lists), deleted: sorted(doc.deleted) });
+  }
+
+  let setlistsPushTimer = null;
+  // When this page last exchanged setlists with the Worker and kept the result. 0: never.
+  let setlistsSyncedAt = 0;
+  // What the Worker held at the last exchange, as setlistsDocKey gives it. A document the
+  // Worker already has is not sent again: KV takes 1,000 writes a day for the whole Worker.
+  let setlistsAtWorker = null;
+  let setlistsSending = 0;
+  let setlistsBusy = false;
+  let setlistsAgain = false;
+  let setlistsTooBigSaid = false;
+
+  // null: the Worker has nothing for this member. undefined: the Worker did not answer.
+  async function fetchRemoteSetlists(uuid) {
+    try {
+      const r = await fetch(`${CONFIG.syncUrl}/setlists/${uuid}`);
+      if (!r.ok) return undefined;
+      const txt = await r.text();
+      if (!txt || txt === 'null') return null;
+      const doc = JSON.parse(txt);
+      return (doc && typeof doc === 'object' && doc.lists && typeof doc.lists === 'object') ? doc : null;
+    } catch (e) { return undefined; }
+  }
+
+  // Sends a document to the Worker, unless the Worker already holds it. Resolves to true
+  // if the Worker has it afterwards.
+  function putSetlists(uuid, doc, leaving) {
+    const key = setlistsDocKey(doc);
+    if (key === setlistsAtWorker) return Promise.resolve(true);
+    const body = JSON.stringify({ v: 1, lists: doc.lists, deleted: doc.deleted, savedAt: Date.now() });
+    // The Worker turns away more than 400 KB. A browser refuses keepalive past 64 KB.
+    if (body.length > 380 * 1024) {
+      if (!setlistsTooBigSaid) {
+        setlistsTooBigSaid = true;
+        showToast('Too many saved playlists to keep in step across your devices. Delete a few.');
+      }
+      return Promise.resolve(false);
+    }
+    const seq = ++setlistsSending;
+    try {
+      return fetch(`${CONFIG.syncUrl}/setlists/${uuid}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        keepalive: !!leaving && body.length < 60 * 1024,
+      }).then((r) => {
+        if (r.ok && seq === setlistsSending) setlistsAtWorker = key;
+        return r.ok;
+      }).catch(() => false);
+    } catch (e) { return Promise.resolve(false); }
+  }
+
+  // Setlists that another member left in this browser wait here, under that member's
+  // UUID, until that member signs in again.
+  const setlistsAsideKey = (uuid) => CONFIG.namedSetlistsKey + ':' + uuid;
+  function readSetlistsAside(uuid) {
+    try { return JSON.parse(localStorage.getItem(setlistsAsideKey(uuid)) || 'null'); } catch (e) { return null; }
+  }
+
+  // The one exchange with the Worker: read its copy, merge it with this browser's, keep
+  // the result here, and send it back if the Worker's copy lacks any of it. It runs on
+  // page load and a few seconds after each change to a saved setlist. Nothing is sent
+  // unless the Worker answered and this browser kept the merged setlists, so a page that
+  // is offline, or cannot store (private mode, storage full), never writes over the
+  // Worker's copy.
+  async function exchangeSetlists(uuid) {
+    const remote = await fetchRemoteSetlists(uuid);
+    if (remote === undefined) return;
+    const now = Date.now();
+    let owner = null;
+    try { owner = localStorage.getItem(CONFIG.setlistsOwnerKey); } catch (e) {}
+    // Setlists with no owner yet were made signed out, or before v0.14.0. They go to the
+    // member who is signed in now.
+    const mine = !owner || owner === uuid;
+    let local = localSetlistsDoc();
+    if (!mine) {
+      // These are another member's. Set them aside for that member, in case some never
+      // reached the Worker, and start from this member's own.
+      const kept = mergeSetlistDocs(local, readSetlistsAside(owner) || {}, now);
+      try { localStorage.setItem(setlistsAsideKey(owner), JSON.stringify(kept)); } catch (e) { return; }
+      local = { lists: {}, deleted: {} };
+    }
+    let merged = mergeSetlistDocs(local, remote || {}, now);
+    const aside = readSetlistsAside(uuid);
+    if (aside) merged = mergeSetlistDocs(merged, aside, now);
+    const mergedKey = setlistsDocKey(merged);
+    if (!mine || mergedKey !== setlistsDocKey(local)) {
+      writeNamedSetlists(merged.lists);
+      writeDeletedSetlists(merged.deleted);
+      if (setlistsDocKey(localSetlistsDoc()) !== mergedKey) return;
+      renderQueue();
+    }
+    try {
+      localStorage.setItem(CONFIG.setlistsOwnerKey, uuid);
+      localStorage.removeItem(setlistsAsideKey(uuid));
+    } catch (e) {}
+    setlistsAtWorker = remote ? setlistsDocKey(remote) : null;
+    setlistsSyncedAt = Date.now();
+    const hasAny = Object.keys(merged.lists).length > 0 || Object.keys(merged.deleted).length > 0;
+    if (remote || hasAny) await putSetlists(uuid, merged, false);
+  }
+
+  // One exchange at a time. A change that lands during one asks for another after it.
+  async function syncSetlistsFromRemote(uuid) {
+    if (setlistsBusy) { setlistsAgain = true; return; }
+    setlistsBusy = true;
+    try {
+      await exchangeSetlists(uuid);
+    } finally {
+      setlistsBusy = false;
+      if (setlistsAgain) { setlistsAgain = false; scheduleSetlistsPush(); }
+    }
+  }
+
+  function scheduleSetlistsPush() {
+    if (!memberUuid) return;
+    if (setlistsPushTimer) clearTimeout(setlistsPushTimer);
+    setlistsPushTimer = setTimeout(() => {
+      setlistsPushTimer = null;
+      syncSetlistsFromRemote(memberUuid).catch(() => {});
+    }, 3000);
+  }
+
+  // Leaving the page with a change still waiting. There is no time to read the Worker's
+  // copy first, so this sends the browser's setlists as they stand, and only if this page
+  // exchanged with the Worker in the last ten minutes. Otherwise the change waits in this
+  // browser for the next page load, which merges before it sends.
+  function flushSetlists() {
+    if (!setlistsPushTimer) return;
+    clearTimeout(setlistsPushTimer);
+    setlistsPushTimer = null;
+    if (!memberUuid || !setlistsSyncedAt || Date.now() - setlistsSyncedAt > 10 * 60 * 1000) return;
+    putSetlists(memberUuid, localSetlistsDoc(), true);
   }
 
   // ----- starter (virtual) setlists -----
@@ -2516,6 +2733,10 @@
     if (!all[id]) return;
     if (!window.confirm('Delete "' + all[id].name + '"?')) return;
     delete all[id];
+    // The dated mark keeps another device from bringing the setlist back.
+    const gone = loadDeletedSetlists();
+    gone[id] = Date.now();
+    writeDeletedSetlists(gone);
     saveNamedSetlists(all);
     renderQueue();
   }
@@ -3265,10 +3486,12 @@
       wasPlayingBeforeNav = !!(audio && !audio.paused) || isYtPlaying();
       persistStateNow();
       if (pushTimer && memberUuid) pushPlaylistNow();
+      flushSetlists();
     });
     window.addEventListener('beforeunload', () => {
       persistStateNow();
       if (pushTimer && memberUuid) pushPlaylistNow();
+      flushSetlists();
     });
     // Back/Forward → browser restores from bfcache. The audio element is
     // preserved but the browser pauses it on freeze. Resume if (and only
