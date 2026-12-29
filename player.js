@@ -10,7 +10,9 @@
  * a page that stood open shows what was done on the phone. Each stored playlist and each
  * saved setlist also says which ones it was made from (`line`). So a page can tell a list
  * that was made with its own in view, which it takes, from one that was not, which it
- * joins to its own. If no other device is in play, all works as in v0.15.1. The Worker is
+ * joins to its own. Two windows of one browser with the same setlist open stay in step. If
+ * no other device is in play, all works as in v0.15.1, but that Back shows the list as it
+ * is now, and not as it was when the page was left. The Worker is
  * as it was. (0.15.2 to 0.17.1 were tried on branches and never went live.) What is left:
  * "Follow-ups", number 2, in docs/setlists.md.
  *
@@ -984,6 +986,7 @@
   //   out: the slug of a song taken out
   //   order: every slug in its new place
   //   whole: a whole playlist was chosen here (a setlist opened, a clear). It stands.
+  //      over: the slugs of the playlist that it took the place of
   //   saved: the playlist was saved as the setlist with this id
   // And of each: sent, the time of the first playlist that went out with it, and held, once
   // the Worker has answered that it has it.
@@ -1047,9 +1050,14 @@
     if (signedOut) return;
     change.at = Date.now();
     noted.push(change);
+    if (change.whole) change.over = slugsKept();
     if (!change.put && !change.out && !change.order) return;
     change.into = loadNamedSetlists()[state.linkedSetlistId] ? state.linkedSetlistId : null;
     if (change.into) noteSetlistChange(change);
+  }
+  // The playlist as this browser kept it last (persistStateNow comes after noteChange).
+  function slugsKept() {
+    try { return JSON.parse(localStorage.getItem(CONFIG.storageKey)).queue.map((s) => s.slug); } catch (e) { return []; }
   }
   const unsent = () => noted.some((n) => !n.held);
   // A page that opened with no songs, and has not heard from the Worker yet, sends nothing:
@@ -1472,7 +1480,6 @@
       if (sending || state.queue.length > 0) pushPlaylistNow();
       return;
     }
-    let owed = sending || unsent();
     if (first || !isOldNews(remote)) {
       const chosen = noted.filter((n) => (n.whole || (n.saved && !first)) && !isIn(remote, n));
       const aSetlist = !!state.linkedSetlistId || !!linkIn(remote);
@@ -1480,9 +1487,21 @@
         || (!first && sending && !chosen.length && aSetlist)
         || (!first && !!linkIn(remote) && setlistsSyncedAt < readAt);
       const result = stays ? null : applyRemoteQueue(remote, !first);
-      owed = owed || !!result;
+      if (result !== null) {
+        // Is it the Worker's very list now? Then there is nothing to send.
+        const same = sameSlugs(state.queue, songsIn(remote)) && (state.linkedSetlistId || null) === linkIn(remote);
+        if (result || (!same && (sending || unsent()))) pushPlaylistNow();
+        else if (same) noted = [];
+        sendWaits = false;
+        return;
+      }
+      // A list that was chosen over songs that this page had all shown has seen that list too.
+      if (chosen.some((n) => n.whole && songsIn(remote).every((s) => n.over.includes(s.slug)))) {
+        remember(remote, true);
+        agreed = 0;
+      }
     }
-    if (owed) pushPlaylistNow();
+    if (sending || unsent()) pushPlaylistNow();
   }
 
   // A page that stays open learns nothing from the member's other devices. So it asks again
@@ -3343,10 +3362,12 @@
     const all = loadNamedSetlists();
     if (!all[id]) return;
     if (!window.confirm('Delete "' + all[id].name + '"?')) return;
+    const was = setlistStamp(all[id]);
     delete all[id];
-    // The dated mark keeps another device from bringing the setlist back.
+    // The dated mark keeps another device from bringing the setlist back. It is no earlier
+    // than the setlist's own time, also when another device's clock runs ahead.
     const gone = loadDeletedSetlists();
-    gone[id] = Date.now();
+    gone[id] = Math.max(Date.now(), gone[id] || 0, was);
     writeDeletedSetlists(gone);
     saveNamedSetlists(all);
     renderQueue();

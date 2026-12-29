@@ -348,6 +348,23 @@ const cases = {
     await go(ph, '/p2'); await toggle(ph, 's-e'); await until(() => same(setsAt(who)['Friday row'], s('a b c k'))); await sleep(700); await show(tp, 61000);
     expect(id, 'three devices: a song that two of them put together again is taken out on one, and stays out on the third', await steady(who, tp), linked('a b c k'));
   },
+  async C22(id) {
+    const { who, ph, lp } = await custom(); await quiet(ph); await quiet(lp); await reorder(ph, s('c a b')); await until(() => same(listAt(who), s('c a b'))); await sleep(700); await hide(ph);
+    await clear(lp); await until(() => same(listAt(who), [])); await sleep(700); await show(ph, 61000);
+    expect(id, 'the phone has only changed the order when the laptop clears the list: it is cleared on both', await steady(who, ph), { page: [], worker: [] });
+  },
+  async C23(id) {
+    const { who, ph, laptop, lp } = await custom(); await quiet(ph); await quiet(lp); await plus(ph, 's-e'); await until(() => same(listAt(who), s('a b c e'))); await sleep(700); laptop.sent.length = 0;
+    await plus(lp, 's-e'); await sleep(5000);
+    expect(id, 'the same song put in on both: the second device finds it there and sends nothing', { ...(await all(who, lp)), sends: laptop.sent.filter((e) => e.kind === 'PUT playlist').length }, { page: s('a b c e'), worker: s('a b c e'), sends: 0 });
+    await toggle(ph, 's-e'); await until(() => same(listAt(who), s('a b c'))); await sleep(700); await away(lp);
+    expect(id, 'taken out on one of them then, it is out on both', await steady(who, lp), { page: s('a b c'), worker: s('a b c') });
+  },
+  async C24(id) {
+    const { who, ph, lp } = await custom(); await quiet(ph); await playNow(lp, 's-b'); await sleep(1500); await toggle(ph, 's-b'); await until(() => same(listAt(who), s('a c'))); await sleep(700); await plus(lp, 's-e');
+    const want = { page: s('a b c e'), on: 's-b', worker: s('a b c e') };
+    expect(id, 'the laptop is playing b when the phone takes it out, and puts e in: its list stands, with e', await settled(who, lp, want), want);
+  },
 
   // ---- trouble
   async D1(id) {
@@ -434,6 +451,10 @@ const cases = {
     laptop.net = { 'GET playlist': { drop: 'before' }, 'GET setlists': { drop: 'before' } }; await show(lp, 600000); await sleep(2000);
     laptop.net = {}; await lp.evaluate(() => window.dispatchEvent(new Event('online')));
     expect(id, 'a laptop that wakes before its network does shows the phone\'s song as soon as it is back', await settled(who, lp, linked('a b c l')), linked('a b c l'));
+  },
+  async D15(id) {
+    const { who, p: ph } = await friday(undefined, { skew: 3600000 }); const lp = await tab(await device(who, { skew: 1 }), '/'); await L.del(lp, 'Friday row'); await sleep(6000); await away(ph); await sleep(4000);
+    expect(id, '"Friday row" comes from a phone whose clock is an hour ahead, and is deleted on the laptop: it is gone on both', { worker: Object.keys(setsAt(who)), phone: await L.setHere(ph, 'Friday row'), laptop: await L.setHere(lp, 'Friday row') }, { worker: [], phone: null, laptop: null });
   },
   async D14(id) {
     const { who, ph, laptop, lp } = await custom(); laptop.net = { 'PUT playlist': { status: 500 } }; await plus(lp, 's-e'); await sleep(4000);

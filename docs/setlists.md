@@ -19,8 +19,8 @@ The sheet says the specs were done. Claude did not find them on Dec 28: they are
 - Signed out: nothing changes. Setlists stay in that browser only.
 - The first time a member is signed in after this ships, the setlists already in their browser become theirs and go to their other devices. A member who made the same setlist by hand on two devices will see it twice. Nothing is lost.
 - A playlist that arrives from another device and does not match the saved setlist it was linked to shows as "Custom playlist". Changes to it go into no setlist until the member loads or saves one.
-- A page that has a setlist open shows the songs another device adds to it (v0.18.0). If the other device took songs out of it or deleted it, the playlist on the page shows as "Custom playlist" (v0.15.1). The setlist keeps the other device's change.
-- There are no new buttons and no new words, except one message, shown once, to a member whose setlists have grown past what one document can hold (380 KB, which Claude reckons at about 87 setlists of 15 songs): "Too many saved playlists to keep in step across your devices. Delete a few." Bennett may want other words there. It is in `putSetlists` in `player.js`.
+- A page that has a setlist open shows what another device puts into it or takes out of it (v0.18.0). If the other device took out the song that is playing, or deleted the setlist, the playlist on the page shows as "Custom playlist". The setlist keeps the other device's change.
+- There are no new buttons and no new words, except one message, shown once, to a member whose setlists have grown past what one document can hold (380 KB, about 80 setlists of 15 songs): "Too many saved playlists to keep in step across your devices. Delete a few." Bennett may want other words there. It is in `putSetlists` in `player.js`.
 
 ## How it works
 
@@ -163,8 +163,9 @@ The Worker runs on Cloudflare's free plan, by this repository's own notes. Cloud
 - Writes are held to 30 a minute per address, through the limiter the Worker already has (`TV_INBOX_LIMIT`). That guards against a burst, not against the daily total, and it lets requests through if the limiter itself fails. The backup read shares that limiter under its own name.
 - A document may be 400 KB and hold 300 setlists, and up to 35 daily copies are kept for each member. The player stops sending at 380 KB and tells the member once.
 - The backup read takes a page of 50 documents at a time from the sheet's script. A page of very large documents could pass the 10 ms limit and stop that day's backup. The sheet's Runs tab would show it. A smaller `PAGE_SIZE` in the script is the fix.
-- The times on setlists come from each device's own clock. A device whose clock is wrong can win or lose a merge it should not, and one whose clock runs days ahead wins every merge until it is put right.
+- The times on setlists come from each device's own clock. With players before v0.18.0, a device whose clock is wrong can win or lose a merge it should not. Since v0.18.0 a change is always dated later than the copy it was made to, and `line` says which copy that was, so a wrong clock no longer decides.
 - Two devices that change the same setlist: with players before v0.18.0 the later change wins, whole. Since v0.18.0 the two are joined ("The merge", above).
+- Since v0.18.0 an open page asks again when the member comes back to it, and before it sends. Each look is two requests and two reads. An hour with a page in steady use costs about 120 reads, and 450 at the worst. Writes are as before, and a visitor who is not signed in costs nothing.
 - KV can take up to a minute to show a write everywhere, and it takes one write a second to a key. Two devices that change setlists in the same minute can briefly disagree. Each keeps its own copy in its browser, and the next exchange puts it right.
 
 ## The backup sheet
@@ -210,7 +211,7 @@ Claude has not run the script inside Google. The tests run it as it is, against 
     npx wrangler kv key put "setlists:$UUID" --binding MMP_KV --remote --path back.json
     ```
 
-The new time matters: it is later than the delete mark, so every device keeps the setlist. The helper also gives it a `line` that starts at that moment, so it takes the place of a copy that a device still has, and is not joined to it. The member sees it at their next page load. Claude checked the two wrangler commands against wrangler 4.90.1's own help, and has not run them against the live store.
+The new time matters: it is later than the delete mark, so every device keeps the setlist. The helper also gives it a `line` that starts at that moment, so it takes the place of a copy that a device still has, and is not joined to it. A change to that setlist that a device had not sent yet goes with that copy. The member sees it at their next page load. Claude checked the two wrangler commands against wrangler 4.90.1's own help, and has not run them against the live store.
 
 ## Checks
 
@@ -255,15 +256,17 @@ What the player does now:
 
 1. The page notes each change the member makes: a song put in, taken out or moved, a whole playlist chosen.
 2. It asks the Worker for its copy when the page opens, when the member comes back to it, and just before it sends its own. It takes that copy and makes the noted changes again on top of it. A whole playlist chosen on the page (a setlist opened, a songbook played, a clear) stands if it was chosen just now, or later than the other was sent.
-3. Each stored playlist carries the times of the ones it was made from (`line`, the last 60), and so does each saved setlist (the last 40). So a page can tell what the other device had seen:
+3. Each stored playlist carries the times of the ones it was made from (`line`, the last 60), and so does each saved setlist (the last 40). The browser keeps the playlist's with the playlist, for the next page. So a page can tell what the other device had seen:
    - It had seen this page's list. Then its list counts, and what was taken out there is out.
    - It had not. Then two lists that are no saved setlist are joined, and so are two copies of one setlist. Every song of either stays.
+   A wrong clock does no harm here. The times only serve as names.
 4. If the devices have different setlists open, the page in use keeps its own, as before. Each setlist keeps its songs.
-5. If no other device has done anything, the page's playlist stays as it is and is sent as it is, as before.
+5. Two windows of one browser with the same saved setlist open stay in step, without a request.
+6. If no other device has done anything, the page's playlist stays as it is and is sent as it is, as before. One thing is new there: the Back button shows the list as it is now, and not as it was when that page was left.
 
-"Comes back" is: the tab or the phone's screen comes into view again, the Back button brings the page back, the connection returns, or a hand moves the mouse or taps after 15 seconds without either. While a hand stays, the page asks once a minute. Except after Back, it does not ask twice within 15 seconds.
+"Comes back" is: the tab or the phone's screen comes into view again, the Back button brings the page back, the connection returns, or a hand moves the mouse or taps after 15 seconds without either. While a hand stays, the page asks once a minute. It does not ask twice within 15 seconds, except after Back or when the last look got no answer.
 
-A song put in on a page that is closed before it could send waits in the browser (`mm-playlist-waiting-v1`), for a day at most. The next page puts it in, unless another device has opened a saved setlist since.
+A song put in on a page that is closed before the Worker has answered that it has it waits in the browser (`mm-playlist-waiting-v1`), for a day at most. The next page that gets an answer puts it in if it is missing, unless another device has opened a saved setlist since.
 
 What a member may notice:
 
@@ -273,12 +276,12 @@ What a member may notice:
 What it does not do:
 
 - When neither device had seen the other's list, a song that was taken out on one can come back. A song too many goes with one tap. A lost one may be hard to find.
-- A page still open with an older player sends its playlist without a look, and does not say what it had seen. A page with the new player then joins the two, so a song taken out on the old page can come back. This ends when the old page is reloaded.
+- A page still open with an older player sends its lists without a look, and does not say what it had seen. A page with the new player then joins the two, so a song that was taken out on the old page can come back, in a saved setlist too. That can happen as long as an old page is open somewhere, and again after an undo.
+- Two devices that send in the same second, neither having seen the other: the store keeps the later playlist. The other device's open page joins the two when the member comes back to it. If it loads a new page instead, and the songs are in no setlist, they are gone. It was so before.
 - If one device has a saved setlist open, or saves one, and the other has songs in a playlist that is in no setlist, the page in use stands. The other device keeps its songs until it loads its next page. Then they are gone. It was so before.
 - If a page is closed while the Worker is out of reach, the next page shows the Worker's older playlist. Songs that were put in are put in again. A song taken out or moved, or a setlist opened, is not. It was so before.
-- Two windows of one browser, side by side: a change in one goes over the other's, unless the hand was away for 15 seconds. It was so before.
 - Cloudflare's store can take up to a minute to show a change to a device on another network. A page that reads in that minute works from the old copy.
-- The playlist route still does not ask who is asking. Songs that someone else writes there now show on a page that is already open, and are joined to a playlist that is in no setlist. They cannot get into a saved setlist unless the member saves that playlist. A check of the member's token on that route would close this. It is built and waits for Bennett's yes, after this one.
+- The playlist route still does not ask who is asking. Songs that someone else writes there now show on a page that is already open, and are joined to a playlist that is in no setlist. They can also turn an open setlist into a "Custom playlist" on that page, so that later songs go into no setlist. They cannot get into a saved setlist unless the member saves that playlist. A check of the member's token on that route would close this. It is built and waits for Bennett's yes, after this one.
 
 What was tried and dropped. Players 0.15.2 to 0.17.1 are on the branches `claude/setlists-followups-2026-12-28` and `claude/setlists-merge-2026-12-28`. The last one gave every song a mark, kept a list of the songs taken out, and had the Worker join playlists too. Two independent reviews found that it never lost a song from the playlist, and that it broke things that worked: the play arrow moved its song to the end of the list. Never pin any of them. Version 0.18.0 starts again from the live player and leaves the Worker as it is.
 
@@ -294,7 +297,7 @@ Going live. No Worker deploy.
 4. Close every tab of the site on both devices, and open it fresh. An open page keeps the player it was loaded with.
 5. Try it: with the same setlist open on both, take your hand off the laptop and add a song on the phone. Wait twenty seconds, then move the mouse on the laptop: the song shows within a second or two. If it does not, wait a minute and move the mouse again: Cloudflare can take that long. Add another song there, and look for both under My lists on the phone.
 
-To undo: put `c72f454` back in that line, and save. The player from before can use everything that this one stores. It does not look for a song that waits in the browser, and it leaves `line` as it finds it. Open pages keep the player they have until they are reloaded.
+To undo: put `c72f454` back in that line, and save. The player from before can use everything that this one stores. It does not look for a song that waits in the browser. Open pages keep the player they have until they are reloaded.
 
 ## Going live the first time
 
@@ -318,7 +321,7 @@ What happened. Step 2 at 10:20 am Eastern, as the squash commit `88407ad`: 114 t
 5. Before anyone is told, try a real write: signed in, save one setlist on one device and look for it on a second. Step 3 tested a read only, so this is the first write to meet the real store.
 6. Set up the backup sheet (above). The Worker's token is needed only for this step. Keep the sheet private.
 
-To undo:
+To undo the first go-live (for v0.18.0, see the end of "Follow-ups", number 2):
 
 - Step 4: put the old commit back in the `player.js` line of the Site header code (`86644b3` on Dec 28, 2026). Members keep every setlist in their browsers. Nothing is lost, and nothing syncs. The old player reads only the list of songs from a stored playlist, so the one field the new player adds to it (`linkedSetlistId`) does no harm.
 - Step 2: revert the merge on `main` and push, which deploys the Worker without the routes. The stored documents stay in KV, unused.

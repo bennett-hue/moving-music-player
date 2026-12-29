@@ -38,7 +38,8 @@ cd ~/moving-music-player
 git add player.js
 git commit -m "tweak"
 git push
-# jsDelivr picks up `@main` changes within ~10 min, or purge:
+# This does not change the live site, which is pinned to a commit (see Install).
+# A page that loads `@main` has the change within ~10 min, or purge:
 # curl https://purge.jsdelivr.net/gh/bennett-hue/moving-music-player@main/player.js
 ```
 
