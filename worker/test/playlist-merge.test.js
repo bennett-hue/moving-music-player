@@ -57,7 +57,7 @@ for (const [here, row] of Object.entries(table)) {
   });
 }
 
-test('the link: one side changed, both name the same, both name others', () => {
+test('the link goes with the list', () => {
   const at = (mine, theirs, b) => joinPlaylists(mine, theirs, b).link;
   assert.equal(at(side(B + ' x1', '', 'L'), side(B, '', 'L'), base(B, 'L')), 'L');
   assert.equal(at(side(B, '', 'L'), side('m1', B, 'M'), base(B, 'L')), 'M');
@@ -65,6 +65,15 @@ test('the link: one side changed, both name the same, both name others', () => {
   assert.equal(at(side(B + ' x1', '', 'L'), side(B + ' p1', '', 'L'), base(B, 'L')), 'L');
   assert.equal(at(side('s1', B, 'S'), side(B + ' p1', '', 'L'), base(B, 'L')), null);
   assert.equal(at(side(B + ' x1', '', 'L'), side('m1', B, 'M'), base(B, 'L')), null);
+  // Both changed, and the list is still one side's own.
+  assert.equal(at(side('s1', B, 'S'), side('a1', 'b1', 'L'), base(B, 'L')), 'S');
+  assert.equal(at(side(B + ' x1', '', 'L'), side(B, '', 'C'), base(B, 'L')), 'L');
+  assert.equal(at(side('b1', 'a1', 'L'), side('m1', B, 'M'), base(B, 'L')), 'M');
+  // The same songs under two names: the one this page saved. If only the other saved: that.
+  assert.equal(at(side(B, '', 'N'), side(B, '', 'C'), base(B, 'L')), 'N');
+  assert.equal(at(side(B, '', 'L'), side(B, '', 'C'), base(B, 'L')), 'C');
+  // Saved as N here, and a song of it was taken out there: N does not hold this list.
+  assert.equal(at(side(B, '', 'N'), side('a1', 'b1', 'L'), base(B, 'L')), null);
 });
 
 test('a song put in again stands over the removal of the earlier one, either way round', () => {

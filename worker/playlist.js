@@ -51,10 +51,16 @@
       var id = mark['$' + e.slug] || e.put;
       queue.push(id === e.put ? e : Object.assign({}, e, { put: id }));
     });
-    var pageSame = !!base && same(idsHere, baseIds) && mine.link === base.link;
-    var workerSame = !!base && same(idsThere, baseIds) && theirs.link === base.link;
-    var link = mine.link === theirs.link || workerSame ? mine.link : pageSame ? theirs.link : null;
-    return { queue: queue, gone: gone, link: link, idsThere: idsThere, both: !pageSame && !workerSame };
+    // The link goes with the list. A list that holds something of both sides is linked only
+    // if both name the same setlist.
+    var slugsOf = function (q) { return q.map(function (e) { return e.slug; }); };
+    var asHere = same(slugsOf(queue), slugsOf(mine.queue));
+    var asThere = same(slugsOf(queue), slugsOf(there));
+    var link = null;
+    if (mine.link === theirs.link) link = mine.link;
+    else if (asThere && base && mine.link === base.link) link = theirs.link;
+    else if (asHere) link = mine.link;
+    return { queue: queue, gone: gone, link: link, idsThere: idsThere };
   }
   /* playlist-merge:end */
 
@@ -72,12 +78,8 @@ export function playlistToStore(body, stored, maxLength) {
     gone: d.gone,
     link: d.linkedSetlistId || null,
   });
-  const mine = side(sent);
-  const joined = joinPlaylists(mine, side(held), null);
-  // The same songs as were sent: the link that was sent stands. Otherwise only a link that
-  // both name.
-  const asSent = joined.queue.length === mine.queue.length && joined.queue.every((e, i) => e.slug === mine.queue[i].slug);
-  const doc = { ...sent, queue: joined.queue, gone: joined.gone.slice(-1000), linkedSetlistId: asSent ? mine.link : joined.link };
+  const joined = joinPlaylists(side(sent), side(held), null);
+  const doc = { ...sent, queue: joined.queue, gone: joined.gone.slice(-1000), linkedSetlistId: joined.link };
   // The oldest marks go first if the whole is too long to store.
   while (doc.gone.length && JSON.stringify(doc).length > maxLength) doc.gone.splice(0, 50);
   return JSON.stringify(doc);
