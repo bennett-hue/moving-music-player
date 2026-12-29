@@ -947,7 +947,8 @@
         linkedSetlistId: state.linkedSetlistId || null,
         queueLabel: state.queueLabel || null,
         line,
-        arrived: hasArrived(),
+        lineAt,
+        unsure: unsent() || unsure,
         inStep: stepTime(),
         expanded: !!state.expanded,
         savedAt: Date.now(),
@@ -1019,6 +1020,8 @@
   // with the playlist, for the next page.
   let line = [];
   const LINE_MAX = 60;
+  // When the newest of them came to this browser, or went out from here.
+  let lineAt = 0;
   // Every playlist that this page has shown or sent.
   const known = new Set();
   // The newest one in `line` that the Worker is sure to have had, if all that was done here
@@ -1026,8 +1029,9 @@
   // the Worker had answered.
   let agreed = 0;
   const newest = () => line[line.length - 1] || 0;
-  // Is the Worker sure to have had the playlist as it is on this page?
-  const hasArrived = () => agreed > 0 && agreed === newest() && !unsent();
+  // The last playlist that went out from here may not have reached the Worker. The browser
+  // keeps this too: a page can be left before the answer.
+  let unsure = false;
   const isTime = (t) => typeof t === 'number' && t > 0 && t < 8.64e15;
   const savedTime = (doc) => (isTime(doc.savedAt) ? doc.savedAt : 0);
   const lineOf = (doc) => (Array.isArray(doc.line) ? doc.line.filter(isTime) : []);
@@ -1044,6 +1048,7 @@
     const at = savedTime(doc);
     known.add(at);
     line = [...new Set((joined ? line : []).concat(lineOf(doc)))].filter((t) => t !== at).concat(at).slice(-LINE_MAX);
+    lineAt = Date.now();
     persistStateNow();
   }
   // A time later than this one. By the clock, unless another device's clock runs ahead:
@@ -1067,6 +1072,7 @@
     change.sent = [];
     change.blind = !showsPlaylist();
     noted.push(change);
+    if (change.whole || change.out) forgetWaiting(change.out);
     if (change.whole) change.over = slugsKept();
     if (!change.put && !change.out && !change.order) return;
     change.into = loadNamedSetlists()[state.linkedSetlistId] ? state.linkedSetlistId : null;
@@ -1180,6 +1186,7 @@
     const doc = buildSyncPayload();
     const sent = noted.slice();
     sent.forEach((n) => { n.sent.push(doc.savedAt); });
+    unsure = true;
     remember(doc);
     try {
       fetch(`${CONFIG.syncUrl}/playlist/${memberUuid}`, {
@@ -1192,6 +1199,7 @@
         sent.forEach((n) => { n.held = true; });
         if (newest() === doc.savedAt) {
           agreed = doc.savedAt;
+          unsure = false;
           persistStateNow();
         }
         // An answer that is on its way may be older than this. It needs the notes still.
@@ -1242,12 +1250,19 @@
     const kept = { uuid: memberUuid || (before && before.uuid) || null, songs: before ? before.songs.concat(songs) : songs };
     try { localStorage.setItem(CONFIG.waitingKey, JSON.stringify(kept)); } catch (e) {}
   }
+  // The member took this song out since, or (no slug) chose a whole playlist.
+  function forgetWaiting(slug) {
+    const kept = waitingSongs();
+    if (!kept) return;
+    kept.songs = kept.songs.filter((s) => !!slug && s.slug !== slug);
+    try { localStorage.setItem(CONFIG.waitingKey, JSON.stringify(kept)); } catch (e) {}
+  }
   function putInWaitingSongs(uuid, remote) {
     const kept = waitingSongs();
     try { localStorage.removeItem(CONFIG.waitingKey); } catch (e) {}
     if (!kept || (kept.uuid && kept.uuid !== uuid)) return;
     const missing = kept.songs.filter((s) => Array.isArray(s.sent) && Date.now() - s.at < 24 * 60 * 60 * 1000
-      && !(remote && (isIn(remote, s) || hasSong(songsIn(remote), s.slug)))
+      && !(remote && (isIn(remote, s) || (hasSong(songsIn(remote), s.slug) && inPlaylist(s.slug) >= 0)))
       // A setlist that another device has opened since is not the one it was meant for.
       && (!state.linkedSetlistId || !remote || (isForAny(s) && s.at > savedTime(remote))));
     if (!missing.length) return;
@@ -1345,6 +1360,7 @@
   // The page shows this playlist now, with the changes that it lacks on top.
   function take(remote) {
     agreed = savedTime(remote);
+    unsure = false;
     remember(remote);
   }
   // Has this playlist a change that was made here? It has if it was made from one that went
@@ -1417,6 +1433,7 @@
     const on = state.queue[state.currentIdx];
     const playsOther = !!on && !!songs && !hasSong(songs, on.slug) && isOn();
     if (songs && !playsOther && (madeFromThis || state.queue.every((t) => hasSong(songs, t.slug)))) {
+      unsure = true; // The Worker may still have the playlist as it was.
       showSongs(tracksFrom(songs));
       // While a read is on its way, what the Worker answers decides (takeIn).
       if (!onlyLook && !readingSince) schedulePush();
@@ -1523,17 +1540,20 @@
     const at = savedTime(remote);
     // Is the playlist on this page the Worker's very list?
     const isIt = () => (state.linkedSetlistId || null) === linkId && sameSlugs(state.queue, songsIn(remote));
-    // Was it made from the Worker's, and is it newer?
-    const isNewer = line.includes(at) && (at !== newest() || !(hasArrived() || isIt()));
-    const goesAgain = first && isNewer && !hasArrived();
+    // Was it made from the Worker's, and is it newer? Then the Worker answered with an old copy,
+    // or lacks what was done here. That goes out again if it is not sure to have arrived, or if
+    // the Worker has the old one still after two minutes.
+    const isNewer = line.includes(at) && (at !== newest() || (unsure && !isIt()));
+    const goesAgain = isNewer && (unsure || Date.now() - lineAt > 2 * 60 * 1000);
     if (first ? !isNewer : !isOldNews(remote)) {
       const mine = noted.filter((n) => !isIn(remote, n));
+      if (takeInMore(remote, mine)) return;
       const chosen = mine.filter((n) => n.whole || (n.saved && !first));
-      if (chosen.length && chosen.every((n) => n.saved === state.linkedSetlistId) && takeInMore(remote, mine)) return;
       const inUse = sending && !first;
-      // A change that is later than the other device's list, and would go with this page's.
-      const wouldGo = (n) => !n.held && !n.blind && n.at > at && !(n.put && isNamed(remote))
-        && (inUse || (!n.into && !isFresh(n)));
+      // A change that would go with this page's list. A page in use stands. One that slept, or
+      // had no connection, stands if what was done there is later than the other device's list.
+      const wouldGo = (n) => !n.held && !n.blind && !n.saved && !(n.put && isNamed(remote))
+        && (inUse || (!n.into && !isFresh(n) && n.at > at));
       const stays = chosen.some((n) => stands(n, remote))
         || (!chosen.length && ((state.linkedSetlistId || null) === linkId ? inUse && !!linkId : mine.some(wouldGo)))
         || (!first && !!linkId && setlistsSyncedAt < readAt);
@@ -1558,9 +1578,11 @@
   }
 
   // The list on this page was saved as a setlist just now. Another device had put songs in it
-  // that this page had not shown yet. They would be nowhere: they go into the setlist too.
+  // that this page had not shown yet. They would be nowhere: they go into the setlist too, if
+  // that device had this page's list before it.
   function takeInMore(remote, mine) {
-    if (linkIn(remote) || remote.ready) return false;
+    if (linkIn(remote) || remote.ready || !line.length || !sawThisPage(remote) || mine.some((n) => n.whole)
+      || !mine.some((n) => n.saved && n.saved === state.linkedSetlistId)) return false;
     const all = replay(tracksFrom(songsIn(remote)), mine);
     if (all.length <= state.queue.length || !state.queue.every((t) => hasSong(all, t.slug))) return false;
     showSongs(all);
@@ -3036,7 +3058,8 @@
   // What the member did to saved setlists here since this page last exchanged them. For
   // each: the time of the copy it was done to (since), the changes, and the time of the copy
   // that came of them (last). since is 0 if the setlist has more from this browser than
-  // those changes, such as a song from another tab.
+  // those changes, such as a song from another tab. Each change knows the time of the copy
+  // that it went into (copy).
   let setlistChanges = {};
   function noteSetlistChange(change) {
     const time = setlistStamp(loadNamedSetlists()[change.into]);
@@ -3050,7 +3073,8 @@
   // Two devices changed one setlist apart. The later copy used to win whole, and what the
   // other device had put in was gone from it on every device. Now the two are joined. If the
   // other device had the copy that this page's changes were made to, they are made again on
-  // its copy. Otherwise every song that either copy has stays.
+  // its copy, without those that its copy was made from. Otherwise every song that either
+  // copy has stays.
   function joinSetlists(local, remote, done) {
     const good = (set) => !!set && Array.isArray(set.songs);
     const songsOf = (set) => set.songs.filter((x) => !!x && typeof x.slug === 'string' && x.slug);
@@ -3061,9 +3085,10 @@
       const [here, there] = [setlistStamp(mine), setlistStamp(theirs)];
       if (here === there || madeFrom(mine, there) || madeFrom(theirs, here)) return;
       const { since, last, changes } = done[id] || { since: 0, changes: [] };
+      const lacks = changes.filter((c) => !(c.copy && madeFrom(theirs, c.copy)));
       const both = Object.assign({}, ...(here > there ? [theirs, mine] : [mine, theirs]));
-      both.songs = (since && last === here && madeFrom(theirs, since) ? replay(songsOf(theirs), changes)
-        : joinSongs(songsOf(theirs), songsOf(mine), changes)).map(setlistSong);
+      both.songs = (since && last === here && madeFrom(theirs, since) ? replay(songsOf(theirs), lacks)
+        : joinSongs(songsOf(theirs), songsOf(mine), lacks)).map(setlistSong);
       both.line = lineOf(mine).concat(lineOf(theirs), here, there);
       stampSetlist(both);
       local.lists[id] = both;
@@ -3850,7 +3875,11 @@
     }
     set.songs = state.queue.map(setlistSong);
     stampSetlist(set);
-    if (setlistChanges[state.linkedSetlistId]) setlistChanges[state.linkedSetlistId].last = set.updated_at;
+    const done = setlistChanges[state.linkedSetlistId];
+    if (done) {
+      done.last = set.updated_at;
+      done.changes.forEach((c) => { c.copy = c.copy || set.updated_at; });
+    }
     all[state.linkedSetlistId] = set;
     saveNamedSetlists(all);
     if (set.shareId) scheduleSharedPush(set);
@@ -4175,7 +4204,8 @@
     // Without its songs the history would say that this page had shown them.
     if (state.queue.length > 0) {
       line = lineOf(saved);
-      if (saved.arrived === true) agreed = newest();
+      lineAt = Number(saved.lineAt) || 0;
+      unsure = saved.unsure === true;
     }
     if (saved && saved.linkedSetlistId) {
       state.linkedSetlistId = saved.linkedSetlistId;
