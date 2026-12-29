@@ -58,6 +58,16 @@ const goBack = async (p) => { await p.goBack({ waitUntil: 'commit' }).catch(() =
 const quiet = (p) => p.evaluate(() => { const on = document.querySelector('.mmp-queue-item.is-current'); if (on && window.MMP.isPlaying(on.getAttribute('data-id'))) document.querySelector('.mmp-btn-play').click(); });
 const away = async (p, ms = 61000) => { await hide(p); await show(p, ms); };
 const hand = (p, ms) => p.evaluate((x) => { window.__jump(x); window.dispatchEvent(new Event('pointermove')); }, ms);
+// Another device's clock and connection, and a songbook in place of the list.
+const NONET = Object.fromEntries(['GET playlist', 'PUT playlist', 'GET setlists', 'PUT setlists', 'token'].map((k) => [k, { drop: 'before' }]));
+const online = (p, ms = 61000) => p.evaluate((x) => { window.__jump(x); window.dispatchEvent(new Event('online')); }, ms);
+const book = (p, letters) => p.evaluate((l) => window.MMP.playList('Book', l.map((x) => ({ slug: x, title: x }))), s(letters));
+// "Friday row" is saved, and the phone has made a list k l a since, which is no setlist.
+async function unsaved() {
+  const { who, phone, p: ph } = await friday(); await clear(ph); for (const x of s('k l a')) await toggle(ph, x); await until(() => same(listAt(who), s('k l a'))); await sleep(700); await quiet(ph);
+  const lp = await tab(await device(who), '/');
+  return { who, phone, ph, lp, openIt: async () => { await open(lp, 'Friday row'); await until(() => same(listAt(who), s('a b c')) && !!linkAt(who)); await sleep(700); } };
+}
 const OLD = (() => { try { return execFileSync('git', ['-C', ROOT, 'show', 'c72f454:player.js'], { maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { return null; } })();
 const noOld = (id) => { if (!OLD) lines.get(id).push('  note  the old player (c72f454) is not in this clone, so this case is left out'); return !OLD; };
 
@@ -117,6 +127,12 @@ const cases = {
     const { who } = await custom(); const d = await device(who, { lat: 400 }); const p = await tab(d, '/', { wait: false }); await plus(p, 's-e'); await sleep(200); await go(p, '/p2', false); d.lat = 20;
     await until(async () => (await look(p)).list.includes('s-e') && (listAt(who) || []).includes('s-e')); await toggle(p, 's-e'); await until(() => same(listAt(who), s('a b c'))); await sleep(700); await goBack(p);
     expect(id, 'e put in on a page that is left at once, taken out on the next page, Back: e stays out', await steady(who, p), { page: s('a b c'), worker: s('a b c') });
+  },
+
+  async A10(id) {
+    const { who, phone, p } = await friday(); await quiet(p); await go(p, '/p2'); await toggle(p, 's-b'); await plus(p, 's-e');
+    await until(() => same(listAt(who), s('a c e')) && same(setsAt(who)['Friday row'], s('a c e'))); await sleep(700); phone.lat = 600; await goBack(p); await plus(p, 's-k');
+    expect(id, '"Friday row" changed on the next page, Back, and k put in at once: b stays out, and e and k are in', await settled(who, p, linked('a c e k')), linked('a c e k'));
   },
 
   // ---- a tap before the page has heard from the Worker
@@ -199,6 +215,31 @@ const cases = {
     store.put(key, old, phone.id); await go(ph, '/p2'); store.put(key, now, phone.id); await plus(ph, 's-f');
     const want = { page: s('a b c e f'), worker: s('a b c e f') };
     expect(id, 'the next page gets an old copy from the store, and the right one a little later: no song is lost', await settled(who, ph, want), want);
+  },
+  async B14(id) {
+    const { who, ph, laptop, lp } = await custom(); await quiet(ph); await hide(ph); laptop.net = { 'GET playlist': { after: 2000 } };
+    await go(lp, '/p2', false); await sleep(400); const before = (await look(lp)).list; await book(lp, 'd e'); await sleep(100); await lp.goto('about:blank');
+    await until(() => same(listAt(who), s('d e'))); await sleep(700); await show(ph, 61000);
+    expect(id, 'a songbook played on a page that shows no list yet: the phone\'s open page keeps its unsaved songs', { before, ...(await steady(who, ph)) }, { before: [], page: s('a b c'), worker: s('d e') });
+  },
+
+  async B15(id) { // nothing was played on the laptop, so its pages open without a list
+    const { who, ph } = await custom(); await quiet(ph); const p = await tab(await device(who, { lat: 500 }), '/', { wait: false });
+    await plus(p, 's-e'); await sleep(300); await go(p, '/p2', false); await plus(p, 's-f'); await sleep(300); const before = listAt(who); await go(p, '/p3', false);
+    const want = { page: s('a b c e f'), worker: s('a b c e f') };
+    expect(id, 'two pages in a row left before their first answer, a song put in on each: the playlist keeps its songs, and has both', { before, ...(await settled(who, p, want)) }, { before: s('a b c'), ...want });
+  },
+  async B16(id) { // the store answers the next page with the copy from before, and with the right one a little later
+    for (const [x, end, what] of [['s-b', 'a c b', 'b taken out, and put in again'], ['s-e', 'a b c', 'e put in, and taken out again']]) {
+      const { who, phone, ph } = await custom(); await quiet(ph); const key = 'playlist:' + who.uuid; const old = store.now(key);
+      await toggle(ph, x); await until(() => store.now(key) !== old); await sleep(700); const now = store.now(key);
+      phone.lat = 300; store.put(key, old, phone.id); await go(ph, '/p2', false); await toggle(ph, x); await sleep(2500); if (store.now(key) === old) store.put(key, now, phone.id); await away(ph);
+      expect(id, what + ' as the next page opens, which gets an old copy: it stays so', await steady(who, ph), { page: s(end), worker: s(end) });
+    }
+  },
+  async B17(id) {
+    const { who, phone, p } = await friday(); await quiet(p); phone.net = { 'GET setlists': { after: 5000 } }; await go(p, '/p2', false); await sleep(200); await book(p, 'd e'); await sleep(8000); phone.net = {};
+    expect(id, 'a songbook played as the page opens, and the setlists are slow to come in: it stays', await settled(who, p, { worker: s('d e') }), { page: s('d e'), worker: s('d e'), friday: s('a b c') });
   },
 
   // ---- two devices
@@ -366,6 +407,48 @@ const cases = {
     expect(id, 'the laptop is playing b when the phone takes it out, and puts e in: its list stands, with e', await settled(who, lp, want), want);
   },
 
+  // The phone's list is no setlist, and "Friday row" is opened on the laptop.
+  async C25(id) {
+    for (const [what, act] of [['a taken out', (p) => toggle(p, 's-a')], ['f put in', (p) => plus(p, 's-f')], ['the order changed', (p) => reorder(p, s('a l k'))]]) {
+      const { who, phone, ph, openIt } = await unsaved(); phone.net = NONET; await act(ph); await sleep(300); await openIt(); phone.net = {}; await online(ph);
+      expect(id, what + ' on the phone with no connection, and then "Friday row" opened on the laptop: "Friday row" stays as it was', await steady(who, ph), linked('a b c'));
+    }
+  },
+  async C26(id) {
+    for (const [x, end, what] of [['s-a', 'a b c', 'takes a out of the old list: "Friday row" stays as it was'], ['s-f', 'a b c f', 'puts f in: f goes into "Friday row"']]) {
+      const { who, phone, ph, openIt } = await unsaved(); await openIt(); phone.lat = 200;
+      await ph.evaluate((y) => { window.__jump(61000); window.dispatchEvent(new Event('pointerdown')); window.MMP.toggleSong({ slug: y, title: y }); }, x);
+      expect(id, '"Friday row" is open on the laptop, and the first touch of the phone ' + what, await steady(who, ph), linked(end));
+    }
+  },
+  async C27(id) {
+    const { who, phone, ph, laptop, lp } = await custom(); await quiet(ph); phone.net = NONET; await plus(ph, 's-f'); await sleep(300);
+    await save(laptop, lp, 'Friday row'); await until(() => !!linkAt(who) && !!setsAt(who)['Friday row']); await sleep(700); phone.net = {}; await online(ph);
+    expect(id, 'f put in on the phone with no connection, and then the same list saved as "Friday row" on the laptop: f goes into it', await settled(who, ph, linked('a b c f')), linked('a b c f'));
+  },
+  async C28(id) {
+    const { who, ph, laptop, lp } = await custom(); await quiet(lp); await plus(ph, 's-e'); await until(() => same(listAt(who), s('a b c e'))); await sleep(700); await save(laptop, lp, 'Friday row');
+    expect(id, 'e put in on the phone, and the laptop, which does not show it yet, saves the list as "Friday row": e is in it', await settled(who, lp, linked('a b c e')), linked('a b c e'));
+  },
+  async C29(id) {
+    const { who, ph, laptop, lp } = await custom(); await quiet(ph); await save(laptop, lp, 'Friday row'); await until(() => !!linkAt(who) && !!setsAt(who)['Friday row']); await sleep(700); await plus(ph, 's-l');
+    expect(id, 'the list saved as "Friday row" on the laptop, and l put in on the phone, which does not know yet: l goes into it', await settled(who, ph, linked('a b c l')), linked('a b c l'));
+  },
+  async C30(id) {
+    const { who, phone, p } = await friday(); const q = await tab(phone, '/p2'); await quiet(q); await playNow(p, 's-b'); await sleep(1200); await toggle(q, 's-b'); await sleep(300); await plus(q, 's-k'); await sleep(4500); await plus(p, 's-l'); await sleep(6000);
+    expect(id, 'two windows, and one plays b when b is taken out and k put in in the other: it goes on with a list of its own, and l is put in there', await all(who, p), { page: s('a b c l'), on: 's-b', head: 'Custom playlist', friday: s('a c k') });
+  },
+  async C31(id) {
+    const { who, phone, p } = await friday(); await quiet(p); const q = await tab(phone, '/p2'); await p.evaluate(() => window.addEventListener('storage', (e) => e.stopImmediatePropagation(), true)); await hide(p);
+    await toggle(q, 's-b'); await sleep(4500); await hide(q); await show(p, 5000); await plus(p, 's-e');
+    expect(id, 'b taken out in one tab while the other sleeps and hears nothing of it. Back there e is put in: b stays out', await settled(who, p, linked('a c e')), linked('a c e'));
+  },
+  async C32(id) {
+    const { who, ph, lp } = await both(); await plus(ph, 's-k'); await until(() => (setsAt(who)['Friday row'] || []).includes('s-k') && (listAt(who) || []).includes('s-k')); await sleep(700);
+    await book(lp, 'd e'); await sleep(4500); await lp.evaluate(() => document.querySelector('.mmp-toast-action').click()); await sleep(300); await plus(lp, 's-l');
+    expect(id, 'k put in "Friday row" on the phone. On the laptop a songbook is played, then Undo, and l is put in: k stays', await settled(who, lp, linked('a b c k l')), linked('a b c k l'));
+  },
+
   // ---- trouble
   async D1(id) {
     const { who, phone, p } = await friday();
@@ -461,6 +544,28 @@ const cases = {
     await toggle(ph, 's-b'); await until(() => same(listAt(who), s('a c'))); await sleep(500); laptop.net = {}; await away(lp);
     const want = { page: s('a c e'), worker: s('a c e') };
     expect(id, 'e put in on the laptop, and the send fails. The phone takes b out: b stays out, and e is in', await settled(who, lp, want), want);
+  },
+  async D16(id) {
+    const { who, phone, ph, lp } = await custom(); await quiet(ph); await quiet(lp); phone.net = { 'PUT playlist': { drop: 'after' } }; await plus(ph, 's-e'); await sleep(200); await go(ph, '/p2'); await until(() => (listAt(who) || []).includes('s-e')); phone.net = {};
+    await plus(lp, 's-h'); await sleep(200); await lp.goto('about:blank'); await until(() => (listAt(who) || []).includes('s-h')); await goBack(ph);
+    const want = { page: s('a b c e h'), worker: s('a b c e h') };
+    expect(id, 'e put in and the page left, and the answer to that is lost. The laptop, which has not seen e, sends h. Back: both are there', await settled(who, ph, want), want);
+  },
+  async D17(id) {
+    const { who, phone, ph } = await custom(); await quiet(ph); phone.net = { 'PUT playlist': { drop: 'before' }, 'GET playlist': { after: 1500 } }; await plus(ph, 's-e'); await sleep(200); await go(ph, '/p2', false); await sleep(200); await goBack(ph); await sleep(300); phone.net = {};
+    const want = { page: s('a b c e'), worker: s('a b c e') };
+    expect(id, 'e put in and the page left, the send does not get through, and Back at once: e is sent', await settled(who, ph, want), want);
+  },
+  async D18(id) {
+    const { who, phone, ph } = await custom(); await quiet(ph); phone.net = { 'PUT playlist': { drop: 'before' } }; await toggle(ph, 's-b'); await sleep(200); await go(ph, '/p2', false); phone.net = {};
+    const want = { page: s('a c'), worker: s('a c') };
+    expect(id, 'b taken out and the page left, and the send does not get through: b stays out on the next page, which sends it', await settled(who, ph, want), want);
+  },
+  async D19(id) {
+    const { who, ph, lp } = await custom(); await quiet(ph); await quiet(lp); const key = 'playlist:' + who.uuid; const doc = JSON.parse(store.now(key)); doc.savedAt = 1e300; store.put(key, JSON.stringify(doc), 'x'); await away(ph); await away(lp); await sleep(1500);
+    await plus(ph, 's-e'); await until(() => (listAt(who) || []).includes('s-e')); await sleep(700); await away(lp); await sleep(1500); await plus(lp, 's-f');
+    const want = { page: s('a b c e f'), worker: s('a b c e f') };
+    expect(id, 'a stored playlist with an impossible time does not put the devices out of step', await settled(who, lp, want), want);
   },
   async D13(id) {
     const { ph, laptop, lp } = await both(); void ph; laptop.net = { 'GET playlist': { drop: 'before' }, 'GET setlists': { drop: 'before' }, token: { drop: 'before' } };
