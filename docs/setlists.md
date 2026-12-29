@@ -212,7 +212,7 @@ The new time matters: it is later than the delete mark, so every device keeps th
 ## Checks
 
 ```bash
-cd worker && npm ci && npm test            # 163 tests
+cd worker && npm ci && npm test            # 164 tests
 cd .. && node scripts/check_setlists_sync.mjs   # 91 checks, about two and a half minutes
 node scripts/check_setlists_followups.mjs       # the follow-ups and the playlist's merge, about ten minutes
 node scripts/check_playlist_random.mjs          # the merge at random: devices that lose requests and answers
@@ -348,7 +348,7 @@ The base is what the page and the Worker last agreed on: the marks, in order, an
   1. Both sides name the same setlist: it stands. If that setlist holds the same songs as the Worker's playlist, the joined playlist is written into it.
   2. The joined playlist is the Worker's, song for song, and the member did not change the link here: the Worker's link stands.
   3. The joined playlist is the page's own, song for song: the page's link stands.
-  4. Otherwise the playlist holds something of both, and they name different setlists. It is linked to nothing ("Custom playlist") and is written into no setlist.
+  4. Otherwise it is linked to nothing ("Custom playlist") and is written into no setlist. The list then holds something of both sides, which name different setlists, or it no longer matches the setlist just saved or opened here.
 
   Whatever link stands, it holds only while the setlist in this browser has the same songs, in the same order, as the playlist. Songs the member added while a setlist was open still go into that setlist, unless another device changed it.
 

@@ -16,7 +16,7 @@
 // loads one more page. Then:
 //   1. Every song is there whose last add came after the last time a member took it out
 //      on a page that showed it.
-//   2. Every device and the Worker show the same playlist, with no song in it twice.
+//   2. Every device and the Worker show the same playlist. No page ever shows a song twice.
 //   3. A saved setlist holds only songs that were put into it: when it was saved, or added
 //      while the playlist was linked to it.
 //   4. The song that is on is the current song for as long as it is in the playlist. One
@@ -217,6 +217,12 @@ async function sequence(seed) {
     good(d) { d.net = { fail: 0, lost: 0, slow: 0 }; say(d, 'network good'); },
   };
   const bag = ['add', 'add', 'add', 'add', 'add', 'remove', 'reorder', 'clear', 'save', 'open', 'leave', 'leave', 'back', 'back', 'bad', 'good'];
+  const checkDoubles = () => {
+    for (const d of devices) {
+      const now = d.page ? d.page.door.slugs() : [];
+      if (new Set(now).size !== now.length) wrong.push('2: ' + d.name + ' shows a song twice: ' + now);
+    }
+  };
   const checkOn = () => {
     for (const d of devices) {
       if (!d.page || d.page.audio.paused || !d.page.audio.src) continue;
@@ -239,6 +245,7 @@ async function sequence(seed) {
     await w.run(wait);
     // Within a moment of a tap the next song may still be loading while the last one plays.
     if (wrong.length === 0 && wait >= 1500) checkOn();
+    if (wrong.length === 0) checkDoubles();
     if (SHOW) devices.forEach((x) => { if (x.page) console.log('             ' + x.name + ' [' + x.page.door.slugs().map((s) => s.slice(2)) + '] ' + (x.page.door.link() || '')); });
     if (SHOW) { const e = w.kv.m.get('playlist:' + WHO.uuid); console.log('             Worker [' + (e ? JSON.parse(e.v).queue.map((s) => s.slug.slice(2)) : 'none') + ']'); }
   }

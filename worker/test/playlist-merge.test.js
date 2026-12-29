@@ -81,6 +81,14 @@ test('a song put in again stands over the removal of the earlier one, either way
   assert.equal(songs(joinPlaylists(side('b1 a2', 'a1'), side('b1', 'a1'), base(B))), 'ba');
 });
 
+test('the same song put in on both sides is in once, under the mark of the one just put in here', () => {
+  const r = joinPlaylists(side('b2', '', null), side(B), base(''));
+  assert.equal(songs(r), 'ab');
+  assert.deepEqual(r.queue.map((e) => e.put), ['a~1', 'b~2']);
+  // So a removal of the earlier one, on a device that has not seen this, does not take it out.
+  assert.equal(songs(joinPlaylists(side('a1', 'b1'), { ...side(''), queue: r.queue }, base(B))), 'ab');
+});
+
 test('a song missing from the Worker\'s copy, with nothing written down, stays where it was', () => {
   assert.equal(songs(joinPlaylists(side('a1 x1 b1'), side(B), base('a1 x1 b1'))), 'axb');
 });
