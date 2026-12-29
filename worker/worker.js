@@ -46,6 +46,7 @@ import { suggestConfigGet, suggestPost, suggestCountGet, suggestionsGet, suggest
 import { checksGet, checkPost, checkPage, qfixPost } from './check.js';
 import { chorus, memberFrom } from './chorus.js';
 import { setlistsKey, setlistsGet, setlistsPut, setlistsPreflight, setlistsRefusal, adminSetlists } from './setlists.js';
+import { playlistToStore } from './playlist.js';
 
 const ALLOWED_ORIGIN = 'https://movingmusic.works';
 
@@ -816,7 +817,9 @@ export default {
       catch (e) {
         return new Response('invalid json', { status: 400, headers: cors });
       }
-      await env.MMP_KV.put(key, body);
+      // A playlist from a player that marks its songs is joined to the stored one.
+      const value = key.startsWith('playlist:') ? playlistToStore(body, await env.MMP_KV.get(key), 100 * 1024) : body;
+      await env.MMP_KV.put(key, value);
       return new Response('ok', { status: 200, headers: cors });
     }
 
