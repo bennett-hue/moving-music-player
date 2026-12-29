@@ -1,7 +1,10 @@
 /*!
- * Moving Music Player v0.17.0
+ * Moving Music Player v0.17.1
  * Fixed-bottom playlist audio player for movingmusic.works
  * https://github.com/bennett-hue/moving-music-player
+ *
+ * v0.17.1: the playlist's link goes with the list. If the joined playlist is the page's own,
+ * or the Worker's own, song for song, it stays linked to the setlist that side has open.
  *
  * v0.17.0: a member's playlist is joined with the Worker's copy, and neither replaces the
  * other. Every song put in the playlist keeps a mark of its own, and every song taken out
@@ -1141,10 +1144,16 @@
       var id = mark['$' + e.slug] || e.put;
       queue.push(id === e.put ? e : Object.assign({}, e, { put: id }));
     });
-    var pageSame = !!base && same(idsHere, baseIds) && mine.link === base.link;
-    var workerSame = !!base && same(idsThere, baseIds) && theirs.link === base.link;
-    var link = mine.link === theirs.link || workerSame ? mine.link : pageSame ? theirs.link : null;
-    return { queue: queue, gone: gone, link: link, idsThere: idsThere, both: !pageSame && !workerSame };
+    // The link goes with the list. A list that holds something of both sides is linked only
+    // if both name the same setlist.
+    var slugsOf = function (q) { return q.map(function (e) { return e.slug; }); };
+    var asHere = same(slugsOf(queue), slugsOf(mine.queue));
+    var asThere = same(slugsOf(queue), slugsOf(there));
+    var link = null;
+    if (mine.link === theirs.link) link = mine.link;
+    else if (asThere && base && mine.link === base.link) link = theirs.link;
+    else if (asHere) link = mine.link;
+    return { queue: queue, gone: gone, link: link, idsThere: idsThere };
   }
   /* playlist-merge:end */
 
@@ -1249,10 +1258,12 @@
   // saved setlist the result is linked to. The player writes every change to a linked
   // playlist back into its setlist (syncLinkedSetlist), so a playlist must never be linked
   // to a setlist it did not come from.
-  //   1. joinPlaylists names a link only if one side alone changed, or both name the same.
-  //   2. The link holds only if that setlist is in this browser and has the songs, in the
-  //      same order, of the joined playlist or of the Worker's. In the second case the
-  //      page's own songs are written into it. Otherwise the playlist is linked to nothing.
+  //   1. joinPlaylists names a link only if the list is one side's own, song for song, or
+  //      if both sides name the same setlist.
+  //   2. The link holds only if that setlist is in this browser and has the same songs, in
+  //      the same order, as the joined playlist. If both sides name it and it has the
+  //      Worker's songs, the joined playlist is written into it. Otherwise the playlist is
+  //      linked to nothing.
   // What a linked playlist did not have on this page comes from the setlist itself, so
   // nothing else a playlist carries (titles, audio addresses) can reach a setlist. Until
   // the Worker asks for the member's token on the playlist route, what arrives here may
@@ -1283,17 +1294,20 @@
     const joined = joinPlaylists(mine, theirs, before);
     const songs = slugsOf(joined.queue);
     const wasLink = state.linkedSetlistId || null;
-    const nothingNewThere = joined.link === wasLink && hasSongs(state, songs);
     let link = joined.link;
-    let set = link ? loadNamedSetlists()[link] || null : null;
+    let set = null;
     let writeInto = false;
-    // A page that is ahead of a Worker that has not changed keeps its link here: endHold
-    // looks at it once the held change is in the setlist.
-    if (link && !hasSongs(set, songs) && !(nothingNewThere && !joined.both)) {
-      writeInto = joined.both && hasSongs(set, slugsOf(theirs.queue));
-      if (!writeInto) link = null;
+    // Does all stay as it is on this page? Then endHold looks at the link, once a change
+    // that was held is in its setlist.
+    const asItIs = () => link === wasLink && hasSongs(state, songs);
+    if (link && !asItIs()) {
+      set = loadNamedSetlists()[link] || null;
+      if (!hasSongs(set, songs)) {
+        writeInto = link === wasLink && hasSongs(set, slugsOf(theirs.queue));
+        if (!writeInto) link = null;
+      }
     }
-    if (hasSongs(state, songs) && link === wasLink) {
+    if (asItIs()) {
       state.queue.forEach((t, i) => { t.put = joined.queue[i].put; });
     } else {
       const on = state.queue[state.currentIdx];
