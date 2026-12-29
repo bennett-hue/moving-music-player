@@ -1083,8 +1083,8 @@
   //     that the setlist is open (isForAny), or
   //   - in this very list, which another device has saved as a setlist since (isNamed).
   const isFor = (change, remote) => (change.into ? change.into === linkIn(remote)
-    : !linkIn(remote) || (!!change.put && (isForAny(change, remote) || isNamed(remote))));
-  const isForAny = (put, remote) => isFresh(put) || (put.blind && (!remote || stands(put, remote)));
+    : !linkIn(remote) || (!!change.put && (isForAny(change) || isNamed(remote))));
+  const isForAny = (put) => isFresh(put) || !!put.blind;
   const isNamed = (remote) => !state.linkedSetlistId
     && sameSlugs(replay(songsIn(remote), noted.filter((n) => !isIn(remote, n))), state.queue);
   // The playlist as this browser kept it last (persistStateNow comes after noteChange).
@@ -1249,7 +1249,7 @@
     const missing = kept.songs.filter((s) => Array.isArray(s.sent) && Date.now() - s.at < 24 * 60 * 60 * 1000
       && !(remote && (isIn(remote, s) || hasSong(songsIn(remote), s.slug)))
       // A setlist that another device has opened since is not the one it was meant for.
-      && (!state.linkedSetlistId || !remote || (isForAny(s, remote) && s.at > savedTime(remote))));
+      && (!state.linkedSetlistId || !remote || (isForAny(s) && s.at > savedTime(remote))));
     if (!missing.length) return;
     tracksFrom(missing).forEach((t) => {
       if (inPlaylist(t.slug) < 0) state.queue.push(t);
