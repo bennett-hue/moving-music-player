@@ -67,20 +67,20 @@ The token goes in a header, `Authorization: Bearer <token>`. The sheet's script 
 ```json
 {
   "v": 1,
-  "lists": { "sl_abc": { "id": "sl_abc", "name": "Friday row", "songs": [], "created_at": 0, "updated_at": 0 } },
+  "lists": { "sl_abc": { "id": "sl_abc", "name": "Friday row", "songs": [], "created_at": 0, "updated_at": 0, "line": [] } },
   "deleted": { "sl_old": 1766900000000 },
   "savedAt": 1766900000000
 }
 ```
 
-`lists` is what the browser keeps under `mm-named-setlists-v1`. `deleted` holds one dated mark for each setlist the member deleted.
+`lists` is what the browser keeps under `mm-named-setlists-v1`. `line` (since v0.18.0) holds the times of the copies that this copy was made from, the last 40. `deleted` holds one dated mark for each setlist the member deleted.
 
 ### The merge
 
 The playlist route swaps one whole playlist for another. That is wrong for setlists: a phone and a laptop can each hold a setlist the other has never seen, and a swap would lose one of them. So the player merges, one setlist at a time (`mergeSetlistDocs` in `player.js`):
 
 - A setlist on one side only is kept.
-- A setlist on both sides: the copy with the later `updated_at` wins. If this page changed the setlist and another device has changed it since, the two are joined first (v0.18.0, `joinSetlists`): the other device's copy, with this page's changes made again on it. A song that only one of them has stays.
+- A setlist on both sides: the copy with the later `updated_at` wins. Since v0.18.0 that holds if one copy was made from the other, which `line` shows. If the two were changed apart, they are joined first (`joinSetlists`). When the other device had the copy that this page's changes were made to, those changes are made again on its copy, so what was put in or taken out on either side holds. When it had not, every song of either copy stays.
 - A deleted setlist leaves a mark with the time of the delete. A setlist whose last change is no later than its mark stays deleted. Without the mark, the other device would bring it back.
 - A change made after the delete brings the setlist back.
 - Marks older than 180 days are dropped.
@@ -115,11 +115,11 @@ What the player does now (`applyRemoteQueue` and `playSharedNow` in `player.js`)
 
 - The playlist document carries the id of the setlist it is linked to (`linkedSetlistId`).
 - When a playlist from the Worker takes the place of the one in the browser, the link comes with it. A playlist from the old player, which names no setlist, keeps the browser's own link.
-- The link holds only if that setlist is in the browser and has the same songs, in the same order, as the playlist. Since v0.18.0 it also holds if the setlist came in with the same read and has every song of the playlist: it is then ahead of the playlist, and the page shows the setlist. Otherwise the playlist is linked to nothing, and changes to it go into no setlist.
+- The link holds only if that setlist is in the browser and has the same songs, in the same order, as the playlist. Since v0.18.0 it also holds if the setlist came in with the same read, was changed after the playlist was sent, and has every song of it. It is then ahead of the playlist, and the page shows the setlist. Otherwise the playlist is linked to nothing, and changes to it go into no setlist.
 - When the link holds, the songs are taken from the setlist itself and not from the playlist, so nothing else a playlist carries (titles, audio addresses) can get into a setlist. If the browser already has that very playlist linked to that very setlist, it is left as it is, with the song that is on.
 - The setlists are exchanged before the playlist is applied, with a wait of three seconds at most, so that the comparison is made with the setlist as it stands now.
 - Play now on a shared setlist unlinks the playlist.
-- Since v0.15.1 the same comparison is made when the setlists arrive (`followLinkedSetlist`, called from `exchangeSetlists`). If the linked setlist still has every song on the page, the page shows it as it is now (v0.18.0). If it lacks one, or is gone, the playlist is linked to nothing. Before v0.15.1, a page whose read of the playlist failed kept its older playlist linked to a setlist that another device had just changed, and the next song added wrote the older songs over that change. See "Follow-ups of Dec 28, 2026".
+- Since v0.15.1 the same comparison is made when the setlists arrive (`followLinkedSetlist`, called from `exchangeSetlists`). If the linked setlist still has every song on the page, or was made from the copy on the page, the page shows it as it is now (v0.18.0). Otherwise, or if the setlist is gone, or lacks the song that is playing, the playlist is linked to nothing. Before v0.15.1, a page whose read of the playlist failed kept its older playlist linked to a setlist that another device had just changed, and the next song added wrote the older songs over that change. See "Follow-ups of Dec 28, 2026".
 
 What this does not change: the playlist route. The songs in the playlist itself can still be replaced through it, as they can today. Whether that route should check who is asking is a question for Bennett, and it is not changed here.
 
@@ -164,7 +164,7 @@ The Worker runs on Cloudflare's free plan, by this repository's own notes. Cloud
 - A document may be 400 KB and hold 300 setlists, and up to 35 daily copies are kept for each member. The player stops sending at 380 KB and tells the member once.
 - The backup read takes a page of 50 documents at a time from the sheet's script. A page of very large documents could pass the 10 ms limit and stop that day's backup. The sheet's Runs tab would show it. A smaller `PAGE_SIZE` in the script is the fix.
 - The times on setlists come from each device's own clock. A device whose clock is wrong can win or lose a merge it should not, and one whose clock runs days ahead wins every merge until it is put right.
-- Two devices that change the same setlist: the later change wins, whole. If the first device's change had not yet reached the second when the second made its own, the first change is lost.
+- Two devices that change the same setlist: with players before v0.18.0 the later change wins, whole. Since v0.18.0 the two are joined ("The merge", above).
 - KV can take up to a minute to show a write everywhere, and it takes one write a second to a key. Two devices that change setlists in the same minute can briefly disagree. Each keeps its own copy in its browser, and the next exchange puts it right.
 
 ## The backup sheet
@@ -210,7 +210,7 @@ Claude has not run the script inside Google. The tests run it as it is, against 
     npx wrangler kv key put "setlists:$UUID" --binding MMP_KV --remote --path back.json
     ```
 
-The new time matters: it is later than the delete mark, so every device keeps the setlist. The member sees it at their next page load. Claude checked the two wrangler commands against wrangler 4.90.1's own help, and has not run them against the live store.
+The new time matters: it is later than the delete mark, so every device keeps the setlist. The helper also gives it a `line` that starts at that moment, so it takes the place of a copy that a device still has, and is not joined to it. The member sees it at their next page load. Claude checked the two wrangler commands against wrangler 4.90.1's own help, and has not run them against the live store.
 
 ## Checks
 
@@ -218,8 +218,8 @@ The new time matters: it is later than the delete mark, so every device keeps th
 cd worker && npm ci && npm test            # 114 tests; 57 of them are for this
 cd .. && node scripts/check_setlists_sync.mjs   # 91 checks, about two and a half minutes
 node scripts/check_setlists_followups.mjs       # the follow-ups of Dec 28, 2026
-node scripts/check_two_devices.mjs              # v0.18.0, about a minute and a half
-node scripts/check_two_devices_random.mjs       # the same at random, about two minutes
+node scripts/check_two_devices.mjs              # v0.18.0, about four minutes
+node scripts/check_two_devices_random.mjs       # the same at random, about five minutes
 ```
 
 The page check needs Playwright and Chrome, as the other page checks do. It opens a stand-in page with this repository's `player.js`, talks to the real Worker code inside the script, and sends nothing to the live Worker, to Ghost or to the site. It plays a visitor, one member on a phone and a laptop, a second member on the same phone, a Worker that is out of reach, a Worker that answers with an error, a browser that cannot store, and the four ways a playlist could be written into a setlist it did not come from (see "The playlist's link to a setlist").
@@ -236,30 +236,34 @@ Its page check is `scripts/check_setlists_followups.mjs`. It plays one member on
 
 What it closes. A member has "Friday row" as the playlist on a phone and a laptop. The phone adds a song. The laptop loads a new page, the setlists arrive, and the read of the playlist fails. The laptop kept its older playlist, still linked to "Friday row", and the next song added on the laptop wrote the older songs over the phone's change. The phone's song was gone from the setlist on every device.
 
-What the player does now. When the setlists arrive and change what the browser holds, the player compares the linked setlist with the playlist on the page. If they differ, or the setlist was deleted, the playlist is linked to nothing. (Since number 2 the page shows the setlist instead, if it still has every song on the page.)
+What the player does now. When the setlists arrive and change what the browser holds, the player compares the linked setlist with the playlist on the page. If they differ, or the setlist was deleted, the playlist is linked to nothing. (With number 2 the page mostly shows the setlist instead.)
 
 What a member may notice. The words over the playlist change from the setlist's name to "Custom playlist", and the Save button reads "Save" again. A song added then goes into the playlist and into no setlist. The setlist is as the other device left it, under My lists.
 
-What it does not fix. A page that stays open and reads nothing new: its next change still replaces the whole setlist (change 2 shrinks that). Two devices that change one setlist at the same moment: the later change still wins, whole.
+What it does not fix, and number 2 does: a page that stays open and reads nothing new, and two devices that change one setlist at the same moment. The later change still wins, whole.
 
 Goes live by a pin of `player.js` alone. No Worker deploy.
 
-### 2. What is done on one device is not lost to another (player v0.18.0)
+### 2. Two devices no longer write over each other (player v0.18.0)
 
 What it closes. Until now the page and the Worker each held a whole playlist, and one took the place of the other:
 
 - A song added in a page's first second was gone when the Worker's copy came in.
 - A laptop page that stood open while the phone was in use sent its older playlist over the phone's at the next tap. If a setlist was open, that setlist lost the phone's songs on every device.
 
-What the player does now. The page notes each change the member makes: a song put in, taken out or moved, a whole playlist chosen. It asks the Worker for its copy at three moments: when the page opens, when the member comes back to it, and just before it sends its own.
+What the player does now:
 
-1. A page that opens, or that the member comes back to, takes the Worker's playlist and makes the noted changes again on top of it. A whole playlist chosen on the page (a setlist opened, a songbook played, a clear) stands.
-2. A page that is about to send looks first. If another device has sent a playlist since, and neither is a saved setlist, the two are joined and every song stays.
-3. A saved setlist that both devices have open is joined with the setlists ("The merge", above), and the page shows the result.
+1. The page notes each change the member makes: a song put in, taken out or moved, a whole playlist chosen.
+2. It asks the Worker for its copy when the page opens, when the member comes back to it, and just before it sends its own. It takes that copy and makes the noted changes again on top of it. A whole playlist chosen on the page (a setlist opened, a songbook played, a clear) stands if it was chosen just now, or later than the other was sent.
+3. Each stored playlist carries the times of the ones it was made from (`line`, the last 60), and so does each saved setlist (the last 40). So a page can tell what the other device had seen:
+   - It had seen this page's list. Then its list counts, and what was taken out there is out.
+   - It had not. Then two lists that are no saved setlist are joined, and so are two copies of one setlist. Every song of either stays.
 4. If the devices have different setlists open, the page in use keeps its own, as before. Each setlist keeps its songs.
 5. If no other device has done anything, the page's playlist stays as it is and is sent as it is, as before.
 
-"Comes back" is: the tab or the phone's screen comes into view again, the Back button brings the page back, the connection returns with a change still waiting, or a hand moves the mouse or taps after half a minute without either. It does not ask again within 15 seconds.
+"Comes back" is: the tab or the phone's screen comes into view again, the Back button brings the page back, the connection returns, or a hand moves the mouse or taps after 15 seconds without either. While a hand stays, the page asks once a minute. Except after Back, it does not ask twice within 15 seconds.
+
+A song put in on a page that is closed before it could send waits in the browser (`mm-playlist-waiting-v1`), for a day at most. The next page puts it in, unless another device has opened a saved setlist since.
 
 What a member may notice:
 
@@ -268,26 +272,29 @@ What a member may notice:
 
 What it does not do:
 
-- Two devices that send in the same half second: the later one stands, as before. The same if a page is closed within two seconds of a change, because then there is no time to look.
-- A song taken out on one device comes back if another device changes the same list before it has looked. It was so before. A song too many can be taken out with one tap. A lost one may be hard to find.
-- If the page in use has a setlist open, and the other device has songs in a playlist that is in no setlist, those songs go at the next send. It was so before.
-- Cloudflare's store can take up to a minute to show a change to a device on another network. A page that reads in that minute works from the old copy, as before.
-- A page still open with the older player works as it did, and can still send its older playlist over a newer one, until it is reloaded.
+- When neither device had seen the other's list, a song that was taken out on one can come back. A song too many goes with one tap. A lost one may be hard to find.
+- A page still open with an older player sends its playlist without a look, and does not say what it had seen. A page with the new player then joins the two, so a song taken out on the old page can come back. This ends when the old page is reloaded.
+- If one device has a saved setlist open, and the other has songs in a playlist that is in no setlist, the page in use stands. The other device keeps its songs until it loads its next page. It was so before.
+- If a page is closed while the Worker is out of reach, the next page shows the Worker's older playlist. Songs that were put in are put in again. A song taken out or moved, or a setlist opened, is not. It was so before.
+- Two windows of one browser, side by side: a change in one goes over the other's, unless the hand was away for 15 seconds. It was so before.
+- Cloudflare's store can take up to a minute to show a change to a device on another network. A page that reads in that minute works from the old copy.
+- The playlist route still does not ask who is asking. Songs that someone else writes there now show on a page that is already open, and are joined to a playlist that is in no setlist. They cannot get into a saved setlist unless the member saves that playlist. A check of the member's token on that route would close this. It is built and waits for Bennett's yes, after this one.
 
 What was tried and dropped. Players 0.15.2 to 0.17.1 are on the branches `claude/setlists-followups-2026-12-28` and `claude/setlists-merge-2026-12-28`. The last one gave every song a mark, kept a list of the songs taken out, and had the Worker join playlists too. Two independent reviews found that it never lost a song from the playlist, and that it broke things that worked: the play arrow moved its song to the end of the list. Never pin any of them. Version 0.18.0 starts again from the live player and leaves the Worker as it is.
 
-Checks. `scripts/check_two_devices.mjs` plays the cases above in real Chrome. The player from before fails 19 of its 33 lines, and passes all that need one device only. `scripts/check_two_devices_random.mjs` plays one person who moves between a phone and a laptop, 70 times: with the player from before a song was missing from the playlist at the end in 41 of them, with v0.18.0 in none that the setlist on the page did not have. In eight lines of the two older page checks the outcome is now better, and they expect that.
+Checks. `scripts/check_two_devices.mjs` plays the cases above in real Chrome: @@TWO@@ `scripts/check_two_devices_random.mjs` plays one person who moves between a phone and a laptop, seven turns at a time, with taps at random and a good network. @@RANDOM@@ In five lines of an older page check (`check_setlists_followups.mjs`, run P) the outcome is now better, and they expect that.
 
 Not tested: a real phone, Safari, Ghost's real token, Cloudflare's real store, and the front page check, which needs a local Ghost.
 
 Going live. No Worker deploy.
 
 1. Bennett says yes. Claude brings the branch into `main` and pushes. Nothing deploys, because no file under `worker/` changes.
-2. In Ghost Admin, Settings, Code injection, Site header: change the commit in the `player.js` line to the new one, and save. Change that one line only.
-3. Close every tab of the site on both devices, and open it fresh. An open page keeps the player it was loaded with.
-4. Try it: with a setlist open on both, add a song on the phone. Go back to the laptop: the song shows within a second or two. Add another there, and look for both under My lists on the phone.
+2. In Ghost Admin, Settings, Code injection, Site header: in the `player.js` line, change `c72f454` to the commit that Claude names when it asks, and save. Change that one line only.
+3. Claude puts the same line into `ghost/codeinjection-head.html` and pushes, so the repository says what the site does.
+4. Close every tab of the site on both devices, and open it fresh. An open page keeps the player it was loaded with.
+5. Try it: with the same setlist open on both, take your hand off the laptop and add a song on the phone. Wait twenty seconds, then move the mouse on the laptop: the song shows within a second or two. If it does not, wait a minute and move the mouse again: Cloudflare can take that long. Add another song there, and look for both under My lists on the phone.
 
-To undo: put `c72f454` back in that line, and save. The player from before reads everything that this one stores. Open pages keep the player they have until they are reloaded.
+To undo: put `c72f454` back in that line, and save. The player from before can use everything that this one stores. It does not look for a song that waits in the browser, and it leaves `line` as it finds it. Open pages keep the player they have until they are reloaded.
 
 ## Going live the first time
 

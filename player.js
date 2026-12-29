@@ -3,14 +3,16 @@
  * Fixed-bottom playlist audio player for movingmusic.works
  * https://github.com/bennett-hue/moving-music-player
  *
- * v0.18.0: what a member does on one page or device is no longer lost to another. The page
+ * v0.18.0: two devices no longer write over each other's playlist and setlists. The page
  * notes each change. When the Worker's copy of the playlist comes in, at the start of a
  * page, when the member comes back to it, or just before the page sends its own, the noted
  * changes are made again on top of it. So a song added in a page's first second stays, and
- * a page that stood open shows what was done on the phone. A saved setlist that two devices
- * changed keeps the changes of both, and a page that has it open shows them. If no other
- * device is in play, all works as in v0.15.1. The Worker is as it was. (0.15.2 to 0.17.1
- * were tried on branches and never went live.) See "Two devices" in docs/setlists.md.
+ * a page that stood open shows what was done on the phone. Each stored playlist and each
+ * saved setlist also says which ones it was made from (`line`). So a page can tell a list
+ * that was made with its own in view, which it takes, from one that was not, which it
+ * joins to its own. If no other device is in play, all works as in v0.15.1. The Worker is
+ * as it was. (0.15.2 to 0.17.1 were tried on branches and never went live.) What is left:
+ * "Follow-ups", number 2, in docs/setlists.md.
  *
  * v0.15.1: the playlist's link to a saved setlist is checked when the setlists arrive
  * from the Worker too, and not only when a playlist arrives. If the linked setlist no
@@ -977,6 +979,7 @@
   //   out: the slug of a song taken out
   //   order: every slug in its new place
   //   whole: a whole playlist was chosen here (a setlist opened, a clear). It stands.
+  //      over: the slugs of the playlist that it took the place of
   //   saved: the playlist was saved as the setlist with this id
   let noted = [];
   let signedOut = false;
@@ -1021,9 +1024,14 @@
     if (signedOut) return;
     change.at = Date.now();
     noted.push(change);
+    if (change.whole) change.over = slugsKept();
     if (!change.put && !change.out && !change.order) return;
     change.into = loadNamedSetlists()[state.linkedSetlistId] ? state.linkedSetlistId : null;
     if (change.into) noteSetlistChange(change);
+  }
+  // The playlist as this browser kept it last (persistStateNow comes after noteChange).
+  function slugsKept() {
+    try { return JSON.parse(localStorage.getItem(CONFIG.storageKey)).queue.map((s) => s.slug); } catch (e) { return []; }
   }
   const unsent = () => noted.some((n) => !n.held);
   // A page that opened with no songs, and has not heard from the Worker yet, sends nothing:
@@ -1159,17 +1167,19 @@
   const isReading = () => readingSince > 0 && Date.now() - readingSince < 8000;
 
   // Leaving the page with a change still waiting: there is no time to look first, so the
-  // playlist goes as it stands, if it may (maySend). Whether it arrives, this page does not
-  // learn. So the songs put in that no setlist has wait in the browser too, and the next
-  // page puts them in if they are missing (putInWaitingSongs).
+  // playlist goes as it stands, if it may.
   function sendOnLeaving() {
     if ((pushTimer || sendWaits) && maySend()) pushPlaylistNow();
+  }
+  // Whether it arrives, this page does not learn. So the songs put in that no setlist has
+  // wait in the browser too, and the next page puts them in if they are missing.
+  function leaveWaitingSongs() {
     const songs = noted.filter((n) => n.put && !n.held && !n.into && inPlaylist(n.put.slug) >= 0);
     if (!songs.length) return;
     const kept = { uuid: memberUuid, at: Date.now(), sent: songs.every((n) => n.tried) ? lastSent : 0, songs: songs.map((n) => setlistSong(n.put)) };
     try { localStorage.setItem(CONFIG.waitingKey, JSON.stringify(kept)); } catch (e) {}
   }
-  function putInWaitingSongs(uuid) {
+  function putInWaitingSongs(uuid, remote) {
     let kept = null;
     try {
       kept = JSON.parse(localStorage.getItem(CONFIG.waitingKey) || 'null');
@@ -1178,9 +1188,9 @@
     if (!kept || !Array.isArray(kept.songs) || (kept.uuid && kept.uuid !== uuid)) return;
     // The Worker had them after all.
     if (kept.sent && line.includes(kept.sent)) return;
-    // They go into an open setlist only if the member has just put them in.
-    const age = Date.now() - kept.at;
-    if (age > (state.linkedSetlistId ? 5 * 60 * 1000 : 24 * 60 * 60 * 1000)) return;
+    if (Date.now() - kept.at > 24 * 60 * 60 * 1000) return;
+    // A setlist that another device has opened since is not the one they were meant for.
+    if (state.linkedSetlistId && remote && savedTime(remote) > kept.at) return;
     const before = state.queue.length;
     tracksFrom(kept.songs).forEach((t) => {
       if (inPlaylist(t.slug) >= 0) return;
@@ -1403,7 +1413,7 @@
     }
     takeIn(remote, sending);
     dropHeld();
-    if (heard && !sending) putInWaitingSongs(uuid);
+    if (remote !== undefined && !sending) putInWaitingSongs(uuid, remote);
   }
 
   // What to do with the answer. This page's playlist stays as it is if
@@ -1434,8 +1444,10 @@
         || (!first && sending && !chosen.length && aSetlist)
         || (!first && !!linkIn(remote) && setlistsSyncedAt < readAt);
       const result = stays ? null : applyRemoteQueue(remote, !first);
-      // Only what this page has shown counts as seen (sawThisPage).
-      if (result !== null) remember(remote);
+      // Only what this page has shown counts as seen (sawThisPage). That may have been
+      // before a list was chosen over it.
+      const knew = () => chosen.some((n) => n.whole && songsIn(remote).every((s) => n.over.includes(s.slug)));
+      if (result !== null || knew()) remember(remote);
       owed = owed || !!result;
     }
     if (owed) pushPlaylistNow();
@@ -4103,6 +4115,7 @@
       wasPlayingBeforeNav = !!(audio && !audio.paused) || isYtPlaying();
       persistStateNow();
       sendOnLeaving();
+      leaveWaitingSongs();
       flushSetlists();
       // The Back button can bring this page back. An answer from before is out of date
       // then, and what the member did here is done: it must not be done again over what
@@ -4121,12 +4134,17 @@
       flushSetlists();
     });
     // The member can come back to a page that was in view all along: a laptop open on the
-    // desk. The first sign of a hand after 15 seconds without one counts as that.
+    // desk. The first sign of a hand after 15 seconds without one counts as that. While the
+    // hand stays, the page asks once a minute.
     let handAt = Date.now();
+    let handAskedAt = handAt;
     ['pointermove', 'pointerdown', 'keydown'].forEach((kind) => window.addEventListener(kind, () => {
-      const away = Date.now() - handAt > 15 * 1000;
-      handAt = Date.now();
-      if (away) readOnReturn(false);
+      const now = Date.now();
+      const due = now - handAt > 15 * 1000 || now - handAskedAt > 60 * 1000;
+      handAt = now;
+      if (!due) return;
+      handAskedAt = now;
+      readOnReturn(false);
     }, { passive: true, capture: true }));
     document.addEventListener('visibilitychange', () => readOnReturn(false));
     window.addEventListener('online', () => readOnReturn(unsent()));

@@ -150,10 +150,7 @@ const cases = {
   async B8(id) {
     const { who, phone, p } = await friday(); await market(who, phone, p); await open(p, 'Friday row'); await until(() => same(listAt(who), s('a b c'))); await sleep(700);
     const d = await device(who, { lat: 400 }); const q = await tab(d, '/', { wait: false }); await plus(q, 's-e'); await sleep(200); await q.goto('about:blank'); d.lat = 20;
-    await open(p, 'Market day'); await until(() => same(listAt(who), s('g h'))); await sleep(700);
-    // The next page there opens ten minutes later.
-    await d.ctx.addInitScript(() => { try { const k = 'mm-playlist-waiting-v1'; const v = JSON.parse(localStorage.getItem(k)); if (v) { v.at -= 600000; localStorage.setItem(k, JSON.stringify(v)); } } catch (e) {} });
-    await go(q, '/p2');
+    await open(p, 'Market day'); await until(() => same(listAt(who), s('g h'))); await sleep(700); await go(q, '/p2');
     const got = { ...(await steady(who, q)), market: setsAt(who)['Market day'] };
     expect(id, 'as B6, but another setlist was opened elsewhere since: the song does not go into that one', got, { page: s('g h'), head: 'Market day', market: s('g h') });
   },
@@ -163,6 +160,11 @@ const cases = {
     const want = { page: s('g h'), head: 'Market day', friday: s('a b c e') };
     expect(id, '+ as the page opens, and another device had opened another setlist: the song is in the setlist that was on the page', await settled(who, p, want), want);
     expect(id, 'and not in the other', { market: setsAt(who)['Market day'] }, { market: s('g h') });
+  },
+  async B10(id) {
+    const { who, phone, ph, laptop, lp } = await custom(); void laptop; await quiet(ph); await hide(lp);
+    phone.lat = 150; await go(ph, '/p2', false); await clear(ph); await until(() => same(listAt(who), [])); await sleep(700); await show(lp, 61000);
+    expect(id, 'cleared as the page opens: cleared on the other device too, when the member comes back to it', await steady(who, lp), { page: [], worker: [] });
   },
 
   // ---- two devices
@@ -321,8 +323,10 @@ const cases = {
     const { who, ph, lp } = await both(); const key = 'setlists:' + who.uuid; const old = store.now(key);
     await toggle(ph, 's-b'); await until(() => same(listAt(who), s('a c')) && same(setsAt(who)['Friday row'], s('a c'))); await sleep(700);
     // The store still answers the laptop with the setlists of before.
-    const now = store.now(key); store.put(key, old, 'x'); await go(lp, '/p2'); await sleep(1200); store.put(key, now, 'x'); await plus(lp, 's-e'); await sleep(6000);
-    expect(id, 'a song taken out on the phone, and the laptop gets the new playlist with the old setlists: the song does not come back', { ...(await all(who, lp)), b: (setsAt(who)['Friday row'] || []).includes('s-b') }, { page: s('a c e'), b: false });
+    const now = store.now(key); store.put(key, old, 'x'); await go(lp, '/p2'); await sleep(1200);
+    expect(id, 'a song taken out on the phone, and the laptop gets the new playlist with the old setlists: the page shows the new playlist', await look(lp).then((l) => ({ page: l.list })), { page: s('a c') });
+    store.put(key, now, 'x'); await plus(lp, 's-e'); await sleep(6000);
+    expect(id, 'and the song does not come back', { ...(await all(who, lp)), b: (setsAt(who)['Friday row'] || []).includes('s-b') }, { page: s('a c e'), b: false });
   },
   async D9(id) {
     const { who, phone, ph, laptop, lp } = await both(); void phone; await clear(ph); for (const x of s('g h')) await toggle(ph, x); await until(() => same(listAt(who), s('g h'))); await sleep(700);
@@ -346,6 +350,12 @@ const cases = {
     laptop.net = { 'GET playlist': { drop: 'before' }, 'GET setlists': { drop: 'before' } }; await show(lp, 600000); await sleep(2000);
     laptop.net = {}; await lp.evaluate(() => window.dispatchEvent(new Event('online')));
     expect(id, 'a laptop that wakes before its network does shows the phone\'s song as soon as it is back', await settled(who, lp, linked('a b c l')), linked('a b c l'));
+  },
+  async D13(id) {
+    const { ph, laptop, lp } = await both(); void ph; laptop.net = { 'GET playlist': { drop: 'before' }, 'GET setlists': { drop: 'before' }, token: { drop: 'before' } };
+    await hand(lp, 70000); await sleep(500); laptop.sent.length = 0;
+    await lp.evaluate(async () => { for (let i = 0; i < 250; i++) { window.dispatchEvent(new Event('pointermove')); await new Promise((r) => setTimeout(r, 20)); } });
+    expect(id, 'with the Worker out of reach, five seconds of a moving mouse ask for nothing more', { asked: laptop.sent.length }, { asked: 0 });
   },
 
   // ---- the player before v0.18.0 still open on the other device. It does not say which
