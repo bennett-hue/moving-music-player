@@ -149,6 +149,7 @@ A signed-in member's saved setlists follow them from device to device, and Benne
 cd worker && npm test                    # the worker, the merge and the sheet's script
 node scripts/check_setlists_sync.mjs     # the player as several devices, in headless Chrome
 node scripts/check_two_devices.mjs       # a phone and a laptop, and what each does to the other's lists
+node scripts/check_two_devices_fast.mjs  # the same at random, a thousand visits without a browser
 ```
 
 ## Roadmap

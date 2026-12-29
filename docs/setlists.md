@@ -37,6 +37,8 @@ The sheet says the specs were done. Claude did not find them on Dec 28: they are
 | `scripts/check_two_devices.mjs` | What is done on one device must not be lost to another (v0.18.0). Real requests, nothing intercepted. |
 | `scripts/check_two_devices_random.mjs` | The same at random: one person who moves between a phone and a laptop. |
 | `scripts/player_lab.mjs` | The two servers and the store in memory that those two run on. |
+| `scripts/check_two_devices_fast.mjs` | Random visits on two devices, a thousand in a quarter of a minute, without a browser. |
+| `scripts/player_bench.mjs` | The stand-in page, clock and store that this one runs on. |
 | `scripts/setlist_backup.gs` | The script that goes in the backup sheet. |
 | `scripts/restore_setlist.mjs` | Puts one setlist back into a member's document. |
 
@@ -219,10 +221,11 @@ The new time matters: it is later than the delete mark, so every device keeps th
 
 ```bash
 cd worker && npm ci && npm test            # 114 tests; 57 of them are for this
-cd .. && node scripts/check_setlists_sync.mjs   # 91 checks, about two and a half minutes
+cd .. && node scripts/check_setlists_sync.mjs   # 92 checks, about two and a half minutes
 node scripts/check_setlists_followups.mjs       # the follow-ups of Dec 28, 2026
-node scripts/check_two_devices.mjs              # v0.18.0, about four minutes
-node scripts/check_two_devices_random.mjs       # the same at random, about five minutes
+node scripts/check_two_devices_fast.mjs         # v0.18.0, no browser, a quarter of a minute
+node scripts/check_two_devices.mjs              # v0.18.0, in Chrome, about eight minutes
+node scripts/check_two_devices_random.mjs       # one person at random, in Chrome, about five minutes
 ```
 
 The page check needs Playwright and Chrome, as the other page checks do. It opens a stand-in page with this repository's `player.js`, talks to the real Worker code inside the script, and sends nothing to the live Worker, to Ghost or to the site. It plays a visitor, one member on a phone and a laptop, a second member on the same phone, a Worker that is out of reach, a Worker that answers with an error, a browser that cannot store, and the four ways a playlist could be written into a setlist it did not come from (see "The playlist's link to a setlist").
@@ -282,6 +285,7 @@ What it does not do:
 - A whole playlist chosen on one device takes the place of everything, also of a song that was put in on the other a moment before. It was so before.
 - A page still open with an older player sends its lists without a look, and does not say what it had seen. A page with the new player then joins the two, so a song that was taken out on the old page can come back, in a saved setlist too. That can happen as long as an old page is open somewhere, and again after an undo.
 - Two devices that send in the same second, neither having seen the other: the store keeps the later playlist. The other device's open page joins the two when the member comes back to it. If it loads a new page instead, and the songs are in no setlist, they are gone. It was so before.
+- When several things go wrong within seconds of each other (a send is lost, an answer comes late, the other device had not looked), a song in a playlist that is no setlist can still go for good. "Checks", below, says how often.
 - If the last change on a page that is playing did not get through, the page sends its whole list at its next look. A list that was cleared on the other device meanwhile is then back.
 - If one device goes on with a saved setlist while the other has songs in a playlist that is in no setlist, the page in use stands. The other device keeps its songs until it loads its next page. Then they are gone. It was so before.
 - If a page is closed while the Worker is out of reach, the next page keeps the list as it was left, for a day, and sends it. The browser keeps a list with the song that is on, so this works while a song plays, and for one page after it was paused. It does not work for a clear. If the browser did not keep the list, or another device has changed the playlist meanwhile, the songs that were put in are put in again. A song taken out or moved is not.

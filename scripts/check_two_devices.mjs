@@ -227,9 +227,16 @@ const cases = {
     expect(id, 'a songbook played on a page that shows no list yet: the phone\'s open page keeps its unsaved songs', { before, ...(await steady(who, ph)) }, { before: [], page: s('a b c'), worker: s('d e') });
   },
 
+  async B20(id) {
+    const { who, phone, ph, lp } = await custom(); await quiet(ph); await plus(ph, 's-e'); await until(() => same(listAt(who), s('a b c e'))); await sleep(700); await hide(ph);
+    await plus(lp, 's-h'); await sleep(200); await lp.goto('about:blank'); await until(() => same(listAt(who), s('a b c h'))); await sleep(700);
+    const p = await tab(phone, '/p2'); await until(async () => same((await look(p)).list, s('a b c h'))); await plus(p, 's-f'); await until(() => same(listAt(who), s('a b c h f'))); await sleep(700); await show(ph, 61000);
+    const want = { page: s('a b c e h f'), worker: s('a b c e h f') };
+    expect(id, 'the laptop has put h in without having seen e, and a second window on the phone took that list and put f in: the first window, which shows e, brings it back', await settled(who, ph, want), want);
+  },
   async B15(id) { // nothing was played on the laptop, so its pages open without a list
-    const { who, ph } = await custom(); await quiet(ph); const p = await tab(await device(who, { lat: 500 }), '/', { wait: false });
-    await plus(p, 's-e'); await sleep(300); await go(p, '/p2', false); await plus(p, 's-f'); await sleep(300); const before = listAt(who); await go(p, '/p3', false);
+    const { who, ph } = await custom(); await quiet(ph); const d = await device(who); d.net = { 'GET playlist': { after: 4000 } }; const p = await tab(d, '/', { wait: false });
+    await plus(p, 's-e'); await sleep(900); await go(p, '/p2', false); await plus(p, 's-f'); await sleep(900); const before = listAt(who); d.net = {}; await go(p, '/p3', false);
     const want = { page: s('a b c e f'), worker: s('a b c e f') };
     expect(id, 'two pages in a row left before their first answer, a song put in on each: the playlist keeps its songs, and has both', { before, ...(await settled(who, p, want)) }, { before: s('a b c'), ...want });
   },
