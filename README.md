@@ -140,13 +140,14 @@ node scripts/check_chorus_page.mjs    # the page, in headless Chrome
 
 A signed-in member's saved setlists follow them from device to device, and Bennett can back them all up to a Google Sheet. Built Dec 28, 2026 and live the same day: merged into `main` as `88407ad`, with the Site header code pinned to that commit. Full notes, the backup sheet's set-up, how to put a setlist back, and the steps to go live: `docs/setlists.md`.
 
-- `player.js` (v0.14.0) merges the browser's setlists with the Worker's, one setlist at a time.
+- `player.js` merges the browser's setlists with the Worker's, one setlist at a time. From v0.18.0 a change made on one device is not lost to another ("Follow-ups", number 2, in the notes).
 - `worker/setlists.js` holds `GET` and `PUT /setlists/:uuid` and the backup read, `GET /admin/setlists`.
 - `scripts/setlist_backup.gs` is the script for the backup sheet, and `scripts/restore_setlist.mjs` puts one setlist back.
 
 ```bash
 cd worker && npm test                    # the worker, the merge and the sheet's script
 node scripts/check_setlists_sync.mjs     # the player as several devices, in headless Chrome
+node scripts/check_two_devices.mjs       # a phone and a laptop: nothing done on one is lost to the other
 ```
 
 ## Roadmap
