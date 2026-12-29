@@ -20,8 +20,10 @@
 // P, N, S, D, O and page errors fail the check. F and B are printed: a tap before the page
 // knows which setlist is open, or a page that plays on, can cause them, as before v0.18.0.
 //
-// Needs what check_setlists_sync.mjs needs. Takes about two minutes.
-import * as L from './player_lab.mjs';
+// Needs what check_setlists_sync.mjs needs. Page clocks run eight times faster (SPEED), and
+// the 40 sequences take about five minutes.
+process.env.SPEED = process.env.SPEED || '8'; // The lab reads it as it loads.
+const L = await import('./player_lab.mjs');
 const { simSleep, device, tab, go, look, listAt, setsAt, member, short, hide, show } = L;
 const FIRST = +(process.env.FIRST || 1), SEEDS = +(process.env.SEEDS || 40), PAR = +(process.env.PAR || 3);
 const TURNS = +(process.env.TURNS || 7), BAD = +(process.env.BAD || 0), SHOW = !!process.env.SHOW;

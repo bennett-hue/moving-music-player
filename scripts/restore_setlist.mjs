@@ -23,8 +23,9 @@ export function restoreSetlist(doc, one, now) {
   const base = doc && typeof doc === 'object' && !Array.isArray(doc) ? doc : {};
   const lists = { ...(base.lists && typeof base.lists === 'object' ? base.lists : {}) };
   const deleted = { ...(base.deleted && typeof base.deleted === 'object' ? base.deleted : {}) };
-  // A time later than any delete mark, so every device keeps the setlist.
-  lists[one.id] = { ...one, updated_at: now };
+  // A time later than any delete mark, so every device keeps the setlist. The line starts
+  // just before it, so no device joins its own copy to this one (madeFrom in player.js).
+  lists[one.id] = { ...one, line: [now - 1], updated_at: now };
   delete deleted[one.id];
   return { ...base, v: 1, lists, deleted, savedAt: now };
 }
