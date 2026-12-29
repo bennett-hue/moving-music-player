@@ -609,6 +609,17 @@ const cases = {
     await away(ph); await until(async () => (await look(ph)).list.includes('s-e')); await clear(ph); await until(() => same(listAt(who), [])); await sleep(700); for (let i = 0; i < 2; i++) { await away(lp); await sleep(2500); }
     expect(id, 'the laptop plays c, and the answer to its last send is lost. The phone clears the list: the laptop plays on, and the list stays empty', { worker: listAt(who), on: (await look(lp)).on }, { worker: [], on: 's-c' });
   },
+  async D23(id) {
+    for (const two of [false, true]) {
+      const { who, ph, laptop, lp } = await custom(); await quiet(ph); await quiet(lp);
+      const sent = () => laptop.sent.filter((x) => x.kind === 'PUT playlist').length; laptop.sent.length = 0; laptop.net = { 'PUT playlist': two ? { before: 14000 } : { drop: 'after' } }; await plus(lp, 's-e');
+      if (two) { await until(() => sent() === 1); laptop.net = { 'PUT playlist': { drop: 'before' } }; await plus(lp, 's-g'); await until(() => sent() === 2, 20000); }
+      await until(() => (listAt(who) || []).includes('s-e')); await sleep(700); laptop.net = {}; if (!two) { await away(lp); await sleep(1500); }
+      await plus(ph, 's-h'); await sleep(200); await ph.goto('about:blank'); await until(() => same(listAt(who), s('a b c h'))); await away(lp);
+      const list = s(two ? 'a b c e h g' : 'a b c e h'); const want = { page: list, worker: list };
+      expect(id, (two ? 'e and g put in on the laptop. The answer for e comes when the send with g is out, and that one is lost.' : 'e put in on the laptop, and the answer to that is lost.') + ' The phone, which has not seen that, puts h in and is closed at once: all are there', await settled(who, lp, want), want);
+    }
+  },
   async D13(id) {
     const { ph, laptop, lp } = await both(); void ph; laptop.net = { 'GET playlist': { drop: 'before' }, 'GET setlists': { drop: 'before' }, token: { drop: 'before' } };
     await hand(lp, 70000); await sleep(500); laptop.sent.length = 0;

@@ -1028,6 +1028,9 @@
   // since is in `noted`. 0: not so. Two lists were joined since, or the page was left before
   // the Worker had answered.
   let agreed = 0;
+  // The Worker has had the one of that time. A change that went out with it needs no note
+  // from here on, so `agreed` goes along.
+  const agree = (at) => { if (agreed > 0 && line.indexOf(at) > line.indexOf(agreed)) agreed = at; };
   const newest = () => line[line.length - 1] || 0;
   // The last playlist that went out from here may not have reached the Worker. The browser
   // keeps this too: a page can be left before the answer.
@@ -1197,6 +1200,7 @@
       }).then((r) => {
         if (!r.ok) return;
         sent.forEach((n) => { n.held = true; });
+        agree(doc.savedAt);
         if (newest() === doc.savedAt) {
           agreed = doc.savedAt;
           unsure = false;
@@ -1537,10 +1541,11 @@
       if (sending || state.queue.length > 0) pushPlaylistNow();
       return;
     }
-    // A change that is in the Worker's copy did arrive, also if the answer to it was lost.
-    noted.forEach((n) => { if (isIn(remote, n)) n.held = true; });
     const linkId = linkIn(remote);
     const at = savedTime(remote);
+    // A change that is in the Worker's copy did arrive, also if the answer to it was lost.
+    noted.forEach((n) => { if (isIn(remote, n)) n.held = true; });
+    agree(line.filter((t) => hasTime(remote, t)).pop());
     // Is the playlist on this page the Worker's very list?
     const isIt = () => (state.linkedSetlistId || null) === linkId && sameSlugs(state.queue, songsIn(remote));
     // Was it made from the Worker's, and is it newer? Then the Worker answered with an old copy,
