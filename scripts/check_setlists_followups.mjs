@@ -851,6 +851,15 @@ async function runN(browser) {
     equal([slugsAt(b.who, 'Other'), slugsAt(b.who, 'Elsewhere')], [OTHER, ELSE], 'and a song added then goes into neither');
     // Live today: the song goes into the setlist opened last. Here it is in the playlist only.
     check(playlistSlugsAt(b.who).includes(X), 'it is in the playlist');
+    const c = await threeSongs(browser, 'Nia Linker');
+    await load(c.laptop);
+    await add(c.phone, M[1]); // a second tap takes it out
+    await until(() => !playlistSlugsAt(c.who).includes(M[1]));
+    await openSaved(c.laptop, 'Other');
+    await sleep(3500);
+    equal({ ...(await kept(c.laptop)), heading: await heading(c.laptop) }, { songs: OTHER, linked: 'sl_other', heading: 'Other' }, 'a setlist opened here, and a song taken out there: nothing is mixed, and the setlist stays open');
+    await add(c.laptop, X);
+    check(await until(() => same(slugsAt(c.who, 'Other'), [...OTHER, X]) && same(playlistSlugsAt(c.who), [...OTHER, X])), 'and a song added then goes into it');
   }
 }
 

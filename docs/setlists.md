@@ -230,7 +230,7 @@ Three changes made after the go-live, on the branch `claude/setlists-followups-2
 What can go live by itself:
 
 - The Worker part of change 3 with the merge's Worker part, the switch at `optional` (step A below). A deploy.
-- Then the player, by a pin at a commit whose `player.js` says v0.17.0 or later. Do not pin a commit whose `player.js` says v0.15.2 to v0.16.6: each can lose songs.
+- Then the player, by a pin at a commit whose `player.js` says v0.17.1 or later. Do not pin a commit whose `player.js` says v0.15.2 to v0.16.6: each can lose songs. v0.17.0 loses none, and drops the link to a setlist more often than it must.
 
 Their page check is `scripts/check_setlists_followups.mjs`. It plays one member on a phone and a laptop. Unlike the first page check, it lets the Worker's own answer decide whether a browser may send a request, as a real browser does.
 
@@ -287,7 +287,7 @@ Going live, in this order, the Worker first. "Deploy" means a push to `main` und
 | Step | What | Deploy | What a member notices |
 | --- | --- | --- | --- |
 | A | The Worker with this change and the merge's Worker part, switch at `optional`. | Yes | Nothing. The pinned player sends no token and is served as today. |
-| B | Pin the site to player v0.17.0 or later (Site header code). | No | Nothing. Playlist requests now carry the token. |
+| B | Pin the site to player v0.17.1 or later (Site header code). | No | Nothing. Playlist requests now carry the token. |
 | C | Set the switch to `required` (the line in `worker/worker.js`, and the test "the switch ships as optional" in `worker/test/playlist.test.js`). | Yes | Nothing, on a page loaded after step B. |
 
 Checks by hand:
@@ -344,7 +344,13 @@ So an addition always stands. A removal takes out the songs that the member saw 
 The base is what the page and the Worker last agreed on: the marks, in order, and the link. The browser keeps it with the playlist. The page uses it for three things: to know whether the member has changed anything since, to choose the order, and to choose the link.
 
 - Order. If the page only added songs since the base, the Worker's order stands and the page's songs go at the end. If the page took out or moved songs, the page's order stands and the Worker's new songs go at the end.
-- Link. If only one side changed since the base, that side's link stands. If both changed, the link stands only if both name the same setlist and that setlist holds the same songs as the Worker's playlist. The merged playlist is then written into that setlist. Otherwise the playlist is linked to nothing ("Custom playlist"), and it is written into no setlist. Songs the member added while a setlist was open still go into that setlist, unless another device changed it.
+- Link. The link goes with the list, in this order:
+  1. Both sides name the same setlist: it stands. If that setlist holds the same songs as the Worker's playlist, the joined playlist is written into it.
+  2. The joined playlist is the Worker's, song for song, and the member did not change the link here: the Worker's link stands.
+  3. The joined playlist is the page's own, song for song: the page's link stands.
+  4. Otherwise the playlist holds something of both, and they name different setlists. It is linked to nothing ("Custom playlist") and is written into no setlist.
+
+  Whatever link stands, it holds only while the setlist in this browser has the same songs, in the same order, as the playlist. Songs the member added while a setlist was open still go into that setlist, unless another device changed it.
 
 Each pairing. "Page" is what the member did here since the base, "Worker" is what the Worker's copy shows since the base.
 
@@ -352,10 +358,10 @@ Each pairing. "Page" is what the member did here since the base, "Worker" is wha
 | --- | --- | --- | --- | --- | --- | --- |
 | No change | Same | Worker's | Worker's | Empty | Page's, sent | Page's, nothing sent |
 | Songs added | Page's | Worker's, then the page's new songs | Worker's, then the page's new songs | The page's new songs | Page's, sent | Page's, waits |
-| Songs removed | Page's | Page's, then the Worker's new songs. The removed songs stay out | The Worker's songs, less the removed ones | Empty | Page's, sent | Page's, waits |
+| Songs removed | Page's | Page's, then the Worker's new songs. The removed songs stay out | Worker's | Empty | Page's, sent | Page's, waits |
 | Reordered | Page's | Page's order, then the Worker's new songs | Worker's | Empty | Page's, sent | Page's, waits |
 | Cleared | Empty | The Worker's new songs only | The other setlist's songs | Empty | Empty, nothing sent | Empty, waits |
-| Another setlist opened | Page's, linked | Page's, then the Worker's new songs. Custom playlist | Page's, then the other setlist's songs. Custom playlist | Page's. Custom playlist | Page's, sent | Page's, waits |
+| Another setlist opened | Page's, linked | Page's, then the Worker's new songs. Custom playlist | Page's, then the other setlist's songs. Custom playlist | Page's, linked | Page's, sent | Page's, waits |
 
 Which stands when a removal meets an addition: the addition. The member can take a song out again with one tap, and may not be able to find a lost one. A clear here and a song added on the phone gives a playlist of that one song. A song that was taken out here and put in again on the phone stays.
 
@@ -367,15 +373,17 @@ The song that is on goes on playing, and stays the current song if it is in the 
 
 The column "Read failed" is what holds until a read works. Then the row's other cells apply. If the member leaves the page first, the Worker joins the two.
 
-The Worker does the same join when a playlist comes in (`playlistToStore` in `worker/playlist.js`). The page reads and then sends, and another device can store a song in between, or the member can leave with no time to read. The Worker has no base: the order that was sent stands, the other songs go at the end, and the link stands if nothing was joined or both name the same. The merge is one function, with the same lines in `player.js` and in the Worker, and a test holds them equal.
+The Worker does the same join when a playlist comes in (`playlistToStore` in `worker/playlist.js`). The page reads and then sends, and another device can store a song in between, or the member can leave with no time to read. The Worker has no base: the order that was sent stands, the other songs go at the end, and the link that was sent stands if the list is as it was sent or both name the same setlist. The merge is one function, with the same lines in `player.js` and in the Worker, and a test holds them equal.
 
 Old and new together:
 
 - The player before v0.17.0 gives no marks. What it sends is stored as it is, as today, and it can read what the new player stores. A page with the new player then knows the songs by name. A song taken out on an old page comes back if a page with the new player still has it, since nothing was written down. A song added on either stays.
-- With the Worker from before the merge, the new player works, and one gap is open: a song that another device stores between this page's read and its send. The random test finds it about once in a hundred of its rough sequences. So the Worker goes first.
+- With the Worker from before the merge, the new player works, and one gap is open: a song that another device stores between this page's read and its send. The random test finds it in fewer than one in a hundred of its rough sequences. So the Worker goes first.
 
 What it does not do:
 
+- A playlist that holds something of both devices, with different setlists open on them, is a custom playlist. So is one that was cleared on the other device. A song added after that is in the playlist and goes into no setlist, until the member opens or saves one. The player before v0.17.0 put it into the setlist that this page had open, and dropped the other device's songs from the playlist.
+- Another member signs in on the same browser: a change of the first member's that had not reached the Worker is gone, as before. Saved setlists are set aside for them.
 - Cloudflare's store can take up to a minute to show a write everywhere. A join made with an old copy can leave out a song stored in that minute by a device far away. That device still has the song, and puts it back at its next exchange if it is open, or if the song waits in its browser.
 - The list of taken-out songs holds the last 1,000, fewer if the playlist is very long. A device that was away for longer than that can bring a removed song back.
 - A read costs the Worker one more request for each change to the playlist, and one for the setlists. Writes to the store, the scarce part, are as before, or one more when two devices' songs are joined.
