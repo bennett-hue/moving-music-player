@@ -958,7 +958,7 @@
   // The time of the open setlist when this page last had the same songs.
   let inStep = 0;
   function stepTime() {
-    const set = loadNamedSetlists()[state.linkedSetlistId];
+    const set = state.linkedSetlistId ? loadNamedSetlists()[state.linkedSetlistId] : null;
     if (!set) inStep = 0;
     else if (sameSlugs(set.songs || [], state.queue)) inStep = setlistStamp(set);
     return inStep;

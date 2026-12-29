@@ -620,7 +620,7 @@ const queue = ids.slice();
 await Promise.all(Array.from({ length: +(process.env.PAR || 4) }, async () => {
   while (queue.length) {
     const id = queue.shift(); lines.set(id, []);
-    try { await cases[id](id); } catch (e) { failures++; lines.get(id).push('  FAIL  ' + id + ' stopped: ' + e.message.split('\n')[0]); }
+    try { await L.inOneCase(() => cases[id](id)); } catch (e) { failures++; lines.get(id).push('  FAIL  ' + id + ' stopped: ' + e.message.split('\n')[0]); }
   }
 }));
 const titles = { A: 'One device, nothing else in play', B: 'A tap before the page has heard from the Worker', C: 'Two devices', D: 'Trouble', E: 'The player from before v0.18.0 on the other device' };

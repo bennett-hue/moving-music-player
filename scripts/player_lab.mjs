@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -104,12 +105,16 @@ site = 'http://localhost:' + psrv.address().port;
 export const SITE = site;
 export const browser = await chromium.launch({ executablePath: CHROME, ignoreDefaultArgs: ['--disable-back-forward-cache'],
   args: ['--no-sandbox', '--no-proxy-server', '--autoplay-policy=no-user-gesture-required', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1', '--disable-features=MediaRouter', '--mute-audio'] });
+// The devices made inside `fn` are closed when it ends. Left open, a hundred cases fill the memory.
+const room = new AsyncLocalStorage();
+export async function inOneCase(fn) { const mine = []; try { return await room.run(mine, fn); } finally { for (const d of mine) await d.ctx.close().catch(() => {}); } }
 let made = 0;
 export const member = () => { const n = String(++made).padStart(4, '0'); return { uuid: 'aaaa' + n + '-1111-4111-8111-11111111' + n, email: 'm' + n + '@example.com' }; };
 export async function device(who, opt = {}) {
   const id = 'd' + (++made); const d = { id, who, net: {}, lat: opt.lat ?? 20, lag: 0, sent: [], source: opt.source || null, view: opt.view || null, answer: '', errors: [] };
   devs.set(id, d);
   d.ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
+  const here = room.getStore(); if (here) here.push(d);
   await d.ctx.addCookies([{ name: 'dev', value: id, url: site }]);
   await d.ctx.addInitScript(({ speed, skew }) => {
     const t0 = 1.9e12; const real = Date.now.bind(Date); let off = 0; try { off = Number(sessionStorage.getItem('__off') || 0); } catch (e) { return; }
