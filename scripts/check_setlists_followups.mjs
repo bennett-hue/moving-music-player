@@ -16,9 +16,10 @@
 // worker would not allow is cut off, as in a real browser. Second, three settings pick
 // what is run, so that a check can be shown to fail on the code before a change:
 //
-//     ONLY=P,G              run only these parts (P, W, G, S, F, L, H, K, E, R)
+//     ONLY=P,G              run only these parts (P, W, G, S, F, L, H, K, M, N, E, R)
 //     PLAYER_JS=<file>      the player to load in place of this repo's player.js
 //     WORKER_DIR=<folder>   the worker folder to run in place of this repo's worker/
+//     RESULTS=<file>        write what the member ends with in each case of parts M and N
 //     AS_IS=1               run parts E and R even against a Worker that does not take the token
 //
 // Needs Playwright (npm i -g playwright, or NODE_PATH pointing at it) and Chrome. Set CHROME
@@ -139,12 +140,14 @@ async function allowedByPreflight(method, url, headers) {
 // Worker for an answer. slow: { path start: ms } holds a request back
 // before the Worker sees it. slowAnswer: the same, for the answer to a GET the Worker has
 // already read its store for.
+// failPut: a send of the playlist fails. lostPutAnswer: the Worker takes it, and the answer
+// does not come back.
 // noToken: Ghost gives this signed-in member no token. ghostSlow: Ghost takes this long to
 // give one. oldWorker: the Worker answers the playlist route as it did before the move to
 // the token: a browser may not send one there, and the answer names no asker. sent: what it asked the Worker.
 async function device(browser, label, who, { source = fs.readFileSync(PLAYER_JS, 'utf8') } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  const d = { label, context, member: who, source, failGet: '', status500: '', slow: {}, slowAnswer: {}, noToken: false, ghostSlow: 0, oldWorker: false, sent: [], blocked: [], errors: [], page: null, name: '' };
+  const d = { label, context, member: who, source, failGet: '', status500: '', slow: {}, slowAnswer: {}, failPut: false, lostPutAnswer: false, noToken: false, ghostSlow: 0, oldWorker: false, sent: [], blocked: [], errors: [], page: null, name: '' };
   await context.route('**/*', async (route) => {
     const req = route.request();
     const url = req.url();
@@ -173,6 +176,7 @@ async function device(browser, label, who, { source = fs.readFileSync(PLAYER_JS,
           entry.status = 500;
           return await route.fulfill({ status: 500, headers: { 'Access-Control-Allow-Origin': SITE }, body: 'error' });
         }
+        if (method === 'PUT' && d.failPut && pathname.startsWith('/playlist/')) return await route.abort();
         const asBefore = d.oldWorker && pathname.startsWith('/playlist/');
         if ((asBefore && headers.authorization) || !(await allowedByPreflight(method, url, headers))) {
           d.blocked.push(method + ' ' + pathname);
@@ -183,6 +187,7 @@ async function device(browser, label, who, { source = fs.readFileSync(PLAYER_JS,
         if (wait) await sleep(d.slow[wait]);
         const r = await worker.fetch(new Request(url, { method, headers, body: req.postData() || undefined }), env, ctx);
         entry.status = r.status;
+        if (method === 'PUT' && d.lostPutAnswer && pathname.startsWith('/playlist/')) return await route.abort();
         entry.asker = r.headers.get('X-Playlist-Asker');
         const hold = method === 'GET' && Object.keys(d.slowAnswer).find((start) => pathname.startsWith(start));
         if (hold) await sleep(d.slowAnswer[hold]);
@@ -371,8 +376,9 @@ async function runG(browser) {
   await comeBack(b.laptop, MINUTE);
   await add(b.laptop, 'playable-x-one');
   await sleep(6500);
-  equal(slugsAt(b.who, 'Friday row'), [...A, 'playable-p-one'], 'the phone\'s song stays in "Friday row": the laptop\'s change waited for the read, and went into no setlist');
-  equal({ ...(await kept(b.laptop)), heading: await heading(b.laptop) }, { songs: [...A, 'playable-x-one'], linked: null, heading: 'Custom playlist' }, 'the laptop keeps the song the member added, as a custom playlist');
+  const joined = [...A, 'playable-p-one', 'playable-x-one'];
+  check(await until(() => same(slugsAt(b.who, 'Friday row'), joined)), 'the phone\'s song stays in "Friday row", and the laptop\'s joins it: the change waited for the read');
+  equal({ ...(await kept(b.laptop)), heading: await heading(b.laptop) }, { songs: joined, linked: b.id, heading: 'Friday row' }, 'the laptop shows both, still linked to "Friday row"');
 
   console.log('\nBack in view with nothing changed elsewhere');
   const solo = member('Ida Sawyer');
@@ -405,14 +411,11 @@ async function runG(browser) {
   check(await until(() => same(slugsAt(solo, 'Solo list'), [...A, 'playable-x-one']), 15000), 'a song added before the next read is in goes into "Solo list" once the read is in');
   equal(await heading(one), 'Solo list', 'and the playlist stays linked to it');
 
-  console.log('\nWhat is left of run G: a page that stays in view the whole time');
+  console.log('\nA page that stays in view the whole time');
   const c = await twoDevices(browser, 'Jo Picker');
   devices.push(c.phone, c.laptop);
   await add(c.laptop, 'playable-x-one');
-  await sleep(4500);
-  const left = slugsAt(c.who, 'Friday row');
-  note('the laptop never left view and read nothing new. After its change "Friday row" holds ' + JSON.stringify(left)
-    + (left.includes('playable-p-one') ? '' : ': the phone\'s song is gone, as the notes say (last change wins)'));
+  check(await until(() => same(slugsAt(c.who, 'Friday row'), joined) && same(playlistSlugsAt(c.who), joined)), 'the laptop never left view. A song added there joins the phone\'s, in "Friday row" and in the playlist');
 }
 
 // One device whose playlist is the saved setlist "Friday row", linked, with a song on.
@@ -606,7 +609,7 @@ async function runK(browser) {
   await comeBack(d, MINUTE);
   await sleep(2500);
   equal({ ...(await kept(d)), heading: await heading(d) }, { songs: withSong, linked: id, heading: 'Friday row' }, 'the page keeps the song, still linked to "Friday row"');
-  equal(asked(d, from, 'PUT', '/').length, 0, 'and sends nothing');
+  check(same(playlistSlugsAt(who), withSong) && asked(d, from, 'PUT', '/').length === 1, 'and sends it once more, because the copy it read lacks the song');
   kv.m.set('playlist:' + who.uuid, newer);
 
   // Another device's later change is taken as always.
@@ -619,6 +622,236 @@ async function runK(browser) {
   await until(() => playlistSlugsAt(who).length === 4);
   await comeBack(d, MINUTE);
   check(await until(async () => same((await kept(d)).songs, [...withSong, 'playable-k-two'])), 'a later change from the phone still arrives');
+}
+
+// ---------------------------------------------------------------- the playlist's merge
+
+const M = ['playable-a-one', 'playable-a-two', 'playable-a-three'];
+const OTHER = ['playable-s-one', 'playable-s-two'];
+const ELSE = ['playable-m-one', 'playable-m-two'];
+const short = (l) => (l || []).map((x) => x.replace('playable-', '')).join(' ') || '(empty)';
+const results = []; // [case, what the member ends with], for comparing two players
+
+const reorder = (d, order) => d.page.evaluate((o) => { window.__order = o; window.__sort.opts.onEnd(); }, order);
+const clear = (d) => d.page.evaluate(() => document.querySelector('.mmp-queue-clear').click());
+async function openSaved(d, name) {
+  await d.page.evaluate(() => document.querySelector('.mmp-setlist-load').click());
+  await d.page.waitForFunction((n) => [...document.querySelectorAll('.mmp-queue-list *')].some((x) => x.children.length === 0 && x.textContent.trim() === n), name, { timeout: 8000 });
+  await d.page.evaluate((n) => [...document.querySelectorAll('.mmp-queue-list *')].find((x) => x.children.length === 0 && x.textContent.trim() === n).click(), name);
+}
+async function seeded(browser, label, who, at = 0) {
+  const d = await device(browser, label, who);
+  await d.context.addInitScript(() => { window.Sortable = class { constructor(list, opts) { this.opts = opts; window.__sort = this; } toArray() { return window.__order; } destroy() {} }; });
+  if (at) await d.context.addInitScript((ms) => { const now = Date.now.bind(Date); Date.now = () => now() + ms; }, at);
+  devices.push(d);
+  return d;
+}
+// A member with two saved setlists and a playlist of three songs at the Worker, sent by a phone.
+async function threeSongs(browser, name, { songs = M, phoneAt = 0, laptopAt = 0 } = {}) {
+  const who = member(name);
+  const set = (id, title, list) => ({ id, name: title, songs: list.map((slug) => ({ slug, title: slug })), created_at: 1, updated_at: Date.now() - 1000 });
+  kv.m.set('setlists:' + who.uuid, { v: JSON.stringify({ v: 1, lists: { sl_other: set('sl_other', 'Other', OTHER), sl_else: set('sl_else', 'Elsewhere', ELSE) }, deleted: {}, savedAt: 1 }) });
+  const phone = await seeded(browser, 'phone of ' + name, who, phoneAt);
+  await load(phone);
+  for (const s of songs) await add(phone, s);
+  await until(() => same(playlistSlugsAt(who), songs));
+  await sleep(300);
+  return { who, phone, laptop: await seeded(browser, 'laptop of ' + name, who, laptopAt) };
+}
+// What the member has in the end: both devices load a new page.
+async function inTheEnd(what, who, ds) {
+  for (const d of ds) await load(d);
+  await sleep(300);
+  const shown = [];
+  for (const d of ds) shown.push(await rows(d));
+  results.push([what, short(shown[0])]);
+  return shown.every((x) => same(x, shown[0])) && same(playlistSlugsAt(who), shown[0]) ? shown[0] : { devices: shown, worker: playlistSlugsAt(who) };
+}
+
+async function runM(browser) {
+  console.log('\nThe table in docs/setlists.md, "The playlist\'s merge". The laptop is open and in view, and has not seen what the phone did');
+  const X = 'playable-x-one';
+  const P = 'playable-p-one';
+  const here = {
+    'no change': async (d) => comeBack(d, MINUTE),
+    'songs added': async (d) => add(d, X),
+    'songs removed': async (d) => add(d, M[0]), // a second tap takes it out
+    reordered: async (d) => reorder(d, [M[2], M[1], M[0]]),
+    cleared: clear,
+    'another setlist opened': async (d) => openSaved(d, 'Other'),
+  };
+  const there = {
+    'no change': async () => {},
+    'songs added': async (b) => { await add(b.phone, P); await until(() => playlistSlugsAt(b.who).includes(P)); },
+    replaced: async (b) => { await openSaved(b.phone, 'Elsewhere'); await until(() => same(playlistSlugsAt(b.who), ELSE)); },
+    empty: async (b) => { await clear(b.phone); await until(() => playlistSlugsAt(b.who).length === 0); },
+    'nothing stored': async (b) => { kv.m.delete('playlist:' + b.who.uuid); },
+    'read failed': async (b) => { await add(b.phone, P); await until(() => playlistSlugsAt(b.who).includes(P)); b.laptop.failGet = '/playlist/'; },
+  };
+  const back = [M[2], M[1], M[0]];
+  const table = {
+    'no change': [M, [...M, P], ELSE, [], M, [...M, P]],
+    // In the last case the laptop leaves before it could read, and the Worker joins the two.
+    'songs added': [[...M, X], [...M, P, X], [...ELSE, X], [X], [...M, X], [...M, X, P]],
+    'songs removed': [M.slice(1), [...M.slice(1), P], ELSE, [], M.slice(1), [...M.slice(1), P]],
+    reordered: [back, [...back, P], ELSE, [], back, [...back, P]],
+    cleared: [[], [P], ELSE, [], [], [P]],
+    'another setlist opened': [OTHER, [...OTHER, P], [...OTHER, ...ELSE], OTHER, OTHER, [...OTHER, P]],
+  };
+  const jobs = [];
+  for (const [mine, row] of Object.entries(table)) Object.keys(there).forEach((theirs, i) => jobs.push({ mine, theirs, want: row[i] }));
+  const one = async ({ mine, theirs, want }) => {
+    const what = 'page: ' + mine + '. Worker: ' + theirs;
+    const b = await threeSongs(browser, 'Mia ' + mine + ' ' + theirs);
+    await load(b.laptop);
+    await play(b.laptop, M[1]);
+    await sleep(700);
+    await there[theirs](b);
+    const from = b.laptop.sent.length;
+    await here[mine](b.laptop);
+    await sleep(4500);
+    const lines = [];
+    if (theirs === 'read failed') {
+      lines.push([asked(b.laptop, from, 'PUT', '/playlist/').length === 0, what + ': nothing is sent']);
+      b.laptop.failGet = '';
+    }
+    const end = await inTheEnd(what, b.who, theirs === 'nothing stored' ? [b.laptop] : [b.laptop, b.phone]);
+    lines.push([same(end, want), what + ': ' + short(want) + (same(end, want) ? '' : ', got ' + (Array.isArray(end) ? short(end) : JSON.stringify(end)))]);
+    const lists = stored(b.who).lists;
+    lines.push([same([lists.sl_other, lists.sl_else].map((s) => s.songs.map((q) => q.slug)), [OTHER, ELSE]), what + ': the saved setlists are as they were']);
+    for (const d of [b.laptop, b.phone]) await d.page.close();
+    return lines;
+  };
+  for (let i = 0; i < jobs.length; i += 6) (await Promise.all(jobs.slice(i, i + 6).map(one))).flat().forEach(([ok, what]) => check(ok, what));
+}
+
+const FIVE = ['one', 'two', 'three', 'four', 'five'].map((x) => 'playable-f-' + x);
+async function runN(browser) {
+  const X = 'playable-x-one';
+  const lag = (d, ms) => { d.slow = { '/setlists/': ms, '/playlist/': ms }; };
+
+  console.log('\nN1. A page that starts empty while the Worker holds five songs, and a tap on + at once');
+  for (const [ms, wait] of [[0, 0], [300, 0], [300, 700], [1500, 2000]]) {
+    const b = await threeSongs(browser, 'Nan First ' + ms + ' ' + wait, { songs: FIVE });
+    lag(b.laptop, ms);
+    await load(b.laptop, { settle: false });
+    await sleep(wait);
+    await add(b.laptop, X);
+    await sleep(ms ? 9000 : 5000);
+    lag(b.laptop, 0);
+    const what = 'N1, first tap on a new device, ' + ms + ' ms a request, after ' + wait + ' ms';
+    equal(await inTheEnd(what, b.who, [b.phone, b.laptop]), [...FIVE, X], what + ': the five songs and the new one');
+  }
+
+  console.log('\nThe same, and the member leaves before the first read is in');
+  {
+    const b = await threeSongs(browser, 'Nan Leaves', { songs: FIVE });
+    lag(b.laptop, 2500);
+    await load(b.laptop, { settle: false });
+    await sleep(500);
+    await add(b.laptop, X);
+    await sleep(200);
+    await b.laptop.page.goto('about:blank');
+    await sleep(3500);
+    equal(playlistSlugsAt(b.who), FIVE, 'the Worker still holds the five songs');
+    lag(b.laptop, 0);
+    const what = 'first tap on a new device, then leave before the read is in';
+    equal(await inTheEnd(what, b.who, [b.laptop, b.phone]), [...FIVE, X], 'and the next page adds the new one');
+  }
+
+  console.log('\nN2. The next day: the browser\'s own copy is over 24 hours old');
+  {
+    const b = await threeSongs(browser, 'Nat Nextday', { songs: FIVE });
+    await b.phone.page.goto('about:blank');
+    await b.phone.context.addInitScript((ms) => { const now = Date.now.bind(Date); Date.now = () => now() + ms; }, 25 * 3600e3);
+    lag(b.phone, 300);
+    await load(b.phone, { settle: false });
+    await add(b.phone, X);
+    await sleep(6000);
+    lag(b.phone, 0);
+    equal(await inTheEnd('N2, first tap on the next day', b.who, [b.phone, b.laptop]), [...FIVE, X], 'the five songs and the new one');
+  }
+
+  for (const [what, set] of [['the send fails', 'failPut'], ['the Worker takes it and the answer is lost', 'lostPutAnswer']]) {
+    console.log('\nN3. The laptop adds a song and ' + what + '. The phone adds three. The laptop comes back into view');
+    const b = await threeSongs(browser, 'Ned ' + set);
+    await load(b.laptop);
+    b.laptop[set] = true;
+    await add(b.laptop, X);
+    await sleep(3500);
+    b.laptop[set] = false;
+    await load(b.phone);
+    const P = ['playable-p-one', 'playable-p-two', 'playable-p-three'];
+    for (const s of P) await add(b.phone, s);
+    await until(() => P.every((s) => playlistSlugsAt(b.who).includes(s)));
+    await sleep(500);
+    await comeBack(b.laptop, MINUTE);
+    await sleep(3500);
+    const end = await inTheEnd('N3, ' + what, b.who, [b.phone, b.laptop]);
+    check(Array.isArray(end) && same([...end].sort(), [...M, X, ...P].sort()), 'every song of both is there, once: ' + (Array.isArray(end) ? short(end) : JSON.stringify(end)));
+  }
+
+  console.log('\nN4. A device whose clock is wrong');
+  for (const [what, clocks] of [['the phone 10 minutes behind', { phoneAt: -600000 }], ['the laptop 10 minutes ahead', { laptopAt: 600000 }]]) {
+    const b = await threeSongs(browser, 'Nora ' + what, clocks);
+    await load(b.laptop);
+    await add(b.laptop, 'playable-l-one');
+    await until(() => playlistSlugsAt(b.who).includes('playable-l-one'));
+    await load(b.phone);
+    await add(b.phone, 'playable-p-one');
+    await until(() => playlistSlugsAt(b.who).includes('playable-p-one'));
+    await comeBack(b.laptop, MINUTE);
+    await sleep(1500);
+    await add(b.laptop, X);
+    await sleep(3500);
+    equal(await inTheEnd('N4, ' + what, b.who, [b.phone, b.laptop]), [...M, 'playable-l-one', 'playable-p-one', X], what + ': every song is there');
+  }
+
+  console.log('\nN7. A page that took the Worker\'s playlist and played nothing, then a new page and a tap on + at once');
+  {
+    const b = await threeSongs(browser, 'Ngaio Same', { songs: FIVE });
+    await load(b.laptop);
+    lag(b.laptop, 300);
+    await load(b.laptop, { settle: false });
+    await add(b.laptop, X);
+    await sleep(6000);
+    lag(b.laptop, 0);
+    equal(await inTheEnd('N7, first tap on the second page', b.who, [b.phone, b.laptop]), [...FIVE, X], 'the five songs and the new one');
+  }
+
+  console.log('\nThe song that is on');
+  {
+    const b = await threeSongs(browser, 'Nils Playing');
+    lag(b.laptop, 800);
+    await load(b.laptop, { settle: false });
+    await add(b.laptop, X); // the first song of an empty playlist starts to play
+    await sleep(6000);
+    const on = await b.laptop.page.evaluate(() => ({ slug: JSON.parse(localStorage.getItem('mmp-state-v1')).slug, playing: window.MMP.isPlaying('playable-x-one'), row: (document.querySelector('.mmp-queue-item.is-current') || { getAttribute() {} }).getAttribute('data-id') }));
+    equal(on, { slug: X, playing: true, row: X }, 'it plays on, and is the current song in the joined playlist');
+    lag(b.laptop, 0);
+  }
+
+  console.log('\nThe link. Both devices have "Friday row" open, and the playlist was opened as another setlist on one');
+  {
+    const { who, phone, laptop, id } = await twoDevices(browser, 'Nell Linker');
+    devices.push(phone, laptop);
+    await add(laptop, X);
+    const all = [...A, 'playable-p-one', X];
+    check(await until(() => same(slugsAt(who, 'Friday row'), all) && same(playlistSlugsAt(who), all)), 'a song added on each: both are in "Friday row" and in the playlist');
+    equal((await kept(laptop)).linked, id, 'and the playlist is still linked to it');
+    const b = await threeSongs(browser, 'Nico Linker');
+    await load(b.laptop);
+    await openSaved(b.phone, 'Elsewhere');
+    await until(() => same(playlistSlugsAt(b.who), ELSE));
+    await openSaved(b.laptop, 'Other');
+    await sleep(3500);
+    equal({ ...(await kept(b.laptop)), heading: await heading(b.laptop) }, { songs: [...OTHER, ...ELSE], linked: null, heading: 'Custom playlist' }, 'two different setlists opened: all the songs, as a custom playlist');
+    await add(b.laptop, X);
+    await sleep(6500);
+    equal([slugsAt(b.who, 'Other'), slugsAt(b.who, 'Elsewhere')], [OTHER, ELSE], 'and a song added then goes into neither');
+    // Live today: the song goes into the setlist opened last. Here it is in the playlist only.
+    check(playlistSlugsAt(b.who).includes(X), 'it is in the playlist');
+  }
 }
 
 // Does this Worker let a browser send the member's token to the playlist route?
@@ -739,7 +972,7 @@ async function runR(browser) {
   await add(noTok, SONGS[0]);
   await add(noTok, SONGS[1]);
   await sleep(3500);
-  const refused = asked(noTok, 0, 'PUT', '/playlist/');
+  const refused = asked(noTok, 0, 'GET', '/playlist/').concat(asked(noTok, 0, 'PUT', '/playlist/'));
   check(refused.length > 0 && refused.every((e) => e.status === 401) && playlistAt(dry) === null, 'the Worker refuses the playlist (401) and stores nothing');
   equal((await kept(noTok)).songs, SONGS, 'the playlist stays in the browser');
   noTok.noToken = false;
@@ -785,6 +1018,9 @@ async function checks(browser) {
   if (wanted('L')) await runL(browser);
   if (wanted('H')) await runH(browser);
   if (wanted('K')) await runK(browser);
+  if (wanted('M')) await runM(browser);
+  if (wanted('N')) await runN(browser);
+  if (process.env.RESULTS) fs.writeFileSync(process.env.RESULTS, JSON.stringify(results, null, 1));
   if (process.env.AS_IS || await workerTakesToken()) {
     if (wanted('E')) await runE(browser);
     if (wanted('R')) await runR(browser);

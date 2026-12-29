@@ -265,6 +265,9 @@ async function checks(browser) {
   check(await until(async () => same(await local(phone), ['Friday row', 'Third', 'Wood day'])), 'and the phone now has the laptop\'s too');
 
   console.log('\nA change to a setlist');
+  // The laptop's playlist and the phone's were joined, so it is linked to neither setlist.
+  await sleep(3000);
+  await openSaved(phone, 'Third');
   const before = (storedList(ANN, 'Third') || { songs: [] }).songs.length;
   await add(phone, 'haul-away-joe');
   check(await until(() => (storedList(ANN, 'Third') || { songs: [] }).songs.length === before + 1), 'a song added on the phone reaches the Worker');
@@ -423,7 +426,7 @@ async function checks(browser) {
 
   // The next three play out ways a playlist could be written into a setlist it did not
   // come from. The first two were found by the independent review on Dec 28, 2026
-  // (its runs C and E). All three failed before the guard in applyRemoteQueue and the
+  // (its runs C and E). All three failed before the guard in takeInPlaylist and the
   // change to playSharedNow.
   const songsAt = (who, name) => ((storedList(who, name) || { songs: [] }).songs);
   const slugsAt = (who, name) => songsAt(who, name).map((x) => x.slug);
@@ -450,11 +453,11 @@ async function checks(browser) {
   equal(await lone.page.evaluate(() => { const st = JSON.parse(localStorage.getItem('mmp-state-v1') || '{}'); return (st.queue || []).map((x) => x.slug); }), A_SONGS, 'with the Worker out of reach, the member opens "Friday row": the browser has it, the Worker does not hear');
   lone.down = false;
   await load(lone);
-  equal(await lone.page.evaluate(() => { const st = JSON.parse(localStorage.getItem('mmp-state-v1') || '{}'); return (st.queue || []).map((x) => x.slug); }), K_SONGS, 'the next page brings the older playlist back from the Worker');
+  equal(await lone.page.evaluate(() => { const st = JSON.parse(localStorage.getItem('mmp-state-v1') || '{}'); return (st.queue || []).map((x) => x.slug); }), A_SONGS, 'the next page still shows it: the change waited in the browser');
   await add(lone, 'playable-x-one');
   await sleep(4500);
-  equal(slugsAt(DEE, 'Friday row'), A_SONGS, 'a song added now does not write that playlist over "Friday row"');
-  equal(slugsAt(DEE, 'Kids songs'), [...K_SONGS, 'playable-x-one'], 'it goes into "Kids songs", the setlist that playlist came from');
+  check(await until(() => same(slugsAt(DEE, 'Friday row'), [...A_SONGS, 'playable-x-one'])), 'a song added now goes into "Friday row", the setlist that is open');
+  equal(slugsAt(DEE, 'Kids songs'), K_SONGS, 'and "Kids songs" is as it was');
 
   console.log('\nSomeone else writes to a member\'s playlist');
   const mark = await device(browser, 'member whose playlist is written to', EVE);
