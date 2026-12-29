@@ -246,11 +246,13 @@ const cases = {
     expect(id, 'a songbook played as the page opens, and the setlists are slow to come in: it stays', await settled(who, p, { worker: s('d e') }), { page: s('d e'), worker: s('d e'), friday: s('a b c') });
   },
   async B18(id) { // the page has a list, and its first answer takes more than ten seconds
-    for (const [what, act, page, set] of [['put e in', (p) => plus(p, 's-e'), 'a b c e', 'a b c e'], ['taken b out and put e in', async (p) => { await toggle(p, 's-b'); await plus(p, 's-e'); }, 'a c e', 'a b c']]) {
-      const { who, phone, ph, lp } = await custom(); await quiet(ph); phone.net = NONET; await go(ph, '/p2', false); await sleep(300); await save(phone, ph, 'Friday row');
-      await act(lp); await until(() => (listAt(who) || []).includes('s-e')); await sleep(700); phone.net = {}; await online(ph);
-      const want = { page: s(page), worker: s(page), friday: s(set) };
-      expect(id, 'the list saved as "Friday row" on a page without a connection, and the laptop has ' + what + ' meanwhile: e stays', await settled(who, ph, want), want);
+    const e = (p) => plus(p, 's-e'); const less = async (p) => { await toggle(p, 's-b'); await e(p); }; const round = async (p) => { await reorder(p, s('c b a')); await e(p); };
+    for (const [what, act, earlier, page, set] of [['put e in since', e, 0, 'a b c e', 'a b c e'], ['turned it round and put e in since', round, 0, 'a e b c', 'a e b c'], ['taken b out and put e in since', less, 0, 'a c e', 'a b c'], ['taken b out and put e in before that', less, 1, 'a c e', 'a b c']]) {
+      const { who, phone, ph, lp } = await custom(); await quiet(ph); phone.net = NONET; await go(ph, '/p2', false); await sleep(300);
+      const other = async () => { await act(lp); await until(() => (listAt(who) || []).includes('s-e')); await sleep(700); };
+      if (earlier) await other(); await save(phone, ph, 'Friday row'); if (!earlier) await other();
+      phone.net = {}; await online(ph); const want = { page: s(page), worker: s(page), friday: s(set) };
+      expect(id, 'the list saved as "Friday row" on a page without a connection, and the laptop has ' + what + ': e stays', await settled(who, ph, want), want);
     }
   },
 
@@ -600,6 +602,12 @@ const cases = {
     await plus(ph, 's-h'); await sleep(200); await ph.goto('about:blank'); await until(() => same(listAt(who), s('a b c h'))); laptop.net = { 'PUT playlist': { drop: 'before' } }; await away(lp); await sleep(1500); laptop.net = {}; await away(lp);
     const want = { page: s('a b c e h'), worker: s('a b c e h') };
     expect(id, 'the laptop joins its list with the phone\'s, and the send of that fails: it goes out when the member comes back again', await settled(who, lp, want), want);
+  },
+  async D22(id) {
+    const { who, ph, laptop, lp } = await custom(); await quiet(ph); await playNow(lp, 's-c'); await sleep(1500);
+    laptop.net = { 'PUT playlist': { drop: 'after' } }; await plus(lp, 's-e'); await until(() => (listAt(who) || []).includes('s-e')); await sleep(700); laptop.net = {};
+    await away(ph); await until(async () => (await look(ph)).list.includes('s-e')); await clear(ph); await until(() => same(listAt(who), [])); await sleep(700); for (let i = 0; i < 2; i++) { await away(lp); await sleep(2500); }
+    expect(id, 'the laptop plays c, and the answer to its last send is lost. The phone clears the list: the laptop plays on, and the list stays empty', { worker: listAt(who), on: (await look(lp)).on }, { worker: [], on: 's-c' });
   },
   async D13(id) {
     const { ph, laptop, lp } = await both(); void ph; laptop.net = { 'GET playlist': { drop: 'before' }, 'GET setlists': { drop: 'before' }, token: { drop: 'before' } };

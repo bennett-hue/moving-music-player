@@ -1395,8 +1395,9 @@
   function joinRemoteQueue(remote, changes) {
     if (state.linkedSetlistId || linkIn(remote) || remote.ready) return false;
     showSongs(joinSongs(tracksFrom(songsIn(remote)), state.queue, changes));
-    remember(remote, true);
     agreed = 0;
+    unsure = false; // If the joined list has to go out, that sets it again.
+    remember(remote, true);
     return true;
   }
 
@@ -1536,6 +1537,8 @@
       if (sending || state.queue.length > 0) pushPlaylistNow();
       return;
     }
+    // A change that is in the Worker's copy did arrive, also if the answer to it was lost.
+    noted.forEach((n) => { if (isIn(remote, n)) n.held = true; });
     const linkId = linkIn(remote);
     const at = savedTime(remote);
     // Is the playlist on this page the Worker's very list?
@@ -1585,7 +1588,7 @@
       || !mine.some((n) => n.saved && n.saved === state.linkedSetlistId)) return false;
     const all = replay(tracksFrom(songsIn(remote)), mine);
     if (all.length <= state.queue.length || !state.queue.every((t) => hasSong(all, t.slug))) return false;
-    showSongs(all);
+    showSongs(joinSongs(state.queue, all, []));
     remember(remote, true);
     agreed = 0;
     syncLinkedSetlist(true);
@@ -4206,6 +4209,7 @@
       line = lineOf(saved);
       lineAt = Number(saved.lineAt) || 0;
       unsure = saved.unsure === true;
+      if (!unsure) agreed = newest();
     }
     if (saved && saved.linkedSetlistId) {
       state.linkedSetlistId = saved.linkedSetlistId;
