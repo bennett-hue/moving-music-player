@@ -6,9 +6,9 @@
 //     ONLY=B1,C2 node scripts/check_two_devices.mjs              these
 //     PLAYER_JS=/tmp/old.js node scripts/check_two_devices.mjs   another player
 //
-// Part A is one device, nothing else in play. All of it but A5 and A6 must hold for the
-// player before v0.18.0 too. That one shows the old list after Back.
-// Needs what check_setlists_sync.mjs needs. Takes about four minutes.
+// Part A is one device, nothing else in play. The player before v0.18.0 fails five of its
+// cases (A5, A6, A8, A9, A10): after Back it shows, and sends, the list from before.
+// Needs what check_setlists_sync.mjs needs. Takes about eight minutes on two processors.
 import * as L from './player_lab.mjs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
