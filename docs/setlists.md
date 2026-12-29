@@ -31,6 +31,7 @@ The sheet says the specs were done. Claude did not find them on Dec 28: they are
 | `player.js` | The player. The section "saved setlists across devices" does the syncing. Version 0.14.0. |
 | `worker/setlists.js` | The three routes. |
 | `worker/worker.js` | Hands requests to those routes. |
+| `worker/playlist.js` | Joins a playlist that comes in to the stored one. |
 | `worker/test/setlists.test.js` | Tests for the routes, the merge and the restore helper. |
 | `worker/test/backup-sheet.test.js` | Tests for the sheet's script, run against the real route. |
 | `scripts/check_setlists_sync.mjs` | The page check: the player in headless Chrome as several devices. |
@@ -107,7 +108,7 @@ That could happen in four ways. The page check played out all four on Dec 28, 20
 3. A playlist the member's own browser did not send. The playlist route does not check who is asking. Found by the same review.
 4. Play now on a setlist someone shared, while the playlist was linked to one of the member's own.
 
-What the player does now (`applyRemoteQueue` and `playSharedNow` in `player.js`):
+What the player does now (`takeInPlaylist` and `playSharedNow` in `player.js`; when both sides changed, see "The playlist's merge"):
 
 - The playlist document carries the id of the setlist it is linked to (`linkedSetlistId`).
 - When a playlist from the Worker takes the place of the one in the browser, the link comes with it. A playlist from the old player, which names no setlist, keeps the browser's own link.
@@ -211,9 +212,10 @@ The new time matters: it is later than the delete mark, so every device keeps th
 ## Checks
 
 ```bash
-cd worker && npm ci && npm test            # 130 tests
+cd worker && npm ci && npm test            # 163 tests
 cd .. && node scripts/check_setlists_sync.mjs   # 91 checks, about two and a half minutes
-node scripts/check_setlists_followups.mjs       # the follow-ups of Dec 28, 2026, about five minutes
+node scripts/check_setlists_followups.mjs       # the follow-ups and the playlist's merge, about ten minutes
+node scripts/check_playlist_random.mjs          # the merge at random: devices that lose requests and answers
 node scripts/check_step_c.mjs                   # rehearses step C of follow-up 3 in a copy
 ```
 
@@ -223,13 +225,12 @@ Every one of these runs against stand-ins: tokens signed in the script, a Map in
 
 ## Follow-ups of Dec 28, 2026
 
-Three changes made after the go-live, on the branch `claude/setlists-followups-2026-12-28`. They close or shrink the cases the first independent review left open. A second review found faults in changes 2 and 3, and the fixes for them sit on top as commits of their own ("4. Fixes after the second review"). None is live until Bennett says yes.
+Three changes made after the go-live, on the branch `claude/setlists-followups-2026-12-28`, and the playlist's merge, on `claude/setlists-merge-2026-12-28`. They close or shrink the cases the first independent review left open. A second review found faults in changes 2 and 3, and the fixes for them sit on top as commits of their own ("4. Fixes after the second review"). Change 1 is live since Dec 28, 2026 (player pinned at `c72f454`). The rest waits for Bennett's yes. A third review found that the playlist could still lose songs, and the merge takes the place of most of those fixes ("The playlist's merge").
 
 What can go live by itself:
 
-- Change 1, by a pin at `c72f454`. No deploy.
-- The Worker part of change 3, with its switch at `optional` (step A below). A deploy.
-- Changes 2 and 3 in the player go together, by a pin at a commit whose `player.js` says v0.16.6 or later. Do not pin a commit whose `player.js` says v0.15.2 to v0.16.5: each lacks a fix.
+- The Worker part of change 3 with the merge's Worker part, the switch at `optional` (step A below). A deploy.
+- Then the player, by a pin at a commit whose `player.js` says v0.17.0 or later. Do not pin a commit whose `player.js` says v0.15.2 to v0.16.6: each can lose songs.
 
 Their page check is `scripts/check_setlists_followups.mjs`. It plays one member on a phone and a laptop. Unlike the first page check, it lets the Worker's own answer decide whether a browser may send a request, as a real browser does.
 
@@ -245,7 +246,7 @@ What it does not fix. A page that stays open and reads nothing new: its next cha
 
 Goes live by a pin of `player.js` alone. No Worker deploy.
 
-### 2. A page that stayed open reads again when it comes back into view (player v0.15.2)
+### 2. A page that stayed open reads again when it comes back into view (player v0.15.2, changed in v0.17.0)
 
 What it shrinks. A page that stays open learns nothing from the member's other devices. The player keeps one page alive while the member clicks around the site (it swaps the page's contents), so "a page that stayed open" is most of a visit. A member adds a song to "Friday row" on the phone, then adds a song on a laptop page that was already open: the laptop's older songs replaced the whole setlist, and the phone's song was gone on every device.
 
@@ -253,25 +254,18 @@ What the player does now (`player.js`):
 
 - When the page comes back into view, it reads the playlist and the setlists from the Worker again, as a page load does (`freshenOnReturn`, which calls `syncFromRemote`). Back into view means the member switched back to the tab, woke the phone, or came back with the Back button. It also reads when the connection comes back.
 - Not more than once a minute for each open page (`REREAD_AFTER_MS`). A read is two requests to the Worker, and one to Ghost if the member's token is more than four minutes old. Signed-out visitors ask nothing.
-- While a read is on its way, at page load too, a change to the playlist shows at once, but is not written into its linked setlist until the read is in and the link has been checked (`holdSetlistWrites`). If another device changed that setlist, the playlist becomes a "Custom playlist" and the change goes into no setlist. If nothing changed, the change goes into the setlist as before. The hold ends after four seconds whatever happens, and when the member leaves the page (v0.16.1): the change then goes into its setlist as it did before there was a hold. If the member clears the playlist or opens another one before the read is in, the change still goes into the setlist it was made to (v0.16.5).
-- A change the member makes on the page stands. A read that began before the Worker held the change does not replace it, however long the read takes (v0.16.2: `playlistChanges` and `playlistAtWorker`). The page sends its own playlist if the Worker does not hold it yet. Before this, a song added in a page's first moment could drop out of the playlist a second later.
-- A read of the playlist that fails sends nothing (v0.16.3). The page sends its playlist unasked only when the Worker answered that it has none.
-- A playlist that was saved before the one this page last sent is left alone (v0.16.6). The Worker's store can take up to a minute to show a write everywhere.
-- A playlist that arrives with the same songs and the same link as the page's is left alone, so a song that is on goes on (`applyRemoteQueue`).
+- A change to a linked playlist shows at once, and is written into its setlist after the next exchange with the Worker, about two seconds later (`beginHold`). By then the page knows whether another device changed that setlist. The wait ends four seconds after the read began, whatever happens, and when the member leaves the page. If the member clears the playlist or opens another one meanwhile, the change still goes into the setlist it was made to.
+- What the page does with the playlist it reads is in "The playlist's merge". A read that fails sends nothing.
 
-What a member may notice. A tab left open shows the other device's playlist and setlists when they come back to it, where it used to show them only after a reload. If the other device's playlist does not hold the song that is on, the song plays to its end and the bar shows the new playlist. A song added in the first moment of a page now stays in the playlist.
+What a member may notice. A tab left open shows the other device's playlist and setlists when they come back to it, where it used to show them only after a reload. If the other device's playlist does not hold the song that is on, the song plays to its end and the bar shows the new playlist. A song added in the first moment of a page now stays in the playlist. When the two devices had different setlists open, the heading changes to "Custom playlist", and a song added after that goes into no setlist until the member opens or saves one.
 
 What it does not fix:
 
-- A page that stays in view the whole time reads nothing new. The laptop open on the desk while the member uses the phone is the plain case. The next change on that page still replaces the whole setlist. The page check prints this case as a note.
+- A page that stays in view shows another device's changes only after the member's own next change there, or a return to the page.
 - A click to another page of the site does not read again: the page is the same page.
-- Inside the minute, a page that comes back reads nothing.
-- If the read fails or takes more than four seconds, the page goes on as before this change.
-- Two devices that change one setlist at the same moment: the later change wins, whole.
-- The playlist itself is still one whole playlist, and the last one sent wins. A member who adds a song on a page that has not read the phone's change yet, or whose read failed, sends that page's playlist with the song, and the phone's song is gone from the playlist.
-- A member who comes back to a page, adds a song and leaves before the read is in: the page's older songs and the new one go into the linked setlist, and a song another device added to it is gone. It was so before this change too.
-- Two tabs of one browser. If the other tab changed the setlist, and the member adds a song in this one before the read is in, this tab's songs replace the other tab's. It was so before this change too.
-- The rule for a playlist saved earlier goes by each device's own clock. If another device's clock runs behind, its change can be passed over on a page that has sent a playlist itself, until that page is loaded again.
+- Inside the minute, a page that comes back reads nothing, unless a change of its own still waits.
+- A saved setlist is still kept whole, and the later change wins. If the read fails or takes more than four seconds, or the member leaves before it is in, the page's songs go into the linked setlist, and a song that another device added to that setlist is gone from it. It was so before.
+- Two tabs of one browser share one stored playlist. If a change waits in one tab and the other tab stores its own copy after it, a change that never went out is lost when both close. If the other tab changed the setlist, this tab's songs can replace it there. It was so before.
 
 Goes live with the player of change 3 (step B below).
 
@@ -292,8 +286,8 @@ Going live, in this order, the Worker first. "Deploy" means a push to `main` und
 
 | Step | What | Deploy | What a member notices |
 | --- | --- | --- | --- |
-| A | The Worker with this change, switch at `optional`. | Yes | Nothing. The pinned player sends no token and is served as today. |
-| B | Pin the site to player v0.16.6 or later (Site header code). | No | Nothing. Playlist requests now carry the token. |
+| A | The Worker with this change and the merge's Worker part, switch at `optional`. | Yes | Nothing. The pinned player sends no token and is served as today. |
+| B | Pin the site to player v0.17.0 or later (Site header code). | No | Nothing. Playlist requests now carry the token. |
 | C | Set the switch to `required` (the line in `worker/worker.js`, and the test "the switch ships as optional" in `worker/test/playlist.test.js`). | Yes | Nothing, on a page loaded after step B. |
 
 Checks by hand:
@@ -315,29 +309,21 @@ To undo:
 
 - Step C: set the switch back to `optional`, with its test, and push. That deploys.
 - Step B: put the earlier commit back in the `player.js` line.
-- Step A: revert the Worker's change on `main` and push. That deploys the Worker as it was. After step B, undo step B first and let the pages opened since then go. With the new player still on a page the playlist goes on syncing, but the first request that page makes to the old Worker needs a second try, and if that request is one sent on leaving, the change in it is lost.
+- Step A: revert the Worker's change on `main` and push. That deploys the Worker as it was. After step B, undo step B first and let the pages opened since then go. With the new player still on a page the playlist goes on syncing. The first request that page makes to the old Worker needs a second try. If that request is one sent on leaving, the change in it waits in the browser for the next page.
 
-A page left open with the old player, after step C. It sends no token. The Worker answers 401 to its read and to its writes. The playlist stays in that browser and stops following the member, with no message. When that tab next loads a page with the new player, it takes the Worker's playlist, and changes made in the old tab after step C are gone from it. Saved setlists are not touched: they have used the token since they went live. So step C should wait until pages opened before step B are gone. The page check plays this case and prints it as a note.
+A page left open with the old player, after step C. It sends no token. The Worker answers 401 to its read and to its writes. The playlist stays in that browser and stops following the member, with no message. When that tab next loads a page with the new player, it takes the Worker's playlist, and changes made in the old tab after step C are gone from it. (A change made with v0.17.0 or later waits in the browser and is joined.) Saved setlists are not touched: they have used the token since they went live. So step C should wait until pages opened before step B are gone. The page check plays this case and prints it as a note.
 
 What it does not fix:
 
 - Until step C nothing is closed: the route is as open as today.
 - A signed-in member whom Ghost gives no token: after step C their playlist stays in the browser and does not follow them until Ghost gives one again.
-- A change made in the last moment before leaving a page that has been open for more than four and a half minutes is sent with whatever token is in hand. The player asks Ghost for a fresh one at the change, so the gap is the time that takes. Until step C the change is sent without a token if none is there in time (v0.16.4). After step C the Worker refuses it: that last change stays in the browser only, and the next page takes the Worker's older playlist.
+- A change made in the last moment before leaving a page that has been open for more than four and a half minutes is sent with whatever token is in hand. The player asks Ghost for a fresh one at the change, so the gap is the time that takes. Until step C the change is sent without a token if none is there in time (v0.16.4). After step C the Worker refuses it: that last change waits in the browser, and the next page joins it to the Worker's playlist (v0.17.0).
 - `GET /member/:uuid` and `/pick` still ask for the UUID alone. Not looked into here.
 - Nothing here has met Ghost's real token or a real browser's preflight on the playlist route. The check after step A is the first.
 
 ### 4. Fixes after the second review (player v0.16.2 to v0.16.6)
 
-A second independent review of the branch found cases where changes 2 and 3 lost a change that the player before them kept. Each fix is one commit with its own part in `scripts/check_setlists_followups.mjs`, which fails on the player before it.
-
-| Player | What it fixes | Part |
-| --- | --- | --- |
-| v0.16.2 | A slow read dropped the song just added, from the playlist and from the linked setlist. | S |
-| v0.16.3 | A read that failed on return sent the page's older playlist over a newer one. | F |
-| v0.16.4 | A change made just before leaving was lost while the player waited for Ghost, and with a Worker from before change 3. | L |
-| v0.16.5 | A held change was dropped if the member cleared the playlist or moved on before the read was in. | H |
-| v0.16.6 | A store that had not caught up gave the page back an older playlist. | K |
+A second independent review found cases where changes 2 and 3 lost a change that the player before them kept. Each fix has its part in `scripts/check_setlists_followups.mjs`: S, F, L, H and K. The checks stay. The merge has taken the place of the counters and special cases behind S, F, H and K. The fix for leaving the page (L, v0.16.4) stands.
 
 The Worker's tests now hold whichever way the switch is set, and `scripts/check_step_c.mjs` rehearses step C.
 
@@ -368,7 +354,7 @@ Each pairing. "Page" is what the member did here since the base, "Worker" is wha
 | Songs added | Page's | Worker's, then the page's new songs | Worker's, then the page's new songs | The page's new songs | Page's, sent | Page's, waits |
 | Songs removed | Page's | Page's, then the Worker's new songs. The removed songs stay out | The Worker's songs, less the removed ones | Empty | Page's, sent | Page's, waits |
 | Reordered | Page's | Page's order, then the Worker's new songs | Worker's | Empty | Page's, sent | Page's, waits |
-| Cleared | Empty | The Worker's new songs only | The other setlist's songs | Empty | Empty | Empty, waits |
+| Cleared | Empty | The Worker's new songs only | The other setlist's songs | Empty | Empty, nothing sent | Empty, waits |
 | Another setlist opened | Page's, linked | Page's, then the Worker's new songs. Custom playlist | Page's, then the other setlist's songs. Custom playlist | Page's. Custom playlist | Page's, sent | Page's, waits |
 
 Which stands when a removal meets an addition: the addition. The member can take a song out again with one tap, and may not be able to find a lost one. A clear here and a song added on the phone gives a playlist of that one song. A song that was taken out here and put in again on the phone stays.
@@ -377,7 +363,24 @@ Which stands when a removal meets an addition: the addition. The member can take
 
 A page that has not yet had an answer to its first read sends nothing, even when the member leaves. Its change waits in the browser, and the next page joins it to the Worker's copy. A playlist that a browser holds with no base, from an older player, counts as already agreed, so the Worker's copy stands, as before.
 
-The song that is on stays the current song if it is in the joined playlist. If another device took it out, it plays to its end and is no longer in the list.
+The song that is on goes on playing, and stays the current song if it is in the joined playlist. If another device took it out, it plays to its end and is no longer in the list.
+
+The column "Read failed" is what holds until a read works. Then the row's other cells apply. If the member leaves the page first, the Worker joins the two.
+
+The Worker does the same join when a playlist comes in (`playlistToStore` in `worker/playlist.js`). The page reads and then sends, and another device can store a song in between, or the member can leave with no time to read. The Worker has no base: the order that was sent stands, the other songs go at the end, and the link stands if nothing was joined or both name the same. The merge is one function, with the same lines in `player.js` and in the Worker, and a test holds them equal.
+
+Old and new together:
+
+- The player before v0.17.0 gives no marks. What it sends is stored as it is, as today, and it can read what the new player stores. A page with the new player then knows the songs by name. A song taken out on an old page comes back if a page with the new player still has it, since nothing was written down. A song added on either stays.
+- With the Worker from before the merge, the new player works, and one gap is open: a song that another device stores between this page's read and its send. The random test finds it about once in a hundred of its rough sequences. So the Worker goes first.
+
+What it does not do:
+
+- Cloudflare's store can take up to a minute to show a write everywhere. A join made with an old copy can leave out a song stored in that minute by a device far away. That device still has the song, and puts it back at its next exchange if it is open, or if the song waits in its browser.
+- The list of taken-out songs holds the last 1,000, fewer if the playlist is very long. A device that was away for longer than that can bring a removed song back.
+- A read costs the Worker one more request for each change to the playlist, and one for the setlists. Writes to the store, the scarce part, are as before, or one more when two devices' songs are joined.
+
+Checks: `worker/test/playlist-merge.test.js` has every row of the table on the merge itself. Parts M and N of `scripts/check_setlists_followups.mjs` play every row, and the third review's cases, on two devices in Chrome. `scripts/check_playlist_random.mjs` runs the player on two or three simulated devices with wrong clocks and a bad network.
 
 ## Going live the first time
 

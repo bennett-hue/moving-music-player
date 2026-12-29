@@ -144,12 +144,13 @@ A signed-in member's saved setlists follow them from device to device, and Benne
 - `worker/setlists.js` holds `GET` and `PUT /setlists/:uuid` and the backup read, `GET /admin/setlists`.
 - `scripts/setlist_backup.gs` is the script for the backup sheet, and `scripts/restore_setlist.mjs` puts one setlist back.
 
-Three follow-ups wait on the branch `claude/setlists-followups-2026-12-28` (Dec 28, 2026): the playlist's link is checked when the setlists arrive, a page that stayed open reads again when it comes back into view, and the playlist route takes the member's token. `docs/setlists.md`, "Follow-ups of Dec 28, 2026", has what each does and the steps to go live.
+More waits on the branch `claude/setlists-merge-2026-12-28` (Dec 28, 2026): a page that stayed open reads again when it comes back into view, the playlist route takes the member's token, and a member's playlist is joined with the Worker's copy instead of replacing it (player v0.17.0). `docs/setlists.md`, "Follow-ups of Dec 28, 2026" and "The playlist's merge", has what each does and the steps to go live.
 
 ```bash
 cd worker && npm test                    # the worker, the merge and the sheet's script
 node scripts/check_setlists_sync.mjs     # the player as several devices, in headless Chrome
-node scripts/check_setlists_followups.mjs  # the follow-ups: two devices of one member, and the steps of the token move
+node scripts/check_setlists_followups.mjs  # two devices of one member: the follow-ups, the playlist's merge, the token move
+node scripts/check_playlist_random.mjs     # the merge at random, on simulated devices
 ```
 
 ## Roadmap
