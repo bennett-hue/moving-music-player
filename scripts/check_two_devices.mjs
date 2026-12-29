@@ -6,7 +6,8 @@
 //     ONLY=B1,C2 node scripts/check_two_devices.mjs              these
 //     PLAYER_JS=/tmp/old.js node scripts/check_two_devices.mjs   another player
 //
-// Part A must hold for the player before v0.18.0 too: one device, nothing else in play.
+// Part A is one device, nothing else in play. All of it but A5 and A6 must hold for the
+// player before v0.18.0 too. That one shows the old list after Back.
 // Needs what check_setlists_sync.mjs needs. Takes about four minutes.
 import * as L from './player_lab.mjs';
 import { execFileSync } from 'node:child_process';
@@ -263,6 +264,12 @@ const cases = {
     expect(id, 'a row is being moved when the answer comes in: the list does not change under the hand', await look(lp).then((l) => ({ page: l.list })), { page: s('a b c') });
     await lp.evaluate(() => { window.Sortable.active = null; }); await reorder(lp, s('c a b'));
     expect(id, 'and then it has the new order and the phone\'s song', await settled(who, lp, linked('c a b l')), linked('c a b l'));
+  },
+  async C15(id) { // both changes are made to a copy whose time is still to come
+    const { who, p: ph } = await friday(undefined, { skew: 3600000 }); await ph.goto('about:blank');
+    const lp = await tab(await device(who, { skew: 1 }), '/'); const tp = await tab(await device(who, { skew: 1 }), '/');
+    await Promise.all([plus(lp, 's-e'), plus(tp, 's-k')]); await sleep(200); await tp.goto('about:blank');
+    expect(id, '"Friday row" comes from a phone whose clock is an hour ahead, and two other devices each put a song in: it has both', await settled(who, lp, linked('a b c k e')), linked('a b c k e'));
   },
 
   // ---- trouble

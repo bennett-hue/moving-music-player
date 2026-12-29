@@ -1010,12 +1010,12 @@
     const last = line[line.length - 1];
     const seen = lineOf(doc);
     // So many since then that this page's own has dropped off the end.
-    const longAgo = seen.length >= LINE_MAX && seen[0] > last;
+    const longAgo = seen.length >= LINE_MAX && Math.min(...seen) > last;
     return !line.length || seen.includes(last) || longAgo;
   }
   function remember(doc) {
     const at = savedTime(doc);
-    const before = [...new Set(line.concat(lineOf(doc)))].filter((t) => t !== at).sort((a, b) => a - b);
+    const before = [...new Set(line.concat(lineOf(doc)))].filter((t) => t !== at);
     line = before.concat(at).slice(-LINE_MAX);
   }
 
@@ -2894,20 +2894,25 @@
     try { return JSON.parse(localStorage.getItem(setlistsAsideKey(uuid)) || 'null'); } catch (e) { return null; }
   }
 
-  // Every change to a saved setlist gives it a new time: later than that of the copy it was
-  // made to, also when another device's clock runs ahead. The time of that copy goes into
-  // `line`, as with the playlist (remember). So two copies of a setlist show whether one was
-  // made from the other or the two were changed apart.
+  // Every change to a saved setlist gives it a new time. The time of the copy that it was
+  // made to goes into `line`, as with the playlist (remember). So two copies of a setlist
+  // show whether one was made from the other or the two were changed apart. The new time is
+  // later than that of the copy, also when another device's clock runs ahead. Then it is not
+  // the clock's, and a random step keeps two devices from choosing the same.
   const setlistStamp = (set) => Number(set.updated_at || set.created_at) || 0;
   function stampSetlist(set) {
     const was = setlistStamp(set);
-    set.line = [...new Set(lineOf(set).concat(was))].sort((a, b) => a - b).slice(-40);
-    set.updated_at = Math.max(Date.now(), was + 1);
+    const now = Date.now();
+    set.line = [...new Set(lineOf(set).concat(was))].slice(-40);
+    set.updated_at = now > was ? now : was + 1 + Math.floor(Math.random() * 1000);
   }
   // Was this copy made from the one of that time, or from one made from it? If its line does
   // not go back so far, take it that it was: a device that was away for months brings
   // nothing back. A copy with no line comes from a player before v0.18.0.
-  const madeFrom = (set, time) => lineOf(set).includes(time) || lineOf(set)[0] > time;
+  function madeFrom(set, time) {
+    const from = lineOf(set);
+    return from.includes(time) || (from.length > 0 && Math.min(...from) > time);
+  }
 
   // What the member did to saved setlists here since this page last exchanged them. For
   // each: the time of the copy it was done to (0: not known), and the changes.
