@@ -448,13 +448,15 @@ async function checks(browser) {
   await openSaved(lone, 'Friday row');
   await sleep(2600);
   equal(await lone.page.evaluate(() => { const st = JSON.parse(localStorage.getItem('mmp-state-v1') || '{}'); return (st.queue || []).map((x) => x.slug); }), A_SONGS, 'with the Worker out of reach, the member opens "Friday row": the browser has it, the Worker does not hear');
+  await lone.page.goto('about:blank');
   lone.down = false;
   await load(lone);
-  equal(await lone.page.evaluate(() => { const st = JSON.parse(localStorage.getItem('mmp-state-v1') || '{}'); return (st.queue || []).map((x) => x.slug); }), K_SONGS, 'the next page brings the older playlist back from the Worker');
+  equal(await lone.page.evaluate(() => { const st = JSON.parse(localStorage.getItem('mmp-state-v1') || '{}'); return (st.queue || []).map((x) => x.slug); }), A_SONGS, 'the next page still has it, though the Worker answers with the older playlist (since v0.18.0)');
   await add(lone, 'playable-x-one');
   await sleep(4500);
-  equal(slugsAt(DEE, 'Friday row'), A_SONGS, 'a song added now does not write that playlist over "Friday row"');
-  equal(slugsAt(DEE, 'Kids songs'), [...K_SONGS, 'playable-x-one'], 'it goes into "Kids songs", the setlist that playlist came from');
+  equal(slugsAt(DEE, 'Friday row'), [...A_SONGS, 'playable-x-one'], 'a song added now goes into "Friday row", the setlist that is open');
+  equal(slugsAt(DEE, 'Kids songs'), K_SONGS, 'and not into "Kids songs", which the Worker had last');
+  check(await until(() => (playlistAt(DEE) || {}).linkedSetlistId === storedList(DEE, 'Friday row').id), 'and the Worker holds "Friday row" as the open one');
 
   console.log('\nSomeone else writes to a member\'s playlist');
   const mark = await device(browser, 'member whose playlist is written to', EVE);
