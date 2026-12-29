@@ -19,10 +19,10 @@
 //   2. Every device and the Worker show the same playlist, with no song in it twice.
 //   3. A saved setlist holds only songs that were put into it: when it was saved, or added
 //      while the playlist was linked to it.
-//   4. The song that is on is the current song for as long as it is in the playlist. Left
-//      out: a song that the member took out on this page while it was still loading. It
-//      starts to play all the same, as it did before the merge.
-//
+//   4. The song that is on is the current song for as long as it is in the playlist. One
+//      song is excused, until it is the current song again: one that the member took out
+//      on this page and that plays all the same. That happens when it was still loading,
+//      or when an empty setlist was opened, and it is so in the player before the merge.
 //   5. With CALM=1 the network is always good and every open page has read the last step
 //      before the next one. Then each page shows exactly the songs that were added and not
 //      taken out since.
@@ -203,13 +203,14 @@ async function sequence(seed) {
   let step = 0;
   const added = (s, link) => { lastAdd.set(s, ++step); if (link && allowed.has(link)) allowed.get(link).add(s); };
   const say = (d, what) => { if (SHOW) console.log(String(Math.round((w.now - 1.8e12) / 100) / 10).padStart(8) + 's  ' + d.name + ' ' + what); };
+  const took = (d, list) => { d.page.took = (d.page.took || []).concat(list); };
   const acts = {
     add(d) { const s = pick(pool.filter((x) => !d.page.door.slugs().includes(x)).concat(pool[0])); if (d.page.door.slugs().includes(s)) return; const link = d.page.door.link(); say(d, 'add ' + s); d.page.win.MMP.toggleSong({ slug: s, title: s }); added(s, link); },
-    remove(d) { const s = pick(d.page.door.slugs()); if (!s) return; say(d, 'remove ' + s); d.page.win.MMP.toggleSong({ slug: s, title: s }); lastOut.set(s, ++step); d.page.took = [s]; },
+    remove(d) { const s = pick(d.page.door.slugs()); if (!s) return; say(d, 'remove ' + s); d.page.win.MMP.toggleSong({ slug: s, title: s }); lastOut.set(s, ++step); took(d, [s]); },
     reorder(d) { const o = d.page.door.slugs(); if (o.length < 2) return; o.sort(() => w.random() - 0.5); say(d, 'reorder ' + o); d.page.door.reorder(o); },
-    clear(d) { say(d, 'clear'); d.page.took = d.page.door.slugs(); d.page.door.slugs().forEach((s) => lastOut.set(s, ++step)); d.page.door.clear(); },
+    clear(d) { say(d, 'clear'); took(d, d.page.door.slugs()); d.page.door.slugs().forEach((s) => lastOut.set(s, ++step)); d.page.door.clear(); },
     save(d) { if (!d.page.door.slugs().length) return; d.page.name = 'L' + (++step); say(d, 'save ' + d.page.name); d.page.door.save(); allowed.set(d.page.door.link(), new Set(d.page.door.slugs())); },
-    open(d) { const id = pick(Object.keys(d.page.door.lists())); if (!id) return; const was = d.page.door.slugs(); d.page.door.open(id); was.forEach((s) => lastOut.set(s, ++step)); d.page.door.slugs().forEach((s) => added(s, null)); say(d, 'open ' + id + ' ' + d.page.door.slugs()); },
+    open(d) { const id = pick(Object.keys(d.page.door.lists())); if (!id) return; const was = d.page.door.slugs(); took(d, was); d.page.door.open(id); was.forEach((s) => lastOut.set(s, ++step)); d.page.door.slugs().forEach((s) => added(s, null)); say(d, 'open ' + id + ' ' + d.page.door.slugs()); },
     leave(d) { say(d, 'leave'); d.leave(); },
     back(d) { say(d, 'comes back into view'); d.comeBack(); },
     bad(d) { if (CALM) return; d.net = { fail: pick([0, 0.3, 1]), lost: pick([0, 0.3]), slow: pick([0, 0.5, 1]) }; say(d, 'network ' + JSON.stringify(d.net)); },
@@ -220,6 +221,8 @@ async function sequence(seed) {
     for (const d of devices) {
       if (!d.page || d.page.audio.paused || !d.page.audio.src) continue;
       const s = d.page.audio.src.split('/')[4];
+      // Excused until it is the current song again: see rule 4.
+      if (d.page.door.on() === s) d.page.took = (d.page.took || []).filter((x) => x !== s);
       if (d.page.door.slugs().includes(s) && d.page.door.on() !== s && !(d.page.took || []).includes(s)) wrong.push('4: ' + d.name + ' plays ' + s + ', and the current song is ' + d.page.door.on());
     }
   };
