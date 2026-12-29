@@ -234,7 +234,7 @@ Every one of these runs against stand-ins: tokens signed in the script, a Map in
 
 ## Follow-ups of Dec 28, 2026
 
-Changes made after the go-live. Number 1 is live: the Site header code was pinned to `c72f454` at 4:10 pm Eastern on Dec 28, 2026, and Bennett tried it on two devices. Number 2 waits for his yes.
+Changes made after the go-live. Number 1 went live at 4:10 pm Eastern on Dec 28, 2026 (the Site header code was pinned to `c72f454`), and Bennett tried it on two devices. Number 2 went live at 7:20 am Eastern on Dec 29, 2026, on his yes (pinned to `27fb14f`).
 
 Its page check is `scripts/check_setlists_followups.mjs`. It plays one member on a phone and a laptop. Unlike the first page check, it lets the Worker's own answer decide whether a browser may send a request, as a real browser does.
 
@@ -310,13 +310,13 @@ The pages never ended up different, and no list held a song twice. What is left 
 
 Not tested: a real phone, Safari, Ghost's real token, Cloudflare's real store, and the front page check, which needs a local Ghost.
 
-Going live. No Worker deploy.
+It is live. Nothing was deployed, because no file under `worker/` changed. The branch went into `main` as `27fb14f`, and in Ghost Admin, Settings, Code injection, Site header, one word of the `player.js` line changed from `c72f454` to `27fb14f`. `ghost/codeinjection-head.html` holds the same text.
 
-1. Bennett says yes. Claude brings the branch into `main` and pushes. Nothing deploys, because no file under `worker/` changes.
-2. In Ghost Admin, Settings, Code injection, Site header: in the `player.js` line, change `c72f454` to the commit that Claude names when it asks, and save. Change that one line only.
-3. Claude puts the same line into `ghost/codeinjection-head.html` and pushes, so the repository says what the site does.
-4. Close every tab of the site on both devices, and open it fresh. An open page keeps the player it was loaded with.
-5. Try it: with the same setlist open on both, take your hand off the laptop and add a song on the phone. Wait twenty seconds, then move the mouse on the laptop: the song shows within a second or two. If it does not, wait a minute and move the mouse again: Cloudflare can take that long. Add another song there, and look for both under My lists on the phone.
+To try it:
+
+1. Close every tab of the site on both devices, and open it fresh. An open page keeps the player it was loaded with.
+2. With the same setlist open on both, take your hand off the laptop and add a song on the phone. Wait twenty seconds, then move the mouse on the laptop: the song shows within a second or two. If it does not, wait a minute and move the mouse again: Cloudflare can take that long.
+3. Add another song on the laptop, and look for both under My lists on the phone.
 
 To undo: put `c72f454` back in that line, and save. The player from before can use everything that this one stores. It does not look for a song that waits in the browser. Open pages keep the player they have until they are reloaded.
 
