@@ -1,7 +1,16 @@
 /*!
- * Moving Music Player v0.15.1
+ * Moving Music Player v0.18.0
  * Fixed-bottom playlist audio player for movingmusic.works
  * https://github.com/bennett-hue/moving-music-player
+ *
+ * v0.18.0: what a member does on one page or device is no longer lost to another. The page
+ * notes each change. When the Worker's copy of the playlist comes in, at the start of a
+ * page, when the member comes back to it, or just before the page sends its own, the noted
+ * changes are made again on top of it. So a song added in a page's first second stays, and
+ * a page that stood open shows what was done on the phone. A saved setlist that two devices
+ * changed keeps the changes of both, and a page that has it open shows them. If no other
+ * device is in play, all works as in v0.15.1. The Worker is as it was. (0.15.2 to 0.17.1
+ * were tried on branches and never went live.) See "Two devices" in docs/setlists.md.
  *
  * v0.15.1: the playlist's link to a saved setlist is checked when the setlists arrive
  * from the Worker too, and not only when a playlist arrives. If the linked setlist no
@@ -76,6 +85,7 @@
     syncUrl: 'https://mmp-sync.bennett-727.workers.dev',
     sortableCdn: 'https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js',
     namedSetlistsKey: 'mm-named-setlists-v1',
+    waitingKey: 'mm-playlist-waiting-v1',
     deletedSetlistsKey: 'mm-named-setlists-deleted-v1',
     setlistsOwnerKey: 'mm-named-setlists-owner-v1',
     starterCacheKey: 'mm-starter-setlists-v3',
@@ -957,6 +967,75 @@
   let memberUuidFetched = false;
   let pushTimer = null;
 
+  // ----- what the member did here -----
+  // A page opens with the playlist this browser kept. The Worker's copy comes a moment
+  // later and takes its place. What the member did in that moment used to go with the old
+  // list: a song added as the page opened was gone a second later. So every change is
+  // noted, and when a copy comes in from the Worker the noted changes are made again on
+  // top of it (replay). A change is held once the Worker has answered a request with it.
+  //   put: a song put in, after the song with the slug `after`, or at the end without one
+  //   out: the slug of a song taken out
+  //   order: every slug in its new place
+  //   whole: a whole playlist was chosen here (a setlist opened, a clear). It stands.
+  //   saved: the playlist was saved as the setlist with this id
+  let noted = [];
+  let signedOut = false;
+  // Has the Worker told this page what playlist it holds?
+  let heard = false;
+  // Did this page open with songs that this browser kept?
+  let openedWithSongs = false;
+  // When the read that is on its way began. 0: none is.
+  let readingSince = 0;
+  let readTurn = 0;
+  let readAt = 0;
+  const SLEPT_MS = 8 * 1000;
+  // The send is waiting for a look at the Worker's copy.
+  let sendWaits = false;
+  // The playlists this page knows the Worker to have held, newest last, and when the
+  // newest was saved. Cloudflare's store can answer with an old copy for up to a minute.
+  let known = [];
+  let knownSavedAt = 0;
+
+  // into: the setlist the playlist was linked to then. The change went into it too.
+  function noteChange(change) {
+    if (signedOut) return;
+    noted.push(change);
+    if (!change.put && !change.out && !change.order) return;
+    change.into = loadNamedSetlists()[state.linkedSetlistId] ? state.linkedSetlistId : null;
+    if (change.into) noteSetlistChange(change);
+  }
+  const unsent = () => noted.some((n) => !n.held);
+  const dropHeld = () => { noted = noted.filter((n) => !n.held); };
+  const slugsOf = (list) => list.map((s) => s.slug);
+  const sameSlugs = (a, b) => a.length === b.length && a.every((s, i) => !!s && !!b[i] && s.slug === b[i].slug);
+  const hasSong = (list, slug) => list.some((s) => !!s && s.slug === slug);
+
+  // The songs of `list` with the noted changes made again, in the order they were made.
+  function replay(list, changes) {
+    const out = list.slice();
+    const at = (slug) => out.findIndex((s) => s.slug === slug);
+    changes.forEach((c) => {
+      if (c.put && at(c.put.slug) < 0) {
+        out.splice(c.after === undefined ? out.length : at(c.after) + 1, 0, c.put);
+      } else if (c.out && at(c.out) >= 0) {
+        out.splice(at(c.out), 1);
+      } else if (c.order) {
+        const place = (s) => { const i = c.order.indexOf(s.slug); return i < 0 ? c.order.length : i; };
+        out.sort((a, b) => place(a) - place(b));
+      }
+    });
+    return out;
+  }
+  // Two devices changed the same list. Every song that either has stays, except those the
+  // member took out here: `theirs` with this device's changes made again, and each song
+  // that only this device has put back after the song it follows here.
+  function joinSongs(theirs, mine, changes) {
+    const out = replay(theirs, changes);
+    const at = (slug) => out.findIndex((s) => s.slug === slug);
+    mine.forEach((s, i) => { if (at(s.slug) < 0) out.splice(i > 0 ? at(mine[i - 1].slug) + 1 : 0, 0, s); });
+    return out;
+  }
+
   async function fetchMemberUuid() {
     if (memberUuidFetched) return memberUuid;
     memberUuidFetched = true;
@@ -970,41 +1049,47 @@
     } catch (e) { return null; }
   }
 
+  // null: the Worker holds no playlist for this member. undefined: it did not answer.
   async function fetchRemotePlaylist(uuid) {
     try {
       const r = await fetch(`${CONFIG.syncUrl}/playlist/${uuid}`);
-      if (!r.ok) return null;
+      if (!r.ok) return undefined;
       const txt = await r.text();
       if (!txt || txt === 'null') return null;
-      return JSON.parse(txt);
-    } catch (e) { return null; }
+      const doc = JSON.parse(txt);
+      return doc && Array.isArray(doc.queue) ? doc : null;
+    } catch (e) { return undefined; }
   }
 
   function buildSyncPayload() {
     return {
       // Which saved setlist this playlist is linked to. See applyRemoteQueue.
       linkedSetlistId: state.linkedSetlistId || null,
-      queue: state.queue.map(q => ({
-        slug: q.slug, title: q.title,
-        isPaid: !!q.isPaid, isMembers: !!q.isMembers,
-        audioUrl: q.audioUrl || null,
-        youtubeId: q.youtubeId || null,
-        ytStart: q.ytStart || 0,
-        ytEnd: q.ytEnd || null,
-      })),
+      // An intro list, a songbook or a shared list, by name. See joinRemoteQueue.
+      label: (!state.linkedSetlistId && state.queueLabel) || undefined,
+      queue: state.queue.map(setlistSong),
       savedAt: Date.now(),
     };
   }
 
   function pushPlaylistNow() {
     if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
+    sendWaits = false;
     if (!memberUuid) return;
+    const doc = buildSyncPayload();
+    const sent = noted.slice();
+    remember(doc);
     try {
       fetch(`${CONFIG.syncUrl}/playlist/${memberUuid}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildSyncPayload()),
+        body: JSON.stringify(doc),
         keepalive: true,
+      }).then((r) => {
+        if (!r.ok) return;
+        sent.forEach((n) => { n.held = true; });
+        // An answer that is on its way may be older than this. It needs the notes still.
+        if (!readingSince) dropHeld();
       }).catch(() => {});
     } catch (e) {}
   }
@@ -1012,8 +1097,66 @@
   function schedulePush() {
     if (!memberUuid) return;
     if (pushTimer) clearTimeout(pushTimer);
-    pushTimer = setTimeout(pushPlaylistNow, 2000);
+    pushTimer = setTimeout(sendPlaylist, 2000);
   }
+
+  // Looks at the Worker's copy, then sends. Another device may have changed the playlist
+  // since this page last looked (takeIn). If a look is on its way already, the send waits
+  // for it, eight seconds at most.
+  function sendPlaylist() {
+    if (readingSince && Date.now() - readingSince < 8000) {
+      pushTimer = setTimeout(sendPlaylist, 250);
+      return;
+    }
+    pushTimer = null;
+    sendWaits = true;
+    syncFromRemote(true);
+  }
+
+  // Leaving the page with a change still waiting: there is no time to look first, so the
+  // playlist goes as it stands. Not from a page that opened with no songs and has not
+  // heard from the Worker yet: that would put one new song over the whole playlist. The
+  // songs put in there wait in the browser, and this member's next page puts them in.
+  function sendOnLeaving() {
+    if (heard || openedWithSongs) {
+      if ((pushTimer || sendWaits) && memberUuid) pushPlaylistNow();
+      return;
+    }
+    const songs = noted.filter((n) => n.put && inPlaylist(n.put.slug) >= 0).map((n) => setlistSong(n.put));
+    try {
+      if (songs.length) localStorage.setItem(CONFIG.waitingKey, JSON.stringify({ uuid: memberUuid, at: Date.now(), songs }));
+    } catch (e) {}
+  }
+  function putInWaitingSongs(uuid) {
+    let kept = null;
+    try {
+      kept = JSON.parse(localStorage.getItem(CONFIG.waitingKey) || 'null');
+      localStorage.removeItem(CONFIG.waitingKey);
+    } catch (e) {}
+    if (!kept || !Array.isArray(kept.songs) || (kept.uuid && kept.uuid !== uuid) || Date.now() - kept.at > 24 * 60 * 60 * 1000) return;
+    const before = state.queue.length;
+    tracksFrom(kept.songs).forEach((t) => {
+      if (inPlaylist(t.slug) >= 0) return;
+      state.queue.push(t);
+      noteChange({ put: t });
+    });
+    if (state.queue.length === before) return;
+    persistStateNow();
+    schedulePush();
+    syncLinkedSetlist();
+    renderQueue();
+    renderCardButtons();
+  }
+
+  const linkIn = (doc) => ('linkedSetlistId' in doc ? doc.linkedSetlistId || null : state.linkedSetlistId || null);
+  const songsIn = (doc) => doc.queue.filter((q) => !!q && typeof q.slug === 'string' && q.slug);
+  const keyOf = (doc) => JSON.stringify([linkIn(doc), slugsOf(songsIn(doc))]);
+  function remember(doc, key = keyOf(doc)) {
+    known = known.filter((k) => k !== key).concat(key).slice(-60);
+    knownSavedAt = Number(doc.savedAt) || 0;
+  }
+  // Is this what the page knew already, or an old copy of it?
+  const isOldNews = (doc) => known.includes(keyOf(doc)) && !((Number(doc.savedAt) || 0) > knownSavedAt);
 
   // A playlist from the Worker takes the place of the one in this browser. The player
   // writes every change to a linked playlist back into its saved setlist
@@ -1028,22 +1171,55 @@
   // playlist, so nothing else a playlist carries (titles, audio addresses) can reach a
   // setlist. The playlist route does not check who is asking, so what arrives here may
   // not be what this member's own browser sent.
-  function applyRemoteQueue(remote) {
-    if (!remote || !Array.isArray(remote.queue)) return;
-    const currentSlug = state.currentIdx >= 0 && state.queue[state.currentIdx]
-      ? state.queue[state.currentIdx].slug : null;
-    const cardBySlug = new Map(state.cardsOnPage.map(c => [c.slug, c]));
-    const incoming = remote.queue.filter(q => !!q && typeof q.slug === 'string' && q.slug);
-    const sameSongs = (list) => Array.isArray(list) && list.length === incoming.length
-      && list.every((s, i) => !!s && s.slug === incoming[i].slug);
-    const linkId = ('linkedSetlistId' in remote) ? remote.linkedSetlistId : state.linkedSetlistId;
-    const set = (typeof linkId === 'string' && linkId) ? (loadNamedSetlists()[linkId] || null) : null;
-    const isThatSetlist = !!set && sameSongs(set.songs);
+  //
+  // What the member did here in the meantime is made again on top of it. If that puts the
+  // songs of the setlist this page is linked to back in place, the page's link stands: the
+  // change is in that setlist already. A change that went into another setlist than the one
+  // the Worker's playlist is linked to stays there. Returns whether the Worker needs the
+  // result, or null if this page keeps its own playlist.
+  function applyRemoteQueue(remote, cameBack) {
+    const on = state.queue[state.currentIdx] || null;
+    const incoming = songsIn(remote);
+    const linkId = linkIn(remote);
+    const sets = loadNamedSetlists();
+    const songsOfSet = (id) => (typeof id === 'string' && sets[id] && Array.isArray(sets[id].songs) ? sets[id].songs : null);
+    const set = songsOfSet(linkId);
+    // The setlist may be ahead of the playlist: a page can end between storing the one and
+    // the other. If it came in just now and holds every song of the playlist, it is shown.
+    const isThatSetlist = !!set && (sameSlugs(set, incoming)
+      || (setlistsSyncedAt >= readAt && incoming.every((s) => hasSong(set, s.slug))));
+    const theirs = isThatSetlist ? set : incoming;
     // The playlist this browser already has, linked to the same setlist: leave it be. It
     // holds what this browser has itself learned about each song, such as where its audio
     // is, and a song that is playing goes on across pages.
-    if (isThatSetlist && state.linkedSetlistId === linkId && sameSongs(state.queue)) return;
-    state.queue = (isThatSetlist ? set.songs : incoming).map(sq => {
+    if ((isThatSetlist || cameBack) && (state.linkedSetlistId || null) === linkId && sameSlugs(state.queue, theirs)) {
+      return !sameSlugs(theirs, incoming);
+    }
+    const changes = noted.filter((n) => !n.into || n.into === linkId);
+    const next = replay(tracksFrom(theirs), changes);
+    const at = on ? next.findIndex((t) => t.slug === on.slug) : -1;
+    // A page that is playing keeps its playlist if the song that is on is not in the other.
+    if (cameBack && on && at < 0 && isCurrentlyPlaying()) return joinRemoteQueue(remote) ? false : null;
+    if (at >= 0) next[at] = on;
+    const changed = !sameSlugs(next, incoming);
+    const own = noted.length ? songsOfSet(state.linkedSetlistId) : null;
+    if (!sameSlugs(state.queue, next)) state.queueLabel = null;
+    state.queue = next;
+    state.currentIdx = at;
+    if (!(own && sameSlugs(own, next))) {
+      state.linkedSetlistId = isThatSetlist ? linkId : null;
+      if (isThatSetlist && !sameSlugs(next, theirs)) syncLinkedSetlist();
+    }
+    persistStateNow();
+    renderQueue();
+    renderCardButtons();
+    if (state.currentIdx < 0) renderTrack();
+    return changed;
+  }
+
+  function tracksFrom(songs) {
+    const cardBySlug = new Map(state.cardsOnPage.map(c => [c.slug, c]));
+    return songs.map(sq => {
       const card = cardBySlug.get(sq.slug);
       const audioUrl = (card && card.audioUrl) || sq.audioUrl || null;
       const youtubeId = sq.youtubeId || null;
@@ -1061,13 +1237,27 @@
         cardEl: card ? card.cardEl : null,
       };
     });
-    state.linkedSetlistId = isThatSetlist ? linkId : null;
-    if (currentSlug) {
-      const newIdx = state.queue.findIndex(t => t.slug === currentSlug);
-      state.currentIdx = newIdx;
-    } else {
-      state.currentIdx = -1;
-    }
+  }
+
+  // Another device has sent a playlist since this page last looked, and this page is in use:
+  // it is about to send its own, or it is playing. Songs in a playlist that is no saved
+  // setlist are nowhere else, so if both are of that kind the two are joined. A playlist
+  // someone made (an intro list, a songbook, a shared one: it has a label) can be had
+  // again. A saved setlist that both have open was joined a moment ago, with the setlists
+  // (exchangeSetlists). In all other cases the page in use keeps its playlist as it is.
+  function joinRemoteQueue(remote) {
+    if (state.linkedSetlistId || linkIn(remote) || remote.label) return false;
+    showSongs(joinSongs(tracksFrom(songsIn(remote)), state.queue, noted));
+    return true;
+  }
+
+  // Puts these songs in the playlist. This page's own copy of a song stands, so the song
+  // that is on goes on.
+  function showSongs(tracks) {
+    const on = state.queue[state.currentIdx] || null;
+    const own = new Map(state.queue.concat(on || []).map((t) => [t.slug, t]));
+    state.queue = tracks.map((t) => own.get(t.slug) || t);
+    state.currentIdx = on ? state.queue.indexOf(on) : -1;
     persistStateNow();
     renderQueue();
     renderCardButtons();
@@ -1077,35 +1267,114 @@
   // The same comparison, made when the setlists arrive from the Worker (exchangeSetlists).
   // Another device may have changed or deleted the setlist this page's playlist is linked
   // to. The playlist on the page is then no longer that setlist, and the next change here
-  // would write this page's songs over the other device's. So the link holds only while
-  // the linked setlist has the same songs, in the same order, as the playlist. Otherwise
-  // the playlist is linked to nothing, and a change to it goes into no setlist.
-  function unlinkIfSetlistMovedOn() {
+  // would write this page's songs over the other device's. If the setlist still holds every
+  // song on the page, the page shows the setlist as it is now. Otherwise the playlist is
+  // linked to nothing, and a change to it goes into no setlist.
+  function followLinkedSetlist() {
     const id = state.linkedSetlistId;
     if (!id) return;
     const set = loadNamedSetlists()[id];
-    const holds = !!set && Array.isArray(set.songs) && set.songs.length === state.queue.length
-      && set.songs.every((s, i) => !!s && s.slug === state.queue[i].slug);
-    if (holds) return;
+    const songs = set && Array.isArray(set.songs) ? set.songs.filter((s) => !!s && !!s.slug) : null;
+    if (songs && sameSlugs(songs, state.queue)) return;
+    if (songs && state.queue.every((t) => hasSong(songs, t.slug))) {
+      showSongs(tracksFrom(songs));
+      // While a read is on its way, what the Worker answers decides (takeIn).
+      if (!readingSince) schedulePush();
+      return;
+    }
     state.linkedSetlistId = null;
     state.queueLabel = null;
     persistStateNow();
   }
 
-  async function syncFromRemote() {
+  // Asks the Worker what it holds: when the page opens, when the member comes back to it,
+  // and before each send (`sending`). No answer: once more, three seconds later. An answer
+  // that took very long is out of date: the page slept, with the lid shut or the phone
+  // locked. Then it asks again too.
+  async function syncFromRemote(sending, again) {
+    const turn = ++readTurn;
     const uuid = await fetchMemberUuid();
-    if (!uuid) return;
+    if (!uuid) {
+      signedOut = true;
+      noted = [];
+      try { localStorage.removeItem(CONFIG.waitingKey); } catch (e) {}
+      return;
+    }
+    readingSince = readAt = Date.now();
+    const atMost = (ms, answer) => Promise.race([answer, new Promise((resolve) => setTimeout(resolve, ms))]);
     // The setlists come first, so that a playlist linked to a setlist is compared with
     // that setlist as it stands now (applyRemoteQueue). The wait is capped: a slow
     // exchange must not hold the playlist back.
-    const setlists = syncSetlistsFromRemote(uuid).catch(() => {});
-    const remote = await fetchRemotePlaylist(uuid);
-    await Promise.race([setlists, new Promise((resolve) => setTimeout(resolve, 3000))]);
-    if (remote && Array.isArray(remote.queue)) {
-      applyRemoteQueue(remote);
-    } else if (state.queue.length > 0) {
-      pushPlaylistNow();
+    const setlists = !sending || state.linkedSetlistId || setlistsPushTimer
+      ? syncSetlistsFromRemote(uuid).catch(() => {}) : null;
+    const asked = fetchRemotePlaylist(uuid);
+    const remote = await (sending ? atMost(4000, asked) : asked);
+    await atMost(3000, setlists);
+    if (turn !== readTurn) return;
+    if (!again && Date.now() - readAt > SLEPT_MS) return syncFromRemote(sending, true);
+    readingSince = 0;
+    if (remote === undefined && !again && sending) {
+      if (pushTimer) clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => { pushTimer = null; syncFromRemote(true, true); }, 3000);
+      return;
     }
+    if (remote === undefined && !again && !heard) {
+      sendWaits = unsent();
+      setTimeout(() => { if (!heard && !readingSince) syncFromRemote(false, true); }, 3000);
+      return;
+    }
+    takeIn(remote, sending);
+    dropHeld();
+    if (heard && !sending) putInWaitingSongs(uuid);
+  }
+
+  // What to do with the answer.
+  //   A page that opens, or that the member comes back to, takes the Worker's playlist and
+  //   makes the member's own changes again on top of it. A whole playlist chosen here in
+  //   the meantime stands.
+  //   A page that is about to send joins the Worker's playlist with its own if another
+  //   device has sent one since (joinRemoteQueue).
+  // With no other device in play, the page's playlist stays as it is. So does that of a page
+  // the member came back to, if the Worker's playlist is a saved setlist and the setlists
+  // did not come in.
+  function takeIn(remote, sending) {
+    const first = !heard;
+    if (remote === undefined) {
+      // No answer. A change made here still goes, unless it would put one new song over a
+      // playlist this page has not seen.
+      if ((sending || unsent()) && (heard || openedWithSongs)) pushPlaylistNow();
+      else sendWaits = false;
+      return;
+    }
+    heard = true;
+    if (!remote) {
+      if (sending || state.queue.length > 0) pushPlaylistNow();
+      return;
+    }
+    let owed = sending || unsent();
+    if (first || !isOldNews(remote)) {
+      if (noted.some((n) => n.whole || (n.saved && !first))) {
+        remember(remote);
+      } else if (sending && !first) {
+        remember(remote);
+        joinRemoteQueue(remote);
+      } else if (first || !linkIn(remote) || setlistsSyncedAt >= readAt) {
+        const key = keyOf(remote);
+        const changed = applyRemoteQueue(remote, !first);
+        if (changed !== null) remember(remote, key);
+        owed = owed || !!changed;
+      }
+    }
+    if (owed) pushPlaylistNow();
+  }
+
+  // A page that stays open learns nothing from the member's other devices. So it asks again
+  // when the member comes back to it: not within 15 seconds of the last time, but always
+  // when the Back button brings an old page back.
+  function readOnReturn(fromBack) {
+    if (document.visibilityState !== 'visible' || !memberUuid || readingSince) return;
+    if (!fromBack && Date.now() - readAt < 15 * 1000) return;
+    syncFromRemote();
   }
 
   // ----- card scan (separate from the user's playlist) -----
@@ -1270,6 +1539,7 @@
   // playing immediately. The rest of the queue is preserved and resumes
   // after this song finishes. Distinct from addToPlaylist, which only
   // appends and auto-starts when the queue was empty.
+  const noteCutIn = (i) => noteChange({ put: state.queue[i], after: i > 0 ? state.queue[i - 1].slug : null });
   function playNowCutInLine(card) {
     if (!card) return;
     const insertAt = state.currentIdx >= 0
@@ -1284,6 +1554,7 @@
       loaded: !!card.audioUrl,
       cardEl: card.cardEl,
     });
+    noteCutIn(insertAt);
     if (state.queueLabel) state.queueLabel = null;
     persistStateNow();
     schedulePush();
@@ -1407,6 +1678,7 @@
       loaded: !!card.audioUrl,
       cardEl: card.cardEl,
     });
+    noteChange({ put: state.queue[state.queue.length - 1] });
     return true;
   }
 
@@ -1431,6 +1703,7 @@
       ytEnd: opts.endSec || null,
       sourceUrl: opts.sourceUrl || null,
     });
+    noteChange({ put: state.queue[state.queue.length - 1] });
     return true;
   }
 
@@ -1479,6 +1752,7 @@
       ytEnd: opts.endSec || null,
       sourceUrl: opts.sourceUrl || null,
     });
+    noteCutIn(insertAt);
     if (state.queueLabel) state.queueLabel = null;
     persistStateNow();
     schedulePush();
@@ -1530,7 +1804,7 @@
   function playList(name, songs) {
     if (!songs.length) return;
     const before = { queue: state.queue, currentIdx: state.currentIdx, linkedSetlistId: state.linkedSetlistId, queueLabel: state.queueLabel };
-    const refresh = () => { persistStateNow(); schedulePush(); renderQueue(); renderTrack(); };
+    const refresh = () => { noteChange({ whole: true }); persistStateNow(); schedulePush(); renderQueue(); renderTrack(); };
     state.queue = songs.map((song) => songItem(song));
     state.currentIdx = -1;
     state.linkedSetlistId = null;
@@ -1627,6 +1901,7 @@
       titleEl.textContent = 'Tap + on a song to start';
       titleEl.classList.add('mmp-title-empty');
     }
+    noteChange({ whole: true });
     persistStateNow();
     schedulePush();
     renderQueue();
@@ -1744,6 +2019,7 @@
     if (idx < 0) return;
     const wasCurrent = state.currentIdx === idx;
     state.queue.splice(idx, 1);
+    noteChange({ out: slug });
     if (state.queueLabel) state.queueLabel = null;
     if (wasCurrent) {
       if (audio) audio.pause();
@@ -1959,6 +2235,14 @@
   // page → add all visible songs and play. Single post → load that one.
   // Anywhere else (home/about) → load the Intro Songs starter setlist.
   function handleIdleTap() {
+    // Before the Worker has told this page what playlist the member has, these songs are
+    // only something to play meanwhile. They are not put on top of that playlist.
+    const before = noted;
+    if (!heard) noted = [];
+    startSomething();
+    if (!heard) noted = before;
+  }
+  function startSomething() {
     if (state.queue.length > 0) {
       const idx = state.queue.findIndex(t => !lockedFor(t));
       if (idx >= 0) playIdx(idx);
@@ -2523,15 +2807,44 @@
     try { return JSON.parse(localStorage.getItem(setlistsAsideKey(uuid)) || 'null'); } catch (e) { return null; }
   }
 
+  // What the member did to saved setlists here since this page last exchanged them. For
+  // each: the time of the copy it was done to, and the changes. When another device has
+  // changed the same setlist since, the later copy used to win whole, and a song that the
+  // other device had put in was gone from it on every device. Now the two are joined.
+  let setlistChanges = {};
+  const setlistStamp = (set) => Number(set.updated_at || set.created_at) || 0;
+  function noteSetlistChange(change) {
+    if (!setlistChanges[change.into]) {
+      setlistChanges[change.into] = { since: setlistStamp(loadNamedSetlists()[change.into]), changes: [] };
+    }
+    setlistChanges[change.into].changes.push(change);
+  }
+  function joinSetlists(local, remote, done) {
+    Object.keys(done).forEach((id) => {
+      const mine = local.lists[id];
+      const theirs = remote.lists[id];
+      if (!mine || !Array.isArray(mine.songs) || !theirs || !Array.isArray(theirs.songs)) return;
+      if (!(setlistStamp(theirs) > done[id].since)) return;
+      const good = (list) => list.filter((x) => !!x && typeof x.slug === 'string' && x.slug);
+      local.lists[id] = Object.assign({}, theirs, {
+        songs: joinSongs(good(theirs.songs), good(mine.songs), done[id].changes).map(setlistSong),
+        updated_at: Math.max(Date.now(), setlistStamp(theirs) + 1),
+      });
+      if (theirs.shareId) scheduleSharedPush(local.lists[id]);
+    });
+  }
+
   // The one exchange with the Worker: read its copy, merge it with this browser's, keep
   // the result here, and send it back if the Worker's copy lacks any of it. It runs on
   // page load and a few seconds after each change to a saved setlist. Nothing is sent
   // unless the Worker answered and this browser kept the merged setlists, so a page that
   // is offline, or cannot store (private mode, storage full), never writes over the
   // Worker's copy.
-  async function exchangeSetlists(uuid) {
+  async function exchangeSetlists(uuid, again) {
+    const asked = Date.now();
     const remote = await fetchRemoteSetlists(uuid);
     if (remote === undefined) return;
+    if (!again && Date.now() - asked > SLEPT_MS) return exchangeSetlists(uuid, true);
     const now = Date.now();
     let owner = null;
     try { owner = localStorage.getItem(CONFIG.setlistsOwnerKey); } catch (e) {}
@@ -2546,16 +2859,21 @@
       try { localStorage.setItem(setlistsAsideKey(owner), JSON.stringify(kept)); } catch (e) { return; }
       local = { lists: {}, deleted: {} };
     }
+    const here = setlistsDocKey(local);
+    const waiting = setlistsPushTimer;
+    const done = {};
+    Object.keys(setlistChanges).forEach((id) => { done[id] = { since: setlistChanges[id].since, changes: setlistChanges[id].changes.slice() }; });
+    if (mine && remote) joinSetlists(local, remote, done);
     let merged = mergeSetlistDocs(local, remote || {}, now);
     const aside = readSetlistsAside(uuid);
     if (aside) merged = mergeSetlistDocs(merged, aside, now);
     const mergedKey = setlistsDocKey(merged);
-    if (!mine || mergedKey !== setlistsDocKey(local)) {
+    if (!mine || mergedKey !== here) {
       writeNamedSetlists(merged.lists);
       writeDeletedSetlists(merged.deleted);
       if (setlistsDocKey(localSetlistsDoc()) !== mergedKey) return;
       // The setlists in this browser changed. Is the playlist still the setlist it is linked to?
-      unlinkIfSetlistMovedOn();
+      followLinkedSetlist();
       renderQueue();
     }
     try {
@@ -2565,7 +2883,14 @@
     setlistsAtWorker = remote ? setlistsDocKey(remote) : null;
     setlistsSyncedAt = Date.now();
     const hasAny = Object.keys(merged.lists).length > 0 || Object.keys(merged.deleted).length > 0;
-    if (remote || hasAny) await putSetlists(uuid, merged, false);
+    if ((remote || hasAny) && !(await putSetlists(uuid, merged, false))) return;
+    // The Worker has them. What the member did while they were on their way is still to go.
+    Object.keys(done).forEach((id) => {
+      const later = setlistChanges[id].changes.slice(done[id].changes.length);
+      if (later.length && merged.lists[id]) setlistChanges[id] = { since: setlistStamp(merged.lists[id]), changes: later };
+      else delete setlistChanges[id];
+    });
+    if (waiting && waiting === setlistsPushTimer) { clearTimeout(waiting); setlistsPushTimer = null; }
   }
 
   // One exchange at a time. A change that lands during one asks for another after it.
@@ -2768,6 +3093,7 @@
     state.currentIdx = -1;
     state.linkedSetlistId = null;
     state.queueLabel = set.name;
+    noteChange({ whole: true });
     persistStateNow();
     schedulePush();
     setSetlistsMode(false);
@@ -2811,6 +3137,7 @@
     };
     saveNamedSetlists(all);
     state.linkedSetlistId = id;
+    noteChange({ saved: id });
     persistStateNow();
     // The link changed, so the member's other devices need the playlist again.
     schedulePush();
@@ -2845,6 +3172,7 @@
     });
     state.currentIdx = -1;
     state.linkedSetlistId = id;
+    noteChange({ whole: true });
     persistStateNow();
     schedulePush();
     setSetlistsMode(false);
@@ -3183,6 +3511,7 @@
     // or the next song added would write them over that setlist.
     state.linkedSetlistId = null;
     state.queueLabel = data.name || null;
+    noteChange({ whole: true });
     persistStateNow();
     schedulePush();
     showBar();
@@ -3240,6 +3569,7 @@
     state.currentIdx = currentSlug
       ? state.queue.findIndex(t => t.slug === currentSlug)
       : -1;
+    noteChange({ order: slugsOf(next) });
     if (state.queueLabel) state.queueLabel = null;
     persistStateNow();
     schedulePush();
@@ -3254,6 +3584,14 @@
   // — if the setlist is shared — pushes a debounced update to the Worker
   // at /shared/{shareId} so recipients see the latest on next page load.
   let sharedPushTimer = null;
+  const setlistSong = (t) => ({
+    slug: t.slug, title: t.title,
+    isPaid: !!t.isPaid, isMembers: !!t.isMembers,
+    audioUrl: t.audioUrl || null,
+    youtubeId: t.youtubeId || null,
+    ytStart: t.ytStart || 0,
+    ytEnd: t.ytEnd || null,
+  });
   function syncLinkedSetlist() {
     if (!state.linkedSetlistId) return;
     const all = loadNamedSetlists();
@@ -3262,15 +3600,9 @@
       state.linkedSetlistId = null;
       return;
     }
-    set.songs = state.queue.map(t => ({
-      slug: t.slug, title: t.title,
-      isPaid: !!t.isPaid, isMembers: !!t.isMembers,
-      audioUrl: t.audioUrl || null,
-      youtubeId: t.youtubeId || null,
-      ytStart: t.ytStart || 0,
-      ytEnd: t.ytEnd || null,
-    }));
-    set.updated_at = Date.now();
+    set.songs = state.queue.map(setlistSong);
+    // Later than the copy it was made to, also when another device's clock runs ahead.
+    set.updated_at = Math.max(Date.now(), setlistStamp(set) + 1);
     all[state.linkedSetlistId] = set;
     saveNamedSetlists(all);
     if (set.shareId) scheduleSharedPush(set);
@@ -3592,6 +3924,7 @@
         };
       });
     }
+    openedWithSongs = state.queue.length > 0;
     if (saved && saved.linkedSetlistId) {
       state.linkedSetlistId = saved.linkedSetlistId;
     }
@@ -3666,14 +3999,28 @@
     window.addEventListener('pagehide', () => {
       wasPlayingBeforeNav = !!(audio && !audio.paused) || isYtPlaying();
       persistStateNow();
-      if (pushTimer && memberUuid) pushPlaylistNow();
+      sendOnLeaving();
       flushSetlists();
+      // If the Back button brings this page back, an answer from before is out of date.
+      readTurn++;
+      readingSince = 0;
     });
     window.addEventListener('beforeunload', () => {
       persistStateNow();
-      if (pushTimer && memberUuid) pushPlaylistNow();
+      sendOnLeaving();
       flushSetlists();
     });
+    // The member can come back to a page that was in view all along: a laptop open on the
+    // desk. The first sign of a hand after half a minute without one counts as that.
+    let handAt = Date.now();
+    ['pointermove', 'pointerdown', 'keydown'].forEach((kind) => window.addEventListener(kind, () => {
+      const away = Date.now() - handAt > 30 * 1000;
+      handAt = Date.now();
+      if (away) readOnReturn(false);
+    }, { passive: true, capture: true }));
+    document.addEventListener('visibilitychange', () => readOnReturn(false));
+    window.addEventListener('online', () => readOnReturn(unsent()));
+    window.addEventListener('pageshow', (e) => { if (e.persisted) readOnReturn(true); });
     // Back/Forward → browser restores from bfcache. The audio element is
     // preserved but the browser pauses it on freeze. Resume if (and only
     // if) we were actively playing at pagehide.
