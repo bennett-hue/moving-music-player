@@ -259,18 +259,19 @@ const devices = [];
 
 async function runP(browser) {
   console.log('\nRun P. Two devices change one setlist. The laptop loads a new page, and its read of the playlist fails');
-  const { who, phone, laptop } = await twoDevices(browser, 'Pat Rower');
+  const { who, phone, laptop, id: laptopHad } = await twoDevices(browser, 'Pat Rower');
   devices.push(phone, laptop);
   laptop.failGet = '/playlist/';
   await load(laptop);
   equal(await localSlugs(laptop, 'Friday row'), [...A, 'playable-p-one'], 'the laptop\'s new page gets the setlist with the phone\'s song');
-  equal((await kept(laptop)).songs, A, 'and keeps its own older playlist, because the playlist could not be read');
-  equal({ heading: await heading(laptop), linked: (await kept(laptop)).linked }, { heading: 'Custom playlist', linked: null }, 'that playlist no longer matches "Friday row", so it is linked to nothing');
+  equal((await kept(laptop)).songs, [...A, 'playable-p-one'], 'and shows it, though the playlist could not be read: "Friday row" is what it has open');
+  equal({ heading: await heading(laptop), linked: (await kept(laptop)).linked }, { heading: 'Friday row', linked: laptopHad }, 'it is still linked to "Friday row"');
   await add(laptop, 'playable-x-one');
-  await sleep(4500);
-  equal(slugsAt(who, 'Friday row'), [...A, 'playable-p-one'], 'a song added on the laptop does not drop the phone\'s song from "Friday row"');
-  equal(await localSlugs(laptop, 'Friday row'), [...A, 'playable-p-one'], 'nor from the laptop\'s own copy of it');
-  equal((await kept(laptop)).songs, [...A, 'playable-x-one'], 'the laptop\'s playlist has the new song, and goes into no setlist');
+  await sleep(9000);
+  const both = [...A, 'playable-p-one', 'playable-x-one'];
+  equal(slugsAt(who, 'Friday row'), both, 'a song added on the laptop does not drop the phone\'s song from "Friday row": it has both');
+  equal(await localSlugs(laptop, 'Friday row'), both, 'so has the laptop\'s own copy of it');
+  equal((await kept(laptop)).songs, both, 'and the laptop\'s playlist');
 }
 
 async function checks(browser) {

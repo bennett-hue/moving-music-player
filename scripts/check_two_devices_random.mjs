@@ -12,7 +12,8 @@
 // The books are kept here, from what the person taps and what the screen shows at that
 // moment, and never from what the player says about itself. At the end every device opens a
 // new page, and then:
-//   P  a song put in last is not in the playlist    N  nor in any saved setlist: gone for good
+//   P  a song put in last is not in the playlist (left out: it went into the setlist that the
+//      page showed, and that setlist has it)        N  nor in any saved setlist: gone for good
 //   S  a song put in while the heading showed a setlist is not in that setlist
 //   F  a setlist holds a song that was never put in while it was shown
 //   B  a song taken out last is back    D  a page showed a song twice    O  the devices differ
@@ -95,7 +96,8 @@ async function sequence(seed) {
     const seen = []; for (const d of ds) seen.push((await look(d.cur)).list);
     const at = listAt(who) || []; const S = setsAt(who); const anywhere = new Set(at.concat(...Object.values(S)));
     const want = [...add].filter(([s, k]) => k > (out.get(s) || 0)).map(([s]) => s);
-    const P = want.filter((s) => !seen.every((l) => l.includes(s))); if (P.length) wrong.push('P ' + short(P));
+    const inItsSetlist = (s) => [...sets].some(([name, x]) => (x.in.get(s) || 0) === add.get(s) && (S[name] || []).includes(s));
+    const P = want.filter((s) => !seen.every((l) => l.includes(s)) && !inItsSetlist(s)); if (P.length) wrong.push('P ' + short(P));
     const N = want.filter((s) => !anywhere.has(s)); if (N.length) wrong.push('N ' + short(N));
     const B = at.filter((s) => (out.get(s) || 0) > (add.get(s) || 0)); if (B.length) wrong.push('B ' + short(B));
     if (seen.some((l) => String(l) !== String(at))) wrong.push('O ' + seen.map(short).join(' / ') + ' / Worker ' + short(at));
